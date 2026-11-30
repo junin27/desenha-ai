@@ -35,6 +35,7 @@
 - [x] 5.4 A LSTM (sequência, células, chute por prefixo); teste "Redes indisponíveis" sem percentuais
 - [x] 5.5 O Zé (SLM), destilação, QLoRA e GGUF com números do `ResumoDaVitrine`; teste "Métrica ausente"
 - [ ] 5.6 Engenharia e convite; afastamentos (hexágono do Zé, janela da casa); teste "GGUF dentro do hexágono"
+- [ ] 5.7 Passagem com aceleração e portal inteiro pela rodinha (D1d); testes "Passagem acelera e freia" e "Rodinha acompanha a transição"
 
 ## 6. Integração com o jogo
 

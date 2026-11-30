@@ -1,4 +1,5 @@
 import { CAPITULOS, type IdDoCapitulo } from "../../domain/vitrine/capitulos";
+import { aproximar, type EstadoDoMovimento } from "../../domain/vitrine/movimento";
 
 /**
  * Onde cada capítulo começa na linha do tempo da vitrine, em segundos (o roteiro aprovado no protótipo 16).
@@ -46,16 +47,19 @@ export const PARADAS_DOS_CAPITULOS: readonly number[] = [
   67.55,
   DURACAO_DA_HISTORIA,
 ];
-/** Segundos de história por segundo de relógio: entrada do capítulo, passagem para a frente e para trás. */
+/**
+ * Velocidade máxima, em segundos de história por segundo de relógio: entrada da abertura, passagem para a frente
+ * (tecla, toque e rodinha: o portal de 1,7 s leva cerca de 1 s, com a aceleração e a freada) e para trás.
+ */
 const VELOCIDADE_DA_ENTRADA = 1;
-const VELOCIDADE_PARA_A_FRENTE = 2;
+const VELOCIDADE_PARA_A_FRENTE = 1.8;
 const VELOCIDADE_PARA_TRAS = 2.5;
 /** Quadro mais longo considerado: uma engasgada do navegador não faz a passagem pular um pedaço. */
 const MAIOR_QUADRO_EM_SEGUNDOS = 1 / 60;
-/** Rodinha (spec "Rodinha acompanha a transição"): segundos de história por pixel girado (0,5 s a cada 100 px). */
+/** Rodinha para baixo (spec "Rodinha volta a história"): segundos de história por pixel girado (0,5 s a cada 100 px). */
 const SEGUNDOS_POR_PIXEL_DA_RODA = 0.005;
-/** Ritmo com que o tempo alcança a rodinha: rápido para parecer preso à mão, sem saltar quadros. */
-const VELOCIDADE_DA_RODINHA = 6;
+/** Folga para comparar tempos da história (o movimento pousa exatamente no alvo). */
+const FOLGA = 1e-6;
 /** Depois disso, a partir do início do capítulo, as entradas já terminaram e nada anda até a parada. */
 const FIM_DAS_ENTRADAS = 3 + ATRASO_DA_CARGA;
 
@@ -71,6 +75,20 @@ export function atravessarTrechoParado(segundos: number, paraFrente: boolean): n
   if (trecho === undefined) return segundos;
   return paraFrente ? trecho[1] : trecho[0];
 }
+/**
+ * Portal de cada capítulo, da parada dele até o começo das entradas do seguinte (portal e segundo de tela vazia):
+ * a rodinha nunca deixa a história parada aí dentro (spec "Rodinha volta a história").
+ */
+const ZONAS_DOS_PORTAIS: readonly (readonly [number, number])[] = CAPITULOS.slice(1).map(({ id }, i) => [
+  PARADAS_DOS_CAPITULOS[i] ?? 0,
+  INICIO_DAS_ENTRADAS[id],
+]);
+
+/** Voltando, cair dentro de um portal leva à parada antes dele: o portal volta inteiro. */
+function voltarPeloPortal(segundos: number): number {
+  const zona = ZONAS_DOS_PORTAIS.find(([inicio, fim]) => segundos > inicio && segundos < fim);
+  return zona === undefined ? segundos : zona[0];
+}
 const PIXELS_DO_GESTO_DE_TOQUE = 50;
 
 export function capituloEm(segundos: number): IdDoCapitulo {
@@ -81,19 +99,19 @@ export function capituloEm(segundos: number): IdDoCapitulo {
 
 /**
  * Tempo da história a cada quadro. Cada gesto move o alvo para a parada do capítulo seguinte (ou anterior) e o
- * tempo anda até ela num ritmo fixo, sem saltos; sem gesto, a história fica parada (spec "História só anda com o
- * visitante"). No começo, a abertura toca as animações de entrada até a primeira parada.
+ * tempo vai até ela acelerando e freando, sem saltos (spec "Passagem acelera e freia"); sem gesto, a história fica
+ * parada (spec "História só anda com o visitante"). No começo, a abertura toca as entradas até a primeira parada.
  */
 export class ControleDaHistoria {
   private alvo = PARADAS_DOS_CAPITULOS[0] ?? 0;
-  private tempo = 0;
+  private movimento: EstadoDoMovimento = { posicao: 0, velocidade: 0 };
   private velocidade = VELOCIDADE_DA_ENTRADA;
   private ultimoPasso: number | undefined;
 
   constructor(private readonly agoraMs: () => number) {}
 
   get segundos(): number {
-    return this.tempo;
+    return this.movimento.posicao;
   }
 
   avancarCapitulo(): void {
@@ -111,20 +129,40 @@ export class ControleDaHistoria {
     this.velocidade = VELOCIDADE_PARA_TRAS;
   }
 
-  /** A rodinha move a história na medida do giro; parar de girar para a história onde ela está. */
+  /**
+   * Rodinha para cima: a passagem inteira até a parada seguinte, contada de onde a história está (giros a mais
+   * durante a passagem caem na mesma parada). Para baixo: desfaz na medida do giro e volta inteiro pelo portal.
+   */
   rodinha(deltaY: number): void {
     if (deltaY === 0) return;
     // girar para cima (deltaY < 0) avança, para baixo volta (pedido do usuário, 27/11/2026)
-    const paraFrente = deltaY < 0;
+    if (deltaY < 0) this.avancarPelaRodinha();
+    else this.voltarPelaRodinha(deltaY);
+  }
+
+  private avancarPelaRodinha(): void {
+    const proxima = PARADAS_DOS_CAPITULOS.find((parada) => parada > this.segundos + FOLGA);
+    if (proxima === undefined) return;
+    this.alvo = proxima;
+    this.velocidade = VELOCIDADE_PARA_A_FRENTE;
+  }
+
+  private voltarPelaRodinha(deltaY: number): void {
+    // já voltando por um portal até uma parada: giros a mais não voltam outro capítulo
+    const voltandoAUmaParada = this.segundos > this.alvo + FOLGA && PARADAS_DOS_CAPITULOS.includes(this.alvo);
+    if (voltandoAUmaParada) return;
     const primeiraParada = PARADAS_DOS_CAPITULOS[0] ?? 0;
-    const desejado = this.alvo - deltaY * SEGUNDOS_POR_PIXEL_DA_RODA;
-    const limitado = Math.min(DURACAO_DA_HISTORIA, Math.max(primeiraParada, desejado));
-    this.alvo = atravessarTrechoParado(limitado, paraFrente);
-    this.velocidade = VELOCIDADE_DA_RODINHA;
+    const desejado = Math.max(
+      primeiraParada,
+      Math.min(this.alvo, this.segundos) - deltaY * SEGUNDOS_POR_PIXEL_DA_RODA,
+    );
+    this.alvo = voltarPeloPortal(atravessarTrechoParado(desejado, false));
+    this.velocidade = VELOCIDADE_PARA_TRAS;
   }
 
   irPara(segundos: number): void {
-    this.alvo = this.tempo = Math.min(DURACAO_DA_HISTORIA, Math.max(0, segundos));
+    this.alvo = Math.min(DURACAO_DA_HISTORIA, Math.max(0, segundos));
+    this.movimento = { posicao: this.alvo, velocidade: 0 };
   }
 
   /** Avança um quadro e devolve o tempo da história. */
@@ -135,10 +173,8 @@ export class ControleDaHistoria {
         ? 0
         : Math.min(MAIOR_QUADRO_EM_SEGUNDOS, (agora - this.ultimoPasso) / 1000);
     this.ultimoPasso = agora;
-    const falta = this.alvo - this.tempo;
-    const andar = Math.min(Math.abs(falta), dt * this.velocidade);
-    this.tempo += Math.sign(falta) * andar;
-    return this.tempo;
+    this.movimento = aproximar(this.movimento, this.alvo, dt, this.velocidade);
+    return this.movimento.posicao;
   }
 }
 

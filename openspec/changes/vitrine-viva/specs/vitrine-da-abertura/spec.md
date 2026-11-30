@@ -40,19 +40,48 @@ Seta para baixo, PageDown, Espaço e arrastar o dedo para cima SHALL levar a his
 - **THEN** só a cena do jogo fica visível, sem transformação nem recorte aplicado a ela
 
 ### Requirement: Rodinha acompanha a transição
-A roda do mouse SHALL mover a história na medida do giro: girar para cima avança 0,5 s de história a cada 100 px de rolagem, girar para baixo volta na mesma medida, e parar de girar para a história onde ela está, mesmo no meio de um portal. O trecho de um capítulo sem animação, entre o fim das entradas (3 s depois do início do capítulo) e a parada dele, SHALL ser atravessado sem precisar girar por ele. A história SHALL NOT voltar antes da parada da abertura nem passar do fim.
+Girar a roda do mouse para cima SHALL levar a história até a parada do capítulo seguinte, tocando inteiros o portal, o segundo de tela vazia e as entradas do capítulo, mesmo que o visitante pare de girar no meio; giros a mais durante essa passagem SHALL NOT pular capítulos.
 
-#### Scenario: Meio giro para no meio do portal
+#### Scenario: Meio giro completa o portal
 - **WHEN** a vitrine está na parada da abertura e o visitante gira a roda 100 px para cima e para
-- **THEN** a história fica parada 0,5 s depois da parada da abertura, no meio do portal do "ô"
+- **THEN** a história passa pelo portal do "ô" inteiro e para na parada do capítulo do jogo
+
+#### Scenario: Giro rápido não pula capítulo
+- **WHEN** a vitrine está na parada da abertura e o visitante gira a roda 800 px para cima de uma vez
+- **THEN** a história para na parada do capítulo do jogo
+
+### Requirement: Rodinha volta a história
+Girar a roda do mouse para baixo SHALL voltar 0,5 s de história a cada 100 px, desfazendo as entradas do capítulo na medida do giro; ao chegar ao portal, a história SHALL voltar inteira até a parada do capítulo anterior, sem parar no meio do portal.
+
+#### Scenario: Voltar com a rodinha pelo portal
+- **WHEN** a história está 1,2 s depois do início do capítulo do jogo e o visitante gira a roda 100 px para baixo
+- **THEN** a história volta pelo portal inteiro até a parada da abertura
+
+#### Scenario: Girar para baixo desfaz as entradas
+- **WHEN** a história está 3 s depois do início do capítulo do jogo e o visitante gira a roda 100 px para baixo
+- **THEN** a história fica 2,5 s depois do início do capítulo do jogo
+
+### Requirement: Limites da rodinha
+O trecho de um capítulo sem animação, entre o fim das entradas (4 s depois do início do capítulo: 1 s de tela vazia e 3 s de entradas) e a parada dele, SHALL ser atravessado sem precisar girar por ele. A história SHALL NOT voltar antes da parada da abertura nem passar do fim.
 
 #### Scenario: Trecho parado é atravessado
 - **WHEN** a vitrine está na parada do jogo e o visitante gira a roda 100 px para baixo
-- **THEN** a história volta até 3 s depois do início do capítulo do jogo
+- **THEN** a história volta até 4 s depois do início do capítulo do jogo
 
 #### Scenario: Rodinha na abertura
 - **WHEN** a vitrine está parada no capítulo de abertura e o visitante gira a roda para baixo
 - **THEN** a vitrine continua na abertura com o título inteiro, sem voltar ao quadro vazio do início
+
+### Requirement: Passagem acelera e freia
+Toda passagem entre capítulos, por tecla, toque ou rodinha, SHALL começar devagar, acelerar e frear ao chegar, sem tranco de velocidade. Para a frente, a câmera SHALL atravessar cada portal de mergulho em 0,9 s a 1,4 s.
+
+#### Scenario: Sem tranco na saída e na chegada
+- **WHEN** o visitante aperta Seta para baixo na parada da abertura
+- **THEN** o primeiro e o último quadro da passagem andam menos de um terço do que anda o quadro mais rápido dela
+
+#### Scenario: Portal em cerca de um segundo
+- **WHEN** o visitante gira a roda para cima na parada da abertura
+- **THEN** a câmera leva de 0,9 s a 1,4 s para atravessar o portal do "ô"
 
 ### Requirement: História só anda com o visitante
 A vitrine SHALL NOT avançar de capítulo sozinha: parada num capítulo, ela fica ali até o visitante fazer um gesto. As animações de entrada do capítulo atual tocam até a parada dele.

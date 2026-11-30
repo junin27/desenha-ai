@@ -117,17 +117,37 @@ describe("Requisito: Rodinha acompanha a transição (spec vitrine-da-abertura)"
   const girar = (deltaY: number): boolean =>
     window.dispatchEvent(new WheelEvent("wheel", { deltaY, cancelable: true }));
 
-  it("test_meio_giro_para_no_meio_do_portal", () => {
+  it("test_meio_giro_completa_o_portal_e_para_na_parada_do_jogo", () => {
     const { controle, relogio } = naParada(0);
     girar(-100);
-    expect(rodar(controle, relogio, 3000)).toBeCloseTo((PARADAS_DOS_CAPITULOS[0] ?? -1) + 0.5, 5);
+    expect(rodar(controle, relogio, 10_000)).toBeCloseTo(PARADAS_DOS_CAPITULOS[1] ?? -1, 5);
   });
 
-  it("test_varios_giros_somam", () => {
+  it("test_giro_rapido_nao_pula_capitulo", () => {
     const { controle, relogio } = naParada(0);
-    girar(-100);
-    girar(-100);
-    expect(rodar(controle, relogio, 3000)).toBeCloseTo((PARADAS_DOS_CAPITULOS[0] ?? -1) + 1, 5);
+    for (let i = 0; i < 8; i++) {
+      girar(-100);
+      rodar(controle, relogio, 50);
+    }
+    expect(rodar(controle, relogio, 10_000)).toBeCloseTo(PARADAS_DOS_CAPITULOS[1] ?? -1, 5);
+  });
+
+  it("test_voltar_com_a_rodinha_pelo_portal_volta_inteiro", () => {
+    const relogio = new RelogioFalso();
+    const controle = new ControleDaHistoria(relogio.agora);
+    controle.irPara(INICIO_DOS_CAPITULOS.jogo + 1.2);
+    ligarEntrada(window, controle, () => true);
+    girar(100);
+    expect(rodar(controle, relogio, 10_000)).toBeCloseTo(PARADAS_DOS_CAPITULOS[0] ?? -1, 5);
+  });
+
+  it("test_girar_para_baixo_desfaz_as_entradas_na_medida_do_giro", () => {
+    const relogio = new RelogioFalso();
+    const controle = new ControleDaHistoria(relogio.agora);
+    controle.irPara(INICIO_DOS_CAPITULOS.jogo + 3);
+    ligarEntrada(window, controle, () => true);
+    girar(100);
+    expect(rodar(controle, relogio, 3000)).toBeCloseTo(INICIO_DOS_CAPITULOS.jogo + 2.5, 5);
   });
 
   it("test_trecho_parado_e_atravessado", () => {
@@ -146,6 +166,58 @@ describe("Requisito: Rodinha acompanha a transição (spec vitrine-da-abertura)"
     const { controle, relogio } = naParada(10);
     girar(-1000);
     expect(rodar(controle, relogio, 3000)).toBeCloseTo(DURACAO_DA_HISTORIA, 5);
+  });
+});
+
+describe("Requisito: Passagem acelera e freia (spec vitrine-da-abertura)", () => {
+  /** Tempo da história a cada quadro, do gesto até parar. */
+  function quadrosDaPassagem(gesto: (controle: ControleDaHistoria) => void): number[] {
+    const relogio = new RelogioFalso();
+    const controle = new ControleDaHistoria(relogio.agora);
+    controle.irPara(PARADAS_DOS_CAPITULOS[0] ?? -1);
+    controle.passo();
+    gesto(controle);
+    const tempos = [controle.segundos];
+    for (let i = 0; i < 600; i++) {
+      relogio.ms += 1000 / 60;
+      tempos.push(controle.passo());
+    }
+    return tempos;
+  }
+
+  it("test_sem_tranco_na_saida_e_na_chegada", () => {
+    const tempos = quadrosDaPassagem((c) => {
+      c.avancarCapitulo();
+    });
+    const andou = tempos
+      .slice(1)
+      .map((t, i) => t - (tempos[i] ?? t))
+      .filter((passo) => passo > 0);
+    const maior = Math.max(...andou);
+    expect(andou[0] ?? Infinity).toBeLessThan(maior / 3);
+    expect(andou.at(-1) ?? Infinity).toBeLessThan(maior / 3);
+  });
+
+  it.each([
+    [
+      "tecla",
+      (c: ControleDaHistoria) => {
+        c.avancarCapitulo();
+      },
+    ],
+    [
+      "rodinha",
+      (c: ControleDaHistoria) => {
+        c.rodinha(-100);
+      },
+    ],
+  ])("test_portal_do_o_em_cerca_de_um_segundo_pela_%s", (_nome, gesto) => {
+    const tempos = quadrosDaPassagem(gesto);
+    const inicioDoPortal = tempos.findIndex((t) => t >= 4.5);
+    const fimDoPortal = tempos.findIndex((t) => t >= INICIO_DOS_CAPITULOS.jogo);
+    const segundos = (fimDoPortal - inicioDoPortal) / 60;
+    expect(segundos).toBeGreaterThanOrEqual(0.9);
+    expect(segundos).toBeLessThanOrEqual(1.4);
   });
 });
 
