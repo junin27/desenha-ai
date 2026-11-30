@@ -121,6 +121,35 @@ O capítulo seguinte SHALL estar escondido num objeto do capítulo atual: parado
 - **WHEN** termina a passagem para qualquer capítulo
 - **THEN** o novo capítulo ocupa a tela inteira, sem recorte, sem transformação e sem borda do capítulo anterior visível
 
+### Requirement: Corte numa parte lisa do objeto
+A câmera SHALL mergulhar numa parte lisa do objeto, sem traço nem texto, e o zoom SHALL continuar até essa parte cobrir a tela inteira: no corte só a cor dela está na tela, e é a mesma cor do fundo do capítulo seguinte. Na folha do desenho a parte lisa é a margem de cima; na grade de pixels, o canto de baixo à direita; na resposta da LSTM, a faixa acima da palavra; no Zé, a testa entre os olhos, na cor da pele.
+
+#### Scenario: Sem rabisco no corte
+- **WHEN** a câmera chega a 85% do zoom na folha do desenho, na grade de pixels ou na resposta da LSTM
+- **THEN** a tela inteira está na cor do papel, sem nenhum traço, pixel ou letra do capítulo anterior
+
+#### Scenario: Cabeça do Zé leva à pele
+- **WHEN** a câmera mergulha no Zé para passar à destilação
+- **THEN** o zoom vai à testa dele, não ao chapéu, e a tela fica na cor da pele em que a destilação começa
+
+### Requirement: Tinta despintada no portal do "ô"
+Na passagem da abertura para o jogo, quando o marrom do "ô" cobre a tela, a roça SHALL ficar pronta por baixo de uma camada marrom feita de pinceladas, e as pinceladas SHALL se despintar uma a uma, no caminho inverso de quem pinta, até a roça ficar inteira à mostra no fim do segundo de tela vazia.
+
+#### Scenario: Marrom despintado
+- **WHEN** termina o zoom no "ô"
+- **THEN** a roça aparece por trás das pinceladas marrons que vão sumindo do fim para o começo de cada traço, e nenhuma resta quando os elementos do jogo começam a entrar
+
+### Requirement: Elementos desenhados ao vivo
+Depois do segundo de tela vazia, cada elemento do capítulo SHALL aparecer como se fosse desenhado naquele momento, um depois do outro: primeiro o contorno traçado a lápis, depois a cor passada da esquerda para a direita, e os traços de dentro dele desenhados em seguida.
+
+#### Scenario: Contorno antes da cor
+- **WHEN** o primeiro elemento do capítulo do desenho começa a aparecer
+- **THEN** o contorno dele está sendo traçado e o elemento ainda não tem cor
+
+#### Scenario: Elemento pronto
+- **WHEN** as entradas do capítulo terminam
+- **THEN** todos os elementos estão inteiros e coloridos, sem contorno de esboço por cima
+
 ### Requirement: Transição por afastamento
 As passagens da quantização para a engenharia e da engenharia para o convite SHALL fazer o caminho inverso: o capítulo atual encolhe até caber dentro de um objeto do seguinte (o hexágono do Zé na engenharia e a janela da casa no convite).
 
