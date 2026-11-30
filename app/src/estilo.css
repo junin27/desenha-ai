@@ -621,6 +621,19 @@ textarea {
   justify-items: center;
 }
 
+/* Palavra da rodada (change palavra-no-desenho): em destaque, para quem não adivinhou a charada. */
+.palavra-do-desenho {
+  margin: 0;
+  font-size: max(24px, 1.2em);
+  text-align: center;
+}
+
+.palavra-do-desenho strong {
+  color: var(--tinta);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
 .charada-pequena {
   max-width: min(64vh, 620px);
   color: var(--tinta-suave);

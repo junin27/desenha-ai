@@ -109,3 +109,19 @@ describe("Requisito: Ícones desenhados nos botões do desenho (spec identidade-
     expect(nomes).toEqual(["Lápis", "Borracha", "Limpar", "Pronto!"]);
   });
 });
+
+describe("Requisito: Palavra a desenhar (spec interface-do-jogo)", () => {
+  const palavra = (): string => tela.raiz.querySelector("[data-texto=palavra-do-desenho]")?.textContent ?? "";
+
+  it("test_palavra_visivel_ao_desenhar", () => {
+    tela.atualizar(estado({ categorias: [4, 7, 9], rodada: 0 }));
+    expect(palavra()).toBe(`Desenhe: ${CATEGORIAS[4] ?? ""}`);
+  });
+
+  it("test_nova_rodada_troca_a_palavra", () => {
+    tela.atualizar(estado({ categorias: [4, 7, 9], rodada: 0 }));
+    tela.atualizar(estado({ categorias: [4, 7, 9], rodada: 1 }));
+    expect(palavra()).toBe(`Desenhe: ${CATEGORIAS[7] ?? ""}`);
+    expect(palavra()).not.toContain(CATEGORIAS[4] ?? "?");
+  });
+});

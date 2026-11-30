@@ -37,6 +37,13 @@ export class TelaDesenho implements Tela {
     classe: "charada-pequena",
     dados: { texto: "charada-no-desenho" },
   });
+  /** Pedido do usuário (30/11): quem não adivinhou a charada sabe o que desenhar (change palavra-no-desenho). */
+  private readonly palavra = criar("strong");
+  private readonly linhaDaPalavra = criar(
+    "p",
+    { classe: "palavra-do-desenho", dados: { texto: "palavra-do-desenho" } },
+    [document.createTextNode("Desenhe: "), this.palavra],
+  );
   private readonly palpites = criar("ol", { classe: "palpites", dados: { lista: "palpites" } });
   private readonly semPalpite = criar("p", {
     classe: "dica",
@@ -95,6 +102,7 @@ export class TelaDesenho implements Tela {
       botaoComIcone("raio", "Pronto!", "pronto", () => void this.comandos.pronto()),
     ]);
     return criar("div", { classe: "coluna-do-quadro" }, [
+      this.linhaDaPalavra,
       this.charada,
       this.quadro.raiz,
       acoes,
@@ -139,6 +147,8 @@ export class TelaDesenho implements Tela {
     this.ativarCaptura(estado.etapa === "desenhando");
     this.relogio.mostrar(estado.segundosRestantes);
     this.charada.textContent = estado.charada?.texto ?? "";
+    this.palavra.textContent =
+      this.informacoes.nomesDasCategorias[estado.categorias[estado.rodada] ?? -1] ?? "";
     const palpites =
       estado.palpite === undefined
         ? []

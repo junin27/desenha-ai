@@ -287,3 +287,18 @@ describe("vitrine (spec vitrine-da-abertura)", () => {
     expect(visivel()).toEqual(["abertura"]);
   });
 });
+
+describe("Requisito: Palavra a desenhar (spec interface-do-jogo)", () => {
+  it("test_charada_nao_entrega_a_palavra", () => {
+    tela.mostrar(
+      estado({
+        etapa: "charada",
+        categorias: [5, 1, 2],
+        charada: { texto: "Dá leite. Quem é?", origem: "ze" },
+      }),
+    );
+    const telaDaCharada = raiz.querySelector("[data-tela=charada]")?.textContent ?? "";
+    expect(telaDaCharada).not.toContain(CATEGORIAS[5] ?? "?");
+    expect(telaDaCharada).not.toContain("Desenhe:");
+  });
+});
