@@ -13,6 +13,7 @@ import { INICIO_DAS_ENTRADAS, INICIO_DOS_CAPITULOS as INICIO } from "./controle-
 import { entradasDosCapitulos, nascerDaTela, type Cenas } from "./entradas-dos-capitulos";
 import { CongeladorDeVideo } from "./congelador-de-video";
 import { aplicarQuadro, medirNaCena } from "./motor-do-portal";
+import { despintar } from "./despintar-tinta";
 
 gsap.registerPlugin(DrawSVGPlugin, MorphSVGPlugin, SplitText);
 
@@ -76,7 +77,7 @@ const PORTAIS: readonly Portal[] = [
     foco: ".lugar-do-ze",
     t: 32.6,
   },
-  { fora: "ze", dentro: "destilacao", objeto: "cabeca", forma: "circulo", foco: ".jarro", t: 39.6 },
+  { fora: "ze", dentro: "destilacao", objeto: "cabeca", canto: 0, foco: ".jarro", t: 39.6 },
   {
     fora: "destilacao",
     dentro: "qlora",
@@ -181,6 +182,8 @@ function adicionarEntrada(tl: gsap.core.Timeline, cenas: Cenas, portal: Portal):
     portal.t,
   );
   tl.set(fora, { autoAlpha: 0 }, portal.t + DURACAO_DO_PORTAL);
+  // no "ô" a roça fica sob a tinta marrom, que é despintada no segundo de tela vazia (D1f)
+  if (portal.objeto === "so") despintar(tl, dentro, portal.t, portal.t + DURACAO_DO_PORTAL);
 }
 
 function telaAtual(): { largura: number; altura: number } {

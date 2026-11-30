@@ -255,3 +255,17 @@ describe("Requisito: Movimento reduzido — números no valor final (spec vitrin
     expect(tela.raiz.querySelector("[data-ate]")?.textContent).toBe("455");
   });
 });
+
+describe("Requisito: Corte numa parte lisa do objeto — alvos nas cenas (spec vitrine-da-abertura)", () => {
+  it.each([
+    ["desenho", "desenho", ".folha-vitrine"],
+    ["cnn", "grade", ".grade-caixa"],
+    ["lstm", "saida", ".saida-lstm"],
+    ["ze", "cabeca", ".lugar-do-ze"],
+  ])("test_capitulo_%s_tem_o_alvo_liso_%s_dentro_do_objeto", async (capitulo, objeto, caixa) => {
+    const tela = await montada(conteudo());
+    const alvo = cena(tela, capitulo).querySelector(`[data-objeto="${objeto}"]`);
+    expect(alvo?.classList.contains("alvo-do-portal")).toBe(true);
+    expect(alvo?.parentElement?.matches(caixa)).toBe(true);
+  });
+});

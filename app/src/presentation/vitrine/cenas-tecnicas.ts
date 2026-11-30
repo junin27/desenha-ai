@@ -9,6 +9,7 @@ import {
   type DadosDasCenas,
 } from "./cenas-da-historia";
 import { cartaoDoCapitulo } from "./textos-da-vitrine";
+import { criarAlvoDoPortal } from "./alvos-dos-portais";
 
 /**
  * Fala de exemplo do Zé no capítulo do SLM, em tokens. É uma fala GRAVADA (marcada como tal na tela): rodar o
@@ -50,11 +51,10 @@ export function cenaZe(
 } {
   const ze = new PersonagemDoZe(opcoesDoZe);
   ze.raiz.classList.add("ze-grande");
-  const cabeca = criar("i", { classe: "objeto-do-portal cabeca-do-ze", dados: { objeto: "cabeca" } });
   const balao = criar("div", { classe: "balao-tokens", dados: { parte: "tokens" } });
   for (const token of FALA_GRAVADA) balao.append(criar("span", { classe: "token", texto: token }));
   balao.append(criar("small", { classe: "gravada", texto: "fala gravada do Zé, em tokens" }));
-  const lugar = criar("div", { classe: "lugar-do-ze" }, [ze.raiz, cabeca]);
+  const lugar = criar("div", { classe: "lugar-do-ze" }, [ze.raiz, criarAlvoDoPortal("cabeca")]);
   return { cena: criarCena("ze", [lugar, balao, criarCartao(cartaoDoCapitulo("ze", dados.resumo))]), ze };
 }
 

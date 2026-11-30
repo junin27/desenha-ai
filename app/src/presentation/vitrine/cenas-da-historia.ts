@@ -5,6 +5,9 @@ import type { Desenho } from "../../domain/desenho/desenho";
 import { LADO_DA_IMAGEM, rasterizar } from "../../domain/desenho/rasterizacao";
 import type { IdDoCapitulo } from "../../domain/vitrine/capitulos";
 import { criar } from "../dom";
+import { criarAlvoDoPortal } from "./alvos-dos-portais";
+import { svgDeTexto } from "./svg-de-texto";
+import { criarTintaDespintada } from "./tinta-despintada";
 import { PersonagemDoZe, type OpcoesDoPersonagem } from "../ze/personagem";
 import { cartaoDoCapitulo, type CartaoDoCapitulo } from "./textos-da-vitrine";
 
@@ -146,6 +149,7 @@ export function cenaJogo(
     criarMarcaDaJanela(),
     ze.raiz,
     criarCartao(cartaoDoCapitulo("jogo", dados.resumo)),
+    criarTintaDespintada(),
   ]);
   return { cena, ze, video };
 }
@@ -162,19 +166,13 @@ export function svgDoDesenho(desenho: Desenho, classe: string): SVGSVGElement {
   );
 }
 
-/** Cria o SVG pelo parser do HTML (mesmo jeito dos ícones): o namespace vem sozinho, sem endereço no código. */
-function svgDeTexto(texto: string): SVGSVGElement {
-  const modelo = document.createElement("template");
-  modelo.innerHTML = texto;
-  const svg = modelo.content.firstElementChild;
-  if (!(svg instanceof SVGSVGElement)) throw new Error(`SVG da vitrine inválido: ${texto.slice(0, 40)}…`);
-  return svg;
-}
-
 export function cenaDesenho(dados: DadosDasCenas): HTMLElement {
-  const folha = criar("div", { classe: "folha-vitrine", dados: { objeto: "desenho" } });
+  const folha = criar("div", { classe: "folha-vitrine" });
   if (dados.desenho !== undefined) folha.append(svgDoDesenho(dados.desenho.desenho, "desenho-real"));
-  folha.append(criar("i", { classe: "lapis-vitrine", dados: { parte: "lapis" } }));
+  folha.append(
+    criar("i", { classe: "lapis-vitrine", dados: { parte: "lapis" } }),
+    criarAlvoDoPortal("desenho"),
+  );
   const credito = dados.desenho === undefined ? [] : [criarCredito(dados)];
   return criarCena("desenho", [folha, ...credito, criarCartao(cartaoDoCapitulo("desenho", dados.resumo))]);
 }
@@ -195,8 +193,9 @@ export function entradaDaGrade(desenho: Desenho): Float32Array {
 
 export function cenaCnn(dados: DadosDasCenas): HTMLElement {
   const grade = criar("canvas", { classe: "grade-vitrine" });
-  const caixa = criar("div", { classe: "grade-caixa", dados: { objeto: "grade" } }, [
+  const caixa = criar("div", { classe: "grade-caixa" }, [
     grade,
+    criarAlvoDoPortal("grade"),
     criar("div", { classe: "janela-conv", dados: { parte: "janela-conv" } }),
     criar("span", { classe: "rotulo", texto: `${LADO_DA_IMAGEM} × ${LADO_DA_IMAGEM} pixels` }),
   ]);
@@ -253,7 +252,7 @@ export function cenaLstm(dados: DadosDasCenas): HTMLElement {
       criar("div", { classe: "celula" }, [document.createTextNode("LSTM"), criar("em", { texto: entrada })]),
     );
   }
-  const saida = criar("div", { classe: "saida-lstm", dados: { objeto: "saida" } });
+  const saida = criar("div", { classe: "saida-lstm" }, [criarAlvoDoPortal("saida")]);
   for (const p of dados.palpites ?? []) {
     const [indice, prob] = p.lstm[0] ?? [0, 0];
     const nome = dados.nomesDasCategorias[indice] ?? "?";

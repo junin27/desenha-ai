@@ -116,6 +116,38 @@
 .tinta-abertura path {
   fill: var(--tinta);
 }
+/* Contorno a lápis dos elementos que nascem desenhados ao vivo (D1f). */
+.esboco-ao-vivo {
+  position: absolute;
+  z-index: 4;
+  visibility: hidden;
+  pointer-events: none;
+  overflow: visible;
+}
+.esboco-ao-vivo path {
+  fill: none;
+  stroke: var(--tinta);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 100;
+}
+/* Tinta do "ô" por cima da roça no fim do portal: só aparece pela animação (D1f). */
+.tinta-despintada {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 5;
+  visibility: hidden;
+  pointer-events: none;
+}
+.tinta-despintada path {
+  fill: none;
+  stroke: var(--tinta);
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
 
 .ze-da-vitrine,
 .ze-do-convite {
@@ -143,12 +175,6 @@
 }
 .lugar-do-ze .ze {
   height: 100%;
-}
-.cabeca-do-ze {
-  left: 28%;
-  top: 14%;
-  width: 44%;
-  height: 34%;
 }
 
 .cena-desenho {
