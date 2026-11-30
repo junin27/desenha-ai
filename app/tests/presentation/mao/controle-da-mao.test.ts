@@ -39,6 +39,7 @@ class QuadroEspiao implements QuadroParaAMao {
 const APONTANDO = maoSintetica(["indicador"]);
 const FECHADA = maoSintetica([]);
 const ABERTA = maoSintetica(["polegar", "indicador", "medio", "anelar", "minimo"]);
+const JOINHA = maoSintetica(["polegar"], undefined, { polegarParaCima: true });
 
 let detector: DetectorFalso;
 let quadro: QuadroEspiao;
@@ -65,15 +66,15 @@ describe("Requisito: Lápis pelo dedo (spec desenho-com-a-mao)", () => {
     expect(quadro.passos.filter((p) => p.startsWith("continuar")).length).toBeGreaterThanOrEqual(2);
   });
 
-  it("test_abrir_a_mao_termina_o_traco", () => {
-    detector.fila = [APONTANDO, APONTANDO, APONTANDO, APONTANDO, ABERTA];
+  it("test_fechar_a_mao_termina_o_traco", () => {
+    detector.fila = [APONTANDO, APONTANDO, APONTANDO, APONTANDO, FECHADA];
     quadros(9);
     expect(quadro.passos).toContain("terminar");
   });
 
   it("test_mao_some_termina_o_traco_e_esconde_o_lapis", () => {
     detector.fila = [APONTANDO, APONTANDO, APONTANDO, APONTANDO, undefined];
-    quadros(9);
+    quadros(12);
     expect(quadro.passos).toContain("terminar");
     expect(quadro.passos.at(-1)).toBe("apontar:nada");
   });
@@ -85,28 +86,70 @@ describe("Requisito: Lápis pelo dedo (spec desenho-com-a-mao)", () => {
   });
 });
 
-describe("Requisito: Borracha pela mão fechada", () => {
-  it("test_mao_fechada_usa_a_borracha_e_apaga", () => {
+describe("Requisito: Mão fechada levanta o lápis (spec desenho-com-a-mao)", () => {
+  it("test_mao_fechada_move_sem_desenhar", () => {
     detector.fila = [FECHADA];
+    quadros(6);
+    expect(quadro.passos.some((p) => p.startsWith("comecar"))).toBe(false);
+    expect(quadro.passos.at(-1)).toBe("apontar");
+  });
+
+  it("test_esticar_o_indicador_depois_de_mover_volta_a_desenhar", () => {
+    detector.fila = [FECHADA, FECHADA, FECHADA, FECHADA, APONTANDO];
+    quadros(10);
+    expect(quadro.passos).toContain("usar:lapis");
+    expect(quadro.passos.some((p) => p.startsWith("comecar"))).toBe(true);
+  });
+});
+
+describe("Requisito: Borracha pela mão aberta (spec desenho-com-a-mao)", () => {
+  it("test_mao_aberta_usa_a_borracha_e_apaga", () => {
+    detector.fila = [ABERTA];
     quadros(4);
     expect(quadro.passos).toContain("usar:borracha");
     expect(quadro.passos.some((p) => p.startsWith("comecar"))).toBe(true);
   });
 });
 
-describe("Requisito: Limpar com a mão aberta parada", () => {
-  it("test_mao_aberta_parada_3s_limpa_uma_vez", () => {
-    detector.fila = [ABERTA];
+describe("Requisito: Limpar com o polegar para cima (spec desenho-com-a-mao)", () => {
+  it("test_joinha_parado_3s_limpa_uma_vez", () => {
+    detector.fila = [JOINHA];
     quadros(40, 0, 100); // 4 s
     expect(limpezas).toBe(1);
   });
 
-  it("test_fracao_do_anel_cresce", () => {
+  it("test_mao_aberta_parada_nao_limpa", () => {
     detector.fila = [ABERTA];
+    quadros(40, 0, 100);
+    expect(limpezas).toBe(0);
+  });
+
+  it("test_fracao_do_anel_cresce", () => {
+    detector.fila = [JOINHA];
     quadros(3, 0, 100);
     const meio = controle.quadroNovo(1800).fracaoDaLimpeza;
     expect(meio).toBeGreaterThan(0.3);
     expect(meio).toBeLessThan(1);
+  });
+});
+
+describe("Requisito: Tolerância a falhas da detecção (spec desenho-com-a-mao)", () => {
+  it("test_mao_perdida_por_200ms_nao_divide_o_traco", () => {
+    // 33 ms por quadro: 4 quadros com lápis, 6 sem mão (~200 ms), e a mão volta
+    detector.fila = [
+      ...Array<PontosDaMao>(4).fill(APONTANDO),
+      ...Array<undefined>(6).fill(undefined),
+      APONTANDO,
+    ];
+    quadros(16, 0, 33);
+    expect(quadro.passos.filter((p) => p.startsWith("comecar"))).toHaveLength(1);
+    expect(quadro.passos).not.toContain("terminar");
+  });
+
+  it("test_mao_some_por_400ms_termina_o_traco", () => {
+    detector.fila = [...Array<PontosDaMao>(4).fill(APONTANDO), undefined];
+    quadros(20, 0, 33);
+    expect(quadro.passos).toContain("terminar");
   });
 });
 

@@ -55,8 +55,9 @@ describe("Requisito: Miniatura da câmera (spec desenho-com-a-mao)", () => {
 
   it.each<[Gesto, string]>([
     ["lapis", "Lápis"],
+    ["mao_fechada", "Mover"],
     ["borracha", "Borracha"],
-    ["mao_aberta", "Mão aberta"],
+    ["joinha", "Limpar?"],
     ["nenhum", "Mostre a mão"],
   ])("test_mostra_o_nome_do_gesto_%s", (gesto, nome) => {
     const miniatura = criar();
@@ -90,7 +91,7 @@ describe("Requisito: Miniatura da câmera (spec desenho-com-a-mao)", () => {
 
   it("test_anel_do_limpar_acompanha_a_fracao", () => {
     const miniatura = criar();
-    miniatura.mostrar({ gesto: "mao_aberta", pontos: undefined, fracaoDaLimpeza: 0.4 });
+    miniatura.mostrar({ gesto: "joinha", pontos: undefined, fracaoDaLimpeza: 0.4 });
     expect(miniatura.raiz.style.getPropertyValue("--limpeza")).toBe("0.4");
   });
 });

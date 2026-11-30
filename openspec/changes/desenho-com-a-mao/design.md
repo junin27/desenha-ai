@@ -65,3 +65,13 @@ O MediaPipe traz um registro de uso que tenta enviar dados a `https://odml.pa.go
 - [Teste de build offline] → a biblioteca contém endereços de documentação em texto; entram na lista fechada de textos de terceiros, conferidos um a um.
 - [Partículas e som pesam junto com as redes] → limite de 600 partículas, nada quando o movimento é reduzido, som opcional; medir no ensaio.
 - [A câmera pede permissão no navegador] → no ensaio de 29/11, liberar a câmera para `localhost` no navegador do evento (anotar no checklist da demo).
+
+### D8. Gestos revistos e detecção mais tolerante (30/11/2026)
+
+Pedido do usuário depois de testar com a webcam: mão fechada passa a **levantar o lápis** (só mover), a **mão aberta vira borracha** e o "limpar tudo" vai para o **joinha** (polegar para cima) parado 3 s. O teste mostrou o traço "parando toda hora"; as causas e as correções:
+
+- O detector devolvia "sem mão" em todo quadro de tela sem quadro novo da câmera (tela a 60 Hz, câmera a 30): agora repete a última mão vista.
+- Dedo esticado por distância ao punho, com folga fixa, oscilava na fronteira: agora é a retidão (base→ponta ÷ falanges) com histerese 0,9/0,75.
+- Uma falha de até 300 ms (mão perdida ou gesto ambíguo) não termina o traço.
+- A média exponencial fixa (α = 0,5) virou filtro "1 Euro": parado não treme, rápido não atrasa.
+- MediaPipe com confiança mínima 0,3 (padrão 0,5) e câmera pedindo 30 fps.

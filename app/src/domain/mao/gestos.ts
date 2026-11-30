@@ -1,47 +1,100 @@
-import { distanciaEntre, PUNHO, TOTAL_DE_PONTOS_DA_MAO, type PontosDaMao } from "./pontos";
+import { distanciaEntre, TOTAL_DE_PONTOS_DA_MAO, type PontosDaMao } from "./pontos";
 
 /** Gesto reconhecido (spec `desenho-com-a-mao`, "Gestos da mão"). */
-export type Gesto = "lapis" | "borracha" | "mao_aberta" | "nenhum";
+export type Gesto = "lapis" | "mao_fechada" | "borracha" | "joinha" | "nenhum";
+export type Dedo = "polegar" | "indicador" | "medio" | "anelar" | "minimo";
 
 /** Um gesto novo só vale depois de aparecer neste tanto de quadros seguidos. */
 export const QUADROS_PARA_TROCAR = 3;
-/** Folga para dizer que um dedo está esticado: a ponta 10% mais longe do punho que a articulação do meio. */
-const FOLGA_DO_DEDO_ESTICADO = 1.1;
-
-/** Ponta e articulação do meio de cada dedo, na ordem polegar, indicador, médio, anelar, mínimo. */
-const DEDOS = [
-  { ponta: 4, meio: 2 },
-  { ponta: 8, meio: 6 },
-  { ponta: 12, meio: 10 },
-  { ponta: 16, meio: 14 },
-  { ponta: 20, meio: 18 },
-] as const;
+/** Histerese da retidão (spec "Dedo esticado sem oscilar"): estica acima de 0,9, só dobra abaixo de 0,75. */
+export const ESTICA_ACIMA = 0.9;
+export const DOBRA_ABAIXO = 0.75;
 
 /**
- * Classifica o gesto por geometria (D3 do design): dedo esticado = ponta mais longe do punho que a
- * articulação do meio. O polegar não conta para o lápis nem para a borracha, porque muita gente aponta
- * ou fecha a mão com ele solto.
+ * Articulações de cada dedo, da base à ponta, nos 21 pontos do MediaPipe. No polegar, a base é a MCP (2),
+ * porque a CMC (1) fica dentro da palma e entortaria a conta mesmo com o polegar reto.
+ */
+const ARTICULACOES: Readonly<Record<Dedo, readonly number[]>> = {
+  polegar: [2, 3, 4],
+  indicador: [5, 6, 7, 8],
+  medio: [9, 10, 11, 12],
+  anelar: [13, 14, 15, 16],
+  minimo: [17, 18, 19, 20],
+};
+const QUATRO_DEDOS = ["indicador", "medio", "anelar", "minimo"] as const;
+const BASE_DO_INDICADOR = 5;
+
+/**
+ * Retidão do dedo: distância da base à ponta dividida pelo comprimento das falanges. Reto = 1; enrolado fica
+ * bem abaixo. Independe do tamanho da mão e da distância à câmera, e uma escala diferente em X e Y (o vídeo
+ * 4:3) não tira um dedo reto de 1.
  *
  * @example
- * classificarGesto(pontosDoMediaPipe); // "lapis"
+ * retidaoDoDedo(pontos, "indicador"); // 0.98 com o indicador esticado
  */
-export function classificarGesto(pontos: PontosDaMao | undefined): Gesto {
-  if (pontos === undefined || pontos.length < TOTAL_DE_PONTOS_DA_MAO) return "nenhum";
-  const [polegar, indicador, medio, anelar, minimo] = DEDOS.map(({ ponta, meio }) =>
-    dedoEsticado(pontos, ponta, meio),
-  );
-  if (polegar === true && indicador === true && medio === true && anelar === true && minimo === true)
-    return "mao_aberta";
-  if (medio === true || anelar === true || minimo === true) return "nenhum";
-  return indicador === true ? "lapis" : "borracha";
+export function retidaoDoDedo(pontos: PontosDaMao, dedo: Dedo): number {
+  const articulacoes = ARTICULACOES[dedo].map((indice) => pontos[indice]);
+  let caminho = 0;
+  for (let i = 1; i < articulacoes.length; i++) {
+    const de = articulacoes[i - 1];
+    const ate = articulacoes[i];
+    if (de === undefined || ate === undefined) return 0;
+    caminho += distanciaEntre(de, ate);
+  }
+  const base = articulacoes[0];
+  const ponta = articulacoes.at(-1);
+  if (base === undefined || ponta === undefined || caminho === 0) return 0;
+  return distanciaEntre(base, ponta) / caminho;
 }
 
-function dedoEsticado(pontos: PontosDaMao, ponta: number, meio: number): boolean {
-  const punho = pontos[PUNHO];
-  const p = pontos[ponta];
-  const m = pontos[meio];
-  if (punho === undefined || p === undefined || m === undefined) return false;
-  return distanciaEntre(p, punho) > distanciaEntre(m, punho) * FOLGA_DO_DEDO_ESTICADO;
+/**
+ * Classifica o gesto por geometria, com histerese por dedo (D3 do design): cada dedo guarda se estava
+ * esticado e só troca quando a retidão passa do limite do outro lado. O polegar só conta no joinha.
+ *
+ * @example
+ * const classificador = new ClassificadorDeGesto();
+ * classificador.classificar(pontosDoMediaPipe); // "lapis"
+ */
+export class ClassificadorDeGesto {
+  private esticado: Record<Dedo, boolean> = semDedosEsticados();
+
+  classificar(pontos: PontosDaMao | undefined): Gesto {
+    if (pontos === undefined || pontos.length < TOTAL_DE_PONTOS_DA_MAO) return "nenhum";
+    for (const dedo of Object.keys(ARTICULACOES) as Dedo[]) this.atualizar(dedo, retidaoDoDedo(pontos, dedo));
+    const [indicador, ...outros] = QUATRO_DEDOS.map((dedo) => this.esticado[dedo]);
+    if (indicador && outros.every(Boolean)) return "borracha";
+    if (outros.some(Boolean)) return "nenhum";
+    if (indicador) return "lapis";
+    return this.esticado.polegar && polegarParaCima(pontos) ? "joinha" : "mao_fechada";
+  }
+
+  reiniciar(): void {
+    this.esticado = semDedosEsticados();
+  }
+
+  private atualizar(dedo: Dedo, retidao: number): void {
+    if (retidao > ESTICA_ACIMA) this.esticado[dedo] = true;
+    else if (retidao < DOBRA_ABAIXO) this.esticado[dedo] = false;
+  }
+}
+
+/** Classificação de um quadro só, sem histórico (para testes e usos pontuais). */
+export function classificarGesto(pontos: PontosDaMao | undefined): Gesto {
+  return new ClassificadorDeGesto().classificar(pontos);
+}
+
+function semDedosEsticados(): Record<Dedo, boolean> {
+  return { polegar: false, indicador: false, medio: false, anelar: false, minimo: false };
+}
+
+/** Polegar apontando para cima: a ponta acima da base do indicador e o polegar mais vertical que horizontal. */
+function polegarParaCima(pontos: PontosDaMao): boolean {
+  const base = pontos[ARTICULACOES.polegar[0] ?? 0];
+  const ponta = pontos[ARTICULACOES.polegar.at(-1) ?? 0];
+  const baseDoIndicador = pontos[BASE_DO_INDICADOR];
+  if (base === undefined || ponta === undefined || baseDoIndicador === undefined) return false;
+  const subida = base.y - ponta.y;
+  return ponta.y < baseDoIndicador.y && subida > Math.abs(ponta.x - base.x);
 }
 
 /**

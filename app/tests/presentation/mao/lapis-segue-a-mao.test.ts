@@ -62,17 +62,17 @@ describe("Requisito: Lápis pelo dedo — de onde vem o ponto (spec desenho-com-
   });
 
   it("test_borracha_apaga_pelo_centro_da_palma", () => {
-    const palma = centroDaPalma(FECHADA);
-    if (palma === undefined) throw new Error("mão sintética sem palma");
-    const quadro = rodar(FECHADA);
-    expect(quadro.comecou).toEqual(noQuadro(palma, LADO));
-  });
-
-  it("test_mao_aberta_so_aponta_pela_palma_sem_desenhar", () => {
     const palma = centroDaPalma(ABERTA);
     if (palma === undefined) throw new Error("mão sintética sem palma");
     const quadro = rodar(ABERTA);
-    expect(quadro.apontou).toEqual(noQuadro(palma, LADO));
+    expect(quadro.comecou).toEqual(noQuadro(palma, LADO));
+  });
+
+  it("test_mao_fechada_so_aponta_pelo_indicador_sem_desenhar", () => {
+    const ponta = FECHADA[PONTA_DO_INDICADOR];
+    if (ponta === undefined) throw new Error("mão sintética sem indicador");
+    const quadro = rodar(FECHADA);
+    expect(quadro.apontou).toEqual(noQuadro(ponta, LADO));
     expect(quadro.comecou).toBeUndefined();
   });
 });

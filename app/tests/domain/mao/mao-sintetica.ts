@@ -28,17 +28,22 @@ const ORDEM: readonly Dedo[] = ["polegar", "indicador", "medio", "anelar", "mini
 export function maoSintetica(
   esticados: readonly Dedo[],
   deslocamento: PontoDaMao = { x: 0, y: 0 },
+  opcoes: { readonly polegarParaCima?: boolean } = {},
 ): PontosDaMao {
   const pontos: PontoDaMao[] = [PUNHO];
   for (const dedo of ORDEM) {
     const base = BASES[dedo];
-    const dir = DIRECAO[dedo];
+    const dir = dedo === "polegar" && opcoes.polegarParaCima === true ? { x: 0, y: -1 } : DIRECAO[dedo];
     const esticado = esticados.includes(dedo);
     const passo = (n: number): PontoDaMao =>
       esticado
         ? { x: base.x + dir.x * 0.06 * n, y: base.y + dir.y * 0.06 * n }
-        : // dobrado: sobe um pouco e volta em direção ao punho
-          { x: base.x + dir.x * 0.03 * Math.min(n, 1) - dir.x * 0.01 * n, y: base.y + 0.025 * n };
+        : // dobrado: a falange sobe e as outras se enrolam de volta para a palma (ponta perto da base)
+          ([
+            { x: base.x + dir.x * 0.04, y: base.y + dir.y * 0.04 },
+            { x: base.x + dir.x * 0.02 + 0.005, y: base.y + dir.y * 0.02 + 0.015 },
+            { x: base.x + 0.003, y: base.y + 0.02 },
+          ][n - 1] ?? base);
     const mcp = dedo === "polegar" ? { x: base.x + 0.02, y: base.y + 0.04 } : base;
     pontos.push(mcp, passo(1), passo(2), passo(3));
   }

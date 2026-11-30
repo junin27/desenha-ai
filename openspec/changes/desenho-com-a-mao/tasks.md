@@ -44,3 +44,9 @@
 - Banner e pitch: uma linha sobre o desenho no ar (MediaPipe, 21 pontos, offline).
 - Checklist da demo: liberar a câmera para `localhost` no navegador do evento.
 - Arquivar esta change depois da `visual-tinta-cinetica` (as duas tocam a tela de desenho).
+
+## 10. Gestos revistos (30/11/2026)
+
+- [x] 10.1 Testes e código: mão fechada move sem desenhar, mão aberta apaga, joinha parado 3 s limpa (`gestos.ts`, `controle-da-mao.ts`, `limpeza.ts`, miniatura).
+- [x] 10.2 Detecção: retidão com histerese, tolerância de 300 ms, filtro 1 Euro, último quadro reaproveitado no detector, confiança 0,3 e câmera a 30 fps.
+- [ ] 10.3 Na máquina com webcam: desenhar, mover com a mão fechada, apagar com a mão aberta e limpar com o joinha; conferir que o traço não se parte.

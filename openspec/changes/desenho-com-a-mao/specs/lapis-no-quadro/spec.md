@@ -25,7 +25,7 @@ Com a Borracha, o lápis SHALL aparecer virado, com a ponta da borracha exatamen
 - **THEN** a ponta da borracha rosa está em (300, 330), dentro do círculo do raio da borracha
 
 ### Requirement: Lápis segue o dedo no modo Mão
-No modo Mão, o lápis SHALL acompanhar a ponta do indicador (gesto `lapis`) ou o centro da palma (gestos `borracha` e `mao_aberta`), e SHALL sumir quando nenhuma mão é detectada.
+No modo Mão, o lápis SHALL acompanhar a ponta do indicador (gestos `lapis` e `mao_fechada`) ou o centro da palma (gestos `borracha` e `joinha`), e SHALL sumir quando nenhuma mão é detectada.
 
 #### Scenario: Mão some
 - **WHEN** a mão sai da frente da câmera

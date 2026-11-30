@@ -4,8 +4,9 @@ import type { EstadoDaMao } from "./controle-da-mao";
 
 const NOME_DO_GESTO: Readonly<Record<Gesto, string>> = {
   lapis: "Lápis",
+  mao_fechada: "Mover",
   borracha: "Borracha",
-  mao_aberta: "Mão aberta",
+  joinha: "Limpar?",
   nenhum: "Mostre a mão",
 };
 /** Ligações entre os 21 pontos, para desenhar o "esqueleto" da mão por cima do vídeo. */

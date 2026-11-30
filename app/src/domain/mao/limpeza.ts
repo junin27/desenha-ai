@@ -1,7 +1,7 @@
 import type { Gesto } from "./gestos";
 import { distanciaEntre, type PontoDaMao } from "./pontos";
 
-/** Mão aberta parada por este tempo limpa o desenho (spec `desenho-com-a-mao`). */
+/** Joinha (polegar para cima) parado por este tempo limpa o desenho (spec `desenho-com-a-mao`). */
 export const TEMPO_PARA_LIMPAR_MS = 3000;
 /** "Parada": a palma não anda mais que esta fração da largura da imagem desde o começo da contagem. */
 export const MOVIMENTO_MAXIMO = 0.04;
@@ -14,7 +14,7 @@ export interface PassoDaLimpeza {
 }
 
 /**
- * Contagem do "limpar tudo" (D6 do design): começa quando a mão aberta aparece, zera se ela andar além do
+ * Contagem do "limpar tudo" (D6 do design): começa quando o joinha aparece, zera se ela andar além do
  * limite ou se o gesto mudar, e dispara uma vez ao completar 3 s.
  */
 export class ContagemDaLimpeza {
@@ -22,7 +22,7 @@ export class ContagemDaLimpeza {
   private disparou = false;
 
   registrar(gesto: Gesto, palma: PontoDaMao | undefined, agoraMs: number): PassoDaLimpeza {
-    if (gesto !== "mao_aberta" || palma === undefined) return this.zerar();
+    if (gesto !== "joinha" || palma === undefined) return this.zerar();
     if (this.inicio === undefined || distanciaEntre(palma, this.inicio.palma) > MOVIMENTO_MAXIMO) {
       this.inicio = { ms: agoraMs, palma };
       this.disparou = false;
