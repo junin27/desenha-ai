@@ -74,4 +74,6 @@ Pedido do usuário depois de testar com a webcam: mão fechada passa a **levanta
 - Dedo esticado por distância ao punho, com folga fixa, oscilava na fronteira: agora é a retidão (base→ponta ÷ falanges) com histerese 0,9/0,75.
 - Uma falha de até 300 ms (mão perdida ou gesto ambíguo) não termina o traço.
 - A média exponencial fixa (α = 0,5) virou filtro "1 Euro": parado não treme, rápido não atrasa.
-- MediaPipe com confiança mínima 0,3 (padrão 0,5) e câmera pedindo 30 fps.
+- Câmera pedindo 30 fps.
+
+**Revertido no mesmo dia:** no teste real, a confiança 0,3 e a retidão com histerese fizeram o jogo desenhar e mover sem o usuário fazer nada (mão "vista" onde não havia e dedo preso como esticado). Voltaram a confiança padrão (0,5) e a regra do punho aprovada em 25/11; ficaram a tolerância de 300 ms, o último quadro reaproveitado e o filtro 1 Euro.

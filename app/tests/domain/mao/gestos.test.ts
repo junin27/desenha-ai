@@ -1,14 +1,10 @@
 import { describe, expect, it } from "vitest";
 import {
-  ClassificadorDeGesto,
   classificarGesto,
-  DOBRA_ABAIXO,
-  ESTICA_ACIMA,
+  dedoEsticado,
   EstabilizadorDeGesto,
   QUADROS_PARA_TROCAR,
-  retidaoDoDedo,
 } from "../../../src/domain/mao/gestos";
-import type { PontosDaMao } from "../../../src/domain/mao/pontos";
 import { maoSintetica } from "./mao-sintetica";
 
 const CINCO = ["polegar", "indicador", "medio", "anelar", "minimo"] as const;
@@ -45,39 +41,10 @@ describe("Requisito: Gestos da mão (spec desenho-com-a-mao)", () => {
   });
 });
 
-describe("Requisito: Dedo esticado sem oscilar (spec desenho-com-a-mao)", () => {
-  /** Indicador com a retidão pedida: três falanges de 0,05 dobradas no meio, a ponta na vertical da base. */
-  function indicadorComRetidao(alvo: number): PontosDaMao {
-    const mao = [...maoSintetica([])];
-    const base = { x: 0.45, y: 0.62 };
-    const distancia = alvo * 0.15;
-    const meia = distancia / 2;
-    const lado = Math.sqrt(Math.max(0, 0.075 * 0.075 - meia * meia));
-    mao[5] = base;
-    mao[6] = { x: base.x + lado / 2, y: base.y - meia / 2 };
-    mao[7] = { x: base.x + lado, y: base.y - meia };
-    mao[8] = { x: base.x, y: base.y - distancia };
-    return mao;
-  }
-
-  it("test_retidao_de_dedo_reto_e_1_e_de_dedo_enrolado_e_baixa", () => {
-    expect(retidaoDoDedo(maoSintetica(["indicador"]), "indicador")).toBeCloseTo(1, 5);
-    expect(retidaoDoDedo(maoSintetica([]), "indicador")).toBeLessThan(DOBRA_ABAIXO);
-  });
-
-  it("test_dedo_na_fronteira_mantem_o_estado_anterior", () => {
-    expect([ESTICA_ACIMA, DOBRA_ABAIXO]).toEqual([0.9, 0.75]);
-    const classificador = new ClassificadorDeGesto();
-    expect(classificador.classificar(maoSintetica(["indicador"]))).toBe("lapis");
-    const fronteira = indicadorComRetidao(0.8);
-    expect(retidaoDoDedo(fronteira, "indicador")).toBeCloseTo(0.8, 2);
-    expect(classificador.classificar(fronteira)).toBe("lapis");
-  });
-
-  it("test_dedo_dobrado_na_fronteira_continua_dobrado", () => {
-    const classificador = new ClassificadorDeGesto();
-    expect(classificador.classificar(maoSintetica([]))).toBe("mao_fechada");
-    expect(classificador.classificar(indicadorComRetidao(0.8))).toBe("mao_fechada");
+describe("Requisito: Dedo esticado pela distância ao punho (spec desenho-com-a-mao)", () => {
+  it("test_dedo_esticado_tem_a_ponta_longe_do_punho_e_dobrado_perto", () => {
+    expect(dedoEsticado(maoSintetica(["indicador"]), "indicador")).toBe(true);
+    expect(dedoEsticado(maoSintetica([]), "indicador")).toBe(false);
   });
 });
 

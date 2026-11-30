@@ -6,11 +6,6 @@ import { falha, ok, type Resultado } from "../../domain/resultado";
 /** Pasta (servida pelo próprio jogo) com o wasm do MediaPipe e o modelo da mão: nada vem de fora. */
 export const PASTA_DA_MAO = "mao";
 const MODELO = "hand_landmarker.task";
-/**
- * Confiança mínima para achar e seguir a mão. O padrão do MediaPipe (0,5) perdia a mão em movimento
- * rápido ou com pouca luz e cortava o traço; 0,3 segura melhor, e o filtro de gestos cuida dos falsos.
- */
-const CONFIANCA_MINIMA = 0.3;
 
 /**
  * Detector de mão do MediaPipe Hand Landmarker (D1 do design de `desenho-com-a-mao`): CPU, modo vídeo,
@@ -37,9 +32,6 @@ export class DetectorMediaPipe implements DetectorDeMao {
         baseOptions: { modelAssetPath: `${PASTA_DA_MAO}/${MODELO}`, delegate: "CPU" },
         runningMode: "VIDEO",
         numHands: 1,
-        minHandDetectionConfidence: CONFIANCA_MINIMA,
-        minHandPresenceConfidence: CONFIANCA_MINIMA,
-        minTrackingConfidence: CONFIANCA_MINIMA,
       });
       return ok(new DetectorMediaPipe(marcador, video));
     } catch (erro) {

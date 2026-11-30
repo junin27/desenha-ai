@@ -53,12 +53,12 @@ A cada quadro da câmera, a partir dos 21 pontos da primeira mão detectada, o g
 - **WHEN** o gesto é `lapis` e um único quadro é classificado como `borracha`
 - **THEN** o gesto continua `lapis`
 
-### Requirement: Dedo esticado sem oscilar
-Um dedo SHALL ser considerado esticado pela retidão (distância da base à ponta dividida pelo comprimento das três falanges), com histerese: passa a esticado acima de 0,9 e só volta a dobrado abaixo de 0,75; entre os dois, mantém o estado do quadro anterior. Assim, um dedo na fronteira não troca de gesto a cada quadro.
+### Requirement: Dedo esticado pela distância ao punho
+Um dedo SHALL ser considerado esticado quando a ponta está pelo menos 10% mais longe do punho que a articulação do meio dele.
 
-#### Scenario: Dedo na fronteira
-- **WHEN** o indicador estava esticado e a retidão cai para 0,8
-- **THEN** o indicador continua esticado
+#### Scenario: Indicador dobrado
+- **WHEN** a ponta do indicador está mais perto do punho que a articulação do meio
+- **THEN** o indicador conta como dobrado
 
 ### Requirement: Lápis pelo dedo
 Com o gesto `lapis`, a ponta do indicador SHALL desenhar no quadro, com a imagem espelhada (mover o dedo para a direita desenha para a direita). O traço SHALL começar quando o gesto `lapis` passa a valer e SHALL terminar quando outro gesto passa a valer ou a mão some por mais que a tolerância. Os traços SHALL ter o mesmo formato dos feitos com o mouse e seguir para as redes da mesma forma.
