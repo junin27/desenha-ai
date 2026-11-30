@@ -63,10 +63,13 @@ describe("Requisito: Avançar e voltar a história (spec vitrine-da-abertura)", 
     controle.avancarCapitulo();
     let anterior = controle.segundos;
     let maiorSalto = 0;
+    const fimDasEntradas = INICIO_DOS_CAPITULOS.jogo + 3 + ATRASO_DA_CARGA;
     for (let i = 0; i < 400; i++) {
       relogio.ms += 16;
       const agora = controle.passo();
-      maiorSalto = Math.max(maiorSalto, Math.abs(agora - anterior));
+      // o salto pelo trecho parado não aparece na tela (nada anima ali): é permitido
+      const atravessouOTrechoParado = anterior > fimDasEntradas - 0.05 && agora === PARADAS_DOS_CAPITULOS[1];
+      if (!atravessouOTrechoParado) maiorSalto = Math.max(maiorSalto, Math.abs(agora - anterior));
       anterior = agora;
     }
     expect(maiorSalto).toBeLessThan(0.05);
@@ -132,6 +135,25 @@ describe("Requisito: Rodinha acompanha a transição (spec vitrine-da-abertura)"
     expect(rodar(controle, relogio, 10_000)).toBeCloseTo(PARADAS_DOS_CAPITULOS[1] ?? -1, 5);
   });
 
+  it("test_gesto_novo_e_atendido_na_hora_mesmo_no_meio_da_passagem", () => {
+    const { controle, relogio } = naParada(0);
+    girar(-100);
+    rodar(controle, relogio, 1500);
+    girar(-100);
+    expect(rodar(controle, relogio, 15_000)).toBeCloseTo(PARADAS_DOS_CAPITULOS[2] ?? -1, 5);
+  });
+
+  it("test_responde_logo_depois_de_os_elementos_entrarem", () => {
+    const { controle, relogio } = naParada(0);
+    girar(-100);
+    while (controle.segundos < INICIO_DOS_CAPITULOS.jogo + 3 + ATRASO_DA_CARGA) rodar(controle, relogio, 16);
+    // sem tempo morto: os elementos acabaram de entrar e a história já está na parada do jogo
+    expect(controle.segundos).toBe(PARADAS_DOS_CAPITULOS[1]);
+    rodar(controle, relogio, 500);
+    girar(-100);
+    expect(rodar(controle, relogio, 300)).toBeGreaterThan(11.3);
+  });
+
   it("test_voltar_com_a_rodinha_pelo_portal_volta_inteiro", () => {
     const relogio = new RelogioFalso();
     const controle = new ControleDaHistoria(relogio.agora);
@@ -171,10 +193,13 @@ describe("Requisito: Rodinha acompanha a transição (spec vitrine-da-abertura)"
 
 describe("Requisito: Passagem acelera e freia (spec vitrine-da-abertura)", () => {
   /** Tempo da história a cada quadro, do gesto até parar. */
-  function quadrosDaPassagem(gesto: (controle: ControleDaHistoria) => void): number[] {
+  function quadrosDaPassagem(
+    gesto: (controle: ControleDaHistoria) => void,
+    inicio = PARADAS_DOS_CAPITULOS[0] ?? -1,
+  ): number[] {
     const relogio = new RelogioFalso();
     const controle = new ControleDaHistoria(relogio.agora);
-    controle.irPara(PARADAS_DOS_CAPITULOS[0] ?? -1);
+    controle.irPara(inicio);
     controle.passo();
     gesto(controle);
     const tempos = [controle.segundos];
@@ -185,17 +210,29 @@ describe("Requisito: Passagem acelera e freia (spec vitrine-da-abertura)", () =>
     return tempos;
   }
 
-  it("test_sem_tranco_na_saida_e_na_chegada", () => {
-    const tempos = quadrosDaPassagem((c) => {
-      c.avancarCapitulo();
-    });
-    const andou = tempos
+  /** Quanto o tempo andou em cada quadro em que andou. */
+  const passos = (tempos: readonly number[]): number[] =>
+    tempos
       .slice(1)
-      .map((t, i) => t - (tempos[i] ?? t))
+      .map((t, i) => Math.abs(t - (tempos[i] ?? t)))
       .filter((passo) => passo > 0);
-    const maior = Math.max(...andou);
-    expect(andou[0] ?? Infinity).toBeLessThan(maior / 3);
-    expect(andou.at(-1) ?? Infinity).toBeLessThan(maior / 3);
+
+  it("test_sem_tranco_na_saida_da_ida", () => {
+    const andou = passos(
+      quadrosDaPassagem((c) => {
+        c.avancarCapitulo();
+      }),
+    );
+    expect(andou[0] ?? Infinity).toBeLessThan(Math.max(...andou) / 3);
+  });
+
+  it("test_sem_tranco_na_chegada_da_volta_pelo_portal", () => {
+    const andou = passos(
+      quadrosDaPassagem((c) => {
+        c.voltarCapitulo();
+      }, PARADAS_DOS_CAPITULOS[1] ?? -1),
+    );
+    expect(andou.at(-1) ?? Infinity).toBeLessThan(Math.max(...andou) / 3);
   });
 
   it.each([

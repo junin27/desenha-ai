@@ -40,7 +40,7 @@ Seta para baixo, PageDown, Espaço e arrastar o dedo para cima SHALL levar a his
 - **THEN** só a cena do jogo fica visível, sem transformação nem recorte aplicado a ela
 
 ### Requirement: Rodinha acompanha a transição
-Girar a roda do mouse para cima SHALL levar a história até a parada do capítulo seguinte, tocando inteiros o portal, o segundo de tela vazia e as entradas do capítulo, mesmo que o visitante pare de girar no meio; giros a mais durante essa passagem SHALL NOT pular capítulos.
+Girar a roda do mouse para cima SHALL levar a história até a parada do capítulo seguinte, tocando inteiros o portal, o segundo de tela vazia e as entradas do capítulo, mesmo que o visitante pare de girar no meio. Os giros de um mesmo gesto (sem pausa de 0,4 s entre eles) SHALL NOT pular capítulos; um gesto novo SHALL ser atendido na hora, mesmo no meio da passagem, levando à parada seguinte à que a história ia.
 
 #### Scenario: Meio giro completa o portal
 - **WHEN** a vitrine está na parada da abertura e o visitante gira a roda 100 px para cima e para
@@ -49,6 +49,10 @@ Girar a roda do mouse para cima SHALL levar a história até a parada do capítu
 #### Scenario: Giro rápido não pula capítulo
 - **WHEN** a vitrine está na parada da abertura e o visitante gira a roda 800 px para cima de uma vez
 - **THEN** a história para na parada do capítulo do jogo
+
+#### Scenario: Gesto novo é atendido na hora
+- **WHEN** a história está passando da abertura para o jogo e o visitante, depois de 0,4 s sem girar, gira a roda para cima de novo
+- **THEN** a história segue sem parar até a parada do capítulo do desenho
 
 ### Requirement: Rodinha volta a história
 Girar a roda do mouse para baixo SHALL voltar 0,5 s de história a cada 100 px, desfazendo as entradas do capítulo na medida do giro; ao chegar ao portal, a história SHALL voltar inteira até a parada do capítulo anterior, sem parar no meio do portal.
@@ -62,11 +66,15 @@ Girar a roda do mouse para baixo SHALL voltar 0,5 s de história a cada 100 px, 
 - **THEN** a história fica 2,5 s depois do início do capítulo do jogo
 
 ### Requirement: Limites da rodinha
-O trecho de um capítulo sem animação, entre o fim das entradas (4 s depois do início do capítulo: 1 s de tela vazia e 3 s de entradas) e a parada dele, SHALL ser atravessado sem precisar girar por ele. A história SHALL NOT voltar antes da parada da abertura nem passar do fim.
+O trecho de um capítulo sem animação, entre o fim das entradas (4 s depois do início do capítulo: 1 s de tela vazia e 3 s de entradas) e a parada dele, SHALL ser atravessado de uma vez, sem tempo morto, em qualquer sentido: assim que os elementos do capítulo terminam de entrar, a história já está na parada dele e o próximo giro começa o portal na hora. A história SHALL NOT voltar antes da parada da abertura nem passar do fim.
 
 #### Scenario: Trecho parado é atravessado
 - **WHEN** a vitrine está na parada do jogo e o visitante gira a roda 100 px para baixo
 - **THEN** a história volta até 4 s depois do início do capítulo do jogo
+
+#### Scenario: Responde logo depois de os elementos entrarem
+- **WHEN** os elementos do capítulo do jogo terminaram de entrar e o visitante gira a roda para cima
+- **THEN** a câmera começa o portal da janela em menos de 0,3 s
 
 #### Scenario: Rodinha na abertura
 - **WHEN** a vitrine está parada no capítulo de abertura e o visitante gira a roda para baixo
@@ -76,8 +84,8 @@ O trecho de um capítulo sem animação, entre o fim das entradas (4 s depois do
 Toda passagem entre capítulos, por tecla, toque ou rodinha, SHALL começar devagar, acelerar e frear ao chegar, sem tranco de velocidade. Para a frente, a câmera SHALL atravessar cada portal de mergulho em 0,9 s a 1,4 s.
 
 #### Scenario: Sem tranco na saída e na chegada
-- **WHEN** o visitante aperta Seta para baixo na parada da abertura
-- **THEN** o primeiro e o último quadro da passagem andam menos de um terço do que anda o quadro mais rápido dela
+- **WHEN** o visitante aperta Seta para baixo na parada da abertura, ou Seta para cima na parada do jogo
+- **THEN** o primeiro quadro da ida e o último quadro da volta, que chega à abertura pelo portal, andam menos de um terço do que anda o quadro mais rápido da passagem
 
 #### Scenario: Portal em cerca de um segundo
 - **WHEN** o visitante gira a roda para cima na parada da abertura

@@ -58,6 +58,8 @@ const VELOCIDADE_PARA_TRAS = 2.5;
 const MAIOR_QUADRO_EM_SEGUNDOS = 1 / 60;
 /** Rodinha para baixo (spec "Rodinha volta a história"): segundos de história por pixel girado (0,5 s a cada 100 px). */
 const SEGUNDOS_POR_PIXEL_DA_RODA = 0.005;
+/** Giros com menos que isso entre si são o mesmo gesto (a inércia do touchpad não pula capítulo). */
+const PAUSA_ENTRE_GESTOS_MS = 400;
 /** Folga para comparar tempos da história (o movimento pousa exatamente no alvo). */
 const FOLGA = 1e-6;
 /** Depois disso, a partir do início do capítulo, as entradas já terminaram e nada anda até a parada. */
@@ -89,6 +91,15 @@ function voltarPeloPortal(segundos: number): number {
   const zona = ZONAS_DOS_PORTAIS.find(([inicio, fim]) => segundos > inicio && segundos < fim);
   return zona === undefined ? segundos : zona[0];
 }
+/**
+ * Dentro de um trecho parado nada muda na tela: o tempo salta até a borda dele no sentido do alvo, para a história
+ * já estar na parada quando os elementos terminam de entrar (spec "Limites da rodinha", sem tempo morto).
+ */
+function saltarTrechoParado(movimento: EstadoDoMovimento, alvo: number): EstadoDoMovimento {
+  const posicao = atravessarTrechoParado(movimento.posicao, alvo > movimento.posicao);
+  if (posicao === movimento.posicao) return movimento;
+  return Math.abs(posicao - alvo) < FOLGA ? { posicao: alvo, velocidade: 0 } : { ...movimento, posicao };
+}
 const PIXELS_DO_GESTO_DE_TOQUE = 50;
 
 export function capituloEm(segundos: number): IdDoCapitulo {
@@ -107,6 +118,7 @@ export class ControleDaHistoria {
   private movimento: EstadoDoMovimento = { posicao: 0, velocidade: 0 };
   private velocidade = VELOCIDADE_DA_ENTRADA;
   private ultimoPasso: number | undefined;
+  private ultimoGiro: number | undefined;
 
   constructor(private readonly agoraMs: () => number) {}
 
@@ -130,21 +142,23 @@ export class ControleDaHistoria {
   }
 
   /**
-   * Rodinha para cima: a passagem inteira até a parada seguinte, contada de onde a história está (giros a mais
-   * durante a passagem caem na mesma parada). Para baixo: desfaz na medida do giro e volta inteiro pelo portal.
+   * Rodinha para cima: a passagem inteira até a parada seguinte; os giros de um mesmo gesto não pulam capítulo,
+   * mas um gesto novo vale na hora, como a tecla. Para baixo: desfaz na medida do giro e volta inteiro pelo portal.
    */
   rodinha(deltaY: number): void {
     if (deltaY === 0) return;
+    const agora = this.agoraMs();
+    const gestoNovo = this.ultimoGiro === undefined || agora - this.ultimoGiro >= PAUSA_ENTRE_GESTOS_MS;
+    this.ultimoGiro = agora;
     // girar para cima (deltaY < 0) avança, para baixo volta (pedido do usuário, 27/11/2026)
-    if (deltaY < 0) this.avancarPelaRodinha();
+    if (deltaY < 0) this.avancarPelaRodinha(gestoNovo);
     else this.voltarPelaRodinha(deltaY);
   }
 
-  private avancarPelaRodinha(): void {
-    const proxima = PARADAS_DOS_CAPITULOS.find((parada) => parada > this.segundos + FOLGA);
-    if (proxima === undefined) return;
-    this.alvo = proxima;
-    this.velocidade = VELOCIDADE_PARA_A_FRENTE;
+  private avancarPelaRodinha(gestoNovo: boolean): void {
+    // giro do mesmo gesto com a passagem em andamento: já está indo para a parada certa
+    if (!gestoNovo && this.alvo > this.segundos + FOLGA) return;
+    this.avancarCapitulo();
   }
 
   private voltarPelaRodinha(deltaY: number): void {
@@ -173,7 +187,7 @@ export class ControleDaHistoria {
         ? 0
         : Math.min(MAIOR_QUADRO_EM_SEGUNDOS, (agora - this.ultimoPasso) / 1000);
     this.ultimoPasso = agora;
-    this.movimento = aproximar(this.movimento, this.alvo, dt, this.velocidade);
+    this.movimento = saltarTrechoParado(aproximar(this.movimento, this.alvo, dt, this.velocidade), this.alvo);
     return this.movimento.posicao;
   }
 }
