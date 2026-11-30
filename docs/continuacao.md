@@ -108,7 +108,15 @@ bash scripts/verificar.sh             # tem de terminar com "OK: verificação c
 - **Feito nesta sessão:** charada sem vazamento na tela; parâmetros corrigidos (1,72 bi, LoRA 1,01%, FP16 3,44 GB) no notebook e no banner; revisão offline do treino (`scripts/revisar_dataset.py`); jogo com temperatura 0,3 e sem penalidade; `docs/cadastro.md` com os campos do formulário e o padrão da planilha do professor (repetição = vermelho).
 - **Próximo passo:** change na demo-offline para usar o GGUF Q8_0 (hoje `preparar_demo.py` grava o Zé com o nome `…Q4_K_M.gguf`); `preparar_demo.py --gguf-do-ze notebooks/resultados/rodada5/zedorabisco-1.7b-Q8_0.gguf`; ensaio real; voltar o formato do Zé a ✗ no checklist; preencher os `[PENDENTE]` de banner e pitch; arquivar as 6 changes. Cadastro no formulário até 27/11 (com o usuário).
 
-## Estado em 27/11/2026 (tarde) — LEIA PRIMEIRO (vitrine-viva: transição APROVADA)
+## Estado em 30/11/2026 (manhã) — LEIA PRIMEIRO (modo mão e entrega)
+
+- **Gestos novos do modo mão (pedido do usuário, change `desenho-com-a-mao`, D8 do design):** só o indicador esticado desenha; mão fechada só move o lápis (sem desenhar); esticar o indicador volta a desenhar; mão aberta = borracha pela palma; polegar para cima (joinha) parado 3 s = limpar tudo. Miniatura: "Lápis", "Mover", "Borracha", "Limpar?".
+- **Detecção:** ficaram a tolerância de 300 ms a falhas (o traço não se parte), o detector repetindo a última mão até chegar quadro novo da câmera (tela 60 Hz × câmera 30), o filtro 1 Euro na ponta do dedo e a câmera pedindo 30 fps.
+- **Revertido após teste real:** confiança 0,3 do MediaPipe e "retidão com histerese" fizeram o jogo desenhar e mover sozinho. Voltaram a confiança padrão (0,5) e a regra do punho de 25/11. **A versão revertida ainda não foi testada com a webcam.** Se ainda desenhar sozinho, o próximo passo é desligar a tolerância de 300 ms e o filtro 1 Euro (em `controle-da-mao.ts`), ficando igual a 25/11 só com os gestos trocados. Tarefa 10.3 de `desenho-com-a-mao` está aberta.
+- **Entrega do professor:** `docs/entrega/documento_de_arquitetura.pdf` (4 páginas: identificação, descritivo técnico, diagrama em SVG, status). Fonte em `documento_de_arquitetura.html`; regenerar o PDF com o Chrome headless (`--print-to-pdf --no-pdf-header-footer`). Se o professor exigir Draw.io/Mermaid, refazer o diagrama em Mermaid.
+- `app/package-lock.json` local tem linhas `libc` removidas pelo npm: não commitar.
+
+## Estado em 27/11/2026 (tarde) — vitrine-viva: transição APROVADA
 
 O usuário **aprovou** a transição entre capítulos ("perfeito") vendo no navegador dele a 60 fps. Como ficou:
 
