@@ -9,6 +9,8 @@ export interface DispositivosDeMidia {
 /** Resolução pedida à webcam: pequena de propósito, porque o rastreamento divide a CPU com as redes (D8). */
 const LARGURA_DO_VIDEO = 640;
 const ALTURA_DO_VIDEO = 480;
+/** Pede 30 quadros por segundo: algumas webcams abrem a 15 com pouca luz se nada for pedido. */
+const QUADROS_POR_SEGUNDO_DA_CAMERA = 30;
 
 /**
  * Webcam do navegador (spec `desenho-com-a-mao`, "Câmera só no modo Mão"). A imagem fica num `<video>` que
@@ -38,7 +40,12 @@ export class CameraDoNavegador implements CameraDoEstande {
     }
     try {
       this.fluxo = await this.dispositivos.getUserMedia({
-        video: { width: LARGURA_DO_VIDEO, height: ALTURA_DO_VIDEO, facingMode: "user" },
+        video: {
+          width: LARGURA_DO_VIDEO,
+          height: ALTURA_DO_VIDEO,
+          facingMode: "user",
+          frameRate: { ideal: QUADROS_POR_SEGUNDO_DA_CAMERA },
+        },
         audio: false,
       });
     } catch (erro) {
