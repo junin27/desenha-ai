@@ -1,6 +1,6 @@
 # Continuação do trabalho (handoff entre sessões do Claude Code)
 
-Atualizado em 25/11/2026 (fim do dia). Ver primeiro a seção **Estado em 25/11/2026 (fim do dia) — LEIA PRIMEIRO** no fim deste arquivo; as seções de estado anteriores ficam como histórico. Esta é a fonte para continuar em **outra máquina**: leia antes de qualquer coisa, junto com `CLAUDE.md`, `.claude/rules/`, `docs/roteiro.md` e `docs/decisoes.md`.
+Atualizado em 30/11/2026 (noite). Ver primeiro a seção **Estado em 30/11/2026 (noite) — LEIA PRIMEIRO**; as seções de estado anteriores ficam como histórico. Esta é a fonte para continuar em **outra máquina**: leia antes de qualquer coisa, junto com `CLAUDE.md`, `.claude/rules/`, `docs/roteiro.md` e `docs/decisoes.md`.
 
 ## Quem é o usuário e o que ele espera (antes só na memória local do Claude)
 
@@ -115,6 +115,24 @@ bash scripts/verificar.sh             # tem de terminar com "OK: verificação c
 - **Revertido após teste real:** confiança 0,3 do MediaPipe e "retidão com histerese" fizeram o jogo desenhar e mover sozinho. Voltaram a confiança padrão (0,5) e a regra do punho de 25/11. **A versão revertida ainda não foi testada com a webcam.** Se ainda desenhar sozinho, o próximo passo é desligar a tolerância de 300 ms e o filtro 1 Euro (em `controle-da-mao.ts`), ficando igual a 25/11 só com os gestos trocados. Tarefa 10.3 de `desenho-com-a-mao` está aberta.
 - **Entrega do professor:** `docs/entrega/documento_de_arquitetura.pdf` (4 páginas: identificação, descritivo técnico, diagrama em SVG, status). Fonte em `documento_de_arquitetura.html`; regenerar o PDF com o Chrome headless (`--print-to-pdf --no-pdf-header-footer`). Se o professor exigir Draw.io/Mermaid, refazer o diagrama em Mermaid.
 - `app/package-lock.json` local tem linhas `libc` removidas pelo npm: não commitar.
+
+## Estado em 30/11/2026 (noite) — LEIA PRIMEIRO (continuação em casa)
+
+**Tudo está no GitHub** (`main`, último commit `ed758be`); `bash scripts/verificar.sh` verde (485 Python, 776 TS, OpenSpec 14/14).
+
+**Feito hoje (30/11):**
+- `vitrine-viva` (D1d–D1f do `design.md`): passagem com mola (acelera e freia), rodinha que responde na hora (gesto separado por pausa de 400 ms; trecho parado atravessado de uma vez), portais que mergulham numa **parte lisa** do objeto (`alvos-dos-portais.ts`: margem da folha, canto vazio da grade, faixa acima da resposta da LSTM, testa do Zé), **tinta despintada** no portal do "ô" (`tinta-despintada.ts`, `despintar-tinta.ts`) e **elementos desenhados ao vivo** depois de cada portal (`desenho-ao-vivo.ts`: contorno a lápis, cor da esquerda para a direita, traços de dentro). Pontos de volta: tags `antes-da-transicao-suave` e `antes-das-melhorias-dos-portais` (ou `git revert --no-edit 25904fc..5525658`).
+- Change nova `palavra-no-desenho` (3/3 tarefas): a tela de desenho mostra "Desenhe: <palavra>" acima da charada; a tela da charada continua sem a palavra. Conferida no navegador (cabe em 1366×768 e 1920×1080).
+
+**Ainda não visto no navegador:** as transições D1f (tinta despintada, desenho ao vivo, alvos lisos) não foram vistas rodando pelo agente: o painel do navegador dele roda a ~1,5 fps e cai no corte direto. O usuário precisa avaliar a 60 fps e dizer o que ajustar (posição do contorno a lápis em elementos girados, se a testa do Zé fica só na cor da pele no corte, os dois afastamentos).
+
+**Falta:**
+- `vitrine-viva`: tarefas 5.6, 5.7, 5.8 (marcar depois da avaliação do usuário), 7.1, 7.2, 8.1, 9.1, 9.2. Opcional oferecido: fundo branco liso na cena do Zé (hoje tem um brilho amarelado radial).
+- Arquivos acima de 300 linhas a separar: `app/src/presentation/vitrine/animacao-da-vitrine.ts` (320) e `cenas-da-historia.ts` (313).
+- `desenho-com-a-mao` tarefa 10.3 (testar com a webcam a detecção revertida).
+- Arquivar changes só quando o usuário pedir (inclui `palavra-no-desenho`).
+
+**Em outra máquina:** depois do `git clone`, `app/public/modelos/` vem vazio (pasta ignorada). O jeito mais curto de recriá-la é copiar do `dist` versionado, que tem exatamente os arquivos que o jogo lê: `mkdir -p app/public/modelos && cp app/dist/modelos/* app/public/modelos/` (o `charadas_reserva.json` já vem pelo Git); depois `npm --prefix app ci` e `bash scripts/verificar.sh`. O `app/dist/` versionado já tem tudo e roda com `npm --prefix app run preview`. **O GGUF do Zé não está no Git nem nesta máquina** (fica no Drive, `desenha_ai_so/`); sem ele o jogo usa as charadas de reserva.
 
 ## Estado em 27/11/2026 (tarde) — vitrine-viva: transição APROVADA
 
