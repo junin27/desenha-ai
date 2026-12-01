@@ -1,0 +1,184 @@
+/*
+ * Abertura com o jogo à vista (D1g da change vitrine-viva): desenhos reais, Zé, material e "Jogar!" nas faixas de
+ * creme em volta da mancha. Medidas em vw/vh para caber sem rolagem em 1366×768 e 1920×1080; texto ≥ 24 px.
+ */
+.cena-abertura .titulo-vitrine {
+  top: 44%;
+  font-size: clamp(60px, 7vw, 130px);
+}
+.cena-abertura .titulo-vitrine small {
+  font-size: clamp(26px, 2.2vw, 40px);
+}
+.jogar-da-abertura {
+  top: 70%;
+  font-size: clamp(40px, 3.8vw, 72px);
+  padding: 2px 52px;
+}
+
+.desenho-da-abertura {
+  position: absolute;
+  z-index: 2;
+  width: clamp(150px, 13vw, 250px);
+  margin: 0;
+  padding: 6px 6px 0;
+  background: var(--quadro);
+  border: 3px solid var(--tinta);
+  border-radius: 255px 18px 225px 18px / 18px 225px 18px 255px;
+  box-shadow: 6px 6px 0 var(--mostarda);
+  text-align: center;
+}
+.desenho-da-abertura .desenho-real {
+  position: static;
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+.desenho-da-abertura .traco-vitrine {
+  stroke: var(--tinta);
+  stroke-width: 11;
+}
+.desenho-da-abertura figcaption {
+  font-family: var(--fonte-titulo);
+  font-size: clamp(24px, 1.7vw, 32px);
+  line-height: 1.1;
+  padding: 0 4px 6px;
+  color: var(--terracota);
+}
+.desenho-da-abertura.posicao-1 {
+  left: 3vw;
+  top: 9vh;
+  rotate: -5deg;
+}
+.desenho-da-abertura.posicao-2 {
+  left: 4.5vw;
+  bottom: 12vh;
+  rotate: 4deg;
+}
+.desenho-da-abertura.posicao-3 {
+  right: 4vw;
+  top: 13vh;
+  rotate: 6deg;
+}
+.credito-da-abertura {
+  left: 3vw;
+  bottom: 2vh;
+  white-space: nowrap;
+  font-size: 24px;
+  line-height: 1.1;
+}
+
+.ze-na-abertura {
+  position: absolute;
+  z-index: 3;
+  right: 2vw;
+  bottom: 9vh;
+  width: clamp(240px, 19vw, 360px);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+.ze-na-abertura .ze {
+  height: clamp(170px, 26vh, 300px);
+}
+.balao-da-abertura {
+  position: relative;
+  margin: 0 0 14px;
+  padding: 8px 16px;
+  font-size: clamp(24px, 1.6vw, 30px);
+  line-height: 1.15;
+  background: var(--creme);
+  border: 3px solid var(--tinta);
+  border-radius: 20px 24px 18px 26px;
+  box-shadow: 4px 4px 0 var(--tinta);
+}
+.balao-da-abertura::after {
+  content: "";
+  position: absolute;
+  right: 26%;
+  bottom: -16px;
+  border: 8px solid transparent;
+  border-top: 10px solid var(--tinta);
+}
+
+.material-da-abertura {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.peca-de-material {
+  position: absolute;
+  overflow: visible;
+}
+.peca-de-material path,
+.peca-de-material circle {
+  stroke: var(--tinta);
+  stroke-width: 3;
+  stroke-linejoin: round;
+}
+.material-lapis {
+  width: clamp(140px, 13vw, 240px);
+  left: 17.5vw;
+  top: 5vh;
+  rotate: 18deg;
+}
+.material-lapis .corpo-amarelo {
+  fill: #f2c230;
+}
+.material-lapis .madeira {
+  fill: #f3d9a8;
+}
+.material-lapis .grafite {
+  fill: var(--tinta);
+}
+.material-lapis .ponteira {
+  fill: #e88a9a;
+}
+.material-lapis .risco {
+  fill: none;
+  stroke: #c98a00;
+}
+.material-giz {
+  width: clamp(100px, 9vw, 170px);
+  left: 3vw;
+  top: 41vh;
+  rotate: -14deg;
+}
+.material-giz .corpo-do-giz,
+.material-giz .ponta-do-giz {
+  fill: #3d6c9e;
+}
+.material-giz .rotulo-do-giz {
+  fill: var(--creme);
+}
+.material-respingo-terracota,
+.material-respingo-mostarda,
+.material-respingo-azul {
+  width: clamp(60px, 6vw, 110px);
+}
+.peca-de-material .respingo {
+  stroke: none;
+  opacity: 0.85;
+}
+.material-respingo-terracota {
+  width: clamp(46px, 4.2vw, 80px);
+  right: 1.5vw;
+  top: 41.5vh;
+}
+.material-respingo-terracota .respingo {
+  fill: var(--terracota);
+}
+.material-respingo-mostarda {
+  right: 15vw;
+  top: 2vh;
+}
+.material-respingo-mostarda .respingo {
+  fill: var(--mostarda);
+}
+.material-respingo-azul {
+  left: 17vw;
+  bottom: 2vh;
+}
+.material-respingo-azul .respingo {
+  fill: #3d6c9e;
+}

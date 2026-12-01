@@ -14,6 +14,7 @@ import { entradasDosCapitulos, nascerDaTela, type Cenas } from "./entradas-dos-c
 import { CongeladorDeVideo } from "./congelador-de-video";
 import { aplicarQuadro, medirNaCena } from "./motor-do-portal";
 import { despintar } from "./despintar-tinta";
+import { entradaDaAbertura } from "./entrada-da-abertura";
 
 gsap.registerPlugin(DrawSVGPlugin, MorphSVGPlugin, SplitText);
 
@@ -284,37 +285,4 @@ function cartao(tl: gsap.core.Timeline, cena: HTMLElement, entra: number, sai: n
       entra + 0.45,
     )
     .to(c, { x: -70, opacity: 0, duration: 0.4, ease: "power2.in" }, sai);
-}
-
-function entradaDaAbertura(tl: gsap.core.Timeline, cena: HTMLElement): void {
-  const titulo = cena.querySelector(".titulo-vitrine");
-  tl.from(cena.querySelector('[data-parte="gota"]'), { y: -560, duration: 0.6, ease: "power2.in" }, 0.2)
-    .to(
-      cena.querySelector('[data-parte="gota"]'),
-      {
-        morphSVG: cena.querySelector('[data-parte="forma-da-mancha"]') as SVGPathElement,
-        duration: 0.4,
-        ease: "back.out(2.5)",
-      },
-      0.8,
-    )
-    .to(
-      cena.querySelector('[data-parte="mancha"]'),
-      { scale: 1.75, svgOrigin: "800 450", duration: 0.4 },
-      1.1,
-    );
-  if (titulo) {
-    tl.set(titulo, { visibility: "visible" }, 1.1).from(
-      new SplitText(titulo, { type: "chars,words" }).chars,
-      {
-        yPercent: 130,
-        opacity: 0,
-        rotate: () => gsap.utils.random(-25, 25),
-        duration: 0.7,
-        ease: "back.out(2.2)",
-        stagger: 0.03,
-      },
-      1.1,
-    );
-  }
 }

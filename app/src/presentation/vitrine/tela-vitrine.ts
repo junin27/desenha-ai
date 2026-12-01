@@ -1,5 +1,5 @@
 import "./vitrine.css";
-import type { DesenhosDaVitrine } from "../../application/desenhos-da-vitrine";
+import type { DesenhoDaVitrine, DesenhosDaVitrine } from "../../application/desenhos-da-vitrine";
 import type { PalpitesNaFracao } from "../../application/palpites-da-vitrine";
 import type { ResumoDaVitrine } from "../../application/resumo-da-vitrine";
 import type { Desenho } from "../../domain/desenho/desenho";
@@ -8,12 +8,17 @@ import { criar } from "../dom";
 import type { OpcoesDoPersonagem, PersonagemDoZe } from "../ze/personagem";
 import {
   cenaAbertura,
+  escolherDesenhosDaAbertura,
+  pousarAbertura,
+  rotuloDoPalpite,
+  type DesenhoRotulado,
+} from "./cena-abertura";
+import {
   cenaCnn,
   cenaDesenho,
   cenaJogo,
   cenaLstm,
   type DadosDasCenas,
-  pousarAbertura,
   pousarContadores,
 } from "./cenas-da-historia";
 import {
@@ -165,14 +170,29 @@ export class TelaVitrine {
     this.desenhoAtual = proximoDesenho(lista.length, this.desenhoAtual, this.conteudo.sortear());
     const desenho = lista[this.desenhoAtual];
     this.pedidosDePalpite += desenho === undefined ? 0 : 1;
-    const palpites = desenho === undefined ? undefined : await this.conteudo.palpitesDe(desenho.desenho);
-    this.construir({
-      desenho,
-      fonteDosDesenhos: this.conteudo.desenhos?.fonte,
-      palpites,
-      resumo: this.conteudo.resumo,
-      nomesDasCategorias: this.conteudo.nomesDasCategorias,
-    });
+    const [palpites, daAbertura] = await Promise.all([
+      desenho === undefined ? undefined : this.conteudo.palpitesDe(desenho.desenho),
+      Promise.all(escolherDesenhosDaAbertura(lista, this.desenhoAtual).map((d) => this.rotular(d))),
+    ]);
+    this.construir(
+      {
+        desenho,
+        fonteDosDesenhos: this.conteudo.desenhos?.fonte,
+        palpites,
+        resumo: this.conteudo.resumo,
+        nomesDasCategorias: this.conteudo.nomesDasCategorias,
+      },
+      daAbertura,
+    );
+  }
+
+  /** O que as redes acham de um desenho da abertura (spec "Abertura com o jogo à vista"). */
+  private async rotular(item: DesenhoDaVitrine): Promise<DesenhoRotulado> {
+    const palpites = await this.conteudo.palpitesDe(item.desenho);
+    return {
+      desenho: item.desenho,
+      rotulo: rotuloDoPalpite(palpites, item.categoria, this.conteudo.nomesDasCategorias),
+    };
   }
 
   private async trocarDeDesenho(): Promise<void> {
@@ -181,15 +201,23 @@ export class TelaVitrine {
     await this.montagem;
   }
 
-  private construir(dados: DadosDasCenas): void {
+  private construir(dados: DadosDasCenas, daAbertura: readonly DesenhoRotulado[]): void {
     this.animacao?.revert();
+    const abertura = cenaAbertura({
+      desenhos: daAbertura,
+      fonte: dados.fonteDosDesenhos,
+      opcoesDoZe: this.opcoes,
+      aoJogar: (botao) => {
+        this.aoJogar(botao);
+      },
+    });
     const jogo = cenaJogo(dados, this.opcoes);
     const ze = cenaZe(dados, this.opcoes);
     const convite = cenaConvite(this.opcoes, (botao) => {
       this.aoJogar(botao);
     });
     this.cenas = {
-      abertura: cenaAbertura(),
+      abertura: abertura.cena,
       jogo: jogo.cena,
       desenho: cenaDesenho(dados),
       cnn: cenaCnn(dados),
@@ -202,7 +230,7 @@ export class TelaVitrine {
       convite: convite.cena,
     };
     this.videos = [jogo.video, convite.video];
-    this.zes = [convite.ze, jogo.ze, ze.ze];
+    this.zes = [convite.ze, jogo.ze, ze.ze, abertura.ze];
     this.palco.replaceChildren(...CAPITULOS.map(({ id }) => this.cenas[id]).filter((c) => c !== undefined));
     this.animacao = undefined;
     // enquanto o GSAP carrega, só mostra o capítulo; sem animação nenhuma, corte direto com a abertura em repouso

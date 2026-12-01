@@ -96,41 +96,11 @@ export function criarMarcaDaJanela(): HTMLElement {
   return marca;
 }
 
-export function cenaAbertura(): HTMLElement {
-  const tinta = svgDeTexto(
-    '<svg class="tinta-abertura" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
-      '<g data-parte="mancha" transform="translate(800 450)"><path data-parte="gota" d="M0 -60 C12 -40 20 -28 20 -16 C20 -2 11 8 0 8 C-11 8 -20 -2 -20 -16 C-20 -28 -12 -40 0 -60 Z"/></g>' +
-      '<path data-parte="forma-da-mancha" visibility="hidden" d="M0 -300 C90 -290 110 -190 200 -210 C310 -230 350 -130 300 -50 C260 20 380 50 360 140 C340 240 230 230 180 290 C120 360 40 340 -10 300 C-80 250 -170 330 -240 260 C-310 190 -250 110 -300 50 C-360 -20 -330 -120 -240 -140 C-160 -160 -140 -250 -70 -280 C-50 -290 -25 -300 0 -300 Z"/>' +
-      "</svg>",
-  );
-  const titulo = criar("h1", { classe: "titulo-vitrine", texto: "Desenha aí, " }, [
-    criar("span", { classe: "destaque", texto: "sô!", dados: { objeto: "so" } }),
-    criar("small", { texto: "um jogo de desenho que conversa com a IA" }),
-  ]);
-  return criarCena("abertura", [tinta, titulo]);
-}
-
-/** Escala final da mancha de tinta na abertura (a mesma do fim da entrada animada). */
-export const ESCALA_DA_MANCHA = 1.75;
-
-/**
- * A abertura em repouso, sem animação (movimento reduzido ou abaixo de 30 fps): a gota já virou mancha e está no
- * tamanho final, para o título creme ter o fundo escuro por trás.
- */
 /** Contadores no número final (o "0 → 455" só existe na animação; sem ela, o número certo aparece direto). */
 export function pousarContadores(raiz: ParentNode): void {
   for (const contador of raiz.querySelectorAll<HTMLElement>("[data-ate]")) {
     contador.textContent = Number(contador.dataset.ate).toLocaleString("pt-BR");
   }
-}
-
-export function pousarAbertura(cena: HTMLElement): void {
-  const gota = cena.querySelector('[data-parte="gota"]');
-  const forma = cena.querySelector('[data-parte="forma-da-mancha"]')?.getAttribute("d");
-  if (gota && forma) gota.setAttribute("d", forma);
-  cena
-    .querySelector('[data-parte="mancha"]')
-    ?.setAttribute("transform", `translate(800 450) scale(${ESCALA_DA_MANCHA})`);
 }
 
 export function cenaJogo(
