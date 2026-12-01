@@ -1,5 +1,10 @@
 /* Vitrine (spec vitrine-da-abertura): estilo toon do jogo, nada rola, todo texto com pelo menos 24 px. */
 .tela-vitrine {
+  /* Mancha da abertura (01/12, pedido do usuário): marrom um pouco mais claro que a sombra terracota escura do
+     "sô!" e do "Jogar!", para a sombra se destacar. As pinceladas do portal do "ô" usam a mesma cor, senão o
+     corte para a roça teria emenda. */
+  --mancha: #5a3920;
+  --sombra-terracota: #3e1306;
   position: fixed;
   inset: 0;
   /* a regra geral .tela limita a 1600 px; a vitrine cobre a janela inteira em qualquer tamanho */
@@ -114,7 +119,7 @@
   height: 100%;
 }
 .tinta-abertura path {
-  fill: var(--tinta);
+  fill: var(--mancha);
 }
 /* Contorno a lápis dos elementos que nascem desenhados ao vivo (D1f). */
 .esboco-ao-vivo {
@@ -144,7 +149,7 @@
 }
 .tinta-despintada path {
   fill: none;
-  stroke: var(--tinta);
+  stroke: var(--mancha);
   stroke-linecap: round;
   stroke-linejoin: round;
 }

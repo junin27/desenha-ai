@@ -9,18 +9,23 @@
   top: 44%;
   font-size: clamp(56px, 6.5vw, 124px);
 }
+/* "sô!" terracota com sombra terracota escura ("tons de terracota", escolha do usuário em 01/12): com a sombra
+   terracota herdada, letra e sombra tinham a mesma cor e a profundidade sumia. */
+.cena-abertura .titulo-vitrine .destaque {
+  text-shadow: 6px 6px 0 var(--sombra-terracota);
+}
 .cena-abertura .titulo-vitrine small {
   font-size: clamp(26px, 2.2vw, 40px);
 }
-/* Mesmo estilo do "Jogar agora ›" (letra normal, borda torta e sombra), com borda e sombra creme: a tinta
-   escura sumiria em cima da mancha. */
+/* Mesmo estilo do "Jogar agora ›" (letra normal, borda torta e sombra), em tons de terracota: borda e sombra na
+   terracota escura, que se destaca da mancha mais clara (creme e mostarda destoaram, 01/12). */
 .jogar-da-abertura {
   top: 70%;
   font-size: clamp(40px, 3.6vw, 68px);
   padding: 2px 48px;
   text-transform: none;
-  border-color: var(--creme);
-  box-shadow: 6px 6px 0 var(--creme);
+  border-color: var(--sombra-terracota);
+  box-shadow: 6px 6px 0 var(--sombra-terracota);
 }
 
 .desenho-da-abertura {
