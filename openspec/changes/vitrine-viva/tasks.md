@@ -37,6 +37,7 @@
 - [ ] 5.6 Engenharia e convite; afastamentos (hexágono do Zé, janela da casa); teste "GGUF dentro do hexágono"
 - [ ] 5.7 Passagem com aceleração e portal inteiro pela rodinha (D1d, D1e: gesto novo na hora e trecho parado sem espera); testes "Passagem acelera e freia" e "Rodinha acompanha a transição"
 - [ ] 5.8 Corte em parte lisa, tinta despintada no "ô" e elementos desenhados ao vivo (D1f); testes "Corte numa parte lisa do objeto", "Tinta despintada no portal do ô" e "Elementos desenhados ao vivo"
+- [ ] 5.9 Abertura com o jogo à vista e "Jogar!" grande (D1g); testes "Abertura com o jogo à vista" e "Jogar direto da abertura"; conferir no navegador em 1366×768 e 1920×1080
 
 ## 6. Integração com o jogo
 

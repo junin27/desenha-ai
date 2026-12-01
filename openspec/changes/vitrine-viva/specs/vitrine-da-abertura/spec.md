@@ -157,6 +157,32 @@ As passagens da quantização para a engenharia e da engenharia para o convite S
 - **WHEN** termina a passagem da quantização para a engenharia
 - **THEN** a cena da quantização deixou de estar visível depois de encolher até o tamanho do hexágono "Zé · llama.cpp"
 
+### Requirement: Abertura com o jogo à vista
+A abertura SHALL mostrar, em volta da mancha com o título, até 3 desenhos reais da vitrine traçados ao vivo, cada um com o palpite das redes do jogo para ele (categoria e percentual do ensemble); sem as redes, só o nome da categoria, sem percentual. SHALL mostrar também o Zé com um balão de boas-vindas e material de desenho (lápis, giz e respingos) nas bordas, sem cobrir o título.
+
+#### Scenario: Desenhos com o palpite das redes
+- **WHEN** a abertura é exibida com os desenhos da vitrine e as redes carregados
+- **THEN** há 3 desenhos em volta do título e cada um mostra a categoria e o percentual que o ensemble deu para ele
+
+#### Scenario: Redes indisponíveis na abertura
+- **WHEN** os arquivos das redes não carregam
+- **THEN** os desenhos da abertura mostram só o nome da categoria, sem percentual
+
+#### Scenario: Sem desenhos da vitrine
+- **WHEN** o arquivo de desenhos da vitrine não carrega
+- **THEN** a abertura mostra o título, o Zé e o botão "Jogar!", sem desenhos e sem crédito
+
+#### Scenario: Zé dá as boas-vindas
+- **WHEN** a abertura é exibida
+- **THEN** o Zé aparece ao lado da mancha com um balão de boas-vindas
+
+### Requirement: Jogar direto da abertura
+A abertura SHALL ter um botão "Jogar!" grande logo abaixo do título, que abre a tela de apelido pelo mesmo portal do convite.
+
+#### Scenario: Jogar pela abertura
+- **WHEN** o visitante aperta o "Jogar!" da abertura
+- **THEN** em até 2,2 s a tela de apelido está visível
+
 ### Requirement: Desenho real do dataset
 Os capítulos do desenho, da CNN e da LSTM SHALL usar o mesmo desenho real do conjunto de teste do Quick, Draw!, escolhido entre os desenhos da vitrine, traçado ponto a ponto na ordem original. A cada volta da história SHALL ser escolhido outro desenho, sem repetir o anterior.
 
