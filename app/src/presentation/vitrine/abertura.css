@@ -31,6 +31,9 @@
 .acoes-da-abertura .jogar-vitrine {
   position: static;
   translate: none;
+  /* sem a transição de transform dos botões do jogo: ela brigava com a entrada do GSAP, que anima a escala
+     desses botões (a documentação do GSAP desaconselha as duas na mesma propriedade) */
+  transition: box-shadow 0.12s;
 }
 /* Mesmo estilo do "Jogar agora ›" (letra normal, borda torta e sombra), em tons de terracota: borda e sombra na
    terracota escura, que se destaca da mancha mais clara (creme e mostarda destoaram, 01/12). */

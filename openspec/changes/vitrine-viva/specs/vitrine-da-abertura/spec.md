@@ -183,6 +183,17 @@ A abertura SHALL ter um botão "Jogar!" grande logo abaixo do título, que abre 
 - **WHEN** o visitante aperta o "Jogar!" da abertura
 - **THEN** em até 2,2 s a tela de apelido está visível
 
+### Requirement: Abertura começa no fundo bege
+Com animação, enquanto a animação não está pronta a vitrine SHALL mostrar só o fundo bege, sem nenhum elemento da abertura; os elementos SHALL aparecer pela própria entrada animada. Sem animação (movimento reduzido ou notebook lento), a abertura aparece pronta, como antes.
+
+#### Scenario: Carregando a animação
+- **WHEN** a vitrine é mostrada com animação e a animação ainda está carregando
+- **THEN** nenhuma cena da vitrine está visível
+
+#### Scenario: Sem animação a abertura vem pronta
+- **WHEN** a preferência "reduzir movimento" está ativa
+- **THEN** a abertura aparece com o título e os botões visíveis desde o início
+
 ### Requirement: Ver tutorial na abertura
 A abertura SHALL ter, ao lado do "Jogar!", o botão "Ver tutorial", que começa a história: leva à parada do capítulo seguinte, como a Seta para baixo.
 

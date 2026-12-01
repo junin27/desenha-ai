@@ -189,3 +189,33 @@ describe('Requisito: Convite leva à tela de apelido — sem "Jogar agora" na ab
     expect(botao("jogar-agora")?.hidden).toBe(false);
   });
 });
+
+describe("Requisito: Abertura começa no fundo bege (spec vitrine-da-abertura)", () => {
+  it("test_carregando_a_animacao_nenhuma_cena_visivel", async () => {
+    const tela = new TelaVitrine(conteudo(), () => undefined, {
+      pedirQuadro: () => undefined,
+      // animação que nunca termina de carregar: a vitrine fica esperando por ela
+      criarAnimacao: () => new Promise(() => undefined),
+    });
+    document.body.replaceChildren(tela.raiz);
+    tela.mostrar();
+    await tela.pronta;
+    const visiveis = [...tela.raiz.querySelectorAll<HTMLElement>("[data-cena]")].filter(
+      (cena) => cena.style.visibility !== "hidden",
+    );
+    expect(visiveis.map((cena) => cena.dataset.cena)).toEqual([]);
+  });
+
+  it("test_sem_animacao_a_abertura_vem_pronta", async () => {
+    const tela = new TelaVitrine(conteudo(), () => undefined, {
+      movimentoReduzido: true,
+      pedirQuadro: () => undefined,
+    });
+    document.body.replaceChildren(tela.raiz);
+    tela.mostrar();
+    await tela.pronta;
+    const abertura = tela.raiz.querySelector<HTMLElement>('[data-cena="abertura"]');
+    expect(abertura?.style.visibility).toBe("visible");
+    expect(abertura?.querySelector("[data-acao=jogar-abertura]")).not.toBeNull();
+  });
+});

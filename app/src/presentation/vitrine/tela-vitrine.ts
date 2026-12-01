@@ -29,7 +29,7 @@ import {
   cenaQuantizacao,
   cenaZe,
 } from "./cenas-tecnicas";
-import { capituloEm, ControleDaHistoria, ligarEntrada } from "./controle-da-historia";
+import { capituloEm, ControleDaHistoria, ligarEntrada, PARADAS_DOS_CAPITULOS } from "./controle-da-historia";
 import { MedidorDeQuadros } from "./medidor-de-quadros";
 import { NavegacaoDaHistoria } from "./navegacao-da-historia";
 import { PortalDoApelido } from "./portal-do-apelido";
@@ -135,7 +135,9 @@ export class TelaVitrine {
 
   /** "Início" no placar: a história volta ao capítulo de abertura. */
   voltarAoComeco(): void {
-    this.controle.irPara(0);
+    // a entrada da abertura toca de novo até a primeira parada (com `irPara(0)` a história ficava parada no
+    // segundo 0, com a abertura ainda vazia)
+    this.controle.recomecar();
   }
 
   /** Um quadro: avança a história e desenha (público para os testes dirigirem o tempo). */
@@ -148,7 +150,9 @@ export class TelaVitrine {
     if (tempo < this.ultimoTempo - 30) void this.trocarDeDesenho(); // recomeçou: outra volta, outro desenho
     this.ultimoTempo = tempo;
     this.navegacao.mostrarPara(capituloEm(tempo));
-    if (this.animado && this.animacao) this.animacao.time(tempo);
+    // com animação, enquanto ela carrega nada aparece: a abertura começa no fundo bege (spec "Abertura começa no
+    // fundo bege"; antes a tela pronta piscava por 1 s e sumia quando a animação começava)
+    if (this.animado) this.animacao?.time(tempo);
     else this.mostrarSo(capituloEm(tempo));
   }
 
@@ -233,10 +237,11 @@ export class TelaVitrine {
     this.zes = [convite.ze, jogo.ze, ze.ze, abertura.ze];
     this.palco.replaceChildren(...CAPITULOS.map(({ id }) => this.cenas[id]).filter((c) => c !== undefined));
     this.animacao = undefined;
-    // enquanto o GSAP carrega, só mostra o capítulo; sem animação nenhuma, corte direto com a abertura em repouso
-    if (this.animado) this.mostrarSo(this.capitulo, false);
-    else this.mostrarSo(this.capitulo);
-    if (this.animado) void this.carregarAnimacao();
+    // com animação, só o fundo bege até o GSAP carregar; sem animação, corte direto com a abertura em repouso
+    if (this.animado) {
+      this.esconderCenas();
+      void this.carregarAnimacao();
+    } else this.mostrarSo(this.capitulo);
   }
 
   /** O GSAP só é carregado quando há animação (movimento reduzido e testes não o baixam). */
@@ -244,8 +249,11 @@ export class TelaVitrine {
     const cenas = this.cenas as Record<IdDoCapitulo, HTMLElement>;
     const criar = this.opcoes.criarAnimacao ?? animacaoComGsap;
     const animacao = await criar(cenas);
-    if (this.cenas === cenas && this.animado) this.animacao = animacao;
-    else animacao.revert();
+    if (this.cenas === cenas && this.animado) {
+      this.animacao = animacao;
+      // ainda na abertura: a entrada toca desde o começo, já que até aqui só o fundo bege apareceu
+      if (this.controle.segundos <= (PARADAS_DOS_CAPITULOS[0] ?? 0)) this.controle.recomecar();
+    } else animacao.revert();
     this.medidor.aquecer((this.opcoes.agoraMs ?? (() => performance.now()))());
   }
 
@@ -265,8 +273,15 @@ export class TelaVitrine {
    * Corte direto: só o capítulo `id` aparece e a abertura fica em repouso (mancha pronta, título visível). Enquanto
    * o GSAP carrega, `pousar` é falso: senão a gota já começaria como mancha.
    */
-  private mostrarSo(id: IdDoCapitulo, pousar = true): void {
-    if (pousar && !this.animacao) {
+  private esconderCenas(): void {
+    for (const cena of Object.values(this.cenas)) {
+      cena.style.visibility = "hidden";
+      cena.style.opacity = "0";
+    }
+  }
+
+  private mostrarSo(id: IdDoCapitulo): void {
+    if (!this.animacao) {
       if (this.cenas.abertura) pousarAbertura(this.cenas.abertura);
       pousarContadores(this.palco);
     }

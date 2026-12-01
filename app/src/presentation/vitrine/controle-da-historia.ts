@@ -174,6 +174,13 @@ export class ControleDaHistoria {
     this.velocidade = VELOCIDADE_PARA_TRAS;
   }
 
+  /** Volta ao segundo 0 e toca de novo a entrada da abertura até a primeira parada. */
+  recomecar(): void {
+    this.movimento = { posicao: 0, velocidade: 0 };
+    this.alvo = PARADAS_DOS_CAPITULOS[0] ?? 0;
+    this.velocidade = VELOCIDADE_DA_ENTRADA;
+  }
+
   irPara(segundos: number): void {
     this.alvo = Math.min(DURACAO_DA_HISTORIA, Math.max(0, segundos));
     this.movimento = { posicao: this.alvo, velocidade: 0 };

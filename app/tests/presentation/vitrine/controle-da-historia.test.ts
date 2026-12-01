@@ -273,3 +273,14 @@ describe("Requisito: Transição por portal — tela nova vazia antes dos elemen
     });
   });
 });
+
+describe("Requisito: Volta do placar para a vitrine — entrada de novo (spec vitrine-da-abertura)", () => {
+  it("test_recomecar_toca_a_entrada_da_abertura_ate_a_primeira_parada", () => {
+    const relogio = new RelogioFalso();
+    const controle = new ControleDaHistoria(relogio.agora);
+    controle.irPara(PARADAS_DOS_CAPITULOS[3] ?? -1);
+    controle.recomecar();
+    expect(controle.segundos).toBe(0);
+    expect(rodar(controle, relogio, 7000)).toBeCloseTo(PARADAS_DOS_CAPITULOS[0] ?? -1, 5);
+  });
+});
