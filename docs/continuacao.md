@@ -138,7 +138,7 @@ bash scripts/verificar.sh             # tem de terminar com "OK: verificação c
 - `desenho-com-a-mao` tarefa 10.3 (testar com a webcam a detecção revertida).
 - Arquivar changes só quando o usuário pedir (inclui `palavra-no-desenho`).
 
-**Em outra máquina:** depois do `git clone`, `app/public/modelos/` vem vazio (pasta ignorada). O jeito mais curto de recriá-la é copiar do `dist` versionado, que tem exatamente os arquivos que o jogo lê: `mkdir -p app/public/modelos && cp app/dist/modelos/* app/public/modelos/` (o `charadas_reserva.json` já vem pelo Git); depois `npm --prefix app ci` e `bash scripts/verificar.sh`. O `app/dist/` versionado já tem tudo e roda com `npm --prefix app run preview`. **O GGUF do Zé não está no Git nem nesta máquina** (fica no Drive, `desenha_ai_so/`); sem ele o jogo usa as charadas de reserva.
+**Em outra máquina:** depois do `git clone`, `app/public/modelos/` vem vazio (pasta ignorada). O jeito mais curto de recriá-la é copiar do `dist` versionado, que tem exatamente os arquivos que o jogo lê: `mkdir -p app/public/modelos && cp app/dist/modelos/* app/public/modelos/` (o `charadas_reserva.json` já vem pelo Git); depois `npm --prefix app ci` e `bash scripts/verificar.sh`. O `app/dist/` versionado já tem tudo e roda com `npm --prefix app run preview`. **Os GGUF do Zé estão no Git LFS** (ver "Git LFS" acima): `git lfs install` uma vez e `git lfs pull --include "notebooks/resultados/rodada5/zedorabisco-1.7b-Q8_0.gguf"` traz o do evento; sem ele o jogo usa as charadas de reserva.
 
 ## Estado em 27/11/2026 (tarde) — vitrine-viva: transição APROVADA
 
