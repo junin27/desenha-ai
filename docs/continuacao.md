@@ -116,6 +116,12 @@ bash scripts/verificar.sh             # tem de terminar com "OK: verificação c
 - **Entrega do professor:** `docs/entrega/documento_de_arquitetura.pdf` (4 páginas: identificação, descritivo técnico, diagrama em SVG, status). Fonte em `documento_de_arquitetura.html`; regenerar o PDF com o Chrome headless (`--print-to-pdf --no-pdf-header-footer`). Se o professor exigir Draw.io/Mermaid, refazer o diagrama em Mermaid.
 - `app/package-lock.json` local tem linhas `libc` removidas pelo npm: não commitar.
 
+## Nota de 30/11/2026 (noite, feira) — demo offline
+
+- A pasta `demo/jogo` (ignorada pelo Git) estava com um build antigo: foi trocada por uma cópia do `app/dist` atual (a antiga ficou em `demo/jogo.antigo`). Depois de cada build novo, copie o `app/dist` para `demo/jogo` (ou rode o `preparar_demo.py`).
+- Na máquina de casa a porta 8080 é ocupada pelo serviço `PEMHTTPD-x64` (Apache do PostgreSQL Enterprise Manager, da EDB), que inicia com o Windows: pare-o antes da demo (`Stop-Service PEMHTTPD-x64`, como admin).
+- Com só 2,7 GB de RAM livre, o `iniciar_demo.py` subiu apenas o Zé destilado (8080); o Qwen3 base (8081, comparação dos Bastidores) não subiu. Feche programas pesados antes, se quiser a comparação.
+
 ## Estado em 30/11/2026 (noite) — LEIA PRIMEIRO (continuação em casa)
 
 **Tudo está no GitHub** (`main`, último commit `ed758be`); `bash scripts/verificar.sh` verde (485 Python, 776 TS, OpenSpec 14/14).
