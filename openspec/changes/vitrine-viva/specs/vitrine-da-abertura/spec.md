@@ -183,6 +183,28 @@ A abertura SHALL ter um botão "Jogar!" grande logo abaixo do título, que abre 
 - **WHEN** o visitante aperta o "Jogar!" da abertura
 - **THEN** em até 2,2 s a tela de apelido está visível
 
+### Requirement: Ver tutorial na abertura
+A abertura SHALL ter, ao lado do "Jogar!", o botão "Ver tutorial", que começa a história: leva à parada do capítulo seguinte, como a Seta para baixo.
+
+#### Scenario: Começar o tutorial
+- **WHEN** a vitrine está parada na abertura e o visitante aperta "Ver tutorial"
+- **THEN** a história anda até a parada do capítulo do jogo
+
+### Requirement: Botões de próximo e voltar
+Em todos os capítulos menos a abertura, a vitrine SHALL mostrar os botões "‹ Voltar" e "Próximo ›", que fazem o mesmo que Seta para cima e Seta para baixo. O convite, último capítulo, SHALL mostrar só "‹ Voltar". Na abertura nenhum dos dois aparece.
+
+#### Scenario: Próximo capítulo pelo botão
+- **WHEN** a história está parada no capítulo do jogo e o visitante aperta "Próximo ›"
+- **THEN** a história anda até a parada do capítulo do desenho
+
+#### Scenario: Voltar pelo botão
+- **WHEN** a história está parada no capítulo do jogo e o visitante aperta "‹ Voltar"
+- **THEN** a história volta à abertura
+
+#### Scenario: Botões conforme o capítulo
+- **WHEN** a vitrine está na abertura
+- **THEN** "‹ Voltar" e "Próximo ›" não estão visíveis, e no convite só "‹ Voltar" está visível
+
 ### Requirement: Desenho real do dataset
 Os capítulos do desenho, da CNN e da LSTM SHALL usar o mesmo desenho real do conjunto de teste do Quick, Draw!, escolhido entre os desenhos da vitrine, traçado ponto a ponto na ordem original. A cada volta da história SHALL ser escolhido outro desenho, sem repetir o anterior.
 
@@ -224,7 +246,7 @@ Todo número técnico da vitrine SHALL vir dos arquivos de métricas carregados 
 - **THEN** o capítulo da destilação não mostra contador de exemplos
 
 ### Requirement: Convite leva à tela de apelido
-O capítulo do convite SHALL mostrar "Sua vez, sô!" e o botão "Jogar!". Apertar "Jogar!", ou "Jogar agora" (visível em todos os capítulos), SHALL abrir a tela de apelido por um portal a partir do botão, em até 2,2 s, com o foco no campo de apelido.
+O capítulo do convite SHALL mostrar "Sua vez, sô!" e o botão "Jogar!". Apertar "Jogar!", ou "Jogar agora" (visível em todos os capítulos menos a abertura, que já tem o "Jogar!" grande), SHALL abrir a tela de apelido por um portal a partir do botão, em até 2,2 s, com o foco no campo de apelido.
 
 #### Scenario: Jogar pelo convite
 - **WHEN** o visitante aperta "Jogar!" no convite
@@ -233,6 +255,10 @@ O capítulo do convite SHALL mostrar "Sua vez, sô!" e o botão "Jogar!". Aperta
 #### Scenario: Pular a história
 - **WHEN** o visitante aperta "Jogar agora" no capítulo da CNN
 - **THEN** em até 2,2 s a tela de apelido está visível
+
+#### Scenario: Sem "Jogar agora" na abertura
+- **WHEN** a vitrine está no capítulo de abertura
+- **THEN** o botão "Jogar agora" não está visível
 
 ### Requirement: Volta da tela de apelido
 A tela de apelido aberta pela vitrine SHALL ter "Voltar à história", que desfaz o portal e volta ao capítulo de onde o visitante saiu.
