@@ -2,23 +2,32 @@
  * Abertura com o jogo à vista (D1g da change vitrine-viva): desenhos reais, Zé, material e "Jogar!" nas faixas de
  * creme em volta da mancha. Medidas em vw/vh para caber sem rolagem em 1366×768 e 1920×1080; texto ≥ 24 px.
  */
+/* 6,5vw com a mancha em 1,55: sobra marrom dos dois lados do título; a mancha é mais estreita à direita, por isso
+   o título fica um pouco à esquerda do centro (o "sô!" encostava no creme). */
 .cena-abertura .titulo-vitrine {
+  left: 48.5%;
   top: 44%;
-  font-size: clamp(60px, 7vw, 130px);
+  font-size: clamp(56px, 6.5vw, 124px);
 }
 .cena-abertura .titulo-vitrine small {
   font-size: clamp(26px, 2.2vw, 40px);
 }
+/* Mesmo estilo do "Jogar agora ›" (letra normal, borda torta e sombra), com borda e sombra creme: a tinta
+   escura sumiria em cima da mancha. */
 .jogar-da-abertura {
   top: 70%;
-  font-size: clamp(40px, 3.8vw, 72px);
-  padding: 2px 52px;
+  font-size: clamp(40px, 3.6vw, 68px);
+  padding: 2px 48px;
+  text-transform: none;
+  border-color: var(--creme);
+  box-shadow: 6px 6px 0 var(--creme);
 }
 
 .desenho-da-abertura {
   position: absolute;
   z-index: 2;
-  width: clamp(150px, 13vw, 250px);
+  /* limitado também pela altura: em telas baixas o cartão (largura em vw) encostava no material (posição em vh) */
+  width: clamp(140px, min(13vw, 24vh), 250px);
   margin: 0;
   padding: 6px 6px 0;
   background: var(--quadro);
@@ -162,22 +171,22 @@
 }
 .material-respingo-terracota {
   width: clamp(46px, 4.2vw, 80px);
-  right: 1.5vw;
-  top: 41.5vh;
+  left: 21vw;
+  bottom: 3vh;
 }
 .material-respingo-terracota .respingo {
   fill: var(--terracota);
 }
 .material-respingo-mostarda {
-  right: 15vw;
-  top: 2vh;
+  right: 1.5vw;
+  top: 42vh;
 }
 .material-respingo-mostarda .respingo {
   fill: var(--mostarda);
 }
 .material-respingo-azul {
-  left: 17vw;
-  bottom: 2vh;
+  left: 1vw;
+  top: 55vh;
 }
 .material-respingo-azul .respingo {
   fill: #3d6c9e;

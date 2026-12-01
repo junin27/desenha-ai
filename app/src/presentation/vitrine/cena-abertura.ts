@@ -11,7 +11,7 @@ import { svgDeTexto } from "./svg-de-texto";
 /** Quantos desenhos reais ficam em volta do título (spec "Abertura com o jogo à vista"). */
 export const DESENHOS_NA_ABERTURA = 3;
 /** Escala final da mancha de tinta na abertura (a mesma do fim da entrada animada); menor desde D1g, para abrir as laterais. */
-export const ESCALA_DA_MANCHA = 1.45;
+export const ESCALA_DA_MANCHA = 1.55;
 /** Boas-vindas do Zé: texto fixo, como a fala gravada do capítulo do SLM (a vitrine não roda o llama.cpp). */
 const BOAS_VINDAS = "Ô trem bão! Chega mais e desenha um trem pra mim, sô!";
 
