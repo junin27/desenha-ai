@@ -109,3 +109,83 @@ describe("Requisito: Jogar direto da abertura (spec vitrine-da-abertura)", () =>
     expect(origens).toEqual([jogar]);
   });
 });
+
+/** Vitrine com relógio de mentira: `andar(s)` roda `s` segundos de quadros a 60 fps. */
+async function vitrineComRelogio() {
+  let agora = 0;
+  const tela = new TelaVitrine(conteudo(), () => undefined, {
+    animar: false,
+    pedirQuadro: () => undefined,
+    agoraMs: () => agora,
+  });
+  document.body.replaceChildren(tela.raiz);
+  tela.mostrar();
+  await tela.pronta;
+  const andar = (segundos: number): void => {
+    for (let i = 0; i < segundos * 60; i++) {
+      agora += 1000 / 60;
+      tela.passo();
+    }
+  };
+  const botao = (acao: string): HTMLButtonElement | null =>
+    tela.raiz.querySelector<HTMLButtonElement>(`[data-acao=${acao}]`);
+  andar(6); // a abertura toca as entradas até a primeira parada
+  return { tela, andar, botao };
+}
+
+describe("Requisito: Ver tutorial na abertura (spec vitrine-da-abertura)", () => {
+  it("test_ver_tutorial_comeca_a_historia_ate_o_capitulo_do_jogo", async () => {
+    const { tela, andar, botao } = await vitrineComRelogio();
+    expect(botao("ver-tutorial")?.textContent).toBe("Ver tutorial");
+    botao("ver-tutorial")?.click();
+    andar(5);
+    expect(tela.capitulo).toBe("jogo");
+  });
+});
+
+describe("Requisito: Botões de próximo e voltar (spec vitrine-da-abertura)", () => {
+  it("test_proximo_capitulo_pelo_botao", async () => {
+    const { tela, andar, botao } = await vitrineComRelogio();
+    botao("ver-tutorial")?.click();
+    andar(5);
+    botao("proximo-capitulo")?.click();
+    andar(5);
+    expect(tela.capitulo).toBe("desenho");
+  });
+
+  it("test_voltar_pelo_botao_volta_a_abertura", async () => {
+    const { tela, andar, botao } = await vitrineComRelogio();
+    botao("ver-tutorial")?.click();
+    andar(5);
+    botao("voltar-capitulo")?.click();
+    andar(5);
+    expect(tela.capitulo).toBe("abertura");
+  });
+
+  it("test_botoes_conforme_o_capitulo", async () => {
+    const { tela, andar, botao } = await vitrineComRelogio();
+    expect(botao("voltar-capitulo")?.hidden).toBe(true);
+    expect(botao("proximo-capitulo")?.hidden).toBe(true);
+    botao("ver-tutorial")?.click();
+    andar(5);
+    expect(botao("voltar-capitulo")?.hidden).toBe(false);
+    expect(botao("proximo-capitulo")?.hidden).toBe(false);
+    for (let i = 0; i < 10; i++) {
+      botao("proximo-capitulo")?.click();
+      andar(5);
+    }
+    expect(tela.capitulo).toBe("convite");
+    expect(botao("voltar-capitulo")?.hidden).toBe(false);
+    expect(botao("proximo-capitulo")?.hidden).toBe(true);
+  });
+});
+
+describe('Requisito: Convite leva à tela de apelido — sem "Jogar agora" na abertura (spec vitrine-da-abertura)', () => {
+  it("test_sem_jogar_agora_na_abertura_e_com_ele_nos_outros_capitulos", async () => {
+    const { andar, botao } = await vitrineComRelogio();
+    expect(botao("jogar-agora")?.hidden).toBe(true);
+    botao("ver-tutorial")?.click();
+    andar(5);
+    expect(botao("jogar-agora")?.hidden).toBe(false);
+  });
+});

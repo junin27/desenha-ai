@@ -32,8 +32,8 @@ export function entradaDaAbertura(tl: gsap.core.Timeline, cena: HTMLElement): vo
     MATERIAL,
   )
     .from(
-      cena.querySelector(".jogar-da-abertura"),
-      { scale: 0, autoAlpha: 0, duration: 0.5, ease: "back.out(2)" },
+      cena.querySelectorAll(".acoes-da-abertura > button"),
+      { scale: 0, autoAlpha: 0, duration: 0.5, stagger: 0.15, ease: "back.out(2)" },
       JOGAR,
     )
     .from(cena.querySelector(".ze-na-abertura"), { xPercent: 140, duration: 0.7, ease: "back.out(1.4)" }, ZE)

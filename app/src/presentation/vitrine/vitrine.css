@@ -3,8 +3,8 @@
   /* Mancha da abertura (01/12, pedido do usuário): marrom um pouco mais claro que a sombra terracota escura do
      "sô!" e do "Jogar!", para a sombra se destacar. As pinceladas do portal do "ô" usam a mesma cor, senão o
      corte para a roça teria emenda. */
-  --mancha: #5a3920;
-  --sombra-terracota: #3e1306;
+  --mancha: #6e4a2c;
+  --sombra-terracota: #220900;
   position: fixed;
   inset: 0;
   /* a regra geral .tela limita a 1600 px; a vitrine cobre a janela inteira em qualquer tamanho */
@@ -708,7 +708,8 @@
   mix-blend-mode: multiply;
 }
 .jogar-vitrine,
-.pular-vitrine {
+.pular-vitrine,
+.navegar-vitrine {
   font-family: var(--fonte-titulo);
   text-transform: uppercase;
   color: #fff6df;
@@ -736,8 +737,24 @@
   z-index: 10;
   text-transform: none;
 }
+/* "‹ Voltar" e "Próximo ›" embaixo, no centro (D1h): o mesmo estilo do "Jogar agora ›". */
+.navegacao-vitrine {
+  position: absolute;
+  z-index: 10;
+  left: 50%;
+  bottom: 3vh;
+  translate: -50% 0;
+  display: flex;
+  gap: 20px;
+}
+.navegar-vitrine {
+  font-size: 26px;
+  padding: 2px 18px;
+  text-transform: none;
+}
 .jogar-vitrine:focus-visible,
-.pular-vitrine:focus-visible {
+.pular-vitrine:focus-visible,
+.navegar-vitrine:focus-visible {
   outline: 4px dashed #3d6c9e;
   outline-offset: 6px;
 }

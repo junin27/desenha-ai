@@ -27,6 +27,8 @@ export interface OpcoesDaAbertura {
   readonly fonte: string | undefined;
   readonly opcoesDoZe: OpcoesDoPersonagem;
   readonly aoJogar: (botao: HTMLElement) => void;
+  /** "Ver tutorial": começa a história, como a Seta para baixo (D1h). */
+  readonly aoVerTutorial: () => void;
 }
 
 /**
@@ -63,7 +65,10 @@ export function cenaAbertura(opcoes: OpcoesDaAbertura): { cena: HTMLElement; ze:
     criarMaterialDeDesenho(),
     criarMancha(),
     criarTitulo(),
-    criarJogar(opcoes.aoJogar),
+    criar("div", { classe: "acoes-da-abertura" }, [
+      criarJogar(opcoes.aoJogar),
+      criarVerTutorial(opcoes.aoVerTutorial),
+    ]),
     ...opcoes.desenhos.map(criarDesenhoDaAbertura),
     ...(opcoes.desenhos.length > 0 && opcoes.fonte !== undefined ? [criarCreditoDaAbertura()] : []),
     criar("div", { classe: "ze-na-abertura", dados: { parte: "ze-na-abertura" } }, [
@@ -102,6 +107,18 @@ function criarJogar(aoJogar: (botao: HTMLElement) => void): HTMLButtonElement {
     aoJogar(jogar);
   });
   return jogar;
+}
+
+/** "Ver tutorial" ao lado do "Jogar!" (spec "Ver tutorial na abertura"): a história em capítulos é o tutorial. */
+function criarVerTutorial(aoVerTutorial: () => void): HTMLButtonElement {
+  const botao = criar("button", {
+    classe: "jogar-vitrine ver-tutorial",
+    texto: "Ver tutorial",
+    dados: { acao: "ver-tutorial" },
+  });
+  botao.type = "button";
+  botao.addEventListener("click", aoVerTutorial);
+  return botao;
 }
 
 function criarDesenhoDaAbertura({ desenho, rotulo }: DesenhoRotulado, posicao: number): HTMLElement {

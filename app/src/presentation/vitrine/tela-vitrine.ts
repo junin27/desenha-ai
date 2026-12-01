@@ -31,6 +31,7 @@ import {
 } from "./cenas-tecnicas";
 import { capituloEm, ControleDaHistoria, ligarEntrada } from "./controle-da-historia";
 import { MedidorDeQuadros } from "./medidor-de-quadros";
+import { NavegacaoDaHistoria } from "./navegacao-da-historia";
 import { PortalDoApelido } from "./portal-do-apelido";
 
 /** O que a vitrine precisa do resto do jogo (montado no `main.ts`). */
@@ -70,6 +71,7 @@ export class TelaVitrine {
   private readonly palco = criar("div", { classe: "palco-vitrine" });
   private readonly controle: ControleDaHistoria;
   private readonly medidor = new MedidorDeQuadros();
+  private readonly navegacao: NavegacaoDaHistoria;
   private readonly reduzido: boolean;
   private cenas: Partial<Record<IdDoCapitulo, HTMLElement>> = {};
   private videos: HTMLVideoElement[] = [];
@@ -90,16 +92,10 @@ export class TelaVitrine {
     this.reduzido = opcoes.movimentoReduzido ?? false;
     this.controle = new ControleDaHistoria(opcoes.agoraMs ?? (() => performance.now()));
     this.portal = new PortalDoApelido(() => this.animado);
-    const pular = criar("button", {
-      classe: "pular-vitrine",
-      texto: "Jogar agora ›",
-      dados: { acao: "jogar-agora" },
+    this.navegacao = new NavegacaoDaHistoria(this.controle, (origem) => {
+      this.aoJogar(origem);
     });
-    pular.type = "button";
-    pular.addEventListener("click", () => {
-      this.aoJogar(pular);
-    });
-    this.raiz.append(this.palco, pular);
+    this.raiz.append(this.palco, this.navegacao.barra, this.navegacao.pular);
     ligarEntrada(window, this.controle, () => this.visivel);
   }
 
@@ -151,6 +147,7 @@ export class TelaVitrine {
     const tempo = this.controle.passo();
     if (tempo < this.ultimoTempo - 30) void this.trocarDeDesenho(); // recomeçou: outra volta, outro desenho
     this.ultimoTempo = tempo;
+    this.navegacao.mostrarPara(capituloEm(tempo));
     if (this.animado && this.animacao) this.animacao.time(tempo);
     else this.mostrarSo(capituloEm(tempo));
   }
@@ -209,6 +206,9 @@ export class TelaVitrine {
       opcoesDoZe: this.opcoes,
       aoJogar: (botao) => {
         this.aoJogar(botao);
+      },
+      aoVerTutorial: () => {
+        this.controle.avancarCapitulo();
       },
     });
     const jogo = cenaJogo(dados, this.opcoes);

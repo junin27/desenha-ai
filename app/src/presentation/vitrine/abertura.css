@@ -17,15 +17,35 @@
 .cena-abertura .titulo-vitrine small {
   font-size: clamp(26px, 2.2vw, 40px);
 }
+/* "Jogar!" e "Ver tutorial" lado a lado, abaixo do título (D1h). */
+.acoes-da-abertura {
+  position: absolute;
+  z-index: 3;
+  left: 48.5%;
+  top: 70%;
+  translate: -50% -50%;
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 2vw, 36px);
+}
+.acoes-da-abertura .jogar-vitrine {
+  position: static;
+  translate: none;
+}
 /* Mesmo estilo do "Jogar agora ›" (letra normal, borda torta e sombra), em tons de terracota: borda e sombra na
    terracota escura, que se destaca da mancha mais clara (creme e mostarda destoaram, 01/12). */
-.jogar-da-abertura {
-  top: 70%;
+.jogar-da-abertura,
+.ver-tutorial {
   font-size: clamp(40px, 3.6vw, 68px);
   padding: 2px 48px;
   text-transform: none;
   border-color: var(--sombra-terracota);
   box-shadow: 6px 6px 0 var(--sombra-terracota);
+}
+/* secundário: mesmo estilo, menor que o "Jogar!" */
+.acoes-da-abertura .ver-tutorial {
+  font-size: clamp(30px, 2.5vw, 46px);
+  padding: 2px 30px;
 }
 
 .desenho-da-abertura {
