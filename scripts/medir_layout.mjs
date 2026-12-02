@@ -58,7 +58,7 @@ async function js(expressao) {
 const MEDIR = `
   const cor = (t) => /^COR #/.test(t);
   const fora = [], pequenos = [];
-  document.querySelectorAll('button, input, select, textarea, canvas.quadro').forEach((e) => {
+  document.querySelectorAll('button, input, select, textarea, canvas.quadro, h1, figure, [data-parte=ze-na-abertura], [data-parte=credito]').forEach((e) => {
     const r = e.getBoundingClientRect(), s = getComputedStyle(e);
     if (r.width === 0 || r.height === 0 || s.visibility === 'hidden') return;
     const nome = (e.innerText || e.getAttribute('aria-label') || e.dataset.acao || e.dataset.campo || e.className || e.tagName).toString().replace(/\\s+/g, ' ').slice(0, 24);
