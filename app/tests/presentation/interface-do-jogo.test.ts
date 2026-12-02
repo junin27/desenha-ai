@@ -326,3 +326,25 @@ describe("Requisito: Campos com nome acessível (spec interface-do-jogo)", () =>
     expect(nomeAcessivel(raiz.querySelector("[data-campo=busca]"))).not.toBe("");
   });
 });
+
+describe("Requisito: Começar partida explica o que falta (spec interface-do-jogo)", () => {
+  const dica = (): HTMLElement | null => raiz.querySelector<HTMLElement>("[data-texto=falta-apelido]");
+  const campoDoApelido = (): HTMLInputElement | null =>
+    raiz.querySelector<HTMLInputElement>("[data-campo=apelido]");
+
+  it("test_apelido_vazio_mostra_a_frase_ligada_ao_botao", () => {
+    tela.mostrar(estado({ etapa: "inicio", nome: "" }));
+    expect(dica()?.textContent).toBe("Escolha um apelido para começar");
+    expect(dica()?.hidden).toBe(false);
+    const comecar = raiz.querySelector<HTMLButtonElement>("[data-acao=jogar]");
+    expect(comecar?.getAttribute("aria-describedby")).toBe(dica()?.id);
+  });
+
+  it("test_apelido_preenchido_a_frase_some", () => {
+    tela.mostrar(estado({ etapa: "inicio", nome: "" }));
+    const campo = campoDoApelido();
+    if (campo !== null) campo.value = "Zé";
+    campo?.dispatchEvent(new Event("input"));
+    expect(dica()?.hidden).toBe(true);
+  });
+});
