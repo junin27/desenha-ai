@@ -36,6 +36,8 @@ export class TelaVeredito implements Tela {
   private readonly resultado = criar("div", { classe: "resultado" });
   private readonly meuDesenho = criar("canvas", { classe: "meu-desenho", dados: { parte: "meu-desenho" } });
   private readonly veredito = criar("p", { classe: "selo-do-veredito", dados: { texto: "veredito" } });
+  /** Selo e pontos da rodada, anunciados ao leitor de tela (achado 05 da auditoria de UX, WCAG 4.1.3). */
+  private readonly anuncio = criar("div", { classe: "anuncio-do-resultado" });
   private readonly desafio = criar("p", { classe: "desafio", dados: { texto: "desafio" } });
   private readonly pontos = criar("p", { classe: "pontos", dados: { texto: "pontos" } });
   private readonly redes = criar("ul", { classe: "redes", dados: { lista: "redes" } });
@@ -73,7 +75,9 @@ export class TelaVeredito implements Tela {
       this.selo,
       this.proxima,
     ]);
-    this.resultado.append(quadro, lateral);
+    this.anuncio.classList.add("so-leitor");
+    this.anuncio.setAttribute("role", "status");
+    this.resultado.append(quadro, lateral, this.anuncio);
     this.raiz = criar("section", { classe: "tela tela-veredito", dados: { tela: "veredito" } }, [
       this.julgando,
       this.resultado,
@@ -112,6 +116,7 @@ export class TelaVeredito implements Tela {
     const total = estado.resultados.reduce((soma, rodada) => soma + rodada.pontos, 0);
     this.pontos.textContent = `+${String(ultimo.pontos)} pontos · total ${String(total)}`;
     this.desafio.textContent = `Era: ${this.informacoes.nomesDasCategorias[ultimo.categoria] ?? ""}`;
+    this.anuncio.textContent = `${this.veredito.textContent}. ${this.desafio.textContent}. ${this.pontos.textContent}`;
     this.redes.replaceChildren(
       ...REDES.map((rede) => this.itemDaRede(rede, estado.palpite, ultimo.categoria)),
     );

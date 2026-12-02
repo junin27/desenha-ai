@@ -66,6 +66,8 @@ export class TelaDesenho implements Tela {
     private readonly informacoes: InformacoesDoJogo,
     opcoes: OpcoesDaTelaDeDesenho = {},
   ) {
+    // anuncia ao leitor de tela o que as redes acham (achado 05 da auditoria de UX, WCAG 4.1.3)
+    this.palpites.setAttribute("aria-live", "polite");
     this.ze = new PersonagemDoZe(opcoes);
     this.quadro = new QuadroDeDesenho(
       (tracos, terminado) => {

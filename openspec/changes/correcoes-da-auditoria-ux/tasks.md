@@ -2,7 +2,7 @@
 
 - [x] 1.1 Teste e correção: cena visível sem aria-hidden (03)
 - [x] 1.2 Teste e correção: nomes acessíveis nos três campos (04)
-- [ ] 1.3 Teste e correção: regiões vivas em palpites, cronômetro e veredito (05)
+- [x] 1.3 Teste e correção: regiões vivas em palpites, cronômetro e veredito (05)
 
 ## 2. Usabilidade
 

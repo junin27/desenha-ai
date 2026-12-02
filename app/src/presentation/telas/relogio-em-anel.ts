@@ -19,6 +19,9 @@ export class RelogioEmAnel {
       `<circle class="anel" cx="60" cy="60" r="50" stroke-dasharray="${String(COMPRIMENTO_DO_ANEL)}"/></svg>`;
     this.anel = modelo.content.querySelector<SVGCircleElement>("circle.anel");
     this.raiz = criar("div", { classe: "relogio" }, [...modelo.content.childNodes, this.numero]);
+    // role="timer" não anuncia cada segundo, mas diz ao leitor de tela o que é o número (achado 05)
+    this.raiz.setAttribute("role", "timer");
+    this.raiz.setAttribute("aria-label", "Tempo restante");
   }
 
   mostrar(segundosRestantes: number): void {
