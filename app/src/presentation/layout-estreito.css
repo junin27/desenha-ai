@@ -28,6 +28,11 @@
 }
 
 @media (max-width: 900px) {
+  /* O <main> tem 29 px de padding de cada lado em 375 px: sobravam 317 px para o jogo; com 12 px sobram 351 px. */
+  #jogo {
+    padding: 12px;
+  }
+
   /* Na faixa estreita os botões do painel de desenho passam a ter 44 px de verdade (sem depender do toque). */
   .espessuras button {
     width: 44px;
@@ -177,8 +182,35 @@
     gap: 12px;
   }
 
+  /* Relógio e "Mouse"/"Mão" na mesma linha: economiza ~60 px e mantém "Limpar/Pronto!" acima da barra do rodapé. */
+  .tela-desenho .opcao-de-modo {
+    min-height: 44px;
+    font-size: 22px;
+    padding: 0.2em 0.5em;
+  }
+
   .tela-desenho .coluna-do-quadro {
     order: 1;
+    width: 100%;
+  }
+
+  /* A charada tem max-width de 620 px (tela larga): num celular ela passava da coluna e o início da frase era cortado. */
+  .tela-desenho .charada-pequena {
+    max-width: 100%;
+  }
+
+  /* "Limpar" e "Pronto!" lado a lado abaixo do quadro (a 28 px de letra os dois somavam 360 px e quebravam linha). */
+  .tela-desenho .ferramentas {
+    flex-wrap: nowrap;
+    gap: 8px;
+    width: 100%;
+  }
+
+  .tela-desenho .ferramentas button {
+    flex: 1;
+    min-height: 44px;
+    font-size: 22px;
+    padding: 0.2em 0.4em;
   }
 
   .tela-desenho .painel-de-desenho {
@@ -211,7 +243,7 @@
   }
 
   .moldura-do-quadro {
-    width: min(calc(100vw - 32px), 460px);
+    width: min(100%, 460px);
   }
 
   /* ---------- Apelido (com "Pergunte ao Zé" embaixo), veredito e placar (D2) ----------
@@ -231,6 +263,13 @@
   .escolha-do-modo,
   .conversa .linha {
     flex-wrap: wrap;
+  }
+
+  /* "‹ Voltar à história" é fixo no canto (vitrine.css) e cobria o título do apelido: aqui entra no fluxo. */
+  .tela-inicio .voltar-a-historia {
+    position: static;
+    justify-self: start;
+    min-height: 44px;
   }
 
   .tela-inicio .campo,

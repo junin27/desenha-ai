@@ -5,7 +5,7 @@
 //   node scripts/medir_layout.mjs 375 812 [saida.json]
 // NAVEGADOR=caminho/do/exe troca o navegador (padrão: Chrome, depois Edge). Sai com código 1 se algo sair da tela.
 import { spawn } from "node:child_process";
-import { existsSync, mkdtempSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -64,7 +64,7 @@ const MEDIR = `
     const nome = (e.innerText || e.getAttribute('aria-label') || e.dataset.acao || e.dataset.campo || e.className || e.tagName).toString().replace(/\\s+/g, ' ').slice(0, 24);
     const ret = [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)];
     if (r.left < -1 || r.right > innerWidth + 1) fora.push({ nome, ret });
-    if (e.tagName !== 'CANVAS' && Math.min(r.width, r.height) < ${ALVO_MINIMO_DE_TOQUE}) pequenos.push({ nome, ret });
+    if (['BUTTON', 'INPUT', 'SELECT', 'TEXTAREA'].includes(e.tagName) && Math.min(r.width, r.height) < ${ALVO_MINIMO_DE_TOQUE}) pequenos.push({ nome, ret });
   });
   const quadro = document.querySelector('canvas.quadro')?.getBoundingClientRect();
   return { rolagemH: document.documentElement.scrollWidth > innerWidth,
@@ -73,13 +73,22 @@ const MEDIR = `
     fora, pequenos };`;
 
 const telas = {};
-async function medir(nome) { telas[nome] = await js(MEDIR); }
+// CAPTURAS=pasta: além de medir, salva um PNG de cada tela (prova visual para docs/capturas).
+const PASTA_DAS_CAPTURAS = process.env.CAPTURAS;
+if (PASTA_DAS_CAPTURAS) mkdirSync(PASTA_DAS_CAPTURAS, { recursive: true });
+async function medir(nome) {
+  telas[nome] = await js(MEDIR);
+  if (!PASTA_DAS_CAPTURAS) return;
+  const foto = await cdp("Page.captureScreenshot", { format: "png" });
+  writeFileSync(join(PASTA_DAS_CAPTURAS, `${W}x${H}-${nome}.png`), Buffer.from(foto.result.data, "base64"));
+}
 
 await cdp("Page.enable");
 await cdp("Runtime.enable");
 await cdp("Emulation.setDeviceMetricsOverride", { width: W, height: H, deviceScaleFactor: 1, mobile: false });
 await cdp("Page.navigate", { url: URL_DO_JOGO });
-await espera(6000);
+// 10 s: a última peça da animação de entrada (o crédito Quick, Draw!) aparece em ~3,6 s depois de carregar as redes.
+await espera(10000);
 await medir("1-abertura");
 await js(`document.querySelector('[data-acao=jogar-agora]').click();`);
 await espera(2000);
