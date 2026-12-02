@@ -50,4 +50,105 @@
   .som-do-desenho {
     min-height: 44px;
   }
+
+  /* ---------- Abertura (D3): uma coluna; sol e peixe lado a lado em cima, depois título, botões, Zé e crédito ---------- */
+  .cena-abertura {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-content: center;
+    justify-items: center;
+    gap: 12px 16px;
+    /* 72 px embaixo: a barra "Voz do Zé"/"Bastidores" (44 px) fica fixa no rodapé e não pode cobrir o crédito */
+    padding: 12px 16px 72px;
+  }
+
+  .cena-abertura .titulo-vitrine {
+    position: static;
+    transform: none;
+    order: 2;
+    grid-column: 1 / -1;
+    white-space: normal;
+    font-size: clamp(40px, 12vw, 64px);
+  }
+
+  .cena-abertura .titulo-vitrine .destaque {
+    display: block;
+  }
+
+  .cena-abertura .titulo-vitrine small {
+    font-size: 24px;
+    margin-top: 8px;
+  }
+
+  .acoes-da-abertura {
+    position: static;
+    translate: none;
+    order: 3;
+    grid-column: 1 / -1;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .jogar-da-abertura,
+  .ver-tutorial {
+    min-height: 44px;
+    padding: 2px 32px;
+  }
+
+  .jogar-da-abertura {
+    font-size: 40px;
+  }
+
+  .acoes-da-abertura .ver-tutorial {
+    font-size: 30px;
+  }
+
+  .desenho-da-abertura {
+    position: static;
+    order: 1;
+    width: min(30vw, 130px);
+  }
+
+  .desenho-da-abertura figcaption {
+    font-size: 24px;
+  }
+
+  /* Só 2 dos 3 desenhos: o terceiro não cabe sem empurrar os botões para fora. */
+  .desenho-da-abertura.posicao-3 {
+    display: none;
+  }
+
+  .ze-na-abertura {
+    position: static;
+    order: 4;
+    grid-column: 1 / -1;
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .ze-na-abertura .ze {
+    flex: none;
+    height: 110px;
+  }
+
+  .balao-da-abertura {
+    margin: 0;
+    font-size: 24px;
+  }
+
+  .balao-da-abertura::after {
+    display: none;
+  }
+
+  /* O crédito da licença Quick, Draw! (CC BY 4.0) continua visível, em linha própria acima da barra. */
+  .credito-da-abertura {
+    position: static;
+    order: 5;
+    grid-column: 1 / -1;
+    white-space: normal;
+    text-align: center;
+  }
 }
