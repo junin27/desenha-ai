@@ -89,7 +89,12 @@ TEXTOS = {
     ],
 }
 # Corpo de texto menor que o do template (40 pt) para caber o que a banca precisa ler, ainda legível impresso.
-TAMANHO_DA_LETRA_EM_PONTOS = {"TextBox 45": 38, "TextBox 46": 36, "TextBox 48": 35, "TextBox 51": 30}
+TAMANHO_DA_LETRA_EM_PONTOS = {
+    "TextBox 45": 38,
+    "TextBox 46": 36,
+    "TextBox 48": 35,
+    "TextBox 51": 30,
+}
 LEGENDA_DA_CAPTURA = "**Figura 1.** O desenho e os palpites das redes ao vivo."
 
 
@@ -126,7 +131,11 @@ def corridas(texto: str, formato_normal: str) -> str:
 
 def com_tamanho(corrida: str, pontos: int | None) -> str:
     """Troca o corpo da letra (`sz`, em centésimos de ponto) do formato do template."""
-    return corrida if pontos is None else re.sub(r'sz="\d+"', f'sz="{pontos * 100}"', corrida)
+    return (
+        corrida
+        if pontos is None
+        else re.sub(r'sz="\d+"', f'sz="{pontos * 100}"', corrida)
+    )
 
 
 def trocar_paragrafos(xml: str, nome: str, textos: list[str]) -> str:
@@ -137,7 +146,12 @@ def trocar_paragrafos(xml: str, nome: str, textos: list[str]) -> str:
     # o template fixa a altura da linha em pontos; com letra menor ela encolhe junto
     if nome in TAMANHO_DA_LETRA_EM_PONTOS:
         altura = round(TAMANHO_DA_LETRA_EM_PONTOS[nome] * 124)
-        propriedades = re.sub(r'<a:spcPts val="\d+"/>', f'<a:spcPts val="{altura}"/>', propriedades, count=1)
+        propriedades = re.sub(
+            r'<a:spcPts val="\d+"/>',
+            f'<a:spcPts val="{altura}"/>',
+            propriedades,
+            count=1,
+        )
     if nome == "TextBox 51":
         propriedades = propriedades.replace('algn="just"', 'algn="l"')
     paragrafos = "".join(
@@ -239,7 +253,9 @@ def bloco_do_codigo(xml: str) -> str:
     inicio, fim = bloco_da_forma(xml, "TextBox 45")
     propriedades, corrida = modelos_do_paragrafo(xml[inicio:fim])
     esquerda = propriedades.replace('algn="just"', 'algn="l"')
-    esquerda = re.sub(r'<a:spcPts val="\d+"/>', '<a:spcPts val="3400"/>', esquerda, count=1)
+    esquerda = re.sub(
+        r'<a:spcPts val="\d+"/>', '<a:spcPts val="3400"/>', esquerda, count=1
+    )
     corrida = com_tamanho(corrida, 27)
     x, y, lado = (round(v * EMU_POR_CM) for v in (3.1, 22.7, 5.2))
     imagem = (

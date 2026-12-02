@@ -54,7 +54,11 @@ def virgula(valor: float, casas: int = 1) -> str:
 def porcentagem(valor: float) -> str:
     """Sem casa decimal quando é inteiro ("100%"); com uma quando não é ("62,5%"), como no texto."""
     inteiro = round(valor * 100)
-    return f"{inteiro}%" if abs(valor * 100 - inteiro) < 0.05 else f"{virgula(valor * 100)}%"
+    return (
+        f"{inteiro}%"
+        if abs(valor * 100 - inteiro) < 0.05
+        else f"{virgula(valor * 100)}%"
+    )
 
 
 def numero(valor: float) -> str:
