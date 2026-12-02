@@ -207,8 +207,9 @@
   /* Relógio e "Mouse"/"Mão" na mesma linha: economiza ~60 px e mantém "Limpar/Pronto!" acima da barra do rodapé. */
   .tela-desenho .opcao-de-modo {
     min-height: 44px;
-    font-size: 22px;
-    padding: 0.2em 0.5em;
+    /* 24 px, o mínimo do projeto (achado 07 da auditoria de UX: eram 22 px); a folga lateral menor compensa */
+    font-size: 24px;
+    padding: 0.2em 0.4em;
   }
 
   .tela-desenho .coluna-do-quadro {
@@ -231,8 +232,9 @@
   .tela-desenho .ferramentas button {
     flex: 1;
     min-height: 44px;
-    font-size: 22px;
-    padding: 0.2em 0.4em;
+    /* 24 px, o mínimo do projeto (achado 07 da auditoria de UX: eram 22 px); a folga lateral menor compensa */
+    font-size: 24px;
+    padding: 0.2em 0.3em;
   }
 
   .tela-desenho .painel-de-desenho {
