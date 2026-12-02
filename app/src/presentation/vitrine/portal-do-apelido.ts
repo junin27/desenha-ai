@@ -1,11 +1,11 @@
 import {
   geometriaDoPortal,
+  opacidadeDaCenaNova,
   quadroDoPortal,
   suavizar,
   type GeometriaDoPortal,
 } from "../../domain/vitrine/portal";
 import { criar } from "../dom";
-import { opacidadeDaCenaNova } from "./animacao-da-vitrine";
 import { medirNaCena } from "./motor-do-portal";
 
 /** "Jogar" ou "Jogar agora" abrem o apelido por um portal a partir do botão (spec: em até 2,2 s). */

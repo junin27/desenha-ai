@@ -4,6 +4,7 @@ import { MorphSVGPlugin } from "gsap/MorphSVGPlugin";
 import { SplitText } from "gsap/SplitText";
 import type { IdDoCapitulo } from "../../domain/vitrine/capitulos";
 import {
+  opacidadeDaCenaNova,
   geometriaDoPortal,
   quadroDoPortal,
   suavizar,
@@ -19,21 +20,9 @@ import { entradaDaAbertura } from "./entrada-da-abertura";
 gsap.registerPlugin(DrawSVGPlugin, MorphSVGPlugin, SplitText);
 
 export const DURACAO_DO_PORTAL = 1.7;
+export { opacidadeDaCenaNova };
 /** Cada metade do "mergulha e volta" (Engenharia → Sua vez): ida até tudo marrom e volta pela janela. */
 export const DURACAO_DA_METADE = 1.3;
-/**
- * A cena seguinte fica escondida no objeto (spec "Transição por portal"): parada, opacidade 0; no zoom ela
- * surge de dentro do objeto e já está inteira na metade dele.
- */
-const INICIO_DO_SURGIMENTO = 0.85;
-const FIM_DO_SURGIMENTO = 1;
-
-/** Cena nova: invisível até o objeto cobrir a tela com a sua cor; aí surge em tela cheia (corte pela cor). */
-export function opacidadeDaCenaNova(progressoDoZoom: number): number {
-  const fracao = (progressoDoZoom - INICIO_DO_SURGIMENTO) / (FIM_DO_SURGIMENTO - INICIO_DO_SURGIMENTO);
-  return Math.min(1, Math.max(0, fracao));
-}
-
 interface Portal {
   readonly fora: IdDoCapitulo;
   readonly dentro: IdDoCapitulo;

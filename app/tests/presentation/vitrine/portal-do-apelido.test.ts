@@ -86,6 +86,14 @@ describe("Requisito: Portal do Jogar igual ao do tutorial (spec vitrine-da-abert
     expect(fora.style.transform).toBe("");
   });
 
+  it("test_o_portal_nao_puxa_a_animacao_pesada_para_o_carregamento_inicial", () => {
+    const fonte = readFileSync(
+      resolve(__dirname, "../../../src/presentation/vitrine/portal-do-apelido.ts"),
+      "utf8",
+    );
+    expect(fonte).not.toContain("./animacao-da-vitrine");
+  });
+
   it("test_sem_animacao_corte_direto_sem_veu", async () => {
     const { fora, dentro, origem } = cena();
     await new PortalDoApelido(() => false).abrir(fora, dentro, origem);

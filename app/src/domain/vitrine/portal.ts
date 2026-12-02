@@ -206,3 +206,16 @@ function recorteDoObjeto(geometria: GeometriaDoPortal, u: number): Recorte {
     canto: canto / p.escala,
   };
 }
+
+/**
+ * A cena seguinte fica escondida no objeto (spec "Transição por portal"): parada, opacidade 0; no zoom ela
+ * surge de dentro do objeto e já está inteira na metade dele.
+ */
+const INICIO_DO_SURGIMENTO = 0.85;
+const FIM_DO_SURGIMENTO = 1;
+
+/** Cena nova: invisível até o objeto cobrir a tela com a sua cor; aí surge em tela cheia (corte pela cor). */
+export function opacidadeDaCenaNova(progressoDoZoom: number): number {
+  const fracao = (progressoDoZoom - INICIO_DO_SURGIMENTO) / (FIM_DO_SURGIMENTO - INICIO_DO_SURGIMENTO);
+  return Math.min(1, Math.max(0, fracao));
+}
