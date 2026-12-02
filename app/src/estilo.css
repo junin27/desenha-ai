@@ -1363,6 +1363,22 @@ textarea {
   box-shadow: 0 3px 0 var(--tinta);
 }
 
+/* "ligada" em verde e "desligada" em vermelho (pedido de 02/12). O fundo creme garante o contraste: verde e
+   vermelho escuros sobre o marrom do botão ficavam ilegíveis. */
+.estado-da-voz {
+  padding: 0 0.4em;
+  border-radius: 8px;
+  background: var(--creme);
+}
+
+.estado-da-voz.ligada {
+  color: var(--verde);
+}
+
+.estado-da-voz.desligada {
+  color: var(--vermelho);
+}
+
 .painel {
   position: fixed;
   top: var(--espaco);

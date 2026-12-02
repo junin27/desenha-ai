@@ -132,7 +132,7 @@ describe("Requisito: Abertura em coluna única (spec layout-responsivo)", () => 
   it("test_abertura_em_coluna_unica_botoes_empilhados", () => {
     const acoes = regraDaFaixa(".acoes-da-abertura");
     expect(acoes.get("position")).toBe("relative");
-    expect(acoes.get("flex-direction")).toBe("column");
+    expect(acoes.get("grid-auto-flow")).toBe("row");
   });
 
   it("test_abertura_em_coluna_unica_itens_acima_da_mancha_para_o_credito_nao_ficar_escondido", () => {

@@ -1,4 +1,5 @@
-import { botao } from "./dom";
+import { botao, criar } from "./dom";
+import { criarIcone } from "./icones";
 
 /** O que o botão precisa da voz (o `LeitorEmVoz` da aplicação satisfaz). */
 export interface ControleDaVoz {
@@ -9,6 +10,16 @@ export interface ControleDaVoz {
 }
 
 const SEM_VOZ = "Voz pt-BR não instalada";
+
+/** Texto do botão: o estado ("ligada"/"desligada") vai num <span> para o CSS pintar de verde ou vermelho. */
+function conteudoDoBotao(controle: ControleDaVoz): Node[] {
+  if (!controle.disponivel) return [document.createTextNode(SEM_VOZ)];
+  const estado = controle.ligada ? "ligada" : "desligada";
+  return [
+    document.createTextNode("Voz do Zé: "),
+    criar("span", { classe: `estado-da-voz ${estado}`, texto: estado }),
+  ];
+}
 
 /**
  * Botão liga/desliga da voz do Zé (spec `voz-do-ze`). Sem voz local em português, fica desativado e
@@ -23,9 +34,7 @@ export function criarBotaoDaVoz(controle: ControleDaVoz): HTMLButtonElement {
   });
   const atualizar = (): void => {
     elemento.disabled = !controle.disponivel;
-    elemento.textContent = controle.disponivel
-      ? `Voz do Zé: ${controle.ligada ? "ligada" : "desligada"}`
-      : SEM_VOZ;
+    elemento.replaceChildren(criarIcone("alto-falante"), ...conteudoDoBotao(controle));
   };
   controle.aoMudar(atualizar);
   atualizar();

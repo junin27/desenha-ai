@@ -3,6 +3,7 @@ import type { DesenhoDaVitrine } from "../../application/desenhos-da-vitrine";
 import type { PalpitesNaFracao } from "../../application/palpites-da-vitrine";
 import type { Desenho } from "../../domain/desenho/desenho";
 import { criar } from "../dom";
+import { criarIcone } from "../icones";
 import { PersonagemDoZe, type OpcoesDoPersonagem } from "../ze/personagem";
 import { criarCena, svgDoDesenho } from "./cenas-da-historia";
 import { criarMaterialDeDesenho } from "./material-de-desenho";
@@ -99,10 +100,11 @@ function criarTitulo(): HTMLElement {
 function criarJogar(aoJogar: (botao: HTMLElement) => void): HTMLButtonElement {
   const jogar = criar("button", {
     classe: "jogar-vitrine jogar-da-abertura",
-    texto: "Jogar!",
+    texto: "Jogar",
     dados: { acao: "jogar-abertura" },
   });
   jogar.type = "button";
+  jogar.prepend(criarIcone("jogar"));
   jogar.addEventListener("click", () => {
     aoJogar(jogar);
   });
@@ -117,6 +119,7 @@ function criarVerTutorial(aoVerTutorial: () => void): HTMLButtonElement {
     dados: { acao: "ver-tutorial" },
   });
   botao.type = "button";
+  botao.prepend(criarIcone("livro"));
   botao.addEventListener("click", aoVerTutorial);
   return botao;
 }

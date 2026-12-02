@@ -2,6 +2,7 @@ import type { ContagemDoModelo, RetratoDasMedicoes } from "../application/medico
 import type { MetricasDasRedes, MetricasDoSlm } from "../application/metricas-do-treino";
 import type { Cancelamento, ModeloDoZe } from "../application/portas";
 import { botao, criar, preencherLista } from "./dom";
+import { comIcone } from "./icones";
 import {
   linhasDasMetricasDoSlm,
   NOME_DO_MODELO,
@@ -51,9 +52,12 @@ export class PainelTecnico {
   private readonly chave: Readonly<Record<ModeloDoZe, HTMLButtonElement>>;
 
   constructor(private readonly fontes: FontesDoPainel) {
-    this.botao = botao("Bastidores", "bastidores", () => {
-      this.alternar();
-    });
+    this.botao = comIcone(
+      "engrenagem",
+      botao("Bastidores", "bastidores", () => {
+        this.alternar();
+      }),
+    );
     this.chave = {
       destilado: botao(NOME_DO_MODELO.destilado, "modelo-destilado", () => {
         this.escolher("destilado");

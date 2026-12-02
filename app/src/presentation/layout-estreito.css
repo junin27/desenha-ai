@@ -94,7 +94,7 @@
     translate: none;
     order: 3;
     grid-column: 1 / -1;
-    flex-direction: column;
+    grid-auto-flow: row;
     gap: 14px;
   }
 
@@ -106,10 +106,6 @@
 
   .jogar-da-abertura {
     font-size: 40px;
-  }
-
-  .acoes-da-abertura .ver-tutorial {
-    font-size: 30px;
   }
 
   .desenho-da-abertura {

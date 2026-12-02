@@ -179,7 +179,8 @@ describe("Requisito: Botões de próximo e voltar (spec vitrine-da-abertura)", (
     expect(tela.capitulo).toBe("convite");
     expect(botao("voltar-capitulo")?.hidden).toBe(false);
     expect(botao("proximo-capitulo")?.hidden).toBe(true);
-  });
+    // Percorre os 11 capítulos a 60 fps simulados (milhares de quadros): estourava os 5 s padrão com a máquina carregada.
+  }, 30_000);
 });
 
 describe('Requisito: Convite leva à tela de apelido — sem "Jogar agora" na abertura (spec vitrine-da-abertura)', () => {
