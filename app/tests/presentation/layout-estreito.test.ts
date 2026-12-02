@@ -265,7 +265,7 @@ describe("Requisito: Abertura no tablet sem faixa vazia (spec layout-responsivo)
     const css = semComentarios(lerCss());
     const inicio = css.indexOf("@media (max-width: 900px) and (min-height: 900px)");
     expect(inicio).toBeGreaterThanOrEqual(0);
-    const bloco = css.slice(inicio);
+    const bloco = css.slice(css.indexOf("{", inicio) + 1); // dentro do @media
     expect(propriedades(corpoDaRegra(bloco, ".cena-abertura")).get("align-content")).toBe("space-evenly");
     expect(pixels(corpoDaRegra(bloco, ".ze-na-abertura .ze"), "height")).toBeGreaterThan(110);
   });

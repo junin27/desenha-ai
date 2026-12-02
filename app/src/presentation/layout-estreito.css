@@ -410,3 +410,19 @@
     padding: 8px 16px;
   }
 }
+
+/* Tablet em pé (achado 08 da auditoria de UX): na faixa estreita e alta, a abertura deixava uma faixa vazia de
+   ~165 px embaixo. Aqui o espaço sobrando é distribuído entre as linhas e o Zé cresce. */
+@media (max-width: 900px) and (min-height: 900px) {
+  .cena-abertura {
+    align-content: space-evenly;
+  }
+
+  .ze-na-abertura .ze {
+    height: 170px;
+  }
+
+  .desenho-da-abertura {
+    width: min(30vw, 170px);
+  }
+}
