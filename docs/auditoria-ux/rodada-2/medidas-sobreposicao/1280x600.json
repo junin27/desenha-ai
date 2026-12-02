@@ -1,0 +1,203 @@
+{
+  "largura": 1280,
+  "altura": 600,
+  "telas": {
+    "01-abertura": {
+      "choques": []
+    },
+    "02-cap-jogo": {
+      "choques": [
+        "VOZ PT-BR NÃO  x ze- vg humor-neutro",
+        "BASTIDORES x ze- vg humor-neutro"
+      ]
+    },
+    "03-cap-desenho": {
+      "choques": [
+        "‹ VOLTAR x De enho real de \"flor\" · Quick"
+      ]
+    },
+    "04-cap-cnn": {
+      "choques": [
+        "PRÓXIMO › x raio"
+      ]
+    },
+    "05-cap-lstm": {
+      "choques": [
+        "‹ VOLTAR x (Δx, Δy, ↑)",
+        "‹ VOLTAR x (Δx, Δy, ✎)",
+        "PRÓXIMO › x (Δx, Δy, ✎)",
+        "VOZ PT-BR NÃO  x (Δx, Δy, ✎)"
+      ]
+    },
+    "06-cap-ze": {
+      "choques": [
+        "VOZ PT-BR NÃO  x ze- vg humor-neutro",
+        "BASTIDORES x ze- vg humor-neutro"
+      ]
+    },
+    "07-cap-destilacao": {
+      "choques": []
+    },
+    "08-cap-qlora": {
+      "choques": [
+        "PRÓXIMO › x formato certo: 78,3% →"
+      ]
+    },
+    "09-cap-quantizacao": {
+      "choques": [
+        "JOGAR AGORA x 1"
+      ]
+    },
+    "10-cap-engenharia": {
+      "choques": [
+        "JOGAR AGORA x rede  · ONNX"
+      ]
+    },
+    "11-cap-convite": {
+      "choques": []
+    },
+    "12-apelido": {
+      "choques": []
+    },
+    "13-charada": {
+      "choques": []
+    },
+    "14-desenho": {
+      "choques": []
+    },
+    "15-veredito": {
+      "choques": []
+    },
+    "16-fim-placar": {
+      "choques": [
+        "VOZ PT-BR NÃO  x INÍCIO"
+      ]
+    },
+    "17-placar": {
+      "choques": []
+    },
+    "18-bastidores": {
+      "choques": []
+    }
+  },
+  "botoesDaAbertura": [
+    {
+      "t": 600,
+      "estado": []
+    },
+    {
+      "t": 1500,
+      "estado": [
+        [
+          "",
+          "hidden",
+          "1",
+          "none",
+          false
+        ],
+        [
+          "",
+          "hidden",
+          "1",
+          "none",
+          false
+        ]
+      ]
+    },
+    {
+      "t": 3000,
+      "estado": [
+        [
+          "",
+          "hidden",
+          "0",
+          "matrix(0, 0, 0, 0, 0, 0)",
+          false
+        ],
+        [
+          "",
+          "hidden",
+          "0",
+          "matrix(0, 0, 0, 0, 0, 0)",
+          false
+        ]
+      ]
+    },
+    {
+      "t": 5000,
+      "estado": [
+        [
+          "JOGAR",
+          "visible",
+          "1",
+          "matrix(1.0442, 0, 0, 1.0442, 0, 0)",
+          true
+        ],
+        [
+          "VER TUTORIAL",
+          "visible",
+          "0.3187",
+          "matrix(0.3187, 0, 0, 0.3187, 0, 0)",
+          true
+        ]
+      ]
+    },
+    {
+      "t": 8000,
+      "estado": [
+        [
+          "JOGAR",
+          "visible",
+          "1",
+          "none",
+          true
+        ],
+        [
+          "VER TUTORIAL",
+          "visible",
+          "1",
+          "none",
+          true
+        ]
+      ]
+    },
+    {
+      "t": 11000,
+      "estado": [
+        [
+          "JOGAR",
+          "visible",
+          "1",
+          "none",
+          true
+        ],
+        [
+          "VER TUTORIAL",
+          "visible",
+          "1",
+          "none",
+          true
+        ]
+      ]
+    },
+    {
+      "t": 15000,
+      "estado": [
+        [
+          "JOGAR",
+          "visible",
+          "1",
+          "none",
+          true
+        ],
+        [
+          "VER TUTORIAL",
+          "visible",
+          "1",
+          "none",
+          true
+        ]
+      ]
+    }
+  ]
+}

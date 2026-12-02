@@ -1,0 +1,241 @@
+{
+  "largura": 820,
+  "altura": 1180,
+  "telas": {
+    "01-abertura": {
+      "choques": []
+    },
+    "02-cap-jogo": {
+      "choques": []
+    },
+    "03-cap-desenho": {
+      "choques": [
+        "‹ VOLTAR x de enho-real",
+        "PRÓXIMO › x de enho-real",
+        "VOZ PT-BR NÃO  x de enho-real",
+        "BASTIDORES x de enho-real"
+      ]
+    },
+    "04-cap-cnn": {
+      "choques": [
+        "‹ VOLTAR x fogueira",
+        "PRÓXIMO › x 2%",
+        "VOZ PT-BR NÃO  x nuvem",
+        "BASTIDORES x 1%"
+      ]
+    },
+    "05-cap-lstm": {
+      "choques": [
+        "‹ VOLTAR x LSTM\n(Δx, Δy, ✎)",
+        "‹ VOLTAR x LSTM\n(Δx, Δy, ↑)",
+        "PRÓXIMO › x LSTM\n(Δx, Δy, ✎)",
+        "VOZ PT-BR NÃO  x LSTM\n(Δx, Δy, ✎)",
+        "VOZ PT-BR NÃO  x LSTM\n(Δx, Δy, ↑)",
+        "BASTIDORES x LSTM\n(Δx, Δy, ✎)",
+        "BASTIDORES x LSTM\n…"
+      ]
+    },
+    "06-cap-ze": {
+      "choques": [
+        "‹ VOLTAR x ze- vg humor-neutro",
+        "‹ VOLTAR x trem",
+        "‹ VOLTAR x bão",
+        "PRÓXIMO › x ze- vg humor-neutro",
+        "PRÓXIMO › x ,",
+        "PRÓXIMO › x ô",
+        "PRÓXIMO › x !",
+        "PRÓXIMO › x I o",
+        "VOZ PT-BR NÃO  x trem",
+        "VOZ PT-BR NÃO  x bão",
+        "VOZ PT-BR NÃO  x ,",
+        "VOZ PT-BR NÃO  x ô",
+        "VOZ PT-BR NÃO  x aí",
+        "VOZ PT-BR NÃO  x é",
+        "VOZ PT-BR NÃO  x um",
+        "VOZ PT-BR NÃO  x de enho",
+        "BASTIDORES x ô",
+        "BASTIDORES x !",
+        "BASTIDORES x I o",
+        "BASTIDORES x de enho"
+      ]
+    },
+    "07-cap-destilacao": {
+      "choques": [
+        "VOZ PT-BR NÃO  x 455 exemplo  aprovado",
+        "VOZ PT-BR NÃO  x 455",
+        "BASTIDORES x 455 exemplo  aprovado"
+      ]
+    },
+    "08-cap-qlora": {
+      "choques": [
+        "PRÓXIMO › x A",
+        "VOZ PT-BR NÃO  x A"
+      ]
+    },
+    "09-cap-quantizacao": {
+      "choques": []
+    },
+    "10-cap-engenharia": {
+      "choques": [
+        "‹ VOLTAR x 485 te te  em Python · 864 em ",
+        "‹ VOLTAR x Contrato  Python ↔ navegador",
+        "‹ VOLTAR x 100% offline",
+        "PRÓXIMO › x 485 te te  em Python · 864 em ",
+        "PRÓXIMO › x OpenSpec:  pec ante  do código",
+        "PRÓXIMO › x 100% offline",
+        "VOZ PT-BR NÃO  x Contrato  Python ↔ navegador",
+        "VOZ PT-BR NÃO  x 100% offline",
+        "BASTIDORES x 100% offline"
+      ]
+    },
+    "11-cap-convite": {
+      "choques": [
+        "JOGAR AGORA x SÔ!"
+      ]
+    },
+    "12-apelido": {
+      "choques": []
+    },
+    "13-charada": {
+      "choques": []
+    },
+    "14-desenho": {
+      "choques": [
+        "VOZ PT-BR NÃO  x 🔊 SOM",
+        "BASTIDORES x 🔊 SOM"
+      ]
+    },
+    "15-veredito": {
+      "choques": []
+    },
+    "16-fim-placar": {
+      "choques": []
+    },
+    "17-placar": {
+      "choques": []
+    },
+    "18-bastidores": {
+      "choques": []
+    }
+  },
+  "botoesDaAbertura": [
+    {
+      "t": 600,
+      "estado": []
+    },
+    {
+      "t": 1500,
+      "estado": [
+        [
+          "",
+          "hidden",
+          "1",
+          "none",
+          false
+        ],
+        [
+          "",
+          "hidden",
+          "1",
+          "none",
+          false
+        ]
+      ]
+    },
+    {
+      "t": 3000,
+      "estado": [
+        [
+          "",
+          "hidden",
+          "0",
+          "matrix(0, 0, 0, 0, 0, 0)",
+          false
+        ],
+        [
+          "",
+          "hidden",
+          "0",
+          "matrix(0, 0, 0, 0, 0, 0)",
+          false
+        ]
+      ]
+    },
+    {
+      "t": 5000,
+      "estado": [
+        [
+          "JOGAR",
+          "visible",
+          "1",
+          "matrix(1.0511, 0, 0, 1.0511, 0, 0)",
+          true
+        ],
+        [
+          "VER TUTORIAL",
+          "visible",
+          "0.3457",
+          "matrix(0.3457, 0, 0, 0.3457, 0, 0)",
+          true
+        ]
+      ]
+    },
+    {
+      "t": 8000,
+      "estado": [
+        [
+          "JOGAR",
+          "visible",
+          "1",
+          "none",
+          true
+        ],
+        [
+          "VER TUTORIAL",
+          "visible",
+          "1",
+          "none",
+          true
+        ]
+      ]
+    },
+    {
+      "t": 11000,
+      "estado": [
+        [
+          "JOGAR",
+          "visible",
+          "1",
+          "none",
+          true
+        ],
+        [
+          "VER TUTORIAL",
+          "visible",
+          "1",
+          "none",
+          true
+        ]
+      ]
+    },
+    {
+      "t": 15000,
+      "estado": [
+        [
+          "JOGAR",
+          "visible",
+          "1",
+          "none",
+          true
+        ],
+        [
+          "VER TUTORIAL",
+          "visible",
+          "1",
+          "none",
+          true
+        ]
+      ]
+    }
+  ]
+}

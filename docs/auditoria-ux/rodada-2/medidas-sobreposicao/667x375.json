@@ -1,0 +1,277 @@
+{
+  "largura": 667,
+  "altura": 375,
+  "telas": {
+    "01-abertura": {
+      "choques": [
+        "VOZ PT-BR NÃO  x Ô trem bão! Chega mai  e de en",
+        "BASTIDORES x Ô trem bão! Chega mai  e de en"
+      ]
+    },
+    "02-cap-jogo": {
+      "choques": [
+        "VOZ PT-BR NÃO  x ze- vg humor-neutro",
+        "BASTIDORES x ze- vg humor-neutro"
+      ]
+    },
+    "03-cap-desenho": {
+      "choques": [
+        "‹ VOLTAR x computador.",
+        "VOZ PT-BR NÃO  x de enho-real",
+        "BASTIDORES x de enho-real"
+      ]
+    },
+    "04-cap-cnn": {
+      "choques": [
+        "‹ VOLTAR x e tá",
+        "‹ VOLTAR x no",
+        "‹ VOLTAR x top-3",
+        "‹ VOLTAR x em",
+        "PRÓXIMO › x 98,8%.",
+        "VOZ PT-BR NÃO  x grade-vitrine",
+        "BASTIDORES x grade-vitrine"
+      ]
+    },
+    "05-cap-lstm": {
+      "choques": [
+        "‹ VOLTAR x terminar.",
+        "‹ VOLTAR x Junta ,",
+        "‹ VOLTAR x a",
+        "‹ VOLTAR x dua",
+        "‹ VOLTAR x 78,6%.",
+        "PRÓXIMO › x rede",
+        "PRÓXIMO › x acertam",
+        "PRÓXIMO › x 94,7%;"
+      ]
+    },
+    "06-cap-ze": {
+      "choques": [
+        "‹ VOLTAR x locutor",
+        "‹ VOLTAR x de",
+        "‹ VOLTAR x rodeio.",
+        "‹ VOLTAR x Roda",
+        "PRÓXIMO › x Roda",
+        "PRÓXIMO › x aqui,",
+        "PRÓXIMO › x no",
+        "PRÓXIMO › x notebook,",
+        "VOZ PT-BR NÃO  x ze- vg humor-neutro",
+        "BASTIDORES x ze- vg humor-neutro"
+      ]
+    },
+    "07-cap-destilacao": {
+      "choques": [
+        "‹ VOLTAR x Qwen3",
+        "‹ VOLTAR x (o",
+        "‹ VOLTAR x aluno)",
+        "‹ VOLTAR x aprendeu",
+        "PRÓXIMO › x aprendeu",
+        "PRÓXIMO › x imitando",
+        "PRÓXIMO › x o",
+        "PRÓXIMO › x profe or.",
+        "VOZ PT-BR NÃO  x nome-na-nuvem"
+      ]
+    },
+    "08-cap-qlora": {
+      "choques": [
+        "‹ VOLTAR x formato",
+        "‹ VOLTAR x certo:",
+        "‹ VOLTAR x de",
+        "‹ VOLTAR x 78,3%",
+        "PRÓXIMO › x 78,3%",
+        "PRÓXIMO › x para",
+        "PRÓXIMO › x 100,0%."
+      ]
+    },
+    "09-cap-quantizacao": {
+      "choques": [
+        "‹ VOLTAR x na",
+        "‹ VOLTAR x CPU.",
+        "VOZ PT-BR NÃO  x 0",
+        "VOZ PT-BR NÃO  x 1"
+      ]
+    },
+    "10-cap-engenharia": {
+      "choques": [
+        "‹ VOLTAR x do",
+        "‹ VOLTAR x código",
+        "‹ VOLTAR x (485",
+        "‹ VOLTAR x te te",
+        "‹ VOLTAR x Tudo",
+        "‹ VOLTAR x roda",
+        "‹ VOLTAR x offline.",
+        "PRÓXIMO › x te te",
+        "PRÓXIMO › x em",
+        "PRÓXIMO › x Python",
+        "PRÓXIMO › x e",
+        "PRÓXIMO › x 864",
+        "VOZ PT-BR NÃO  x rede  · ONNX"
+      ]
+    },
+    "11-cap-convite": {
+      "choques": [
+        "‹ VOLTAR x ze- vg humor-entediado",
+        "VOZ PT-BR NÃO  x JOGAR!",
+        "BASTIDORES x JOGAR!"
+      ]
+    },
+    "12-apelido": {
+      "choques": [
+        "VOZ PT-BR NÃO  x LÁPIS LIGEIRO",
+        "VOZ PT-BR NÃO  x TRAÇO FINO",
+        "VOZ PT-BR NÃO  x De enhar com:",
+        "VOZ PT-BR NÃO  x MOUSE",
+        "VOZ PT-BR NÃO  x MÃO",
+        "BASTIDORES x TRAÇO FINO",
+        "BASTIDORES x MÃO"
+      ]
+    },
+    "13-charada": {
+      "choques": [
+        "VOZ PT-BR NÃO  x No cacho verde ela na ce, amar",
+        "BASTIDORES x No cacho verde ela na ce, amar"
+      ]
+    },
+    "14-desenho": {
+      "choques": [
+        "VOZ PT-BR NÃO  x camada-pintura",
+        "VOZ PT-BR NÃO  x quadro",
+        "VOZ PT-BR NÃO  x camada-particula",
+        "BASTIDORES x camada-pintura",
+        "BASTIDORES x quadro",
+        "BASTIDORES x camada-particula"
+      ]
+    },
+    "15-veredito": {
+      "choques": [
+        "VOZ PT-BR NÃO  x meu-de enho",
+        "VOZ PT-BR NÃO  x Era: banana",
+        "BASTIDORES x meu-de enho"
+      ]
+    },
+    "16-fim-placar": {
+      "choques": [
+        "VOZ PT-BR NÃO  x 1º lugar no placar",
+        "BASTIDORES x 1º lugar no placar"
+      ]
+    },
+    "17-placar": {
+      "choques": [
+        "VOZ PT-BR NÃO  x Pe qui ar apelido no placar",
+        "VOZ PT-BR NÃO  x RECENTES",
+        "BASTIDORES x PONTOS"
+      ]
+    },
+    "18-bastidores": {
+      "choques": [
+        "VOZ PT-BR NÃO  x Pe qui ar apelido no placar",
+        "VOZ PT-BR NÃO  x RECENTES",
+        "BASTIDORES x PONTOS"
+      ]
+    }
+  },
+  "botoesDaAbertura": [
+    {
+      "t": 600,
+      "estado": []
+    },
+    {
+      "t": 1500,
+      "estado": []
+    },
+    {
+      "t": 3000,
+      "estado": [
+        [
+          "",
+          "hidden",
+          "0",
+          "matrix(0, 0, 0, 0, 0, 0)",
+          false
+        ],
+        [
+          "",
+          "hidden",
+          "0",
+          "matrix(0, 0, 0, 0, 0, 0)",
+          false
+        ]
+      ]
+    },
+    {
+      "t": 5000,
+      "estado": [
+        [
+          "",
+          "hidden",
+          "0",
+          "matrix(0, 0, 0, 0, 0, 0)",
+          false
+        ],
+        [
+          "",
+          "hidden",
+          "0",
+          "matrix(0, 0, 0, 0, 0, 0)",
+          false
+        ]
+      ]
+    },
+    {
+      "t": 8000,
+      "estado": [
+        [
+          "JOGAR",
+          "visible",
+          "1",
+          "none",
+          true
+        ],
+        [
+          "VER TUTORIAL",
+          "visible",
+          "1",
+          "none",
+          true
+        ]
+      ]
+    },
+    {
+      "t": 11000,
+      "estado": [
+        [
+          "JOGAR",
+          "visible",
+          "1",
+          "none",
+          true
+        ],
+        [
+          "VER TUTORIAL",
+          "visible",
+          "1",
+          "none",
+          true
+        ]
+      ]
+    },
+    {
+      "t": 15000,
+      "estado": [
+        [
+          "JOGAR",
+          "visible",
+          "1",
+          "none",
+          true
+        ],
+        [
+          "VER TUTORIAL",
+          "visible",
+          "1",
+          "none",
+          true
+        ]
+      ]
+    }
+  ]
+}

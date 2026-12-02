@@ -145,3 +145,7 @@ Achados novos tratados no caminho:
 Capturas do depois: `depois-375x812-04-cap-cnn.png`, `depois-375x812-05-cap-lstm.png`, `depois-768x1024-abertura.png`, `depois-1280x600-12-apelido.png`.
 
 Ainda fora do padrão do projeto, sem relação com a auditoria: `app/src/presentation/vitrine/tela-vitrine.ts` tem 316 linhas (o limite é 300).
+
+## Rodada 2 (02/12/2026)
+
+Passada tela por tela em 20 resoluções de celular, tablet e PC: [rodada-2/README.md](rodada-2/README.md).

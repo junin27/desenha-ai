@@ -1,0 +1,180 @@
+{
+  "largura": 1024,
+  "altura": 1366,
+  "telas": {
+    "01-abertura": {
+      "choques": []
+    },
+    "02-cap-jogo": {
+      "choques": [
+        "‹ VOLTAR x ze- vg humor-neutro",
+        "PRÓXIMO › x ze- vg humor-neutro",
+        "VOZ PT-BR NÃO  x ze- vg humor-neutro",
+        "BASTIDORES x ze- vg humor-neutro"
+      ]
+    },
+    "03-cap-desenho": {
+      "choques": [
+        "‹ VOLTAR x De enho real de \"flor\" · Quick"
+      ]
+    },
+    "04-cap-cnn": {
+      "choques": []
+    },
+    "05-cap-lstm": {
+      "choques": []
+    },
+    "06-cap-ze": {
+      "choques": [
+        "‹ VOLTAR x ze- vg humor-neutro",
+        "PRÓXIMO › x ze- vg humor-neutro",
+        "VOZ PT-BR NÃO  x ze- vg humor-neutro",
+        "BASTIDORES x ze- vg humor-neutro"
+      ]
+    },
+    "07-cap-destilacao": {
+      "choques": []
+    },
+    "08-cap-qlora": {
+      "choques": []
+    },
+    "09-cap-quantizacao": {
+      "choques": []
+    },
+    "10-cap-engenharia": {
+      "choques": []
+    },
+    "11-cap-convite": {
+      "choques": [
+        "‹ VOLTAR x ze- vg humor-entediado",
+        "VOZ PT-BR NÃO  x ze- vg humor-entediado"
+      ]
+    },
+    "12-apelido": {
+      "choques": []
+    },
+    "13-charada": {
+      "choques": []
+    },
+    "14-desenho": {
+      "choques": []
+    },
+    "15-veredito": {
+      "choques": []
+    },
+    "16-fim-placar": {
+      "choques": []
+    },
+    "17-placar": {
+      "choques": []
+    },
+    "18-bastidores": {
+      "choques": []
+    }
+  },
+  "botoesDaAbertura": [
+    {
+      "t": 600,
+      "estado": []
+    },
+    {
+      "t": 1500,
+      "estado": []
+    },
+    {
+      "t": 3000,
+      "estado": [
+        [
+          "",
+          "hidden",
+          "0",
+          "matrix(0, 0, 0, 0, 0, 0)",
+          false
+        ],
+        [
+          "",
+          "hidden",
+          "0",
+          "matrix(0, 0, 0, 0, 0, 0)",
+          false
+        ]
+      ]
+    },
+    {
+      "t": 5000,
+      "estado": [
+        [
+          "JOGAR",
+          "visible",
+          "0.3093",
+          "matrix(0.3093, 0, 0, 0.3093, 0, 0)",
+          true
+        ],
+        [
+          "",
+          "hidden",
+          "0",
+          "matrix(0, 0, 0, 0, 0, 0)",
+          false
+        ]
+      ]
+    },
+    {
+      "t": 8000,
+      "estado": [
+        [
+          "JOGAR",
+          "visible",
+          "1",
+          "none",
+          true
+        ],
+        [
+          "VER TUTORIAL",
+          "visible",
+          "1",
+          "none",
+          true
+        ]
+      ]
+    },
+    {
+      "t": 11000,
+      "estado": [
+        [
+          "JOGAR",
+          "visible",
+          "1",
+          "none",
+          true
+        ],
+        [
+          "VER TUTORIAL",
+          "visible",
+          "1",
+          "none",
+          true
+        ]
+      ]
+    },
+    {
+      "t": 15000,
+      "estado": [
+        [
+          "JOGAR",
+          "visible",
+          "1",
+          "none",
+          true
+        ],
+        [
+          "VER TUTORIAL",
+          "visible",
+          "1",
+          "none",
+          true
+        ]
+      ]
+    }
+  ]
+}

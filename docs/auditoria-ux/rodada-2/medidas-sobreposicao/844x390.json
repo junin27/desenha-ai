@@ -1,0 +1,269 @@
+{
+  "largura": 844,
+  "altura": 390,
+  "telas": {
+    "01-abertura": {
+      "choques": [
+        "VOZ PT-BR NÃO  x Ô trem bão! Chega mai  e de en",
+        "BASTIDORES x Ô trem bão! Chega mai  e de en"
+      ]
+    },
+    "02-cap-jogo": {
+      "choques": [
+        "‹ VOLTAR x ze- vg humor-neutro",
+        "PRÓXIMO › x ze- vg humor-neutro",
+        "VOZ PT-BR NÃO  x ze- vg humor-neutro",
+        "BASTIDORES x ze- vg humor-neutro"
+      ]
+    },
+    "03-cap-desenho": {
+      "choques": [
+        "‹ VOLTAR x de enho-real",
+        "PRÓXIMO › x de enho-real",
+        "VOZ PT-BR NÃO  x de enho-real",
+        "BASTIDORES x de enho-real"
+      ]
+    },
+    "04-cap-cnn": {
+      "choques": [
+        "‹ VOLTAR x grade-vitrine",
+        "PRÓXIMO › x grade-vitrine",
+        "VOZ PT-BR NÃO  x grade-vitrine",
+        "BASTIDORES x grade-vitrine"
+      ]
+    },
+    "05-cap-lstm": {
+      "choques": [
+        "‹ VOLTAR x metade",
+        "‹ VOLTAR x do",
+        "‹ VOLTAR x de enho,",
+        "‹ VOLTAR x já",
+        "PRÓXIMO › x 78,6%."
+      ]
+    },
+    "06-cap-ze": {
+      "choques": [
+        "‹ VOLTAR x ze- vg humor-neutro",
+        "PRÓXIMO › x ze- vg humor-neutro",
+        "VOZ PT-BR NÃO  x ze- vg humor-neutro",
+        "BASTIDORES x ze- vg humor-neutro"
+      ]
+    },
+    "07-cap-destilacao": {
+      "choques": [
+        "VOZ PT-BR NÃO  x nome-na-nuvem"
+      ]
+    },
+    "08-cap-qlora": {
+      "choques": []
+    },
+    "09-cap-quantizacao": {
+      "choques": [
+        "‹ VOLTAR x 0",
+        "‹ VOLTAR x 1",
+        "PRÓXIMO › x 1",
+        "PRÓXIMO › x 0",
+        "VOZ PT-BR NÃO  x 📄"
+      ]
+    },
+    "10-cap-engenharia": {
+      "choques": [
+        "‹ VOLTAR x rede  · ONNX",
+        "‹ VOLTAR x TypeScript).",
+        "‹ VOLTAR x Tudo",
+        "‹ VOLTAR x roda",
+        "‹ VOLTAR x offline.",
+        "PRÓXIMO › x rede  · ONNX",
+        "PRÓXIMO › x offline.",
+        "VOZ PT-BR NÃO  x rede  · ONNX",
+        "VOZ PT-BR NÃO  x Zé · llama.cpp",
+        "VOZ PT-BR NÃO  x aplicação",
+        "BASTIDORES x Zé · llama.cpp"
+      ]
+    },
+    "11-cap-convite": {
+      "choques": [
+        "‹ VOLTAR x ze- vg humor-entediado",
+        "VOZ PT-BR NÃO  x JOGAR!",
+        "BASTIDORES x JOGAR!"
+      ]
+    },
+    "12-apelido": {
+      "choques": [
+        "VOZ PT-BR NÃO  x MOUSE",
+        "VOZ PT-BR NÃO  x MÃO"
+      ]
+    },
+    "13-charada": {
+      "choques": [
+        "VOZ PT-BR NÃO  x DESENHAR!",
+        "BASTIDORES x DESENHAR!"
+      ]
+    },
+    "14-desenho": {
+      "choques": [
+        "VOZ PT-BR NÃO  x camada-pintura",
+        "VOZ PT-BR NÃO  x quadro",
+        "VOZ PT-BR NÃO  x camada-particula",
+        "BASTIDORES x camada-pintura",
+        "BASTIDORES x quadro",
+        "BASTIDORES x camada-particula"
+      ]
+    },
+    "15-veredito": {
+      "choques": [
+        "VOZ PT-BR NÃO  x Era: peixe"
+      ]
+    },
+    "16-fim-placar": {
+      "choques": [
+        "VOZ PT-BR NÃO  x 1º lugar no placar",
+        "VOZ PT-BR NÃO  x Pe qui ar apelido no placar",
+        "VOZ PT-BR NÃO  x PONTOS",
+        "BASTIDORES x 1º lugar no placar",
+        "BASTIDORES x PONTOS",
+        "BASTIDORES x A–Z"
+      ]
+    },
+    "17-placar": {
+      "choques": [
+        "VOZ PT-BR NÃO  x Pe qui ar apelido no placar",
+        "VOZ PT-BR NÃO  x PONTOS",
+        "VOZ PT-BR NÃO  x Auditoria",
+        "BASTIDORES x PONTOS",
+        "BASTIDORES x A–Z",
+        "BASTIDORES x Auditoria"
+      ]
+    },
+    "18-bastidores": {
+      "choques": [
+        "VOZ PT-BR NÃO  x Pe qui ar apelido no placar",
+        "VOZ PT-BR NÃO  x PONTOS",
+        "VOZ PT-BR NÃO  x Auditoria",
+        "BASTIDORES x PONTOS",
+        "BASTIDORES x A–Z",
+        "BASTIDORES x Auditoria"
+      ]
+    }
+  },
+  "botoesDaAbertura": [
+    {
+      "t": 600,
+      "estado": []
+    },
+    {
+      "t": 1500,
+      "estado": [
+        [
+          "",
+          "hidden",
+          "1",
+          "none",
+          false
+        ],
+        [
+          "",
+          "hidden",
+          "1",
+          "none",
+          false
+        ]
+      ]
+    },
+    {
+      "t": 3000,
+      "estado": [
+        [
+          "",
+          "hidden",
+          "0",
+          "matrix(0, 0, 0, 0, 0, 0)",
+          false
+        ],
+        [
+          "",
+          "hidden",
+          "0",
+          "matrix(0, 0, 0, 0, 0, 0)",
+          false
+        ]
+      ]
+    },
+    {
+      "t": 5000,
+      "estado": [
+        [
+          "",
+          "hidden",
+          "0",
+          "matrix(0, 0, 0, 0, 0, 0)",
+          false
+        ],
+        [
+          "",
+          "hidden",
+          "0",
+          "matrix(0, 0, 0, 0, 0, 0)",
+          false
+        ]
+      ]
+    },
+    {
+      "t": 8000,
+      "estado": [
+        [
+          "JOGAR",
+          "visible",
+          "1",
+          "none",
+          true
+        ],
+        [
+          "VER TUTORIAL",
+          "visible",
+          "1",
+          "none",
+          true
+        ]
+      ]
+    },
+    {
+      "t": 11000,
+      "estado": [
+        [
+          "JOGAR",
+          "visible",
+          "1",
+          "none",
+          true
+        ],
+        [
+          "VER TUTORIAL",
+          "visible",
+          "1",
+          "none",
+          true
+        ]
+      ]
+    },
+    {
+      "t": 15000,
+      "estado": [
+        [
+          "JOGAR",
+          "visible",
+          "1",
+          "none",
+          true
+        ],
+        [
+          "VER TUTORIAL",
+          "visible",
+          "1",
+          "none",
+          true
+        ]
+      ]
+    }
+  ]
+}

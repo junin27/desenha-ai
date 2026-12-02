@@ -1,0 +1,233 @@
+{
+  "largura": 375,
+  "altura": 667,
+  "telas": {
+    "01-abertura": {
+      "choques": [
+        "VOZ PT-BR NÃO  x Quick, Draw! · CC BY 4.0",
+        "BASTIDORES x Quick, Draw! · CC BY 4.0"
+      ]
+    },
+    "02-cap-jogo": {
+      "choques": [
+        "‹ VOLTAR x ze- vg humor-neutro",
+        "PRÓXIMO › x ze- vg humor-neutro",
+        "VOZ PT-BR NÃO  x ze- vg humor-neutro",
+        "BASTIDORES x ze- vg humor-neutro"
+      ]
+    },
+    "03-cap-desenho": {
+      "choques": [
+        "‹ VOLTAR x de enho-real",
+        "PRÓXIMO › x de enho-real",
+        "VOZ PT-BR NÃO  x de enho-real",
+        "BASTIDORES x de enho-real"
+      ]
+    },
+    "04-cap-cnn": {
+      "choques": [
+        "‹ VOLTAR x grade-vitrine",
+        "PRÓXIMO › x grade-vitrine",
+        "VOZ PT-BR NÃO  x grade-vitrine",
+        "BASTIDORES x grade-vitrine"
+      ]
+    },
+    "05-cap-lstm": {
+      "choques": []
+    },
+    "06-cap-ze": {
+      "choques": [
+        "‹ VOLTAR x ze- vg humor-neutro",
+        "PRÓXIMO › x ze- vg humor-neutro",
+        "VOZ PT-BR NÃO  x ze- vg humor-neutro",
+        "BASTIDORES x ze- vg humor-neutro"
+      ]
+    },
+    "07-cap-destilacao": {
+      "choques": []
+    },
+    "08-cap-qlora": {
+      "choques": []
+    },
+    "09-cap-quantizacao": {
+      "choques": [
+        "‹ VOLTAR x 📄",
+        "‹ VOLTAR x zedorabi co-1.7b-Q8_0.gguf",
+        "PRÓXIMO › x 📄",
+        "PRÓXIMO › x zedorabi co-1.7b-Q8_0.gguf",
+        "VOZ PT-BR NÃO  x zedorabi co-1.7b-Q8_0.gguf",
+        "BASTIDORES x zedorabi co-1.7b-Q8_0.gguf"
+      ]
+    },
+    "10-cap-engenharia": {
+      "choques": [
+        "VOZ PT-BR NÃO  x domínio · regra  do jogo",
+        "VOZ PT-BR NÃO  x rede  · ONNX",
+        "VOZ PT-BR NÃO  x Zé · llama.cpp",
+        "VOZ PT-BR NÃO  x aplicação",
+        "BASTIDORES x rede  · ONNX",
+        "BASTIDORES x Zé · llama.cpp",
+        "BASTIDORES x aplicação"
+      ]
+    },
+    "11-cap-convite": {
+      "choques": [
+        "‹ VOLTAR x JOGAR!"
+      ]
+    },
+    "12-apelido": {
+      "choques": [
+        "VOZ PT-BR NÃO  x COMEÇAR PARTIDA",
+        "BASTIDORES x COMEÇAR PARTIDA"
+      ]
+    },
+    "13-charada": {
+      "choques": []
+    },
+    "14-desenho": {
+      "choques": [
+        "VOZ PT-BR NÃO  x camada-pintura",
+        "VOZ PT-BR NÃO  x quadro",
+        "VOZ PT-BR NÃO  x camada-particula",
+        "VOZ PT-BR NÃO  x LIMPAR",
+        "VOZ PT-BR NÃO  x PRONTO!",
+        "BASTIDORES x camada-pintura",
+        "BASTIDORES x quadro",
+        "BASTIDORES x camada-particula",
+        "BASTIDORES x PRONTO!"
+      ]
+    },
+    "15-veredito": {
+      "choques": [
+        "VOZ PT-BR NÃO  x ze- vg humor-cocando",
+        "VOZ PT-BR NÃO  x Calma, peão, que rodeio tem re",
+        "BASTIDORES x Calma, peão, que rodeio tem re"
+      ]
+    },
+    "16-fim-placar": {
+      "choques": [
+        "VOZ PT-BR NÃO  x PONTOS",
+        "VOZ PT-BR NÃO  x A–Z",
+        "VOZ PT-BR NÃO  x RECENTES",
+        "BASTIDORES x A–Z"
+      ]
+    },
+    "17-placar": {
+      "choques": [
+        "VOZ PT-BR NÃO  x JOGAR DE NOVO",
+        "BASTIDORES x JOGAR DE NOVO"
+      ]
+    },
+    "18-bastidores": {
+      "choques": [
+        "VOZ PT-BR NÃO  x JOGAR DE NOVO",
+        "BASTIDORES x JOGAR DE NOVO"
+      ]
+    }
+  },
+  "botoesDaAbertura": [
+    {
+      "t": 600,
+      "estado": []
+    },
+    {
+      "t": 1500,
+      "estado": []
+    },
+    {
+      "t": 3000,
+      "estado": [
+        [
+          "",
+          "hidden",
+          "0",
+          "matrix(0, 0, 0, 0, 0, 0)",
+          false
+        ],
+        [
+          "",
+          "hidden",
+          "0",
+          "matrix(0, 0, 0, 0, 0, 0)",
+          false
+        ]
+      ]
+    },
+    {
+      "t": 5000,
+      "estado": [
+        [
+          "",
+          "hidden",
+          "0",
+          "matrix(0, 0, 0, 0, 0, 0)",
+          false
+        ],
+        [
+          "",
+          "hidden",
+          "0",
+          "matrix(0, 0, 0, 0, 0, 0)",
+          false
+        ]
+      ]
+    },
+    {
+      "t": 8000,
+      "estado": [
+        [
+          "JOGAR",
+          "visible",
+          "1",
+          "none",
+          true
+        ],
+        [
+          "VER TUTORIAL",
+          "visible",
+          "1",
+          "none",
+          true
+        ]
+      ]
+    },
+    {
+      "t": 11000,
+      "estado": [
+        [
+          "JOGAR",
+          "visible",
+          "1",
+          "none",
+          true
+        ],
+        [
+          "VER TUTORIAL",
+          "visible",
+          "1",
+          "none",
+          true
+        ]
+      ]
+    },
+    {
+      "t": 15000,
+      "estado": [
+        [
+          "JOGAR",
+          "visible",
+          "1",
+          "none",
+          true
+        ],
+        [
+          "VER TUTORIAL",
+          "visible",
+          "1",
+          "none",
+          true
+        ]
+      ]
+    }
+  ]
+}
