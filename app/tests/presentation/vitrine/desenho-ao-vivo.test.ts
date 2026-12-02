@@ -65,7 +65,7 @@ describe("Requisito: Elementos desenhados ao vivo (spec vitrine-da-abertura)", (
     // Sem recorte nenhum no fim: um recorte com folga de 30% da caixa cortava quem passa dela (a pilha de
     // filtros da CNN desce 90 px além da própria caixa e o último filtro aparecia sem a parte de baixo).
     for (let i = 0; i < 3; i++)
-      expect((cena.querySelector(`.elemento-${i}`) as HTMLElement).style.clipPath).toBe("none");
+      expect((cena.querySelector(`.elemento-${i}`) as HTMLElement).style.clipPath).toBe("");
     for (const esboco of cena.querySelectorAll<SVGElement>(".esboco-ao-vivo"))
       expect(Number(esboco.style.opacity)).toBe(0);
   });

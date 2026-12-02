@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { existsSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import type { PalpitesNaFracao } from "../../../src/application/palpites-da-vitrine";
@@ -119,6 +119,28 @@ describe("Requisito: Números lidos das métricas (spec vitrine-da-abertura)", (
     const tela = await montada(conteudo({ resumo: { exemplosDoZe: 455 } }));
     const contador = cena(tela, "destilacao").querySelector<HTMLElement>("[data-ate]");
     expect(contador?.dataset.ate).toBe("455");
+  });
+});
+
+describe("Destilação: o Teacher chove no pote do aluno (pedido de 02/12)", () => {
+  it("test_a_nuvem_diz_teacher", async () => {
+    const tela = await montada(conteudo());
+    const nuvem = cena(tela, "destilacao").querySelector(".professor svg");
+    expect(nuvem?.textContent).toContain("Teacher");
+  });
+
+  it("test_sem_o_quadrado_do_funil_que_tampava_o_texto", async () => {
+    const tela = await montada(conteudo());
+    expect(cena(tela, "destilacao").querySelector(".funil")).toBeNull();
+  });
+
+  it("test_chuva_de_gotas_caindo_sobre_o_pote", async () => {
+    const tela = await montada(conteudo());
+    expect(cena(tela, "destilacao").querySelectorAll(".gotas i").length).toBeGreaterThanOrEqual(8);
+    const css = readFileSync(resolve(__dirname, "../../../src/presentation/vitrine/vitrine.css"), "utf8");
+    expect(css).toContain("animation: chover");
+    expect(css).toContain("@keyframes chover");
+    expect(css).toMatch(/prefers-reduced-motion: reduce\) \{[^@]*\.gotas i \{\s*animation: none/);
   });
 });
 
