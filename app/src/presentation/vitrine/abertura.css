@@ -36,23 +36,22 @@
   translate: none;
   /* sem a transição de transform dos botões do jogo: ela brigava com a entrada do GSAP, que anima a escala
      desses botões (a documentação do GSAP desaconselha as duas na mesma propriedade) */
-  transition:
-    box-shadow 0.12s,
-    translate 0.12s,
-    rotate 0.12s;
+  transition: box-shadow 0.12s;
 }
-/* Mesma animação de hover dos botões Voz do Zé e Bastidores (levanta, inclina e a sombra cresce), mas com as
-   propriedades `translate` e `rotate`, que somam com o `transform` do GSAP em vez de brigar com ele. */
-.acoes-da-abertura button:hover:not(:disabled) {
-  transform: none;
-  translate: -2px -2px;
-  rotate: -1deg;
+/* Mesma animação de hover dos botões Voz do Zé e Bastidores: o botão levanta e inclina e a sombra (a parte de
+   trás) fica para trás e cresce. Só vale depois da entrada (classe `entrou`): durante a entrada o GSAP anima o
+   transform a cada quadro e uma transition de transform brigaria com ele. */
+.acoes-da-abertura button.entrou {
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s;
+}
+.acoes-da-abertura button.entrou:hover:not(:disabled) {
+  transform: translate(-2px, -2px) rotate(-1deg);
   box-shadow: 9px 9px 0 var(--sombra-terracota);
 }
-.acoes-da-abertura button:active:not(:disabled) {
-  transform: none;
-  translate: 3px 3px;
-  rotate: 0deg;
+.acoes-da-abertura button.entrou:active:not(:disabled) {
+  transform: translate(3px, 3px);
   box-shadow: 2px 2px 0 var(--sombra-terracota);
 }
 /* Mesmo estilo do "Jogar agora ›" (letra normal, borda torta e sombra), em tons de terracota: borda e sombra na
@@ -61,8 +60,8 @@
 .ver-tutorial {
   /* sem quebra: "VER TUTORIAL" em duas linhas deixava os dois botões de alturas diferentes */
   white-space: nowrap;
-  font-size: clamp(40px, 3.6vw, 68px);
-  padding: 2px 48px;
+  font-size: clamp(26px, 2.3vw, 42px);
+  padding: 2px 28px;
   text-transform: uppercase;
   border-color: var(--sombra-terracota);
   box-shadow: 6px 6px 0 var(--sombra-terracota);

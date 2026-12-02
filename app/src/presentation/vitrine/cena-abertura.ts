@@ -141,11 +141,19 @@ function criarCreditoDaAbertura(): HTMLElement {
   });
 }
 
+/** Depois da entrada, "Jogar" e "Ver tutorial" passam a responder ao mouse com a transição de transform do CSS. */
+export function liberarOHover(cena: HTMLElement): void {
+  cena.querySelectorAll(".acoes-da-abertura > button").forEach((botao) => {
+    botao.classList.add("entrou");
+  });
+}
+
 /**
  * A abertura em repouso, sem animação (movimento reduzido ou abaixo de 30 fps): a gota já virou mancha e está no
  * tamanho final, para o título creme ter o fundo escuro por trás.
  */
 export function pousarAbertura(cena: HTMLElement): void {
+  liberarOHover(cena);
   const gota = cena.querySelector('[data-parte="gota"]');
   const forma = cena.querySelector('[data-parte="forma-da-mancha"]')?.getAttribute("d");
   if (gota && forma) gota.setAttribute("d", forma);

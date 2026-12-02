@@ -4,6 +4,7 @@ import type { DesenhoDaVitrine } from "../../../src/application/desenhos-da-vitr
 import type { PalpitesNaFracao } from "../../../src/application/palpites-da-vitrine";
 import { criarDesenho, type Desenho } from "../../../src/domain/desenho/desenho";
 import { TelaVitrine, type ConteudoDaVitrine } from "../../../src/presentation/vitrine/tela-vitrine";
+import { pousarAbertura } from "../../../src/presentation/vitrine/cena-abertura";
 
 const NOMES = Array.from({ length: 30 }, (_, i) => `classe${String(i)}`);
 const CATEGORIAS: readonly (readonly [string, number])[] = [
@@ -133,6 +134,18 @@ async function vitrineComRelogio() {
   andar(6); // a abertura toca as entradas até a primeira parada
   return { tela, andar, botao };
 }
+
+describe("Requisito: Jogar e Ver tutorial respondem ao mouse (pedido de 02/12)", () => {
+  it("test_abertura_pousada_libera_o_hover_dos_dois_botoes", async () => {
+    const cena = await abertura(conteudo());
+    pousarAbertura(cena);
+    const botoes = cena.querySelectorAll(".acoes-da-abertura > button");
+    expect(botoes).toHaveLength(2);
+    botoes.forEach((botao) => {
+      expect(botao.classList.contains("entrou")).toBe(true);
+    });
+  });
+});
 
 describe("Requisito: Ver tutorial na abertura (spec vitrine-da-abertura)", () => {
   it("test_ver_tutorial_comeca_a_historia_ate_o_capitulo_do_jogo", async () => {

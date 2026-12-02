@@ -1,6 +1,6 @@
 import { gsap } from "gsap";
 import { SplitText } from "gsap/SplitText";
-import { ESCALA_DA_MANCHA } from "./cena-abertura";
+import { ESCALA_DA_MANCHA, liberarOHover } from "./cena-abertura";
 
 /**
  * Tempos da abertura, em segundos da história. Tudo termina antes da primeira parada (4,45 s), quando a história
@@ -33,7 +33,18 @@ export function entradaDaAbertura(tl: gsap.core.Timeline, cena: HTMLElement): vo
   )
     .from(
       cena.querySelectorAll(".acoes-da-abertura > button"),
-      { scale: 0, autoAlpha: 0, duration: 0.5, stagger: 0.15, ease: "back.out(2)" },
+      {
+        scale: 0,
+        autoAlpha: 0,
+        duration: 0.5,
+        stagger: 0.15,
+        ease: "back.out(2)",
+        // O GSAP deixa `transform` inline; sem limpar, o hover em CSS (levantar e inclinar) nunca valeria.
+        clearProps: "transform,translate,rotate,scale",
+        onComplete: () => {
+          liberarOHover(cena);
+        },
+      },
       JOGAR,
     )
     .from(cena.querySelector(".ze-na-abertura"), { xPercent: 140, duration: 0.7, ease: "back.out(1.4)" }, ZE)

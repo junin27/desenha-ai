@@ -29,11 +29,17 @@ describe("Botões da abertura", () => {
     expect(corpo(ABERTURA, ".ver-tutorial")).toContain("white-space: nowrap");
   });
 
-  it("test_botoes_da_abertura_com_hover_de_levantar_e_inclinar_sem_brigar_com_o_gsap", () => {
-    const hover = corpo(ABERTURA, ".acoes-da-abertura button:hover:not(:disabled)");
-    expect(hover).toContain("translate: -2px -2px");
-    expect(hover).toContain("rotate: -1deg");
-    expect(hover).toContain("transform: none");
+  it("test_botoes_da_abertura_com_hover_de_levantar_e_inclinar_depois_da_entrada", () => {
+    const base = corpo(ABERTURA, ".acoes-da-abertura button.entrou");
+    expect(base).toContain("transform 0.12s");
+    const hover = corpo(ABERTURA, ".acoes-da-abertura button.entrou:hover:not(:disabled)");
+    expect(hover).toContain("transform: translate(-2px, -2px) rotate(-1deg)");
+    expect(hover).toContain("box-shadow: 9px 9px 0");
+  });
+
+  it("test_botoes_da_abertura_menores_para_caber_na_mancha_marrom", () => {
+    const tamanho = corpo(ABERTURA, ".ver-tutorial");
+    expect(tamanho).toContain("font-size: clamp(26px, 2.3vw, 42px)");
   });
 });
 
