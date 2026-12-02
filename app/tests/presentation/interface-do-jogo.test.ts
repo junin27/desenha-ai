@@ -310,7 +310,7 @@ describe("Requisito: Campos com nome acessível (spec interface-do-jogo)", () =>
     if (ids)
       return ids
         .split(" ")
-        .map((id) => document.getElementById(id)?.textContent?.trim() ?? "")
+        .map((id) => document.getElementById(id)?.textContent.trim() ?? "")
         .join(" ");
     return campo?.getAttribute("aria-label") ?? "";
   };

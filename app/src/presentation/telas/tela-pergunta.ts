@@ -36,6 +36,8 @@ export class TelaPergunta {
     this.campo.maxLength = TAMANHO_MAXIMO_DA_PERGUNTA;
     this.campo.rows = 1;
     this.campo.placeholder = "Pergunte qualquer coisa ao Zé…";
+    // o exemplo some ao digitar: o nome acessível fica (achado 04 da auditoria, WCAG 4.1.2)
+    this.campo.setAttribute("aria-label", "Pergunta para o Zé");
     this.perguntar = botaoComIcone("enviar", "Enviar", "perguntar", () => {
       this.enviar(this.campo.value);
     });

@@ -18,6 +18,8 @@ export const SUGESTOES_DE_APELIDO = ["Peão Veloz", "Rabisco de Ouro", "Lápis L
 export class TelaInicio implements Tela {
   readonly raiz: HTMLElement;
   private readonly campo = criar("input", { classe: "campo", dados: { campo: "apelido" } });
+  /** Título visível que também nomeia o campo para o leitor de tela (achado 04 da auditoria, WCAG 4.1.2). */
+  private readonly tituloDoApelido = criar("h2", { texto: "Qual é o seu apelido?" });
   private readonly erro = criar("p", { classe: "erro", dados: { texto: "erro" } });
   private readonly comecar: HTMLButtonElement;
   private readonly pergunta: TelaPergunta;
@@ -38,6 +40,8 @@ export class TelaInicio implements Tela {
     this.pergunta = new TelaPergunta(conversa, opcoesDoZe);
     this.campo.maxLength = TAMANHO_MAXIMO_DO_APELIDO;
     this.campo.placeholder = "Ex.: Peão Veloz";
+    this.tituloDoApelido.id = "titulo-do-apelido";
+    this.campo.setAttribute("aria-labelledby", this.tituloDoApelido.id);
     this.campo.autocomplete = "off";
     this.campo.addEventListener("input", () => {
       this.liberarComecar();
@@ -53,7 +57,7 @@ export class TelaInicio implements Tela {
     const verPlacar = botaoComIcone("trofeu", "Ver placar", "ver-placar", aoVerPlacar);
     verPlacar.classList.add("secundario");
     const apelido = criar("div", { classe: "cartao apelido" }, [
-      comIcone("chapeu", criar("h2", { texto: "Qual é o seu apelido?" })),
+      comIcone("chapeu", this.tituloDoApelido),
       this.campo,
       this.criarSugestoes(),
       criar("div", { classe: "linha escolha-do-modo" }, [

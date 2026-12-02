@@ -38,6 +38,8 @@ export class TelaPlacar implements Tela {
     aoVoltar: () => void,
   ) {
     this.busca.placeholder = "Pesquisar apelido";
+    // o exemplo some ao digitar: o nome acessível fica (achado 04 da auditoria, WCAG 4.1.2)
+    this.busca.setAttribute("aria-label", "Pesquisar apelido no placar");
     this.busca.autocomplete = "off";
     this.busca.addEventListener("input", () => {
       this.listar();
