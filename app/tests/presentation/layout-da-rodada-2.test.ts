@@ -31,8 +31,8 @@ describe("Requisito: Navegação fixa sem cobrir a história em tela larga (R2-0
   });
 
   it("test_navegacao_fixa_ze_dos_capitulos_fica_acima_da_barra_do_estande", () => {
-    expect(regra(VITRINE, ".lugar-do-ze").get("bottom") ?? "").toContain("var(--espaco)");
-    expect(regra(VITRINE, ".ze-da-vitrine").get("bottom") ?? "").toContain("var(--espaco)");
+    expect(regra(VITRINE, ".lugar-do-ze").get("bottom") ?? "").toContain("var(--reserva-de-baixo)");
+    expect(regra(VITRINE, ".ze-da-vitrine").get("bottom") ?? "").toContain("var(--reserva-de-baixo)");
   });
 
   it("test_navegacao_fixa_vai_para_a_esquerda_ate_1400_px_para_nao_bater_na_barra_do_estande", () => {
