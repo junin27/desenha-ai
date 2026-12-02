@@ -40,6 +40,7 @@ const HEXAGONOS: readonly (readonly [string, number, number, string?])[] = [
   ["aplicação", -0.866, -0.5],
 ];
 const PESOS_NA_GRADE = 60;
+const GOTAS_DA_CHUVA = 11;
 const BITS_DO_PESO = "0110100110111010";
 
 export function cenaZe(
@@ -58,18 +59,29 @@ export function cenaZe(
   return { cena: criarCena("ze", [lugar, balao, criarCartao(cartaoDoCapitulo("ze", dados.resumo))]), ze };
 }
 
+/** Chuva que cai da nuvem do Teacher no pote do aluno: cada gota sabe a sua ordem, para o CSS espalhar. */
+function criarChuva(): HTMLElement {
+  const chuva = criar("div", { classe: "gotas" });
+  for (let ordem = 0; ordem < GOTAS_DA_CHUVA; ordem++) {
+    const gota = criar("i");
+    gota.style.setProperty("--ordem", String(ordem));
+    chuva.append(gota);
+  }
+  return chuva;
+}
+
 export function cenaDestilacao(dados: DadosDasCenas): HTMLElement {
-  const professor = criar("div", { classe: "professor" }, [criar("span", { texto: "professor · Gemini" })]);
+  const professor = criar("div", { classe: "professor" });
   professor.insertAdjacentHTML(
     "afterbegin",
-    '<svg viewBox="0 0 300 170" aria-hidden="true"><path class="nuvem" d="M60 150 C20 150 10 110 40 95 C30 60 70 40 95 55 C105 20 160 10 180 45 C200 25 250 35 250 75 C290 80 295 140 250 150 Z"/><circle cx="125" cy="98" r="7"/><circle cx="175" cy="98" r="7"/><path class="boca" d="M135 120 Q150 132 165 120"/></svg>',
+    '<svg viewBox="0 0 300 170" aria-hidden="true"><path class="nuvem" d="M60 150 C20 150 10 110 40 95 C30 60 70 40 95 55 C105 20 160 10 180 45 C200 25 250 35 250 75 C290 80 295 140 250 150 Z"/><circle cx="125" cy="98" r="7"/><circle cx="175" cy="98" r="7"/><path class="boca" d="M135 118 Q150 130 165 118"/>' +
+      '<text class="nome-na-nuvem" x="150" y="80">Teacher</text><text class="modelo-na-nuvem" x="150" y="143">Gemini</text></svg>',
   );
   const jarro = criar("div", { classe: "jarro", dados: { objeto: "jarro" } }, [
     criar("div", { classe: "nivel", dados: { parte: "nivel" } }),
     criar("span", { texto: "aluno · Qwen3 1,7B" }),
   ]);
-  const gotas = criar("div", { classe: "gotas" });
-  for (let i = 0; i < 10; i++) gotas.append(criar("i"));
+  const gotas = criarChuva();
   const contador =
     dados.resumo.exemplosDoZe === undefined
       ? []
@@ -81,7 +93,6 @@ export function cenaDestilacao(dados: DadosDasCenas): HTMLElement {
         ];
   return criarCena("destilacao", [
     professor,
-    criar("div", { classe: "funil" }),
     jarro,
     gotas,
     ...contador,

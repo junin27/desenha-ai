@@ -75,9 +75,9 @@ export function desenharAoVivo(
       { clipPath: COM_COR, duration: COR.duracao, ease: "power1.inOut", immediateRender: false },
       inicio + etapas.cor,
     );
-    // A cor passou: o recorte sai. A folga de 30% é da caixa do elemento, e quem desenha para fora dela (a pilha
-    // de filtros da CNN) ficava com a parte de baixo cortada para sempre.
-    tl.set(elemento, { clipPath: "none" }, inicio + etapas.cor + COR.duracao);
+    // A cor passou: o recorte sai (e volta o da folha de estilo). A folga de 30% é da caixa do elemento, e quem
+    // desenha para fora dela (a pilha de filtros da CNN) ficava com a parte de baixo cortada para sempre.
+    tl.set(elemento, { clearProps: "clipPath" }, inicio + etapas.cor + COR.duracao);
     tracarPorDentro(tl, elemento, inicioDoPortal, inicio + etapas.tracos);
   });
 }

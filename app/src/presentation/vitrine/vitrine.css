@@ -449,7 +449,8 @@
 .professor {
   position: absolute;
   left: 54vw;
-  top: 4vh;
+  /* 9vh: mais acima a nuvem passava por baixo do "Jogar agora" */
+  top: 9vh;
   width: 34vw;
   text-align: center;
   font-size: 28px;
@@ -465,6 +466,17 @@
   stroke: var(--tinta);
   stroke-width: 5;
 }
+.professor text {
+  font-family: var(--fonte-titulo);
+  fill: var(--tinta);
+  text-anchor: middle;
+}
+.professor .nome-na-nuvem {
+  font-size: 34px;
+}
+.professor .modelo-na-nuvem {
+  font-size: 18px;
+}
 .professor circle {
   fill: var(--tinta);
 }
@@ -473,15 +485,6 @@
   stroke: var(--tinta);
   stroke-width: 5;
   stroke-linecap: round;
-}
-.funil {
-  position: absolute;
-  left: 66vw;
-  top: 44vh;
-  width: 10vw;
-  height: 10vh;
-  background: #cfc3a6;
-  clip-path: polygon(0 0, 100% 0, 62% 100%, 38% 100%);
 }
 .jarro {
   position: absolute;
@@ -514,8 +517,48 @@
   font-family: var(--fonte-titulo);
   z-index: 1;
 }
+/* Chuva do Teacher no pote: gotas da cor da tinta (a mesma do nível), da base da nuvem até a boca do pote. */
 .gotas {
-  display: none;
+  position: absolute;
+  left: 63vw;
+  top: 39vh;
+  width: 16vw;
+  height: 19vh;
+  pointer-events: none;
+}
+.gotas i {
+  position: absolute;
+  top: 0;
+  left: calc(var(--ordem) * 8.5% + 5%);
+  width: 1.3vh;
+  height: 2.4vh;
+  background: var(--tinta);
+  border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+  opacity: 0;
+  animation: chover 1.3s linear infinite;
+  /* atrasos negativos e fora de ordem: a chuva já começa caindo, sem parecer uma fila */
+  animation-delay: calc(var(--ordem) * -0.47s);
+}
+@keyframes chover {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(17vh);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gotas i {
+    animation: none;
+  }
 }
 .contador {
   position: absolute;
