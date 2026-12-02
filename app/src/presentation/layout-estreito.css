@@ -213,4 +213,51 @@
   .moldura-do-quadro {
     width: min(calc(100vw - 32px), 460px);
   }
+
+  /* ---------- Apelido (com "Pergunte ao Zé" embaixo), veredito e placar (D2) ----------
+     Uma coluna só e rolagem vertical: nessas telas o conteúdo não cabe em 812 px sem espremer os botões
+     abaixo de 44 px. `align-content: start` evita que o centro vertical corte o topo de quem rola. */
+  .tela-inicio,
+  .tela-veredito,
+  .tela-placar {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    align-items: start;
+    gap: 16px;
+    overflow-y: auto;
+    padding: 12px 4px 72px;
+  }
+
+  .escolha-do-modo,
+  .conversa .linha {
+    flex-wrap: wrap;
+  }
+
+  .tela-inicio .campo,
+  .tela-inicio .linha > button {
+    max-width: 100%;
+  }
+
+  .resultado {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: 16px;
+  }
+
+  .meu-desenho {
+    width: min(70vw, 320px);
+  }
+
+  .lado-do-resultado {
+    justify-items: center;
+    width: 100%;
+  }
+
+  .tela-placar .campo {
+    width: 100%;
+  }
+
+  .podio {
+    height: 30vh;
+  }
 }
