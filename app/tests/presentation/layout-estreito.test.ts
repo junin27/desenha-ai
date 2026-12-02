@@ -38,6 +38,21 @@ function pixels(corpo: string, propriedade: string): number {
   return achado ? Number.parseFloat(achado.split(":")[1] ?? "0") : 0;
 }
 
+/** Propriedades de uma regra como mapa nome -> valor (sem espaços nas pontas). */
+function propriedades(corpo: string): Map<string, string> {
+  const mapa = new Map<string, string>();
+  for (const linha of corpo.split(";")) {
+    const separador = linha.indexOf(":");
+    if (separador > 0) mapa.set(linha.slice(0, separador).trim(), linha.slice(separador + 1).trim());
+  }
+  return mapa;
+}
+
+/** Regra `seletor` dentro da faixa estreita, ou mapa vazio. */
+function regraDaFaixa(seletor: string): Map<string, string> {
+  return propriedades(corpoDaRegra(blocoDaFaixaEstreita(lerCss()), seletor));
+}
+
 describe("Requisito: Nada fora da tela na faixa estreita (spec layout-responsivo)", () => {
   it("test_nada_fora_da_tela_arquivo_de_layout_estreito_com_media_de_900px", () => {
     expect(existsSync(CAMINHO)).toBe(true);
@@ -48,8 +63,12 @@ describe("Requisito: Nada fora da tela na faixa estreita (spec layout-responsivo
     const principal = readFileSync(new URL("../../src/main.ts", import.meta.url), "utf8");
     const estilo = principal.indexOf('import "./estilo.css"');
     const estreito = principal.indexOf('import "./presentation/layout-estreito.css"');
+    const ultimaImportacao = principal.lastIndexOf("
+import ");
     expect(estilo).toBeGreaterThanOrEqual(0);
     expect(estreito).toBeGreaterThan(estilo);
+    // Por último de todas: os CSS das telas (vitrine.css, ze.css) são importados pelos módulos das telas.
+    expect(estreito).toBeGreaterThanOrEqual(ultimaImportacao);
   });
 });
 
@@ -78,5 +97,34 @@ describe("Requisito: Alvos de toque de 44 px (spec layout-responsivo)", () => {
     const inicio = css.indexOf("@media (pointer: coarse)");
     expect(inicio).toBeGreaterThanOrEqual(0);
     expect(css.slice(inicio)).toContain(".paleta button::before");
+  });
+});
+
+describe("Requisito: Abertura em coluna única (spec layout-responsivo)", () => {
+  it("test_abertura_em_coluna_unica_cena_em_grade_de_duas_colunas_para_os_dois_desenhos", () => {
+    expect(regraDaFaixa(".cena-abertura").get("display")).toBe("grid");
+  });
+
+  it("test_abertura_em_coluna_unica_titulo_em_duas_linhas_dentro_da_tela", () => {
+    const titulo = regraDaFaixa(".cena-abertura .titulo-vitrine");
+    expect(titulo.get("position")).toBe("static");
+    expect(titulo.get("white-space")).toBe("normal");
+    expect(regraDaFaixa(".cena-abertura .titulo-vitrine .destaque").get("display")).toBe("block");
+  });
+
+  it("test_abertura_em_coluna_unica_botoes_empilhados", () => {
+    const acoes = regraDaFaixa(".acoes-da-abertura");
+    expect(acoes.get("position")).toBe("static");
+    expect(acoes.get("flex-direction")).toBe("column");
+  });
+
+  it("test_abertura_em_coluna_unica_so_dois_desenhos_de_exemplo", () => {
+    expect(regraDaFaixa(".desenho-da-abertura.posicao-3").get("display")).toBe("none");
+  });
+
+  it("test_abertura_em_coluna_unica_ze_e_credito_no_fluxo_sem_cobrir_botoes", () => {
+    expect(regraDaFaixa(".ze-na-abertura").get("position")).toBe("static");
+    expect(regraDaFaixa(".credito-da-abertura").get("position")).toBe("static");
+    expect(regraDaFaixa(".desenho-da-abertura").get("position")).toBe("static");
   });
 });
