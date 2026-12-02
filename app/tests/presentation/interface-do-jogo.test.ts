@@ -302,3 +302,27 @@ describe("Requisito: Palavra a desenhar (spec interface-do-jogo)", () => {
     expect(telaDaCharada).not.toContain("Desenhe:");
   });
 });
+
+describe("Requisito: Campos com nome acessível (spec interface-do-jogo)", () => {
+  /** Nome acessível como o navegador calcula para estes casos: aria-labelledby, depois aria-label. */
+  const nomeAcessivel = (campo: Element | null): string => {
+    const ids = campo?.getAttribute("aria-labelledby");
+    if (ids)
+      return ids
+        .split(" ")
+        .map((id) => document.getElementById(id)?.textContent?.trim() ?? "")
+        .join(" ");
+    return campo?.getAttribute("aria-label") ?? "";
+  };
+
+  it("test_campo_do_apelido_tem_o_nome_do_titulo", () => {
+    tela.mostrar(estado({ etapa: "inicio", nome: "" }));
+    expect(nomeAcessivel(raiz.querySelector("[data-campo=apelido]"))).toBe("Qual é o seu apelido?");
+  });
+
+  it("test_campos_da_conversa_e_do_placar_tem_nome", () => {
+    tela.mostrar(estado({ etapa: "inicio", nome: "" }));
+    expect(nomeAcessivel(raiz.querySelector("[data-campo=pergunta]"))).not.toBe("");
+    expect(nomeAcessivel(raiz.querySelector("[data-campo=busca]"))).not.toBe("");
+  });
+});
