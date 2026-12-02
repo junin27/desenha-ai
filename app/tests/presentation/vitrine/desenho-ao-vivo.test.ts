@@ -62,8 +62,10 @@ describe("Requisito: Elementos desenhados ao vivo (spec vitrine-da-abertura)", (
     const tl = gsap.timeline({ paused: true });
     desenharAoVivo(tl, cena, 0, 1);
     tl.time(1 + DURACAO_DO_DESENHO_AO_VIVO + 0.01);
+    // Sem recorte nenhum no fim: um recorte com folga de 30% da caixa cortava quem passa dela (a pilha de
+    // filtros da CNN desce 90 px além da própria caixa e o último filtro aparecia sem a parte de baixo).
     for (let i = 0; i < 3; i++)
-      expect(faltaADireita(cena.querySelector(`.elemento-${i}`) as Element)).toBeLessThan(0);
+      expect((cena.querySelector(`.elemento-${i}`) as HTMLElement).style.clipPath).toBe("none");
     for (const esboco of cena.querySelectorAll<SVGElement>(".esboco-ao-vivo"))
       expect(Number(esboco.style.opacity)).toBe(0);
   });
