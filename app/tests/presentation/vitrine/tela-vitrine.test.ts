@@ -122,6 +122,17 @@ describe("Requisito: Números lidos das métricas (spec vitrine-da-abertura)", (
   });
 });
 
+describe("Alvos das transições finais (pedido de 02/12)", () => {
+  it.each([
+    ["quantizacao", "miolo-do-arquivo"],
+    ["engenharia", "miolo-do-hex"],
+    ["convite", "janela"],
+  ] as const)("test_cena_%s_tem_o_alvo_%s", async (capitulo, objeto) => {
+    const tela = await montada(conteudo());
+    expect(cena(tela, capitulo).querySelector(`[data-objeto="${objeto}"]`)).not.toBeNull();
+  });
+});
+
 describe("Destilação: o Teacher chove no pote do aluno (pedido de 02/12)", () => {
   it("test_a_nuvem_diz_teacher", async () => {
     const tela = await montada(conteudo());
