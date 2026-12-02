@@ -13,6 +13,24 @@ Na faixa estreita (largura até 900 px), cada capítulo da história SHALL mostr
 - **WHEN** os testes leem `layout-estreito.css`
 - **THEN** há regras para o cartão dos capítulos e para a cena rolar na vertical
 
+### Requirement: Gesto rola o capítulo antes de trocar
+Quando a cena do capítulo puder rolar na direção do gesto (rodinha ou dedo), o gesto SHALL rolar a cena e SHALL NOT trocar de capítulo; só quando a cena já está no fim (gesto para avançar) ou no começo (gesto para voltar) o gesto troca de capítulo, como antes.
+
+#### Scenario: Texto ainda não acabou
+- **WHEN** a cena do capítulo pode rolar para baixo e o visitante arrasta o dedo para cima
+- **THEN** a história continua no mesmo capítulo
+
+#### Scenario: Texto já acabou
+- **WHEN** a cena do capítulo já está no fim e o visitante arrasta o dedo para cima
+- **THEN** a história avança para o capítulo seguinte
+
+### Requirement: Voltar à história sem cobrir o título em tela baixa
+Em telas largas e baixas (altura até 650 px), o botão "Voltar à história" da tela do apelido SHALL NOT cobrir o título "Qual é o seu apelido?".
+
+#### Scenario: Notebook de 1280×600
+- **WHEN** a tela do apelido é exibida em 1280×600
+- **THEN** o retângulo do botão "Voltar à história" não se sobrepõe ao do título
+
 ### Requirement: Botões do desenho com 24 px na faixa estreita
 Na faixa estreita, o texto de "Limpar", "Pronto!", "Mouse" e "Mão" SHALL ter ao menos 24 px, o mínimo do projeto.
 

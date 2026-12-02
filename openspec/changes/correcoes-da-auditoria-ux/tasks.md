@@ -14,6 +14,8 @@
 
 - [ ] 3.1 Teste e correção: capítulos da história em coluna única (02)
 - [ ] 3.2 Teste e correção: abertura no tablet sem faixa vazia (08)
+- [ ] 3.3 Teste e correção: gesto rola o capítulo antes de trocar (consequência do 02)
+- [ ] 3.4 Teste e correção: "Voltar à história" sem cobrir o título em 1280×600 (achado novo, 09)
 
 ## 4. Conferência
 

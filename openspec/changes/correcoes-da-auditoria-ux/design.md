@@ -18,3 +18,7 @@ Achados e medidas em `docs/auditoria-ux/README.md`. Ponto de volta: etiqueta `an
 **D6. Capítulos na faixa estreita (02).** Abaixo de 900 px, cada cena de capítulo vira uma coluna: cartão no topo com largura total, ilustração embaixo, reduzida para caber; a cena rola na vertical e deixa espaço embaixo para a navegação fixa. Portais e zoom continuam; só o layout muda.
 
 **D7. Abertura no tablet (08).** Na faixa estreita com altura ≥ 900 px, o Zé cresce e os blocos da coluna ganham mais espaço entre si, para ocupar a altura.
+
+**D8. Gesto rola antes de trocar (consequência do 02).** Com a cena do capítulo rolando, arrastar o dedo para cima rolaria o texto e também avançaria o capítulo. `ligarEntrada` passa a perguntar se a cena sob o gesto ainda pode rolar na direção do gesto: se puder, a rodinha não é capturada (o navegador rola) e o toque não troca de capítulo. Em tela larga as cenas não rolam, então nada muda ali.
+
+**D9. Voltar à história em tela baixa (09, achado ao medir o 06).** Em 1280×600 o botão fixo no canto de cima à esquerda cobria o título do apelido. Em telas largas com altura até 650 px, ele vai para o canto de cima à direita, onde não há nada.
