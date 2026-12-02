@@ -6,7 +6,7 @@
 
 ## 2. Usabilidade
 
-- [ ] 2.1 Teste e correção: "Começar partida" explica o que falta (06)
+- [x] 2.1 Teste e correção: "Começar partida" explica o que falta (06)
 - [x] 2.2 Teste e correção: botões do desenho com 24 px na faixa estreita (07)
 - [ ] 2.3 Teste e correção: charadas de reserva acentuadas (01)
 

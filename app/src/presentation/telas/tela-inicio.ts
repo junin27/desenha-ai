@@ -22,6 +22,12 @@ export class TelaInicio implements Tela {
   private readonly tituloDoApelido = criar("h2", { texto: "Qual é o seu apelido?" });
   private readonly erro = criar("p", { classe: "erro", dados: { texto: "erro" } });
   private readonly comecar: HTMLButtonElement;
+  /** Diz por que "Começar partida" está desabilitado (achado 06 da auditoria de UX; Nielsen 1 e 5). */
+  private readonly faltaApelido = criar("p", {
+    classe: "dica falta-apelido",
+    texto: "Escolha um apelido para começar",
+    dados: { texto: "falta-apelido" },
+  });
   private readonly pergunta: TelaPergunta;
   private readonly aviso = criar("p", {
     classe: "aviso",
@@ -54,6 +60,8 @@ export class TelaInicio implements Tela {
       this.jogar();
     });
     this.comecar.classList.add("principal");
+    this.faltaApelido.id = "falta-apelido";
+    this.comecar.setAttribute("aria-describedby", this.faltaApelido.id);
     const verPlacar = botaoComIcone("trofeu", "Ver placar", "ver-placar", aoVerPlacar);
     verPlacar.classList.add("secundario");
     const apelido = criar("div", { classe: "cartao apelido" }, [
@@ -64,7 +72,9 @@ export class TelaInicio implements Tela {
         criar("span", { classe: "dica", texto: "Desenhar com:" }),
         new SeletorDeModo(modo).raiz,
       ]),
-      criar("div", { classe: "linha" }, [this.comecar, verPlacar]),
+      // a frase vai na linha do "Ver placar", onde sobra espaço: numa linha própria ela empurrava o cartão
+      // para fora da tela em 1280x600
+      criar("div", { classe: "linha" }, [this.comecar, verPlacar, this.faltaApelido]),
       this.erro,
       criar("p", { classe: "dica", texto: "3 rodadas · acertou rápido vale mais · quase (top 3) vale 30" }),
       this.aviso,
@@ -119,6 +129,7 @@ export class TelaInicio implements Tela {
   /** "Começar partida" só com nome válido pela regra de `pontuacao-e-placar`. */
   private liberarComecar(): void {
     this.comecar.disabled = !limparNome(this.campo.value).ok;
+    this.faltaApelido.hidden = !this.comecar.disabled;
   }
 
   private jogar(): void {

@@ -1554,3 +1554,9 @@ textarea {
 .aviso-da-camera[hidden] {
   display: none;
 }
+
+/* "Escolha um apelido para começar" ao lado do "Ver placar" (achado 06 da auditoria de UX). */
+.falta-apelido {
+  align-self: center;
+  margin: 0;
+}
