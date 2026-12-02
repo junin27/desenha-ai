@@ -5,6 +5,49 @@
  * para vencer a especificidade de estilo.css sem `!important`. Arquivo próprio para não engordar o
  * estilo.css, que já passa de 1500 linhas.
  */
+/* Alvos de toque (spec layout-responsivo): "Voz do Zé" e "Bastidores" tinham 40 px de altura em todos os
+   tamanhos; 44 px é o mínimo do critério 2.5.8 do WCAG 2.2. */
+.barra-do-estande button {
+  min-height: 44px;
+}
+
+/* Tela de toque (celular, tablet, notebook com toque): o desenho dos botões pequenos do painel não muda, só
+   a área que responde ao dedo, com um pseudo-elemento transparente que se estende além da borda. */
+@media (pointer: coarse) {
+  .espessuras button,
+  .paleta button {
+    position: relative;
+  }
+
+  .paleta button::before,
+  .espessuras button::before {
+    content: "";
+    position: absolute;
+    inset: -9px;
+  }
+}
+
 @media (max-width: 900px) {
-  /* As regras entram por tela, nas tarefas 2 a 5 da change. */
+  /* Na faixa estreita os botões do painel de desenho passam a ter 44 px de verdade (sem depender do toque). */
+  .espessuras button {
+    width: 44px;
+    height: 44px;
+  }
+
+  .espessuras {
+    grid-template-columns: repeat(3, 44px);
+  }
+
+  .paleta button {
+    width: 44px;
+    height: 44px;
+  }
+
+  .paleta {
+    grid-template-columns: repeat(auto-fill, 44px);
+  }
+
+  .som-do-desenho {
+    min-height: 44px;
+  }
 }
