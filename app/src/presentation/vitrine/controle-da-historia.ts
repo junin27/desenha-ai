@@ -205,8 +205,11 @@ export function ligarEntrada(alvo: EventTarget, controle: ControleDaHistoria, at
     "wheel",
     (evento) => {
       if (!ativa()) return;
+      const deltaY = (evento as WheelEvent).deltaY;
+      // capítulo com texto para rolar nessa direção (celular): quem rola é o navegador (achado 02 da auditoria)
+      if (aindaRola(evento.target, Math.sign(deltaY))) return;
       evento.preventDefault();
-      controle.rodinha((evento as WheelEvent).deltaY);
+      controle.rodinha(deltaY);
     },
     { passive: false },
   );
@@ -222,6 +225,17 @@ export function ligarEntrada(alvo: EventTarget, controle: ControleDaHistoria, at
   ligarToque(alvo, controle, ativa);
 }
 
+/**
+ * A cena do capítulo sob o gesto ainda pode rolar no `sentido` do conteúdo (+1: para baixo, −1: para cima)?
+ * Só acontece na faixa estreita, onde os capítulos rolam (spec "Gesto rola o capítulo antes de trocar").
+ */
+export function aindaRola(origem: EventTarget | null, sentido: number): boolean {
+  const cena = origem instanceof Element ? origem.closest<HTMLElement>(".cena-vitrine") : null;
+  if (cena === null || cena.scrollHeight <= cena.clientHeight + 1) return false;
+  if (sentido > 0) return cena.scrollTop + cena.clientHeight < cena.scrollHeight - 1;
+  return sentido < 0 && cena.scrollTop > 1;
+}
+
 /** Arrastar o dedo: um gesto por toque, quando passa de 50 px. */
 function ligarToque(alvo: EventTarget, controle: ControleDaHistoria, ativa: () => boolean): void {
   let inicioY: number | undefined;
@@ -232,6 +246,8 @@ function ligarToque(alvo: EventTarget, controle: ControleDaHistoria, ativa: () =
     const y = (evento as TouchEvent).touches[0]?.clientY;
     if (!ativa() || y === undefined || inicioY === undefined) return;
     if (Math.abs(inicioY - y) < PIXELS_DO_GESTO_DE_TOQUE) return;
+    // dedo para cima faz o conteúdo descer: enquanto houver texto nessa direção, o gesto só rola o capítulo
+    if (aindaRola(evento.target, inicioY > y ? 1 : -1)) return;
     if (inicioY > y) controle.avancarCapitulo();
     else controle.voltarCapitulo();
     inicioY = undefined;
