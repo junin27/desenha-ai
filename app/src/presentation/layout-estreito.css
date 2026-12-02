@@ -151,4 +151,66 @@
     white-space: normal;
     text-align: center;
   }
+
+  /* ---------- Desenho (D2 revisada): uma coluna com rolagem vertical ----------
+     Ordem: relógio e modo, palavra e charada, quadro e "Limpar/Pronto!" (tudo isso cabe na primeira tela de
+     812 px), depois o painel de cores e os palpites. O .lateral vira `contents` para o relógio, que mora nele,
+     poder subir acima do quadro. */
+  .tela-desenho {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    align-content: start;
+    justify-items: center;
+    gap: 12px;
+    overflow-y: auto;
+    padding-bottom: 72px;
+  }
+
+  .tela-desenho > .lateral {
+    display: contents;
+  }
+
+  .tela-desenho .topo-da-lateral {
+    order: 0;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .tela-desenho .coluna-do-quadro {
+    order: 1;
+  }
+
+  .tela-desenho .painel-de-desenho {
+    order: 2;
+    grid-template-columns: repeat(2, auto);
+    justify-content: center;
+    width: min(100%, 420px);
+  }
+
+  .tela-desenho .palpites-ao-vivo {
+    order: 3;
+    width: min(100%, 420px);
+  }
+
+  .tela-desenho .miniatura-da-camera {
+    order: 3;
+  }
+
+  .tela-desenho .ze {
+    order: 4;
+  }
+
+  .relogio {
+    width: 72px;
+    height: 72px;
+  }
+
+  .relogio .cronometro {
+    font-size: 28px;
+  }
+
+  .moldura-do-quadro {
+    width: min(calc(100vw - 32px), 460px);
+  }
 }
