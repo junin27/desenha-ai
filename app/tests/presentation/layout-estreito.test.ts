@@ -242,3 +242,20 @@ describe("Requisito: Botões do desenho com 24 px na faixa estreita (spec layout
     }
   });
 });
+
+describe("Requisito: Capítulos da história em coluna única (spec layout-responsivo)", () => {
+  it("test_cena_do_capitulo_vira_coluna_que_rola_na_vertical", () => {
+    const cena = regraDaFaixa(".cena-vitrine:not(.cena-abertura)");
+    expect(cena.get("display")).toBe("flex");
+    expect(cena.get("flex-direction")).toBe("column");
+    expect(cena.get("overflow-y")).toBe("auto");
+  });
+
+  it("test_cartao_do_capitulo_na_largura_da_tela_sem_quebrar_palavra", () => {
+    const cartao = regraDaFaixa(".cena-vitrine:not(.cena-abertura) .cartao-vitrine");
+    expect(cartao.get("position")).toBe("relative");
+    expect(cartao.get("width")).toBe("100%");
+    const titulo = regraDaFaixa(".cartao-vitrine h2");
+    expect(titulo.get("overflow-wrap")).toBe("normal");
+  });
+});
