@@ -261,7 +261,7 @@ Todo número técnico da vitrine SHALL vir dos arquivos de métricas carregados 
 - **THEN** o capítulo da destilação não mostra contador de exemplos
 
 ### Requirement: Convite leva à tela de apelido
-O capítulo do convite SHALL mostrar "Sua vez, sô!" e o botão "Jogar!". Apertar "Jogar!", ou "Jogar agora" (visível em todos os capítulos menos a abertura, que já tem o "Jogar!" grande), SHALL abrir a tela de apelido por um portal a partir do botão, em até 2,2 s, com o foco no campo de apelido.
+O capítulo do convite SHALL mostrar "Sua vez, sô!" e o botão "Jogar!". Apertar "Jogar!", ou "Jogar agora" (visível em todos os capítulos menos a abertura, que já tem o "Jogar!" grande), SHALL abrir a tela de apelido em até 2,2 s, com o foco no campo, como nas passagens do tutorial: a câmera mergulha no botão até a cor dele cobrir a tela e os elementos do apelido nascem dela.
 
 #### Scenario: Jogar pelo convite
 - **WHEN** o visitante aperta "Jogar!" no convite
@@ -276,7 +276,7 @@ O capítulo do convite SHALL mostrar "Sua vez, sô!" e o botão "Jogar!". Aperta
 - **THEN** o botão "Jogar agora" não está visível
 
 ### Requirement: Volta da tela de apelido
-A tela de apelido aberta pela vitrine SHALL ter "Voltar à história", que desfaz o portal e volta ao capítulo de onde o visitante saiu.
+A tela de apelido aberta pela vitrine SHALL ter "Voltar à história", que faz o mesmo portal ao contrário (os elementos recolhem para a cor do botão e a câmera se afasta dele) e volta ao capítulo de onde o visitante saiu.
 
 #### Scenario: Voltar ao convite
 - **WHEN** o visitante abriu o apelido pelo convite e aperta "Voltar à história"

@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   DURACAO_DO_PORTAL_DO_APELIDO_MS as DURACAO,
+  FAIXA_LISA,
   fasesDoPortalDoApelido,
   PortalDoApelido,
 } from "../../../src/presentation/vitrine/portal-do-apelido";
@@ -90,6 +91,14 @@ describe("Requisito: Portal do Jogar igual ao do tutorial (spec vitrine-da-abert
     await new PortalDoApelido(() => false).abrir(fora, dentro, origem);
     expect(veu()).toBeNull();
     expect(dentro.style.opacity).toBe("");
+  });
+
+  it("test_a_camera_entra_na_margem_esquerda_lisa_do_botao_sem_borda_nem_letra", () => {
+    // Visto nos quadros: mirando a faixa de cima, a câmera entrava na borda escura do botão.
+    expect(FAIXA_LISA.x).toBeGreaterThanOrEqual(0.02);
+    expect(FAIXA_LISA.x + FAIXA_LISA.largura).toBeLessThanOrEqual(0.1);
+    expect(FAIXA_LISA.y).toBeGreaterThanOrEqual(0.25);
+    expect(FAIXA_LISA.y + FAIXA_LISA.altura).toBeLessThanOrEqual(0.75);
   });
 
   it("test_apelido_durante_o_portal_tem_fundo_de_papel_e_o_veu_cobre_a_tela", () => {
