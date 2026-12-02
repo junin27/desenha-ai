@@ -24,12 +24,29 @@ function blocoDaFaixaEstreita(css: string): string {
   return "";
 }
 
-/** Corpo da primeira regra de `css` cujo seletor é exatamente `seletor`, ou "" se não houver. */
-function corpoDaRegra(css: string, seletor: string): string {
-  const inicio = css.indexOf(`${seletor} {`);
-  if (inicio < 0) return "";
-  const abertura = css.indexOf("{", inicio);
-  return css.slice(abertura + 1, css.indexOf("}", abertura));
+/** Remove os comentários do CSS (um "}" ou uma vírgula dentro deles confundiria a leitura das regras). */
+function semComentarios(css: string): string {
+  let resultado = css;
+  for (let abre = resultado.indexOf("/*"); abre >= 0; abre = resultado.indexOf("/*")) {
+    const fecha = resultado.indexOf("*/", abre);
+    resultado = resultado.slice(0, abre) + resultado.slice(fecha < 0 ? resultado.length : fecha + 2);
+  }
+  return resultado;
+}
+
+/** Corpo da primeira regra de `css` cuja lista de seletores (separados por vírgula) inclui `seletor`. */
+function corpoDaRegra(cssComComentarios: string, seletor: string): string {
+  const css = semComentarios(cssComComentarios);
+  let inicio = 0;
+  for (let abertura = css.indexOf("{", inicio); abertura >= 0; abertura = css.indexOf("{", inicio)) {
+    const fechamento = css.indexOf("}", abertura);
+    const seletores = css.slice(inicio, abertura).split(",");
+    if (seletores.some((candidato) => candidato.trim().endsWith(seletor))) {
+      return css.slice(abertura + 1, fechamento);
+    }
+    inicio = fechamento + 1;
+  }
+  return "";
 }
 
 /** Valor em px de `propriedade` no corpo de uma regra, ou 0 se ausente. */
@@ -152,5 +169,28 @@ describe("Requisito: Desenho em coluna única (spec layout-responsivo)", () => {
   it("test_desenho_em_coluna_unica_seletor_de_modo_dentro_da_tela", () => {
     const topo = regraDaFaixa(".tela-desenho .topo-da-lateral");
     expect(topo.get("flex-wrap")).toBe("wrap");
+  });
+});
+
+describe("Requisito: Apelido, veredito e placar em coluna única (spec layout-responsivo)", () => {
+  it("test_coluna_unica_apelido_veredito_e_placar_em_uma_coluna_com_rolagem_vertical", () => {
+    for (const tela of [".tela-inicio", ".tela-veredito", ".tela-placar"]) {
+      const regra = regraDaFaixa(tela);
+      expect(regra.get("grid-template-columns"), tela).toBe("minmax(0, 1fr)");
+      expect(regra.get("overflow-y"), tela).toBe("auto");
+    }
+  });
+
+  it("test_coluna_unica_painel_do_ze_abaixo_do_formulario_e_botoes_que_quebram_linha", () => {
+    expect(regraDaFaixa(".escolha-do-modo").get("flex-wrap")).toBe("wrap");
+    expect(regraDaFaixa(".conversa .linha").get("flex-wrap")).toBe("wrap");
+  });
+
+  it("test_coluna_unica_veredito_proxima_rodada_alcancavel", () => {
+    expect(regraDaFaixa(".resultado").get("grid-template-columns")).toBe("minmax(0, 1fr)");
+  });
+
+  it("test_coluna_unica_placar_busca_e_botoes_dentro_da_tela", () => {
+    expect(regraDaFaixa(".tela-placar .campo").get("width")).toBe("100%");
   });
 });
