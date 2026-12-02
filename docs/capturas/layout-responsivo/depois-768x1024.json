@@ -1,0 +1,83 @@
+{
+  "largura": 768,
+  "altura": 1024,
+  "telas": {
+    "1-abertura": {
+      "rolagemH": false,
+      "rolagemV": false,
+      "quadro": null,
+      "credito": {
+        "opacidade": "1",
+        "visibilidade": "visible",
+        "coberto": false
+      },
+      "fora": [],
+      "pequenos": []
+    },
+    "2-apelido": {
+      "rolagemH": false,
+      "rolagemV": false,
+      "quadro": null,
+      "credito": {
+        "opacidade": "1",
+        "visibilidade": "visible",
+        "coberto": true
+      },
+      "fora": [],
+      "pequenos": []
+    },
+    "3-charada": {
+      "rolagemH": false,
+      "rolagemV": false,
+      "quadro": null,
+      "credito": {
+        "opacidade": "1",
+        "visibilidade": "visible",
+        "coberto": true
+      },
+      "fora": [],
+      "pequenos": []
+    },
+    "4-desenho": {
+      "rolagemH": false,
+      "rolagemV": false,
+      "quadro": [
+        157,
+        214,
+        454,
+        454
+      ],
+      "credito": {
+        "opacidade": "1",
+        "visibilidade": "visible",
+        "coberto": true
+      },
+      "fora": [],
+      "pequenos": []
+    },
+    "5-veredito": {
+      "rolagemH": false,
+      "rolagemV": false,
+      "quadro": null,
+      "credito": {
+        "opacidade": "1",
+        "visibilidade": "visible",
+        "coberto": true
+      },
+      "fora": [],
+      "pequenos": []
+    },
+    "6-placar": {
+      "rolagemH": false,
+      "rolagemV": false,
+      "quadro": null,
+      "credito": {
+        "opacidade": "1",
+        "visibilidade": "visible",
+        "coberto": true
+      },
+      "fora": [],
+      "pequenos": []
+    }
+  }
+}

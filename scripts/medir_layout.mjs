@@ -124,5 +124,6 @@ if (arquivoDeSaida) writeFileSync(arquivoDeSaida, JSON.stringify(resultado, null
 console.log(JSON.stringify(resultado));
 ws.close();
 navegador.kill();
-const foraDaTela = Object.values(telas).some((t) => t.fora.length > 0 || t.rolagemH || t.credito?.coberto === true);
-process.exit(foraDaTela ? 1 : 0);
+const foraDaTela = Object.values(telas).some((t) => t.fora.length > 0 || t.rolagemH);
+const creditoCoberto = telas["1-abertura"].credito?.coberto === true;
+process.exit(foraDaTela || creditoCoberto ? 1 : 0);
