@@ -36,6 +36,8 @@ describe("Transição Engenharia → Sua vez: mergulha no marrom e volta pela ja
     expect(portal?.objeto).toBe("miolo-do-hex");
     expect(portal?.volta?.objeto).toBe("janela");
     expect(CSS).toMatch(/\.hex\.ze span \{\s*background: #5d442d;/);
+    // A classe "ze" do hexágono pegava o `align-items: center` do personagem (ze.css) e o marrom virava uma faixa.
+    expect(CSS).toMatch(/\.hex\.ze \{\s*align-items: stretch;/);
   });
 
   it("test_ida_ate_tudo_marrom_depois_volta_ate_a_tela_inteira", () => {

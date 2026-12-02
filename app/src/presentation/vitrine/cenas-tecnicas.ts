@@ -142,6 +142,7 @@ export function cenaQuantizacao(dados: DadosDasCenas): HTMLElement {
     criar("span", { classe: "icone", texto: "📄" }),
     criar("b", { texto: "zedorabisco-1.7b-Q8_0.gguf" }),
     ...tamanho,
+    criarAlvoDoPortal("miolo-do-arquivo"),
   ]);
   return criarCena("quantizacao", [
     bits,
@@ -157,7 +158,7 @@ export function cenaEngenharia(dados: DadosDasCenas): HTMLElement {
     const hex = criar("div", { classe: `hex ${papel ?? ""}`.trim() }, [criar("span", { texto })]);
     hex.style.setProperty("--dx", String(dx));
     hex.style.setProperty("--dy", String(dy));
-    if (papel === "ze") hex.dataset.objeto = "hex-ze";
+    if (papel === "ze") hex.append(criarAlvoDoPortal("miolo-do-hex"));
     mapa.append(hex);
   }
   const t = dados.resumo.testes;

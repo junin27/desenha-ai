@@ -18,11 +18,9 @@ import { entradaDaAbertura } from "./entrada-da-abertura";
 
 gsap.registerPlugin(DrawSVGPlugin, MorphSVGPlugin, SplitText);
 
-/** Afastamento (portais "sair"): a cena atual encolhe e some no fim, em `FASE_DO_SUMIR` do tempo. */
-const PREVIA_DO_AFASTAMENTO = 0.5;
 export const DURACAO_DO_PORTAL = 1.7;
-const TOTAL_DO_AFASTAMENTO = PREVIA_DO_AFASTAMENTO + DURACAO_DO_PORTAL;
-const FASE_DO_SUMIR = PREVIA_DO_AFASTAMENTO / TOTAL_DO_AFASTAMENTO;
+/** Cada metade do "mergulha e volta" (Engenharia → Sua vez): ida até tudo marrom e volta pela janela. */
+export const DURACAO_DA_METADE = 1.3;
 /**
  * A cena seguinte fica escondida no objeto (spec "Transição por portal"): parada, opacidade 0; no zoom ela
  * surge de dentro do objeto e já está inteira na metade dele.
@@ -54,11 +52,12 @@ interface Portal {
   /** O objeto é o buraco do "ô" (o miolo da letra), e não a letra inteira. */
   readonly buraco?: true;
   readonly t: number;
-  readonly sentido?: "sair";
+  /** Mergulha no objeto até a cor dele cobrir a tela e volta afastando a câmera a partir de um objeto da cena seguinte. */
+  readonly volta?: { readonly objeto: string; readonly canto: number };
 }
 
 /** O roteiro de transições: cada objeto esconde o capítulo seguinte até o gesto. */
-const PORTAIS: readonly Portal[] = [
+export const PORTAIS: readonly Portal[] = [
   {
     fora: "abertura",
     dentro: "jogo",
@@ -88,18 +87,21 @@ const PORTAIS: readonly Portal[] = [
     t: 46.6,
   },
   { fora: "qlora", dentro: "quantizacao", objeto: "peso", canto: 6, foco: ".arquivo", t: 53.6 },
-  { fora: "engenharia", dentro: "quantizacao", objeto: "hex-ze", forma: "circulo", t: 60.6, sentido: "sair" },
-  { fora: "convite", dentro: "engenharia", objeto: "janela", canto: 2, t: 67.6, sentido: "sair" },
+  { fora: "quantizacao", dentro: "engenharia", objeto: "miolo-do-arquivo", canto: 6, t: 60.6 },
+  {
+    fora: "engenharia",
+    dentro: "convite",
+    objeto: "miolo-do-hex",
+    canto: 4,
+    t: 67.6,
+    // o inverso de O jogo → O desenho: a câmera sai de dentro da janela marrom da casa
+    volta: { objeto: "janela", canto: 2 },
+  },
 ];
 
-/**
- * Quando a história sai do capítulo: no mergulho o capítulo é o `fora`; no afastamento é o `dentro` (que encolhe).
- * Comparar só `fora` pegava o afastamento em que a engenharia recebe a quantização e tirava o cartão dela antes
- * de ela começar.
- */
+/** Quando a história sai do capítulo: no começo do portal que parte dele. */
 export function saidaDoCapitulo(id: IdDoCapitulo): number {
-  const saida = PORTAIS.find((p) => (p.sentido === "sair" ? p.dentro : p.fora) === id);
-  return saida?.t ?? INICIO[id] + 6;
+  return PORTAIS.find((p) => p.fora === id)?.t ?? INICIO[id] + 6;
 }
 
 /**
@@ -132,7 +134,8 @@ export function montarAnimacao(cenas: Cenas): gsap.core.Timeline {
   entradasDosCapitulos(tl, cenas);
   for (const portal of PORTAIS) adicionarPortal(tl, cenas, portal);
   for (const portal of PORTAIS) {
-    if (portal.sentido !== "sair")
+    // no "mergulha e volta" a cena seguinte não nasce do vazio: a câmera a revela ao se afastar
+    if (portal.volta === undefined)
       nascerDaTela(tl, cenas[portal.dentro], portal.t, INICIO_DAS_ENTRADAS[portal.dentro]);
   }
   tl.to({}, { duration: 1 }, INICIO.convite + 4.7);
@@ -140,8 +143,8 @@ export function montarAnimacao(cenas: Cenas): gsap.core.Timeline {
 }
 
 function adicionarPortal(tl: gsap.core.Timeline, cenas: Cenas, portal: Portal): void {
-  if (portal.sentido === "sair") adicionarAfastamento(tl, cenas, portal);
-  else adicionarEntrada(tl, cenas, portal);
+  if (portal.volta === undefined) adicionarEntrada(tl, cenas, portal);
+  else adicionarMergulhoEVolta(tl, cenas, portal, portal.volta);
 }
 
 /**
@@ -191,35 +194,62 @@ function telaAtual(): { largura: number; altura: number } {
   return { largura: window.innerWidth, altura: window.innerHeight };
 }
 
-function adicionarAfastamento(tl: gsap.core.Timeline, cenas: Cenas, portal: Portal): void {
+export interface FasesDoMergulhoEVolta {
+  /** Quanto a câmera já mergulhou no objeto da cena atual (0 a 1). */
+  readonly ida: number;
+  /** Quanto a câmera ainda está dentro do objeto da cena seguinte (1 = só a cor dele; 0 = tela inteira). */
+  readonly volta: number;
+  readonly opacidadeDaVolta: number;
+  /** A cena atual já ficou para trás. */
+  readonly saiu: boolean;
+}
+
+/** Primeira metade: mergulho até tudo ficar da cor; segunda: a câmera se afasta dentro da cena seguinte. */
+export function fasesDoMergulhoEVolta(progresso: number): FasesDoMergulhoEVolta {
+  if (progresso < 0.5) {
+    const ida = progresso * 2;
+    return { ida: suavizar(ida), volta: 1, opacidadeDaVolta: opacidadeDaCenaNova(ida), saiu: false };
+  }
+  return { ida: 1, volta: 1 - suavizar((progresso - 0.5) * 2), opacidadeDaVolta: 1, saiu: true };
+}
+
+function adicionarMergulhoEVolta(
+  tl: gsap.core.Timeline,
+  cenas: Cenas,
+  portal: Portal,
+  volta: NonNullable<Portal["volta"]>,
+): void {
   const fora = cenas[portal.fora],
     dentro = cenas[portal.dentro];
+  let ida: ReturnType<typeof geometriaDoPortal> | undefined;
+  let retorno: ReturnType<typeof geometriaDoPortal> | undefined;
   const progresso = { r: 0 };
-  let geometria: ReturnType<typeof geometriaDoPortal> | undefined;
   const congelar = congeladorDoPortal(fora, dentro);
   const atualizar = (): void => {
-    geometria ??= geometriaDoPortal(objetoDoPortal(fora, portal), {
-      largura: window.innerWidth,
-      altura: window.innerHeight,
-    });
-    const r = progresso.r;
-    congelar(r);
-    const u = 1 - suavizar(Math.min(1, r / (1 - FASE_DO_SUMIR)));
-    aplicarQuadro(
-      fora,
-      dentro,
-      quadroDoPortal(geometria, u),
-      r < 1 - FASE_DO_SUMIR ? 1 : 1 - (r - (1 - FASE_DO_SUMIR)) / FASE_DO_SUMIR,
-    );
+    ida ??= geometriaDoPortal(objetoDoPortal(fora, portal), telaAtual());
+    retorno ??= geometriaDoPortal(objetoDoPortal(dentro, { ...portal, ...volta }), telaAtual());
+    congelar(progresso.r);
+    const fases = fasesDoMergulhoEVolta(progresso.r);
+    const andando = progresso.r > 0 && progresso.r < 1;
+    fora.style.transform = andando ? matrizDoZoom(ida, fases.ida) : "";
+    fora.style.opacity = andando && fases.saiu ? "0" : "";
+    dentro.style.transform = andando ? matrizDoZoom(retorno, fases.volta) : "";
+    dentro.style.opacity = andando ? String(fases.opacidadeDaVolta) : "";
   };
-  tl.set(fora, { autoAlpha: 1, zIndex: 1 }, portal.t).set(dentro, { zIndex: 2 }, portal.t);
+  const total = 2 * DURACAO_DA_METADE;
+  tl.set(dentro, { autoAlpha: 1, zIndex: 2 }, portal.t).set(fora, { zIndex: 1 }, portal.t);
   tl.fromTo(
     progresso,
     { r: 0 },
-    { r: 1, duration: TOTAL_DO_AFASTAMENTO, ease: "none", immediateRender: false, onUpdate: atualizar },
+    { r: 1, duration: total, ease: "none", immediateRender: false, onUpdate: atualizar },
     portal.t,
   );
-  tl.set(dentro, { autoAlpha: 0 }, portal.t + TOTAL_DO_AFASTAMENTO);
+  tl.set(fora, { autoAlpha: 0 }, portal.t + total);
+}
+
+/** Matriz CSS da câmera que olha para dentro do objeto: 0 = tela inteira, 1 = só o miolo dele. */
+function matrizDoZoom(geometria: ReturnType<typeof geometriaDoPortal>, quanto: number): string {
+  return `matrix(${quadroDoPortal(geometria, quanto).fora.join(",")})`;
 }
 
 /** Vídeo das duas cenas parado (imagem) enquanto o zoom anda; volta a tocar no começo e no fim do portal. */

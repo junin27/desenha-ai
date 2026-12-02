@@ -150,12 +150,16 @@ Depois do segundo de tela vazia, cada elemento do capítulo SHALL aparecer como 
 - **WHEN** as entradas do capítulo terminam
 - **THEN** todos os elementos estão inteiros e coloridos, sem contorno de esboço por cima
 
-### Requirement: Transição por afastamento
-As passagens da quantização para a engenharia e da engenharia para o convite SHALL fazer o caminho inverso: o capítulo atual encolhe até caber dentro de um objeto do seguinte (o hexágono do Zé na engenharia e a janela da casa no convite).
+### Requirement: Transições finais
+Da quantização para a engenharia a câmera SHALL mergulhar numa parte lisa do arquivo GGUF até o creme dele cobrir a tela, e a engenharia SHALL começar nesse creme. Da engenharia para o convite a câmera SHALL mergulhar no hexágono marrom do Zé até a tela ficar toda marrom e então SHALL se afastar de dentro da janela da casa do convite até a tela inteira (o inverso da entrada na janela).
 
-#### Scenario: GGUF dentro do hexágono
-- **WHEN** termina a passagem da quantização para a engenharia
-- **THEN** a cena da quantização deixou de estar visível depois de encolher até o tamanho do hexágono "Zé · llama.cpp"
+#### Scenario: Mergulho no arquivo GGUF
+- **WHEN** começa a passagem da quantização para a engenharia
+- **THEN** a câmera mira o canto liso do arquivo "zedorabisco-1.7b-Q8_0.gguf" e a engenharia surge só quando o creme cobre a tela
+
+#### Scenario: Marrom e volta pela janela
+- **WHEN** a passagem da engenharia para o convite está na metade
+- **THEN** a tela está toda marrom e, daí até o fim, a câmera se afasta da janela da casa até mostrar o convite inteiro
 
 ### Requirement: Abertura com o jogo à vista
 A abertura SHALL mostrar, em volta da mancha com o título, até 3 desenhos reais da vitrine traçados ao vivo, cada um com o palpite das redes do jogo para ele (categoria e percentual do ensemble); sem as redes, só o nome da categoria, sem percentual. SHALL mostrar também o Zé com um balão de boas-vindas e material de desenho (lápis, giz e respingos) nas bordas, sem cobrir o título.

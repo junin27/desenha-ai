@@ -864,11 +864,17 @@
 .cena-quantizacao {
   background: #cfc3a6; /* o peso em que a câmera entra */
 }
-.hex.ze span {
-  background: #cfc3a6; /* a quantização encolhe para dentro deste hexágono: mesma cor */
-}
 .cena-engenharia {
-  background: #5d442d; /* encolhe para dentro da janela da casa no convite */
+  background: #fff6df; /* o creme do arquivo GGUF em que a câmera entra */
+}
+/* a classe "ze" (papel do hexágono) é a mesma do personagem em ze.css, que centraliza os filhos: sem isto o miolo
+   marrom virava uma faixa fina e a câmera não tinha cor onde mergulhar */
+.hex.ze {
+  align-items: stretch;
+}
+.hex.ze span {
+  background: #5d442d; /* o marrom da janela da casa: a câmera entra aqui e sai por ela no convite */
+  color: #fff6df;
 }
 
 /* Detalhes do fundo: linhas e rabiscos na mesma família de cor do fundo (nascem 1 s depois do portal). */
@@ -926,8 +932,8 @@
   background: repeating-linear-gradient(135deg, transparent 0 26px, #c4b796 26px 30px);
 }
 .detalhes-engenharia {
-  color: #75583b;
-  background: repeating-linear-gradient(90deg, transparent 0 118px, #4f3925 118px 123px);
+  color: #e0cda4;
+  background: repeating-linear-gradient(90deg, transparent 0 118px, #f4e7c9 118px 123px);
 }
 .detalhes-jogo {
   display: none; /* a roça já é o vídeo */
