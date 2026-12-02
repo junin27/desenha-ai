@@ -125,3 +125,11 @@ describe("Requisito: Palavra a desenhar (spec interface-do-jogo)", () => {
     expect(palavra()).not.toContain(CATEGORIAS[4] ?? "?");
   });
 });
+
+describe("Requisito: Anúncios para leitor de tela (spec interface-do-jogo)", () => {
+  it("test_palpites_ao_vivo_numa_regiao_viva_e_cronometro_como_timer", () => {
+    tela.atualizar(estado({}));
+    expect(tela.raiz.querySelector("[data-lista=palpites]")?.getAttribute("aria-live")).toBe("polite");
+    expect(tela.raiz.querySelector('[role="timer"]')).not.toBeNull();
+  });
+});

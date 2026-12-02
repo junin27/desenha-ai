@@ -142,3 +142,13 @@ describe("Requisito: Quando cada humor aparece no veredito (spec personagem-do-z
     expect(texto("[data-texto=narracao]")).toBe("Ô trem bão!");
   });
 });
+
+describe("Requisito: Anúncios para leitor de tela (spec interface-do-jogo)", () => {
+  it("test_resultado_da_rodada_numa_regiao_de_status", () => {
+    tela.atualizar(estado({ resultados: [resultado("ACERTOU", 125)] }));
+    const status = tela.raiz.querySelector('[role="status"]');
+    expect(status?.textContent).toContain(
+      tela.raiz.querySelector("[data-texto=veredito]")?.textContent ?? "?",
+    );
+  });
+});
