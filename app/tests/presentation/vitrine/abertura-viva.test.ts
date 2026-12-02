@@ -104,7 +104,8 @@ describe("Requisito: Jogar direto da abertura (spec vitrine-da-abertura)", () =>
     const origens: HTMLElement[] = [];
     const cena = await abertura(conteudo(), (origem) => origens.push(origem));
     const jogar = cena.querySelector<HTMLButtonElement>("[data-acao=jogar-abertura]");
-    expect(jogar?.textContent).toBe("Jogar!");
+    expect(jogar?.textContent).toBe("Jogar");
+    expect(jogar?.querySelector("svg.icone")).not.toBeNull();
     jogar?.click();
     expect(origens).toEqual([jogar]);
   });
@@ -137,6 +138,7 @@ describe("Requisito: Ver tutorial na abertura (spec vitrine-da-abertura)", () =>
   it("test_ver_tutorial_comeca_a_historia_ate_o_capitulo_do_jogo", async () => {
     const { tela, andar, botao } = await vitrineComRelogio();
     expect(botao("ver-tutorial")?.textContent).toBe("Ver tutorial");
+    expect(botao("ver-tutorial")?.querySelector("svg.icone")).not.toBeNull();
     botao("ver-tutorial")?.click();
     andar(5);
     expect(tela.capitulo).toBe("jogo");

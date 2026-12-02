@@ -48,6 +48,11 @@ beforeEach(() => {
 });
 
 describe("abrir e fechar os bastidores", () => {
+  it("o botão Bastidores tem ícone e continua se chamando Bastidores", () => {
+    expect(painel.botao.querySelector("svg.icone")).not.toBeNull();
+    expect(painel.botao.textContent).toBe("Bastidores");
+  });
+
   it("o botão Bastidores e a tecla F2 alternam o painel", () => {
     expect(painel.raiz.hidden).toBe(true);
     painel.botao.click();

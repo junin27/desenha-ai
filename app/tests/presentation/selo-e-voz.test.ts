@@ -101,9 +101,14 @@ describe("botão liga/desliga da voz", () => {
     const controle = new ControleFalso();
     const botao = criarBotaoDaVoz(controle);
     expect(botao.textContent).toContain("ligada");
+    expect(botao.querySelector("svg.icone")).not.toBeNull();
+    expect(botao.querySelector(".estado-da-voz")?.classList.contains("ligada")).toBe(true);
     botao.click();
     expect(controle.cliques).toBe(1);
     expect(botao.textContent).toContain("desligada");
+    const estado = botao.querySelector(".estado-da-voz");
+    expect(estado?.textContent).toBe("desligada");
+    expect(estado?.classList.contains("desligada")).toBe(true);
   });
 
   it("sem voz local, fica desativado com 'Voz pt-BR não instalada' e reage quando a voz chega", () => {

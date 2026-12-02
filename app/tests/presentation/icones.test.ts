@@ -3,19 +3,22 @@ import { describe, expect, it } from "vitest";
 import { botaoComIcone, criarIcone, NOMES_DOS_ICONES } from "../../src/presentation/icones";
 
 describe("Requisito: Ícones desenhados (spec identidade-visual)", () => {
-  it("test_os_17_icones_existem", () => {
+  it("test_os_20_icones_existem", () => {
     expect([...NOMES_DOS_ICONES].sort()).toEqual(
       [
+        "alto-falante",
         "balao",
         "balde",
         "borracha",
         "casinha",
         "chapeu",
         "contagotas",
+        "engrenagem",
         "enviar",
         "estrela",
         "jogar",
         "lapis",
+        "livro",
         "lixeira",
         "lupa",
         "mao",
