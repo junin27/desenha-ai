@@ -6,6 +6,8 @@
 import "@fontsource/gochi-hand/latin-400.css";
 import "@fontsource/patrick-hand/latin-400.css";
 import "./estilo.css";
+// Por último: reorganiza as telas em largura ≤ 900 px (spec layout-responsivo).
+import "./presentation/layout-estreito.css";
 import { conferirParidade } from "./application/autoteste-de-paridade";
 import { ClassificadorMedido } from "./application/classificador-medido";
 import { contarFalasDaConversa, contarFalasDaPartida } from "./application/contador-de-falas";

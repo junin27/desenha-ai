@@ -1,0 +1,10 @@
+/*
+ * Layout de tela estreita (change layout-responsivo, D1): celular em pé (375 px) e tablet em pé (768 px).
+ * Um só ponto de quebra, 900 px; acima disso nada muda. CSS não aceita custom property dentro de @media,
+ * então o número está aqui e no teste (LARGURA_MAXIMA_DA_FAIXA_ESTREITA). Importado por último em main.ts
+ * para vencer a especificidade de estilo.css sem `!important`. Arquivo próprio para não engordar o
+ * estilo.css, que já passa de 1500 linhas.
+ */
+@media (max-width: 900px) {
+  /* As regras entram por tela, nas tarefas 2 a 5 da change. */
+}

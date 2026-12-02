@@ -43,5 +43,3 @@ describe("Requisito: Nada fora da tela na faixa estreita (spec layout-responsivo
     expect(estreito).toBeGreaterThan(estilo);
   });
 });
-
-export { ALVO_MINIMO_DE_TOQUE, blocoDaFaixaEstreita, lerCss, regra };
