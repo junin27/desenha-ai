@@ -72,6 +72,7 @@ export class TelaVitrine {
   private readonly controle: ControleDaHistoria;
   private readonly medidor = new MedidorDeQuadros();
   private readonly navegacao: NavegacaoDaHistoria;
+  private cenaMarcada: IdDoCapitulo | undefined;
   private readonly reduzido: boolean;
   private cenas: Partial<Record<IdDoCapitulo, HTMLElement>> = {};
   private videos: HTMLVideoElement[] = [];
@@ -150,6 +151,7 @@ export class TelaVitrine {
     if (tempo < this.ultimoTempo - 30) void this.trocarDeDesenho(); // recomeçou: outra volta, outro desenho
     this.ultimoTempo = tempo;
     this.navegacao.mostrarPara(capituloEm(tempo));
+    this.marcarCenaVisivel(capituloEm(tempo));
     // com animação, enquanto ela carrega nada aparece: a abertura começa no fundo bege (spec "Abertura começa no
     // fundo bege"; antes a tela pronta piscava por 1 s e sumia quando a animação começava)
     if (this.animado) this.animacao?.time(tempo);
@@ -273,6 +275,17 @@ export class TelaVitrine {
    * Corte direto: só o capítulo `id` aparece e a abertura fica em repouso (mancha pronta, título visível). Enquanto
    * o GSAP carrega, `pousar` é falso: senão a gota já começaria como mancha.
    */
+  /** Só a cena do capítulo atual fica exposta ao leitor de tela; as outras, escondidas (achado 03). */
+  private marcarCenaVisivel(id: IdDoCapitulo): void {
+    // só quando o capítulo muda: mexer no DOM de todas as cenas a cada quadro pesava (e deixava testes lentos)
+    if (id === this.cenaMarcada && this.cenas[id]?.getAttribute("aria-hidden") !== "true") return;
+    this.cenaMarcada = id;
+    for (const [nome, cena] of Object.entries(this.cenas)) {
+      if (nome === id) cena.removeAttribute("aria-hidden");
+      else cena.setAttribute("aria-hidden", "true");
+    }
+  }
+
   private esconderCenas(): void {
     for (const cena of Object.values(this.cenas)) {
       cena.style.visibility = "hidden";

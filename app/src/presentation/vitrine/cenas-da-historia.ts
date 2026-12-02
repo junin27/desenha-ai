@@ -62,6 +62,8 @@ export function criarCena(id: IdDoCapitulo, filhos: readonly Node[]): HTMLElemen
     ...detalhes,
     ...filhos,
   ]);
+  // escondida até a vitrine dizer qual é a visível (marcarCenaVisivel): a visível não pode ter aria-hidden,
+  // porque tem botões que recebem foco (WCAG 4.1.2, achado 03 da auditoria de UX)
   cena.setAttribute("aria-hidden", "true");
   return cena;
 }
