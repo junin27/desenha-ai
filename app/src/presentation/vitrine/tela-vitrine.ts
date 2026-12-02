@@ -73,6 +73,7 @@ export class TelaVitrine {
   private readonly medidor = new MedidorDeQuadros();
   private readonly navegacao: NavegacaoDaHistoria;
   private cenaMarcada: IdDoCapitulo | undefined;
+  private capituloMostrado: IdDoCapitulo | undefined;
   private readonly reduzido: boolean;
   private cenas: Partial<Record<IdDoCapitulo, HTMLElement>> = {};
   private videos: HTMLVideoElement[] = [];
@@ -155,7 +156,7 @@ export class TelaVitrine {
     // com animação, enquanto ela carrega nada aparece: a abertura começa no fundo bege (spec "Abertura começa no
     // fundo bege"; antes a tela pronta piscava por 1 s e sumia quando a animação começava)
     if (this.animado) this.animacao?.time(tempo);
-    else this.mostrarSo(capituloEm(tempo));
+    else if (capituloEm(tempo) !== this.capituloMostrado) this.mostrarSo(capituloEm(tempo));
   }
 
   private agendar(): void {
@@ -264,6 +265,7 @@ export class TelaVitrine {
    * letras do título invisíveis no meio da abertura); `revert()` devolve tudo ao estado final do CSS.
    */
   private cairParaCorteDireto(): void {
+    this.capituloMostrado = undefined;
     this.animacao?.revert();
     this.animacao = undefined;
     for (const cena of Object.values(this.cenas))
@@ -287,13 +289,16 @@ export class TelaVitrine {
   }
 
   private esconderCenas(): void {
+    this.capituloMostrado = undefined;
     for (const cena of Object.values(this.cenas)) {
       cena.style.visibility = "hidden";
       cena.style.opacity = "0";
     }
   }
 
+  /** Sem animação, refazer as cenas só quando o capítulo muda (antes era a cada quadro, à toa). */
   private mostrarSo(id: IdDoCapitulo): void {
+    this.capituloMostrado = id;
     if (!this.animacao) {
       if (this.cenas.abertura) pousarAbertura(this.cenas.abertura);
       pousarContadores(this.palco);
