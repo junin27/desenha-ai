@@ -168,6 +168,13 @@ describe("Requisito: Desenho em coluna única (spec layout-responsivo)", () => {
     expect(regraDaFaixa(".tela-desenho .palpites-ao-vivo").get("order")).toBe("3");
   });
 
+  it("test_desenho_em_coluna_unica_paleta_em_varias_colunas_ocupando_a_largura_do_painel", () => {
+    // Sem isso a grade `auto-fill` ficava com 1 coluna (largura = a de um botão) e as 15 cores viravam uma pilha de 750 px.
+    const paleta = regraDaFaixa(".tela-desenho .paleta");
+    expect(paleta.get("grid-column")).toBe("1 / -1");
+    expect(paleta.get("width")).toBe("100%");
+  });
+
   it("test_desenho_em_coluna_unica_quadro_com_a_largura_da_tela", () => {
     const largura = regraDaFaixa(".moldura-do-quadro").get("width") ?? "";
     // Porcentagem da coluna (e não 100vw): o <main> tem padding e a coluna fica menor que a janela.
