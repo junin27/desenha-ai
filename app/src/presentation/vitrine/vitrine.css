@@ -5,6 +5,10 @@
      corte para a roça teria emenda. */
   --mancha: #6e4a2c;
   --sombra-terracota: #220900;
+  /* Faixas dos controles fixos (achados R2-03/R2-04 da rodada 2): "Jogar agora" em cima e "‹ Voltar / Próximo ›"
+     embaixo ficam a 3vh da borda e medem ~70 px com a sombra. Ilustrações perto das bordas não entram nelas. */
+  --reserva-de-cima: calc(3vh + 76px);
+  --reserva-de-baixo: calc(3vh + 76px);
   position: fixed;
   inset: 0;
   /* a regra geral .tela limita a 1600 px; a vitrine cobre a janela inteira em qualquer tamanho */
@@ -217,7 +221,8 @@
 .credito-vitrine {
   position: absolute;
   left: 4vw;
-  bottom: 4vh;
+  /* acima da navegação: com 4vh ficava sob "‹ Voltar" de 1024 a 1440 px (R2-03; licença CC BY 4.0) */
+  bottom: var(--reserva-de-baixo);
   margin: 0;
   font-size: 26px;
   background: #fff6dfdd;
