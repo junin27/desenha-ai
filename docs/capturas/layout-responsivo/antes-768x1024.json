@@ -1,0 +1,385 @@
+{
+  "largura": 768,
+  "altura": 1024,
+  "telas": {
+    "1-abertura": {
+      "rolagemH": false,
+      "rolagemV": false,
+      "quadro": null,
+      "fora": [],
+      "pequenos": [
+        {
+          "nome": "VOZ DO ZÉ: LIGADA",
+          "ret": [
+            448,
+            964,
+            171,
+            42
+          ]
+        },
+        {
+          "nome": "BASTIDORES",
+          "ret": [
+            628,
+            964,
+            122,
+            42
+          ]
+        }
+      ]
+    },
+    "2-apelido": {
+      "rolagemH": false,
+      "rolagemV": false,
+      "quadro": null,
+      "fora": [],
+      "pequenos": [
+        {
+          "nome": "VOZ DO ZÉ: LIGADA",
+          "ret": [
+            448,
+            964,
+            171,
+            42
+          ]
+        },
+        {
+          "nome": "BASTIDORES",
+          "ret": [
+            628,
+            964,
+            122,
+            42
+          ]
+        }
+      ]
+    },
+    "3-charada": {
+      "rolagemH": false,
+      "rolagemV": false,
+      "quadro": null,
+      "fora": [],
+      "pequenos": [
+        {
+          "nome": "VOZ DO ZÉ: LIGADA",
+          "ret": [
+            448,
+            964,
+            171,
+            42
+          ]
+        },
+        {
+          "nome": "BASTIDORES",
+          "ret": [
+            628,
+            964,
+            122,
+            42
+          ]
+        }
+      ]
+    },
+    "4-desenho": {
+      "rolagemH": false,
+      "rolagemV": false,
+      "quadro": [
+        229,
+        254,
+        588,
+        588
+      ],
+      "fora": [
+        {
+          "nome": "quadro",
+          "ret": [
+            229,
+            254,
+            588,
+            588
+          ]
+        },
+        {
+          "nome": "MOUSE",
+          "ret": [
+            1005,
+            258,
+            149,
+            51
+          ]
+        },
+        {
+          "nome": "MÃO",
+          "ret": [
+            1162,
+            258,
+            122,
+            51
+          ]
+        }
+      ],
+      "pequenos": [
+        {
+          "nome": "ESPESSURA FINA",
+          "ret": [
+            54,
+            435,
+            34,
+            34
+          ]
+        },
+        {
+          "nome": "ESPESSURA MEDIA",
+          "ret": [
+            96,
+            435,
+            34,
+            34
+          ]
+        },
+        {
+          "nome": "ESPESSURA GROSSA",
+          "ret": [
+            138,
+            435,
+            34,
+            34
+          ]
+        },
+        {
+          "nome": "COR #2B1A0A",
+          "ret": [
+            52,
+            481,
+            26,
+            26
+          ]
+        },
+        {
+          "nome": "COR #6B4F2E",
+          "ret": [
+            84,
+            481,
+            26,
+            26
+          ]
+        },
+        {
+          "nome": "COR #9A9AA2",
+          "ret": [
+            116,
+            481,
+            26,
+            26
+          ]
+        },
+        {
+          "nome": "COR #FFFFFF",
+          "ret": [
+            148,
+            481,
+            26,
+            26
+          ]
+        },
+        {
+          "nome": "COR #B3261E",
+          "ret": [
+            52,
+            513,
+            26,
+            26
+          ]
+        },
+        {
+          "nome": "COR #E8743B",
+          "ret": [
+            84,
+            513,
+            26,
+            26
+          ]
+        },
+        {
+          "nome": "COR #F2C14E",
+          "ret": [
+            116,
+            513,
+            26,
+            26
+          ]
+        },
+        {
+          "nome": "COR #F6DCB0",
+          "ret": [
+            148,
+            513,
+            26,
+            26
+          ]
+        },
+        {
+          "nome": "COR #2F7D32",
+          "ret": [
+            52,
+            545,
+            26,
+            26
+          ]
+        },
+        {
+          "nome": "COR #8CC152",
+          "ret": [
+            84,
+            545,
+            26,
+            26
+          ]
+        },
+        {
+          "nome": "COR #1F5FA8",
+          "ret": [
+            116,
+            545,
+            26,
+            26
+          ]
+        },
+        {
+          "nome": "COR #5BC0EB",
+          "ret": [
+            148,
+            545,
+            26,
+            26
+          ]
+        },
+        {
+          "nome": "COR #6A3D9A",
+          "ret": [
+            52,
+            577,
+            26,
+            26
+          ]
+        },
+        {
+          "nome": "COR #E07BB5",
+          "ret": [
+            84,
+            577,
+            26,
+            26
+          ]
+        },
+        {
+          "nome": "COR #A0522D",
+          "ret": [
+            116,
+            577,
+            26,
+            26
+          ]
+        },
+        {
+          "nome": "COR #3A8F8F",
+          "ret": [
+            148,
+            577,
+            26,
+            26
+          ]
+        },
+        {
+          "nome": "🔊 SOM",
+          "ret": [
+            66,
+            667,
+            93,
+            42
+          ]
+        },
+        {
+          "nome": "VOZ DO ZÉ: LIGADA",
+          "ret": [
+            448,
+            964,
+            171,
+            42
+          ]
+        },
+        {
+          "nome": "BASTIDORES",
+          "ret": [
+            628,
+            964,
+            122,
+            42
+          ]
+        }
+      ]
+    },
+    "5-veredito": {
+      "rolagemH": false,
+      "rolagemV": false,
+      "quadro": null,
+      "fora": [
+        {
+          "nome": "PRÓXIMA RODADA →",
+          "ret": [
+            554,
+            730,
+            303,
+            118
+          ]
+        }
+      ],
+      "pequenos": [
+        {
+          "nome": "VOZ DO ZÉ: LIGADA",
+          "ret": [
+            448,
+            964,
+            171,
+            42
+          ]
+        },
+        {
+          "nome": "BASTIDORES",
+          "ret": [
+            628,
+            964,
+            122,
+            42
+          ]
+        }
+      ]
+    },
+    "6-placar": {
+      "rolagemH": false,
+      "rolagemV": false,
+      "quadro": null,
+      "fora": [],
+      "pequenos": [
+        {
+          "nome": "VOZ DO ZÉ: LIGADA",
+          "ret": [
+            448,
+            964,
+            171,
+            42
+          ]
+        },
+        {
+          "nome": "BASTIDORES",
+          "ret": [
+            628,
+            964,
+            122,
+            42
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,347 @@
+{
+  "largura": 1280,
+  "altura": 600,
+  "telas": {
+    "1-abertura": {
+      "rolagemH": false,
+      "rolagemV": false,
+      "quadro": null,
+      "fora": [],
+      "pequenos": [
+        {
+          "nome": "VOZ DO ZÉ: LIGADA",
+          "ret": [
+            967,
+            546,
+            171,
+            42
+          ]
+        },
+        {
+          "nome": "BASTIDORES",
+          "ret": [
+            1146,
+            546,
+            122,
+            42
+          ]
+        }
+      ]
+    },
+    "2-apelido": {
+      "rolagemH": false,
+      "rolagemV": false,
+      "quadro": null,
+      "fora": [],
+      "pequenos": [
+        {
+          "nome": "VOZ DO ZÉ: LIGADA",
+          "ret": [
+            967,
+            546,
+            171,
+            42
+          ]
+        },
+        {
+          "nome": "BASTIDORES",
+          "ret": [
+            1146,
+            546,
+            122,
+            42
+          ]
+        }
+      ]
+    },
+    "3-charada": {
+      "rolagemH": false,
+      "rolagemV": false,
+      "quadro": null,
+      "fora": [],
+      "pequenos": [
+        {
+          "nome": "VOZ DO ZÉ: LIGADA",
+          "ret": [
+            967,
+            546,
+            171,
+            42
+          ]
+        },
+        {
+          "nome": "BASTIDORES",
+          "ret": [
+            1146,
+            546,
+            122,
+            42
+          ]
+        }
+      ]
+    },
+    "4-desenho": {
+      "rolagemH": false,
+      "rolagemV": false,
+      "quadro": [
+        221,
+        227,
+        342,
+        342
+      ],
+      "fora": [],
+      "pequenos": [
+        {
+          "nome": "ESPESSURA FINA",
+          "ret": [
+            41,
+            251,
+            34,
+            34
+          ]
+        },
+        {
+          "nome": "ESPESSURA MEDIA",
+          "ret": [
+            83,
+            251,
+            34,
+            34
+          ]
+        },
+        {
+          "nome": "ESPESSURA GROSSA",
+          "ret": [
+            125,
+            251,
+            34,
+            34
+          ]
+        },
+        {
+          "nome": "COR #2B1A0A",
+          "ret": [
+            39,
+            297,
+            26,
+            26
+          ]
+        },
+        {
+          "nome": "COR #6B4F2E",
+          "ret": [
+            71,
+            297,
+            26,
+            26
+          ]
+        },
+        {
+          "nome": "COR #9A9AA2",
+          "ret": [
+            103,
+            297,
+            26,
+            26
+          ]
+        },
+        {
+          "nome": "COR #FFFFFF",
+          "ret": [
+            135,
+            297,
+            26,
+            26
+          ]
+        },
+        {
+          "nome": "COR #B3261E",
+          "ret": [
+            39,
+            329,
+            26,
+            26
+          ]
+        },
+        {
+          "nome": "COR #E8743B",
+          "ret": [
+            71,
+            329,
+            26,
+            26
+          ]
+        },
+        {
+          "nome": "COR #F2C14E",
+          "ret": [
+            103,
+            329,
+            26,
+            26
+          ]
+        },
+        {
+          "nome": "COR #F6DCB0",
+          "ret": [
+            135,
+            329,
+            26,
+            26
+          ]
+        },
+        {
+          "nome": "COR #2F7D32",
+          "ret": [
+            39,
+            361,
+            26,
+            26
+          ]
+        },
+        {
+          "nome": "COR #8CC152",
+          "ret": [
+            71,
+            361,
+            26,
+            26
+          ]
+        },
+        {
+          "nome": "COR #1F5FA8",
+          "ret": [
+            103,
+            361,
+            26,
+            26
+          ]
+        },
+        {
+          "nome": "COR #5BC0EB",
+          "ret": [
+            135,
+            361,
+            26,
+            26
+          ]
+        },
+        {
+          "nome": "COR #6A3D9A",
+          "ret": [
+            39,
+            393,
+            26,
+            26
+          ]
+        },
+        {
+          "nome": "COR #E07BB5",
+          "ret": [
+            71,
+            393,
+            26,
+            26
+          ]
+        },
+        {
+          "nome": "COR #A0522D",
+          "ret": [
+            103,
+            393,
+            26,
+            26
+          ]
+        },
+        {
+          "nome": "COR #3A8F8F",
+          "ret": [
+            135,
+            393,
+            26,
+            26
+          ]
+        },
+        {
+          "nome": "🔊 SOM",
+          "ret": [
+            52,
+            483,
+            96,
+            43
+          ]
+        },
+        {
+          "nome": "VOZ DO ZÉ: LIGADA",
+          "ret": [
+            967,
+            546,
+            171,
+            42
+          ]
+        },
+        {
+          "nome": "BASTIDORES",
+          "ret": [
+            1146,
+            546,
+            122,
+            42
+          ]
+        }
+      ]
+    },
+    "5-veredito": {
+      "rolagemH": false,
+      "rolagemV": false,
+      "quadro": null,
+      "fora": [],
+      "pequenos": [
+        {
+          "nome": "VOZ DO ZÉ: LIGADA",
+          "ret": [
+            967,
+            546,
+            171,
+            42
+          ]
+        },
+        {
+          "nome": "BASTIDORES",
+          "ret": [
+            1146,
+            546,
+            122,
+            42
+          ]
+        }
+      ]
+    },
+    "6-placar": {
+      "rolagemH": false,
+      "rolagemV": false,
+      "quadro": null,
+      "fora": [],
+      "pequenos": [
+        {
+          "nome": "VOZ DO ZÉ: LIGADA",
+          "ret": [
+            967,
+            546,
+            171,
+            42
+          ]
+        },
+        {
+          "nome": "BASTIDORES",
+          "ret": [
+            1146,
+            546,
+            122,
+            42
+          ]
+        }
+      ]
+    }
+  }
+}
