@@ -163,7 +163,9 @@ describe("Requisito: Desenho em coluna única (spec layout-responsivo)", () => {
 
   it("test_desenho_em_coluna_unica_quadro_com_a_largura_da_tela", () => {
     const largura = regraDaFaixa(".moldura-do-quadro").get("width") ?? "";
-    expect(largura).toContain("100vw");
+    // Porcentagem da coluna (e não 100vw): o <main> tem padding e a coluna fica menor que a janela.
+    expect(largura).toBe("min(100%, 460px)");
+    expect(regraDaFaixa("#jogo").get("padding")).toBe("12px");
   });
 
   it("test_desenho_em_coluna_unica_seletor_de_modo_dentro_da_tela", () => {
@@ -184,6 +186,12 @@ describe("Requisito: Apelido, veredito e placar em coluna única (spec layout-re
   it("test_coluna_unica_painel_do_ze_abaixo_do_formulario_e_botoes_que_quebram_linha", () => {
     expect(regraDaFaixa(".escolha-do-modo").get("flex-wrap")).toBe("wrap");
     expect(regraDaFaixa(".conversa .linha").get("flex-wrap")).toBe("wrap");
+  });
+
+  it("test_coluna_unica_voltar_a_historia_no_fluxo_sem_cobrir_o_titulo", () => {
+    const voltar = regraDaFaixa(".tela-inicio .voltar-a-historia");
+    expect(voltar.get("position")).toBe("static");
+    expect(voltar.get("min-height")).toBe("44px");
   });
 
   it("test_coluna_unica_veredito_proxima_rodada_alcancavel", () => {
