@@ -51,6 +51,12 @@ def virgula(valor: float, casas: int = 1) -> str:
     return f"{valor:.{casas}f}".replace(".", ",")
 
 
+def porcentagem(valor: float) -> str:
+    """Sem casa decimal quando é inteiro ("100%"); com uma quando não é ("62,5%"), como no texto."""
+    inteiro = round(valor * 100)
+    return f"{inteiro}%" if abs(valor * 100 - inteiro) < 0.05 else f"{virgula(valor * 100)}%"
+
+
 def numero(valor: float) -> str:
     return f"{valor:.1f}".rstrip("0").rstrip(".")
 
@@ -196,7 +202,7 @@ def arquitetura() -> Quadro:
         ),
         (
             "4. Zé do Rabisco",
-            ["Qwen3-1,7B + QLoRA", "GGUF Q8_0 (llama.cpp)", "charada e narração"],
+            ["Qwen3-1,7B + QLoRA", "GGUF Q8_0 (llama.cpp)", "charada e perguntas"],
         ),
     ]
     for indice, (titulo, linhas) in enumerate(textos):
@@ -235,6 +241,8 @@ def painel_das_redes(q: Quadro, topo: float, base: float) -> None:
 
     for nivel in (0.2, 0.4, 0.6, 0.8, 1.0):
         q.linha([(esquerda, para_y(nivel)), (direita, para_y(nivel))], GRADE, 5)
+        if nivel == 0.2:
+            continue  # o "20%" do eixo x fica no mesmo canto: os dois se sobrepunham
         q.texto(
             esquerda - 28,
             para_y(nivel),
@@ -334,7 +342,7 @@ def painel_do_slm(q: Quadro, topo: float, base: float) -> None:
             q.texto(
                 x0 + 155,
                 alto - 22,
-                f"{round(valor * 100)}%",
+                porcentagem(valor),
                 "negrito",
                 94,
                 TINTA,

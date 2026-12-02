@@ -33,6 +33,6 @@
 <text x="3640" y="138.3" font-family="'Segoe UI', Arial, sans-serif" font-weight="700" font-size="92.4" text-anchor="middle" fill="white">4. Zé do Rabisco</text>
 <text x="3640" y="314.5" font-family="'Segoe UI', Arial, sans-serif" font-weight="400" font-size="81.9" text-anchor="middle" fill="#111827">Qwen3-1,7B + QLoRA</text>
 <text x="3640" y="439.5" font-family="'Segoe UI', Arial, sans-serif" font-weight="400" font-size="81.9" text-anchor="middle" fill="#111827">GGUF Q8_0 (llama.cpp)</text>
-<text x="3640" y="564.5" font-family="'Segoe UI', Arial, sans-serif" font-weight="400" font-size="81.9" text-anchor="middle" fill="#111827">charada e narração</text>
+<text x="3640" y="564.5" font-family="'Segoe UI', Arial, sans-serif" font-weight="400" font-size="81.9" text-anchor="middle" fill="#111827">charada e perguntas</text>
 <text x="2080" y="796.8" font-family="'Segoe UI', Arial, sans-serif" font-weight="700" font-size="88.2" text-anchor="middle" fill="#004AAD">Tudo offline: redes no navegador (ONNX) e SLM em CPU, sem internet e sem GPU</text>
 </svg>
