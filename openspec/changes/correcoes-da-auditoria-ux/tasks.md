@@ -19,4 +19,4 @@
 
 ## 4. Conferência
 
-- [ ] 4.1 Rodar de novo a auditoria (`docs/auditoria-ux/auditar_ux.mjs`) nos 5 tamanhos e registrar o antes e o depois no relatório
+- [x] 4.1 Rodar de novo a auditoria (`docs/auditoria-ux/auditar_ux.mjs`) nos 5 tamanhos e registrar o antes e o depois no relatório

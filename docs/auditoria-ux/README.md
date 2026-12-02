@@ -119,3 +119,29 @@ O conteúdo se concentra no meio e a metade de baixo fica sem nada (`768x1024-ab
 ## Método e limites
 
 Medido no DOM real (estilos calculados, `getBoundingClientRect`, Tab de verdade), em Chrome headless, com as sondas da skill; cada achado foi conferido em captura. Não coberto: leitor de tela do começo ao fim, zoom de 200%/400%, alto contraste do Windows, modo Mão com webcam, o Zé ao vivo (o llama.cpp não estava rodando, então as falas vieram da reserva).
+
+## Depois das correções (02/12/2026, change `correcoes-da-auditoria-ux`)
+
+Todos os achados foram corrigidos, cada um com um commit de teste (antes) e outro de correção (depois). Ponto de volta: etiqueta `antes-das-correcoes-de-ux`. A auditoria foi rodada de novo nos 5 tamanhos, um de cada vez, com o roteiro `auditar_ux.mjs` desta pasta.
+
+| Medida (16 telas, 5 tamanhos) | Antes | Depois |
+|---|---|---|
+| Elementos saindo pela lateral (375×812) | 10, em 6 telas | 0 |
+| Cartão do capítulo da CNN em 375 px | 158 px de largura, palavras quebradas | 343 px, rola na vertical |
+| Campos sem nome acessível (apelido + placar) | 3 | 0 |
+| Regiões vivas na tela de desenho / veredito | 0 / 0 | 2 / 2 |
+| Botão de começar desabilitado sem explicação | 1 | 0 |
+| Texto abaixo de 24 px (desenho, faixa estreita) | 4 botões com 22 px | 0 |
+| Charadas de reserva com palavra sem acento | 65 | 0 |
+| Faixa vazia na abertura em 768×1024 | ~165 px | 44 px |
+| Cena visível com `aria-hidden` | sim | não |
+| Contraste real abaixo do mínimo · alvos < 24 px · rolagem horizontal | 0 · 0 · 0 | 0 · 0 · 0 |
+
+Achados novos tratados no caminho:
+- **Gesto rola o capítulo antes de trocar:** consequência do 02. Com os capítulos rolando no celular, o mesmo gesto rolaria o texto e trocaria de capítulo.
+- **09:** em 1280×600, o "Voltar à história" cobria o título do apelido. Agora fica no canto de cima à direita.
+- **Desempenho:** sem animação, a vitrine refazia todas as cenas a cada quadro. Agora só refaz na troca de capítulo.
+
+Capturas do depois: `depois-375x812-04-cap-cnn.png`, `depois-375x812-05-cap-lstm.png`, `depois-768x1024-abertura.png`, `depois-1280x600-12-apelido.png`.
+
+Ainda fora do padrão do projeto, sem relação com a auditoria: `app/src/presentation/vitrine/tela-vitrine.ts` tem 316 linhas (o limite é 300).

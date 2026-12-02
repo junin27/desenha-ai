@@ -145,14 +145,14 @@ for (const t of [600, 1500, 3000, 5000, 8000, 11000, 15000]) {
     const topo = document.elementFromPoint(r.left + r.width/2, r.top + r.height/2); return [b.innerText.trim(), s.visibility, s.opacity, s.transform.slice(0,40), topo === b || b.contains(topo)]; });`) });
 }
 relatorio.botoesDaAbertura = botoes;
-if (process.env.SO_ABERTURA) { const f = await cdp('Page.captureScreenshot', { format: 'png' }); writeFileSync(join(saida, `${W}x${H}-abertura-final.png`), Buffer.from(f.result.data, 'base64')); console.log(JSON.stringify(botoes.map(b => [b.t, (b.estado || []).map(e => e[0] + ':' + e[1] + (e[4] ? '' : '(coberto)')).join(' ')]))); ws.close(); navegador.kill(); process.exit(0); }
+if (process.env.SO_ABERTURA) { relatorio.faixa = await js(`const c = document.querySelector('[data-parte=credito]').getBoundingClientRect(); const b = document.querySelector('.barra-do-estande').getBoundingClientRect(); return { fimDoCredito: Math.round(c.bottom), topoDoRodape: Math.round(b.top), faixa: Math.round(b.top - c.bottom) };`); console.log(JSON.stringify(relatorio.faixa)); const f = await cdp('Page.captureScreenshot', { format: 'png' }); writeFileSync(join(saida, `${W}x${H}-abertura-final.png`), Buffer.from(f.result.data, 'base64')); console.log(JSON.stringify(botoes.map(b => [b.t, (b.estado || []).map(e => e[0] + ':' + e[1] + (e[4] ? '' : '(coberto)')).join(' ')]))); ws.close(); navegador.kill(); process.exit(0); }
 relatorio.estados = await js(ESTADOS);
 await registrar("01-abertura", true, true);
 // capítulos da história pelos botões "Ver tutorial" e "Próximo ›"
 await clicar("[data-acao=ver-tutorial]"); await espera(3500);
 await registrar("02-cap-jogo", false, true);
 const caps = ["03-cap-desenho", "04-cap-cnn", "05-cap-lstm", "06-cap-ze", "07-cap-destilacao", "08-cap-qlora", "09-cap-quantizacao", "10-cap-engenharia", "11-cap-convite"];
-for (const nome of caps) { await clicar("[data-acao=proximo-capitulo]"); await espera(4500); await registrar(nome); }
+for (const nome of caps) { await clicar("[data-acao=proximo-capitulo]"); await espera(4500); await registrar(nome); if (nome === "11-cap-convite") relatorio.tituloDoConvite = await js(`const h = document.querySelector('[data-cena=convite] h2'); const r = h.getBoundingClientRect(); const s = getComputedStyle(h); const cs = getComputedStyle(h.closest('[data-cena]')); return { ret: [r.left, r.top, r.width, r.height].map(Math.round), opacidade: s.opacity, visibilidade: s.visibility, recorte: s.clipPath, recorteInline: h.style.clipPath, topo: (() => { const e = document.elementFromPoint(r.left + r.width/2, r.top + r.height/2); return e ? (e.className?.baseVal ?? e.className) + ' ' + e.tagName : null; })(), cor: s.color, z: s.zIndex, pos: s.position, transform: s.transform, chars: [...h.querySelectorAll('div')].slice(0,3).map(d => getComputedStyle(d).opacity + '/' + getComputedStyle(d).transform), cenaScroll: h.closest('[data-cena]').scrollTop, cenaOverflow: cs.overflowY };`); }
 // jogo
 await clicar("[data-acao=jogar-convite]"); await espera(2800);
 await registrar("12-apelido", true);
