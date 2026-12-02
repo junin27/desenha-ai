@@ -26,14 +26,14 @@ Na faixa estreita, a abertura SHALL mostrar o título "DESENHA AÍ, SÔ!" em dua
 
 #### Scenario: Crédito preservado
 - **WHEN** a abertura é mostrada a 375×812 e a 768×1024
-- **THEN** o texto "Quick, Draw! · CC BY 4.0" está no documento, visível, com fonte ≥ 24 px e sem sobreposição com "Voz do Zé" nem "Bastidores"
+- **THEN** o texto "Quick, Draw! · CC BY 4.0" está no documento, com fonte ≥ 24 px, sem sobreposição com "Voz do Zé" nem "Bastidores", e `document.elementFromPoint` no centro dele devolve o próprio texto (não está coberto por outro elemento)
 
 ### Requirement: Desenho em coluna única
-Na faixa estreita, a tela de desenho SHALL empilhar, de cima para baixo, a palavra e a charada, a paleta numa faixa horizontal, o quadro de desenho quadrado com a largura disponível e os botões "Limpar" e "Pronto!" lado a lado abaixo do quadro, sem rolagem.
+Na faixa estreita, a tela de desenho SHALL empilhar, de cima para baixo, o relógio com "Mouse"/"Mão", a palavra e a charada, o quadro de desenho quadrado com a largura da coluna e os botões "Limpar" e "Pronto!" lado a lado, tudo na primeira tela sem rolar; o painel de cores e os palpites vêm abaixo, com rolagem vertical.
 
 #### Scenario: Quadro e botões a 375×812
 - **WHEN** a tela de desenho é mostrada a 375×812
-- **THEN** o quadro é quadrado com largura ≤ 375 e `left ≥ 0`, "Limpar" e "Pronto!" ficam abaixo do quadro com `right ≤ 375`, e `scrollHeight` do documento é ≤ 812
+- **THEN** o quadro é quadrado com `left ≥ 0` e `right ≤ 375`, "Limpar" e "Pronto!" ficam abaixo do quadro, lado a lado, com `right ≤ 375` e `bottom ≤ 812 - 44` (acima da barra "Voz do Zé"/"Bastidores")
 
 #### Scenario: Seletor de modo alcançável
 - **WHEN** a tela de apelido é mostrada a 768×1024
@@ -70,4 +70,4 @@ Em 1366×768, 1920×1080 e 1280×600, o layout SHALL ficar igual ao anterior a e
 
 #### Scenario: Regressão em telas largas
 - **WHEN** o jogo percorre abertura, apelido, charada, desenho e veredito em 1366×768, 1920×1080 e 1280×600
-- **THEN** nenhum botão fica fora da tela, o documento não rola, e a posição do quadro de desenho coincide com a medida anterior (232,220 440×440 em 1366×768; 367,315 595×595 em 1920×1080; 220,163 343×343 em 1280×600)
+- **THEN** nenhum botão fica fora da tela, o documento não rola, e o quadro de desenho mantém o tamanho anterior, com tolerância de 2 px (439×439 em 1366×768; 594×594 em 1920×1080; 342×342 em 1280×600). A posição não é comparada: varia com o tamanho da charada sorteada

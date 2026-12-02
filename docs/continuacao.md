@@ -1,5 +1,11 @@
 # Continuação do trabalho (handoff entre sessões do Claude Code)
 
+## Estado em 02/12/2026 — change `layout-responsivo` (celular e tablet)
+
+- Auditoria de UX/UI (plugin `ux-ui-audit`) em 375×812, 768×1024, 1366×768, 1920×1080 e 1280×600 achou botões, quadro e título fora da tela no celular e no tablet. A change `openspec/changes/layout-responsivo` corrige com `app/src/presentation/layout-estreito.css` (`@media (max-width: 900px)`), alvos de toque de 44 px e testes em `app/tests/presentation/layout-estreito.test.ts`. Medidas antes e depois e capturas: `docs/capturas/layout-responsivo/`; medir de novo com `node scripts/medir_layout.mjs 375 812` (precisa do build em `localhost:4173`; `CAPTURAS=pasta` salva PNG).
+- **Fora desta change (follow-ups):** a vitrine de 11 capítulos em celular (só a abertura foi tratada); modo Mão em celular; contraste WCAG e ordem de foco com Tab (não auditados); transições da abertura e do portal do apelido em celular (o navegador do agente não mostra animação: ver no Chrome).
+- Armadilha: item estático da abertura pinta **abaixo** do SVG absoluto da mancha; o crédito Quick, Draw! (licença) ficou coberto até receber `position: relative; z-index: 3`. `medir_layout.mjs` reprova crédito coberto.
+
 Atualizado em 30/11/2026 (noite). Ver primeiro a seção **Estado em 30/11/2026 (noite) — LEIA PRIMEIRO**; as seções de estado anteriores ficam como histórico. Esta é a fonte para continuar em **outra máquina**: leia antes de qualquer coisa, junto com `CLAUDE.md`, `.claude/rules/`, `docs/roteiro.md` e `docs/decisoes.md`.
 
 ## Quem é o usuário e o que ele espera (antes só na memória local do Claude)
