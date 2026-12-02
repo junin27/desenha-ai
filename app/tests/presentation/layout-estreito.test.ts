@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 // geometria real (nada fora da tela) é medida em navegador por `scripts/medir_layout.mjs`.
 const CAMINHO = new URL("../../src/presentation/layout-estreito.css", import.meta.url);
 const LARGURA_MAXIMA_DA_FAIXA_ESTREITA = 900;
+const ALVO_MINIMO_DE_TOQUE = 44;
 
 function lerCss(): string {
   return existsSync(CAMINHO) ? readFileSync(CAMINHO, "utf8") : "";
@@ -23,6 +24,20 @@ function blocoDaFaixaEstreita(css: string): string {
   return "";
 }
 
+/** Corpo da primeira regra de `css` cujo seletor é exatamente `seletor`, ou "" se não houver. */
+function corpoDaRegra(css: string, seletor: string): string {
+  const inicio = css.indexOf(`${seletor} {`);
+  if (inicio < 0) return "";
+  const abertura = css.indexOf("{", inicio);
+  return css.slice(abertura + 1, css.indexOf("}", abertura));
+}
+
+/** Valor em px de `propriedade` no corpo de uma regra, ou 0 se ausente. */
+function pixels(corpo: string, propriedade: string): number {
+  const achado = corpo.split(";").find((linha) => linha.trim().startsWith(`${propriedade}:`));
+  return achado ? Number.parseFloat(achado.split(":")[1] ?? "0") : 0;
+}
+
 describe("Requisito: Nada fora da tela na faixa estreita (spec layout-responsivo)", () => {
   it("test_nada_fora_da_tela_arquivo_de_layout_estreito_com_media_de_900px", () => {
     expect(existsSync(CAMINHO)).toBe(true);
@@ -35,5 +50,33 @@ describe("Requisito: Nada fora da tela na faixa estreita (spec layout-responsivo
     const estreito = principal.indexOf('import "./presentation/layout-estreito.css"');
     expect(estilo).toBeGreaterThanOrEqual(0);
     expect(estreito).toBeGreaterThan(estilo);
+  });
+});
+
+describe("Requisito: Alvos de toque de 44 px (spec layout-responsivo)", () => {
+  it("test_alvos_de_toque_voz_e_bastidores_com_altura_minima_de_44px_em_qualquer_tela", () => {
+    const corpo = corpoDaRegra(lerCss(), ".barra-do-estande button");
+    expect(pixels(corpo, "min-height")).toBeGreaterThanOrEqual(ALVO_MINIMO_DE_TOQUE);
+  });
+
+  it("test_alvos_de_toque_espessura_e_cor_com_44px_na_faixa_estreita", () => {
+    const faixa = blocoDaFaixaEstreita(lerCss());
+    for (const seletor of [".espessuras button", ".paleta button"]) {
+      const corpo = corpoDaRegra(faixa, seletor);
+      expect(pixels(corpo, "width"), seletor).toBeGreaterThanOrEqual(ALVO_MINIMO_DE_TOQUE);
+      expect(pixels(corpo, "height"), seletor).toBeGreaterThanOrEqual(ALVO_MINIMO_DE_TOQUE);
+    }
+  });
+
+  it("test_alvos_de_toque_som_com_44px_na_faixa_estreita", () => {
+    const corpo = corpoDaRegra(blocoDaFaixaEstreita(lerCss()), ".som-do-desenho");
+    expect(pixels(corpo, "min-height")).toBeGreaterThanOrEqual(ALVO_MINIMO_DE_TOQUE);
+  });
+
+  it("test_alvos_de_toque_em_tela_de_toque_a_area_clicavel_cresce_sem_mudar_o_desenho", () => {
+    const css = lerCss();
+    const inicio = css.indexOf("@media (pointer: coarse)");
+    expect(inicio).toBeGreaterThanOrEqual(0);
+    expect(css.slice(inicio)).toContain(".paleta button::before");
   });
 });
