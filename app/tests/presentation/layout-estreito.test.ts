@@ -221,3 +221,13 @@ describe("Requisito: Apelido, veredito e placar em coluna única (spec layout-re
     expect(regraDaFaixa(".tela-placar .campo").get("width")).toBe("100%");
   });
 });
+
+describe("Botões da história no celular (pedido de 02/12)", () => {
+  it("test_voltar_e_proximo_numa_linha_cada_e_acima_da_barra_do_rodape", () => {
+    const botao = regraDaFaixa(".navegar-vitrine");
+    expect(botao.get("white-space")).toBe("nowrap");
+    expect(botao.get("font-size")).toBe("26px");
+    expect(regraDaFaixa(".navegacao-vitrine").get("bottom")).toBe("68px");
+    expect(regraDaFaixa(".navegacao-vitrine").get("width")).toBe("max-content");
+  });
+});

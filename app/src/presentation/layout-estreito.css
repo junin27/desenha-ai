@@ -328,4 +328,18 @@
   .podio {
     height: 30vh;
   }
+
+  /* ---------- Botões da história ----------
+     "‹ Voltar" e "Próximo ›" a 32 px quebravam em duas linhas a 375 px e cobriam a barra do rodapé. */
+  .navegacao-vitrine {
+    bottom: 68px;
+    width: max-content;
+    gap: 12px;
+  }
+
+  .navegar-vitrine {
+    white-space: nowrap;
+    font-size: 26px;
+    padding: 8px 16px;
+  }
 }

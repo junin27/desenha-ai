@@ -732,10 +732,13 @@
   position: absolute;
   right: 4vw;
   top: 3vh;
-  font-size: 26px;
-  padding: 2px 18px;
+  font-size: 32px;
+  padding: 8px 26px;
   z-index: 10;
-  text-transform: none;
+}
+/* o ícone dá `display: inline-flex` ao botão, que venceria o atributo hidden na abertura */
+.pular-vitrine[hidden] {
+  display: none;
 }
 /* "‹ Voltar" e "Próximo ›" embaixo, no centro (D1h): o mesmo estilo do "Jogar agora ›". */
 .navegacao-vitrine {
@@ -748,9 +751,8 @@
   gap: 20px;
 }
 .navegar-vitrine {
-  font-size: 26px;
-  padding: 2px 18px;
-  text-transform: none;
+  font-size: 32px;
+  padding: 8px 26px;
 }
 .jogar-vitrine:focus-visible,
 .pular-vitrine:focus-visible,

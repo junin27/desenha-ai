@@ -1,9 +1,10 @@
 import type { IdDoCapitulo } from "../../domain/vitrine/capitulos";
 import { criar } from "../dom";
+import { criarIcone } from "../icones";
 import type { ControleDaHistoria } from "./controle-da-historia";
 
 /**
- * Botões que ficam por cima da história (D1h): "Jogar agora ›" no canto e "‹ Voltar"/"Próximo ›" embaixo, para
+ * Botões que ficam por cima da história (D1h): "Jogar agora" no canto e "‹ Voltar"/"Próximo ›" embaixo, para
  * não depender só da rodinha. Na abertura nenhum deles aparece: ali o "Jogar!" grande e o "Ver tutorial" fazem
  * o mesmo papel. No convite, último capítulo, não há "Próximo ›".
  */
@@ -14,9 +15,11 @@ export class NavegacaoDaHistoria {
   private readonly proximo: HTMLButtonElement;
 
   constructor(controle: ControleDaHistoria, aoJogar: (origem: HTMLElement) => void) {
-    this.pular = criarBotao("pular-vitrine", "Jogar agora ›", "jogar-agora", () => {
+    this.pular = criarBotao("pular-vitrine", "Jogar agora", "jogar-agora", () => {
       aoJogar(this.pular);
     });
+    // Mesmo ícone do "Jogar" da abertura.
+    this.pular.prepend(criarIcone("jogar"));
     this.voltar = criarBotao("navegar-vitrine", "‹ Voltar", "voltar-capitulo", () => {
       controle.voltarCapitulo();
     });
