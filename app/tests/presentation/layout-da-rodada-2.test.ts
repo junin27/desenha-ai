@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lerCssDoApp, regra } from "./regras-de-css";
+import { blocoDoMedia, lerCssDoApp, regra } from "./regras-de-css";
 
 // Change correcoes-da-auditoria-ux-2 (spec layout-responsivo). Achados em docs/auditoria-ux/rodada-2.
 const VITRINE = lerCssDoApp("presentation/vitrine/vitrine.css");
@@ -8,5 +8,35 @@ describe("Requisito: Crédito do desenho real sempre visível (R2-03)", () => {
   it("test_credito_do_desenho_real_fica_acima_da_faixa_da_navegacao", () => {
     expect(regra(VITRINE, ".tela-vitrine").get("--reserva-de-baixo")).toBeDefined();
     expect(regra(VITRINE, ".credito-vitrine").get("bottom")).toContain("var(--reserva-de-baixo)");
+  });
+});
+
+describe("Requisito: Navegação fixa sem cobrir a história em tela larga (R2-04)", () => {
+  const usaReservaDeBaixo = [
+    [".corrente-vitrine", "top"],
+    [".saida-lstm", "top"],
+    [".barras-vitrine", "top"],
+    [".legenda-pesos", "top"],
+    [".antes-depois", "top"],
+    [".cpu", "top"],
+    [".selos", "top"],
+  ] as const;
+
+  it.each(usaReservaDeBaixo)("test_navegacao_fixa_%s_respeita_a_faixa_de_baixo", (seletor, propriedade) => {
+    expect(regra(VITRINE, seletor).get(propriedade) ?? "").toMatch(/--reserva-de-baixo|--topo-d/);
+  });
+
+  it.each([".hexagonos", ".bits"])("test_navegacao_fixa_%s_fica_abaixo_do_jogar_agora", (seletor) => {
+    expect(regra(VITRINE, seletor).get("top") ?? "").toContain("var(--reserva-de-cima)");
+  });
+
+  it("test_navegacao_fixa_ze_dos_capitulos_fica_acima_da_barra_do_estande", () => {
+    expect(regra(VITRINE, ".lugar-do-ze").get("bottom") ?? "").toContain("var(--espaco)");
+    expect(regra(VITRINE, ".ze-da-vitrine").get("bottom") ?? "").toContain("var(--espaco)");
+  });
+
+  it("test_navegacao_fixa_vai_para_a_esquerda_ate_1400_px_para_nao_bater_na_barra_do_estande", () => {
+    const bloco = blocoDoMedia(VITRINE, "@media (min-width: 901px) and (max-width: 1400px)");
+    expect(regra(bloco, ".navegacao-vitrine").get("left")).toBe("4vw");
   });
 });
