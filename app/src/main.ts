@@ -6,8 +6,6 @@
 import "@fontsource/gochi-hand/latin-400.css";
 import "@fontsource/patrick-hand/latin-400.css";
 import "./estilo.css";
-// Por último: reorganiza as telas em largura ≤ 900 px (spec layout-responsivo).
-import "./presentation/layout-estreito.css";
 import { conferirParidade } from "./application/autoteste-de-paridade";
 import { ClassificadorMedido } from "./application/classificador-medido";
 import { contarFalasDaConversa, contarFalasDaPartida } from "./application/contador-de-falas";
@@ -51,6 +49,8 @@ import { ModoDeDesenhoAtual } from "./presentation/mao/seletor-de-modo";
 import { FundoDeRabiscos } from "./presentation/fundo-de-rabiscos";
 import { InterfaceDoJogo, type InformacoesDoJogo } from "./presentation/interface-do-jogo";
 import { PainelTecnico } from "./presentation/painel-tecnico";
+// Por último: reorganiza as telas em largura ≤ 900 px (spec layout-responsivo).
+import "./presentation/layout-estreito.css";
 
 const PASTA_DOS_MODELOS = "modelos";
 const buscar: Buscador = (url, init) => fetch(url, init);

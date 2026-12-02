@@ -63,12 +63,12 @@ describe("Requisito: Nada fora da tela na faixa estreita (spec layout-responsivo
     const principal = readFileSync(new URL("../../src/main.ts", import.meta.url), "utf8");
     const estilo = principal.indexOf('import "./estilo.css"');
     const estreito = principal.indexOf('import "./presentation/layout-estreito.css"');
-    const ultimaImportacao = principal.lastIndexOf("
-import ");
+    const linhasDeImportacao = principal.split("\n").filter((linha) => linha.startsWith("import "));
+    const ultimaImportacao = linhasDeImportacao.at(-1) ?? "";
     expect(estilo).toBeGreaterThanOrEqual(0);
     expect(estreito).toBeGreaterThan(estilo);
     // Por último de todas: os CSS das telas (vitrine.css, ze.css) são importados pelos módulos das telas.
-    expect(estreito).toBeGreaterThanOrEqual(ultimaImportacao);
+    expect(ultimaImportacao).toBe('import "./presentation/layout-estreito.css";');
   });
 });
 
