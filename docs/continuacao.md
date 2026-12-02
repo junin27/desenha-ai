@@ -1,5 +1,42 @@
 # Continuação do trabalho (handoff entre sessões do Claude Code)
 
+## Estado em 02/12/2026 (fim da tarde) — LEIA PRIMEIRO: change `correcoes-da-auditoria-ux-2`
+
+**Para continuar no Codex**, o prompt pronto está em `docs/prompt-codex.md`.
+
+**Rodada 1 da auditoria de UX** (`docs/auditoria-ux/README.md`):
+- 9 achados, todos corrigidos.
+- A change `correcoes-da-auditoria-ux` está completa e **não foi arquivada**. Só arquive quando o usuário pedir.
+
+**Rodada 2** (`docs/auditoria-ux/rodada-2/README.md`):
+- 18 telas × 20 resoluções.
+- Achados R2-01 a R2-09.
+- Folhas de contato em `folhas/`.
+- Scripts em `scripts/`.
+
+**Change `openspec/changes/correcoes-da-auditoria-ux-2`** (aprovada: o usuário pediu "corrigir absolutamente tudo"):
+- **1.1 (R2-03) feito:** o crédito CC BY fica acima da navegação. Commits `bb86ab6` (teste) e `1c5413b` (correção).
+- **1.2 (R2-04) feito:** faixas de reserva `--reserva-de-cima`, `--reserva-de-baixo` e derivadas em `.tela-vitrine` (`vitrine.css`), usadas pela LSTM, CNN, QLoRA, quantização, engenharia e pelos Zés. Até 1400 px, a navegação vai para a esquerda. Commits `b38c3e0` (teste) e o `fix` seguinte.
+  - A última medição, com os Zés acima da faixa de baixo, foi interrompida. **Remedir** 1024×768, 1280×600, 1366×768, 1440×900 e 1536×864, capítulos 02 a 11.
+- **Faltam de 1.3 a 5.1.** Ver `tasks.md` e `design.md` (D1–D8).
+
+**Como medir:**
+- Use `docs/auditoria-ux/rodada-2/scripts/foto.mjs`:
+  ```
+  URL_JOGO=http://localhost:5173/ ATE=11 DESDE=2 node foto.mjs 1366 768 pasta
+  ```
+  - O número da tela vai de 01 (abertura) a 18 (bastidores).
+  - A ferramenta salva uma captura por tela, a versão rolada e `pasta/<W>x<H>.json` com `telas[nome].choques`, que são as sobreposições de controle fixo × conteúdo e de fixo × fixo.
+  - Precisa de Chrome e do `npm --prefix app run dev -- --port 5173`.
+- **Falsos positivos já conhecidos:**
+  - A barra "Voz / Bastidores" sobre conteúdo nas telas que **rolam** no celular. O conteúdo é alcançável rolando.
+  - A captura de `02-cap-jogo` tirada no meio da transição, quando a espera é curta.
+
+**Regras deste trabalho:**
+- Para cada tarefa, faça um commit `test(app): reprova …` com o teste falhando e depois um `fix(app): …`.
+- Os testes ficam em `app/tests/presentation/layout-da-rodada-2.test.ts` e usam o helper `regras-de-css.ts`. O happy-dom não calcula layout: o teste prova a regra no CSS, e a geometria é medida com `foto.mjs`.
+- Envie com `git push origin main` só depois de `bash scripts/verificar.sh` verde. Isso vale também para o `app/dist` reconstruído no fim, com `git add -u app/dist && git add -f app/dist`.
+
 ## Estado em 02/12/2026 — change `layout-responsivo` (celular e tablet)
 
 - Auditoria de UX/UI (plugin `ux-ui-audit`) em 375×812, 768×1024, 1366×768, 1920×1080 e 1280×600 achou botões, quadro e título fora da tela no celular e no tablet. A change `openspec/changes/layout-responsivo` corrige com `app/src/presentation/layout-estreito.css` (`@media (max-width: 900px)`), alvos de toque de 44 px e testes em `app/tests/presentation/layout-estreito.test.ts`. Medidas antes e depois e capturas: `docs/capturas/layout-responsivo/`; medir de novo com `node scripts/medir_layout.mjs 375 812` (precisa do build em `localhost:4173`; `CAPTURAS=pasta` salva PNG).
