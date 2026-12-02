@@ -51,3 +51,27 @@ describe("Estado da voz em verde e vermelho", () => {
     expect(corpo(ESTILO, ".estado-da-voz.desligada")).toContain("color: var(--vermelho)");
   });
 });
+
+const VITRINE = readFileSync(new URL("../../src/presentation/vitrine/vitrine.css", import.meta.url), "utf8");
+
+/** Corpo da última regra `seletor {`: as classes dos botões também aparecem numa regra conjunta anterior. */
+function regraPropria(css: string, seletor: string): string {
+  const inicio = css.lastIndexOf(`${seletor} {`);
+  if (inicio < 0) return "";
+  const abertura = css.indexOf("{", inicio);
+  return css.slice(abertura + 1, css.indexOf("}", abertura));
+}
+
+describe("Botões da história: Jogar agora, Voltar e Próximo (pedido de 02/12)", () => {
+  it.each([".pular-vitrine", ".navegar-vitrine"])("test_%s_maior_e_em_maiusculas", (seletor) => {
+    const regra = regraPropria(VITRINE, seletor);
+    expect(regra).toContain("font-size: 32px");
+    expect(regra).toContain("padding: 8px 26px");
+    expect(regra).not.toContain("text-transform: none");
+  });
+
+  it("test_jogar_agora_continua_escondido_na_abertura_mesmo_com_icone", () => {
+    // `button:has(> .icone)` dá display inline-flex e venceria o atributo hidden.
+    expect(regraPropria(VITRINE, ".pular-vitrine[hidden]")).toContain("display: none");
+  });
+});

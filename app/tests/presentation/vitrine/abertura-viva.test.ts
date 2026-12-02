@@ -204,6 +204,13 @@ describe('Requisito: Convite leva à tela de apelido — sem "Jogar agora" na ab
     andar(5);
     expect(botao("jogar-agora")?.hidden).toBe(false);
   });
+
+  it("test_jogar_agora_sem_seta_e_com_o_icone_de_jogar_a_esquerda", async () => {
+    const { botao } = await vitrineComRelogio();
+    const jogarAgora = botao("jogar-agora");
+    expect(jogarAgora?.textContent).toBe("Jogar agora");
+    expect(jogarAgora?.firstElementChild?.classList.contains("icone")).toBe(true);
+  });
 });
 
 describe("Requisito: Abertura começa no fundo bege (spec vitrine-da-abertura)", () => {
