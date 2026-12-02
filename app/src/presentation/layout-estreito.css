@@ -331,6 +331,71 @@
     height: 30vh;
   }
 
+  /* ---------- Capítulos da história (achado 02 da auditoria de UX de 02/12) ----------
+     Em 375 px o cartão ficava com 158 px, quebrava palavras e passava da altura da tela; a grade da CNN e as
+     fichas da LSTM saíam pela lateral. Aqui cada capítulo vira uma coluna que rola: cartão em cima, na largura
+     toda, e a ilustração embaixo. O gesto rola o capítulo antes de trocar (aindaRola, controle-da-historia.ts). */
+  .cena-vitrine:not(.cena-abertura) {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    /* em cima, o "Jogar agora"; embaixo, a navegação e a barra do rodapé, fixos por cima da cena */
+    padding: 84px 16px 160px;
+  }
+
+  .cena-vitrine:not(.cena-abertura)
+    > :not(
+      .fundo-video,
+      .objeto-do-portal,
+      .tinta-despintada,
+      .esboco-ao-vivo,
+      .detalhes-do-fundo,
+      .por-do-sol
+    ) {
+    position: relative;
+    inset: auto;
+    flex: none;
+    max-width: 100%;
+    translate: none;
+    margin: 0;
+  }
+
+  .cena-vitrine:not(.cena-abertura) .cartao-vitrine {
+    position: relative;
+    order: -1;
+    width: 100%;
+    padding: 14px 18px 18px;
+  }
+
+  .cartao-vitrine h2 {
+    overflow-wrap: normal;
+  }
+
+  /* Convite: o título usava transform para se centralizar (tela larga) e saía pela esquerda; o Zé tinha 50vh. */
+  .cena-convite .titulo-vitrine.convite {
+    order: -1;
+    /* acima do vídeo e do pôr do sol, que ficavam por cima dele no fluxo da coluna */
+    z-index: 3;
+    transform: none;
+    /* folga do "Jogar agora" fixo, que fica logo acima */
+    margin-top: 16px;
+    white-space: normal;
+    text-align: center;
+  }
+
+  .cena-convite .ze-do-convite {
+    height: 32vh;
+  }
+
+  /* Quantização: a fileira de bits (16 × 30 px) passava da largura; aqui ela quebra em linhas. */
+  .cena-quantizacao .bits {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
   /* ---------- Botões da história ----------
      "‹ Voltar" e "Próximo ›" a 32 px quebravam em duas linhas a 375 px e cobriam a barra do rodapé. */
   .navegacao-vitrine {
