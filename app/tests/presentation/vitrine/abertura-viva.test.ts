@@ -242,3 +242,22 @@ describe("Requisito: Abertura começa no fundo bege (spec vitrine-da-abertura)",
     expect(abertura?.querySelector("[data-acao=jogar-abertura]")).not.toBeNull();
   });
 });
+
+describe("Requisito: Cena visível acessível ao leitor de tela (spec vitrine-da-abertura)", () => {
+  const semAriaHidden = (tela: TelaVitrine): string[] =>
+    [...tela.raiz.querySelectorAll<HTMLElement>("[data-cena]")]
+      .filter((cena) => cena.getAttribute("aria-hidden") !== "true")
+      .map((cena) => cena.dataset.cena ?? "");
+
+  it("test_abertura_visivel_sem_aria_hidden_e_as_outras_escondidas", async () => {
+    const { tela } = await vitrineComRelogio();
+    expect(semAriaHidden(tela)).toEqual(["abertura"]);
+  });
+
+  it("test_troca_de_capitulo_so_o_jogo_sem_aria_hidden", async () => {
+    const { tela, andar, botao } = await vitrineComRelogio();
+    botao("ver-tutorial")?.click();
+    andar(5);
+    expect(semAriaHidden(tela)).toEqual(["jogo"]);
+  });
+});
