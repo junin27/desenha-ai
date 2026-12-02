@@ -142,6 +142,11 @@ describe("Requisito: Abertura em coluna única (spec layout-responsivo)", () => 
     }
   });
 
+  it("test_abertura_em_coluna_unica_botoes_nao_esticam_ate_a_borda_e_barra_do_rodape_em_uma_linha", () => {
+    expect(regraDaFaixa(".acoes-da-abertura").get("justify-self")).toBe("center");
+    expect(regraDaFaixa(".barra-do-estande button").get("white-space")).toBe("nowrap");
+  });
+
   it("test_abertura_em_coluna_unica_so_dois_desenhos_de_exemplo", () => {
     expect(regraDaFaixa(".desenho-da-abertura.posicao-3").get("display")).toBe("none");
   });

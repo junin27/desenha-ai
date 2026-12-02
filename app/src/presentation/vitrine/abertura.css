@@ -28,7 +28,7 @@
   display: grid;
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
-  align-items: center;
+  align-items: stretch;
   gap: clamp(20px, 2vw, 36px);
 }
 .acoes-da-abertura .jogar-vitrine {
@@ -59,6 +59,8 @@
    terracota escura, que se destaca da mancha mais clara (creme e mostarda destoaram, 01/12). */
 .jogar-da-abertura,
 .ver-tutorial {
+  /* sem quebra: "VER TUTORIAL" em duas linhas deixava os dois botões de alturas diferentes */
+  white-space: nowrap;
   font-size: clamp(40px, 3.6vw, 68px);
   padding: 2px 48px;
   text-transform: uppercase;

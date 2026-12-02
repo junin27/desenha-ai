@@ -25,6 +25,8 @@ describe("Botões da abertura", () => {
   it("test_botoes_da_abertura_em_maiusculas_e_com_a_mesma_largura", () => {
     expect(corpo(ABERTURA, ".ver-tutorial")).not.toContain("text-transform: none");
     expect(corpo(ABERTURA, ".acoes-da-abertura")).toContain("grid-auto-columns: 1fr");
+    expect(corpo(ABERTURA, ".acoes-da-abertura")).toContain("align-items: stretch");
+    expect(corpo(ABERTURA, ".ver-tutorial")).toContain("white-space: nowrap");
   });
 
   it("test_botoes_da_abertura_com_hover_de_levantar_e_inclinar_sem_brigar_com_o_gsap", () => {

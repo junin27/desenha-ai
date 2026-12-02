@@ -56,6 +56,19 @@
     min-height: 44px;
   }
 
+  /* Barra do rodapé numa linha só: com 18 px de letra "Voz do Zé: ligada" quebrava em duas linhas a 375 px. */
+  .barra-do-estande {
+    left: 12px;
+    right: 12px;
+    justify-content: center;
+  }
+
+  .barra-do-estande button {
+    white-space: nowrap;
+    font-size: 16px;
+    padding: 0.3em 0.6em;
+  }
+
   /* ---------- Abertura (D3): uma coluna; sol e peixe lado a lado em cima, depois título, botões, Zé e crédito ---------- */
   .cena-abertura {
     display: grid;
@@ -95,17 +108,15 @@
     order: 3;
     grid-column: 1 / -1;
     grid-auto-flow: row;
+    justify-self: center;
     gap: 14px;
   }
 
   .jogar-da-abertura,
   .ver-tutorial {
     min-height: 44px;
-    padding: 2px 32px;
-  }
-
-  .jogar-da-abertura {
-    font-size: 40px;
+    padding: 2px 20px;
+    font-size: 32px;
   }
 
   .desenho-da-abertura {
