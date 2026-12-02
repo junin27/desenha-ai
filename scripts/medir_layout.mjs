@@ -66,11 +66,16 @@ const MEDIR = `
     if (r.left < -1 || r.right > innerWidth + 1) fora.push({ nome, ret });
     if (['BUTTON', 'INPUT', 'SELECT', 'TEXTAREA'].includes(e.tagName) && Math.min(r.width, r.height) < ${ALVO_MINIMO_DE_TOQUE}) pequenos.push({ nome, ret });
   });
+  const creditoNoDom = document.querySelector('[data-parte=credito]');
+  const centro = creditoNoDom?.getBoundingClientRect();
+  // elementFromPoint no centro do crédito: se devolver outra coisa (ex.: o SVG da mancha), ele está coberto.
+  const topo = centro ? document.elementFromPoint(centro.left + centro.width / 2, centro.top + centro.height / 2) : null;
+  const credito = creditoNoDom ? { opacidade: getComputedStyle(creditoNoDom).opacity, visibilidade: getComputedStyle(creditoNoDom).visibility, coberto: topo !== creditoNoDom } : null;
   const quadro = document.querySelector('canvas.quadro')?.getBoundingClientRect();
   return { rolagemH: document.documentElement.scrollWidth > innerWidth,
     rolagemV: document.documentElement.scrollHeight > innerHeight,
     quadro: quadro && quadro.width > 0 ? [Math.round(quadro.left), Math.round(quadro.top), Math.round(quadro.width), Math.round(quadro.height)] : null,
-    fora, pequenos };`;
+    credito, fora, pequenos };`;
 
 const telas = {};
 // CAPTURAS=pasta: além de medir, salva um PNG de cada tela (prova visual para docs/capturas).
@@ -119,5 +124,5 @@ if (arquivoDeSaida) writeFileSync(arquivoDeSaida, JSON.stringify(resultado, null
 console.log(JSON.stringify(resultado));
 ws.close();
 navegador.kill();
-const foraDaTela = Object.values(telas).some((t) => t.fora.length > 0 || t.rolagemH);
+const foraDaTela = Object.values(telas).some((t) => t.fora.length > 0 || t.rolagemH || t.credito?.coberto === true);
 process.exit(foraDaTela ? 1 : 0);

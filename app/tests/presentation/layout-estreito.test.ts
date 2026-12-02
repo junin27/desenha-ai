@@ -124,15 +124,22 @@ describe("Requisito: Abertura em coluna única (spec layout-responsivo)", () => 
 
   it("test_abertura_em_coluna_unica_titulo_em_duas_linhas_dentro_da_tela", () => {
     const titulo = regraDaFaixa(".cena-abertura .titulo-vitrine");
-    expect(titulo.get("position")).toBe("static");
+    expect(titulo.get("position")).toBe("relative");
     expect(titulo.get("white-space")).toBe("normal");
     expect(regraDaFaixa(".cena-abertura .titulo-vitrine .destaque").get("display")).toBe("block");
   });
 
   it("test_abertura_em_coluna_unica_botoes_empilhados", () => {
     const acoes = regraDaFaixa(".acoes-da-abertura");
-    expect(acoes.get("position")).toBe("static");
+    expect(acoes.get("position")).toBe("relative");
     expect(acoes.get("flex-direction")).toBe("column");
+  });
+
+  it("test_abertura_em_coluna_unica_itens_acima_da_mancha_para_o_credito_nao_ficar_escondido", () => {
+    // Item estático pinta abaixo do SVG da mancha (absoluto); sem z-index o crédito da licença sumia.
+    for (const seletor of [".credito-da-abertura", ".acoes-da-abertura", ".ze-na-abertura"]) {
+      expect(regraDaFaixa(seletor).get("z-index"), seletor).toBe("3");
+    }
   });
 
   it("test_abertura_em_coluna_unica_so_dois_desenhos_de_exemplo", () => {
@@ -140,9 +147,9 @@ describe("Requisito: Abertura em coluna única (spec layout-responsivo)", () => 
   });
 
   it("test_abertura_em_coluna_unica_ze_e_credito_no_fluxo_sem_cobrir_botoes", () => {
-    expect(regraDaFaixa(".ze-na-abertura").get("position")).toBe("static");
-    expect(regraDaFaixa(".credito-da-abertura").get("position")).toBe("static");
-    expect(regraDaFaixa(".desenho-da-abertura").get("position")).toBe("static");
+    expect(regraDaFaixa(".ze-na-abertura").get("position")).toBe("relative");
+    expect(regraDaFaixa(".credito-da-abertura").get("position")).toBe("relative");
+    expect(regraDaFaixa(".desenho-da-abertura").get("position")).toBe("relative");
   });
 });
 

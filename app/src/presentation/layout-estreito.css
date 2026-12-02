@@ -68,7 +68,9 @@
   }
 
   .cena-abertura .titulo-vitrine {
-    position: static;
+    position: relative;
+    inset: auto;
+    z-index: 3;
     transform: none;
     order: 2;
     grid-column: 1 / -1;
@@ -86,7 +88,9 @@
   }
 
   .acoes-da-abertura {
-    position: static;
+    position: relative;
+    inset: auto;
+    z-index: 3;
     translate: none;
     order: 3;
     grid-column: 1 / -1;
@@ -109,7 +113,9 @@
   }
 
   .desenho-da-abertura {
-    position: static;
+    position: relative;
+    inset: auto;
+    z-index: 3;
     order: 1;
     width: min(30vw, 130px);
   }
@@ -119,12 +125,19 @@
   }
 
   /* Só 2 dos 3 desenhos: o terceiro não cabe sem empurrar os botões para fora. */
+  .desenho-da-abertura.posicao-1,
+  .desenho-da-abertura.posicao-2 {
+    inset: auto;
+  }
+
   .desenho-da-abertura.posicao-3 {
     display: none;
   }
 
   .ze-na-abertura {
-    position: static;
+    position: relative;
+    inset: auto;
+    z-index: 3;
     order: 4;
     grid-column: 1 / -1;
     width: 100%;
@@ -150,7 +163,9 @@
 
   /* O crédito da licença Quick, Draw! (CC BY 4.0) continua visível, em linha própria acima da barra. */
   .credito-da-abertura {
-    position: static;
+    position: relative;
+    inset: auto;
+    z-index: 3;
     order: 5;
     grid-column: 1 / -1;
     white-space: normal;
