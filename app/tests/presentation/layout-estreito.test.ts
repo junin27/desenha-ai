@@ -128,3 +128,29 @@ describe("Requisito: Abertura em coluna única (spec layout-responsivo)", () => 
     expect(regraDaFaixa(".desenho-da-abertura").get("position")).toBe("static");
   });
 });
+
+describe("Requisito: Desenho em coluna única (spec layout-responsivo)", () => {
+  it("test_desenho_em_coluna_unica_grade_de_uma_coluna_com_rolagem_vertical", () => {
+    const tela = regraDaFaixa(".tela-desenho");
+    expect(tela.get("grid-template-columns")).toBe("minmax(0, 1fr)");
+    expect(tela.get("overflow-y")).toBe("auto");
+  });
+
+  it("test_desenho_em_coluna_unica_ordem_relogio_quadro_painel_palpites", () => {
+    expect(regraDaFaixa(".tela-desenho > .lateral").get("display")).toBe("contents");
+    expect(regraDaFaixa(".tela-desenho .topo-da-lateral").get("order")).toBe("0");
+    expect(regraDaFaixa(".tela-desenho .coluna-do-quadro").get("order")).toBe("1");
+    expect(regraDaFaixa(".tela-desenho .painel-de-desenho").get("order")).toBe("2");
+    expect(regraDaFaixa(".tela-desenho .palpites-ao-vivo").get("order")).toBe("3");
+  });
+
+  it("test_desenho_em_coluna_unica_quadro_com_a_largura_da_tela", () => {
+    const largura = regraDaFaixa(".moldura-do-quadro").get("width") ?? "";
+    expect(largura).toContain("100vw");
+  });
+
+  it("test_desenho_em_coluna_unica_seletor_de_modo_dentro_da_tela", () => {
+    const topo = regraDaFaixa(".tela-desenho .topo-da-lateral");
+    expect(topo.get("flex-wrap")).toBe("wrap");
+  });
+});
