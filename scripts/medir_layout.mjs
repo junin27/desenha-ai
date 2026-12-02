@@ -108,6 +108,14 @@ await js(`const cv=document.querySelector('canvas.quadro'), r=cv.getBoundingClie
   const ev=(ty,x,y)=>cv.dispatchEvent(new PointerEvent(ty,{clientX:r.left+x*r.width,clientY:r.top+y*r.height,pointerId:1,bubbles:true}));
   ev('pointerdown',.2,.5); for (let i=1;i<=10;i++) ev('pointermove',.2+i*.06,.5); ev('pointerup',.8,.5);`);
 await medir("4-desenho");
+if (PASTA_DAS_CAPTURAS) {
+  // Parte de baixo da tela de desenho na faixa estreita (painel de cores e palpites, que ficam abaixo da primeira tela).
+  await js(`document.querySelector('[data-tela=desenho]').scrollTop = 99999;`);
+  await espera(400);
+  const foto = await cdp("Page.captureScreenshot", { format: "png" });
+  writeFileSync(join(PASTA_DAS_CAPTURAS, `${W}x${H}-4b-desenho-rolado.png`), Buffer.from(foto.result.data, "base64"));
+  await js(`document.querySelector('[data-tela=desenho]').scrollTop = 0;`);
+}
 await js(`document.querySelector('[data-acao=pronto]').click();`);
 await espera(5000);
 await medir("5-veredito");

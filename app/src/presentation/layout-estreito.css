@@ -235,6 +235,13 @@
     width: min(100%, 420px);
   }
 
+  /* A paleta ocupa as duas colunas do painel: com largura de um botão a grade auto-fill dava 1 coluna só. */
+  .tela-desenho .paleta {
+    grid-column: 1 / -1;
+    width: 100%;
+    justify-content: center;
+  }
+
   .tela-desenho .palpites-ao-vivo {
     order: 3;
     width: min(100%, 420px);
