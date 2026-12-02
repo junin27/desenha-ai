@@ -61,7 +61,7 @@
   /* sem quebra: "VER TUTORIAL" em duas linhas deixava os dois botões de alturas diferentes */
   white-space: nowrap;
   font-size: clamp(26px, 2.3vw, 42px);
-  padding: 2px 28px;
+  padding: 10px 28px;
   text-transform: uppercase;
   border-color: var(--sombra-terracota);
   box-shadow: 6px 6px 0 var(--sombra-terracota);

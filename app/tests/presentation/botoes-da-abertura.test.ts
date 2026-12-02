@@ -40,6 +40,8 @@ describe("Botões da abertura", () => {
   it("test_botoes_da_abertura_menores_para_caber_na_mancha_marrom", () => {
     const tamanho = corpo(ABERTURA, ".ver-tutorial");
     expect(tamanho).toContain("font-size: clamp(26px, 2.3vw, 42px)");
+    // Pedido de 02/12: um pouco mais altos, para cima e para baixo (padding vertical de 10 px).
+    expect(tamanho).toContain("padding: 10px 28px");
   });
 });
 
