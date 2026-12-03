@@ -55,6 +55,8 @@ import "./presentation/layout-estreito-capitulos.css";
 import "./presentation/layout-estreito.css";
 // Depois do estreito: celular deitado, altura até 500 px (correcoes-da-auditoria-ux-2, D6).
 import "./presentation/layout-deitado.css";
+// Tela larga e baixa (1280x600): ajustes finos depois de todos os layouts (correcoes-da-auditoria-ux-2).
+import "./presentation/layout-baixo.css";
 
 const PASTA_DOS_MODELOS = "modelos";
 const buscar: Buscador = (url, init) => fetch(url, init);
