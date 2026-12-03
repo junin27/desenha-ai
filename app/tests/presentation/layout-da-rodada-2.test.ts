@@ -139,3 +139,10 @@ describe("Requisito: Botões numa linha em celulares baixos (R2-08)", () => {
     ).toBeDefined();
   });
 });
+
+describe("Requisito: Botões numa linha em celulares baixos (R2-08), veredito", () => {
+  it("test_botoes_numa_linha_cartoes_das_redes_empilham_em_celular_estreito", () => {
+    const bloco = blocoDoMedia(ESTREITO, "@media (max-width: 420px)");
+    expect(regra(bloco, ".redes").get("grid-template-columns")).toBe("minmax(0, 1fr)");
+  });
+});
