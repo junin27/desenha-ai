@@ -408,6 +408,16 @@
   .cena-convite .ze-do-convite {
     height: 20vh;
   }
+
+  /* Abertura (remedição de 03/12): em 360x640 e 375x667 o crédito da licença ficava sob a barra do estande;
+     desenhos e Zé menores devolvem ~50 px para ele caber acima da barra. */
+  .desenho-da-abertura {
+    width: min(24vw, 92px);
+  }
+
+  .ze-na-abertura .ze {
+    height: 80px;
+  }
 }
 
 /* Veredito em celular estreito (correcoes-da-auditoria-ux-2, R2-08): os três cartões das redes não cabiam lado a
