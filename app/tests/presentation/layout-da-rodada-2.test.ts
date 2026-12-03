@@ -280,3 +280,12 @@ describe("Requisito: Celular deitado utilizável, texto de 24 px (R2-01, padrão
     expect(rotulo.get("white-space")).toBe("normal");
   });
 });
+
+// Remedição de 03/12: no convite deitado (667x375 e 844x390) o "JOGAR!" começava meio atrás da barra do estande
+// e só saía de trás dela rolando; o botão principal da história tem de aparecer inteiro sem rolar.
+describe("Requisito: Celular deitado utilizável, convite (R2-01)", () => {
+  it("test_celular_deitado_convite_cabe_sem_rolar_com_ze_menor", () => {
+    const bloco = blocoDoMedia(DEITADO, FAIXA_DEITADA);
+    expect(regra(bloco, ".cena-convite .ze-do-convite").get("height")).toBe("18vh");
+  });
+});
