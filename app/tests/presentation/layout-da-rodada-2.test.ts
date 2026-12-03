@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { blocoDoMedia, lerCssDoApp, regra } from "./regras-de-css";
+import { blocoDoMedia, lerCssDoApp, regra, semComentarios } from "./regras-de-css";
 
 // Change correcoes-da-auditoria-ux-2 (spec layout-responsivo). Achados em docs/auditoria-ux/rodada-2.
 const VITRINE = lerCssDoApp("presentation/vitrine/vitrine.css");
@@ -53,5 +53,29 @@ describe("Requisito: Desenho inteiro em tablet deitado (R2-02)", () => {
   it("test_desenho_inteiro_linha_do_relogio_pode_quebrar_entre_901_e_1280_px", () => {
     const bloco = blocoDoMedia(ESTREITO, FAIXA_DO_TABLET_DEITADO);
     expect(regra(bloco, ".topo-da-lateral").get("flex-wrap")).toBe("wrap");
+  });
+});
+
+const FAIXA_ESTREITA = "@media (max-width: 900px), (max-width: 1100px) and (orientation: portrait)";
+const ESTREITA_E_ALTA =
+  "@media (max-width: 900px) and (min-height: 900px), (max-width: 1100px) and (orientation: portrait) and (min-height: 900px)";
+
+describe("Requisito: Tablet em pé em coluna única (R2-02, R2-09)", () => {
+  it("test_tablet_em_pe_ate_1100_px_entra_na_faixa_estreita", () => {
+    expect(semComentarios(ESTREITO)).toContain(`${FAIXA_ESTREITA} {`);
+  });
+
+  it("test_tablet_em_pe_alto_tem_texto_base_que_cresce_com_a_largura", () => {
+    const bloco = blocoDoMedia(ESTREITO, ESTREITA_E_ALTA);
+    expect(regra(bloco, ":root").get("--texto-base") ?? "").toContain("vw");
+  });
+
+  it.each([
+    [ESTREITO, "@media (min-width: 901px) and (max-width: 1280px)"],
+    [VITRINE, "@media (min-width: 901px) and (max-width: 1400px)"],
+  ])("test_tablet_em_pe_nao_recebe_regras_de_tela_larga_%#", (css, cabecalho) => {
+    const limpo = semComentarios(css);
+    const linha = limpo.slice(limpo.indexOf(cabecalho), limpo.indexOf("{", limpo.indexOf(cabecalho)));
+    expect(linha).toContain("(orientation: landscape)");
   });
 });
