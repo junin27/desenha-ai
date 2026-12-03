@@ -194,3 +194,19 @@ describe("Requisito: Celular deitado utilizável (R2-01), abertura", () => {
     expect(regra(deitada(), ".desenho-da-abertura").get("display")).toBe("none");
   });
 });
+
+describe("Requisito: Celular deitado utilizável (R2-01), desenho", () => {
+  const deitada = () => blocoDoMedia(DEITADO, FAIXA_DEITADA);
+
+  it("test_celular_deitado_desenho_quadro_na_primeira_coluna_do_tamanho_da_altura", () => {
+    const quadro = regra(deitada(), ".tela-desenho .moldura-do-quadro");
+    expect(quadro.get("grid-column")).toBe("1");
+    expect(quadro.get("width") ?? "").toContain("100vh");
+    expect(quadro.get("position")).toBe("sticky");
+  });
+
+  it("test_celular_deitado_desenho_ferramentas_na_segunda_coluna", () => {
+    expect(regra(deitada(), ".tela-desenho .coluna-do-quadro").get("display")).toBe("contents");
+    expect(regra(deitada(), ".tela-desenho").get("grid-template-columns")).toBe("auto minmax(0, 1fr)");
+  });
+});
