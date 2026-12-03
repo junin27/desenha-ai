@@ -210,3 +210,11 @@ describe("Requisito: Celular deitado utilizável (R2-01), desenho", () => {
     expect(regra(deitada(), ".tela-desenho").get("grid-template-columns")).toBe("auto minmax(0, 1fr)");
   });
 });
+
+describe("Requisito: Celular deitado utilizável (R2-01), charada", () => {
+  it("test_celular_deitado_charada_rola_com_folga_para_a_barra", () => {
+    const charada = regra(blocoDoMedia(DEITADO, FAIXA_DEITADA), ".tela-charada");
+    expect(charada.get("overflow-y")).toBe("auto");
+    expect(charada.get("padding-bottom")).toBe("60px");
+  });
+});
