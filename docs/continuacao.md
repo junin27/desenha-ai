@@ -1,6 +1,15 @@
 # Continuação do trabalho (handoff entre sessões do Claude Code)
 
-## Estado em 03/12/2026 (manhã) — LEIA PRIMEIRO: `correcoes-da-auditoria-ux-2` quase no fim
+## Estado em 03/12/2026 (tarde) — LEIA PRIMEIRO: `correcoes-da-auditoria-ux-2` concluída (não arquivada)
+
+Todas as tarefas do `tasks.md` marcadas, inclusive a 5.1. A change **não** foi arquivada: arquive só quando o usuário pedir (`/openspec-archive-change`).
+
+- Remedição nas 20 resoluções: 0 sobreposições em telas que não rolam, 0 elementos fora pela lateral, 0 textos abaixo de 24 px. Tabela antes/depois e folhas de contato em `docs/auditoria-ux/rodada-2/README.md` e `folhas-depois/`.
+- Correções da remedição (cada uma com commit `test` vermelho e depois `fix`): controles do celular deitado com 24 px; rótulo do pote com 24 px quebrando linha; convite deitado (Zé 18vh); crédito da abertura em celular baixo; padding da faixa estreita usa `--reserva-de-cima`; bits da quantização quebram linha; novo `presentation/layout-baixo.css` (≥ 901 px e ≤ 650 px de altura: placar numa linha, relógio do desenho com 96 px); 3 charadas "O que é, o que é".
+- Porta 5173 pode ficar presa por um vite antigo; há a configuração "jogo-dev-5174" em `n3sandro/.claude/launch.json`.
+- Continua valendo: não fazer commit de `app/package-lock.json` com as linhas `libc` removidas.
+
+## Estado em 03/12/2026 (manhã): `correcoes-da-auditoria-ux-2` quase no fim
 
 Tudo no GitHub (`main`, último commit `4129b2a`); `bash scripts/verificar.sh` verde.
 

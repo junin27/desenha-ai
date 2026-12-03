@@ -25,4 +25,4 @@
 
 ## 5. Conferência
 
-- [ ] 5.1 Refazer a medição nas 20 resoluções e registrar o antes e o depois no relatório da rodada 2
+- [x] 5.1 Refazer a medição nas 20 resoluções e registrar o antes e o depois no relatório da rodada 2
