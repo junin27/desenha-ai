@@ -77,6 +77,13 @@ describe("Requisito: Charadas de reserva acentuadas (spec interface-do-jogo)", (
     expect(problemas).toEqual([]);
   });
 
+  it("test_arquivo_de_reserva_com_o_que_e_o_que_e_acentuado", () => {
+    // Visto na remedição de UX de 03/12: "O que e o que é" na charada da fogueira. A fórmula da adivinha é sempre
+    // "o que é, o que é"; o "e" sem acento ali nunca é a conjunção.
+    const semAcento = charadas().filter((charada) => /(^|[^a-zà-ú])que e( |,)/i.test(charada));
+    expect(semAcento).toEqual([]);
+  });
+
   it("test_arquivo_de_reserva_sem_maiusculas_no_meio_da_palavra", () => {
     // "mUGidos": letra maiúscula depois de minúscula na mesma palavra
     const estranhas = charadas().filter((charada) => /[a-zà-ú][A-ZÀ-Ú]/.test(charada));
