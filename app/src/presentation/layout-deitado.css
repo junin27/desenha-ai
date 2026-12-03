@@ -86,6 +86,44 @@
     display: none;
   }
 
+  /* ---------- Desenho: o quadro do tamanho da altura livre, parado à esquerda; o resto rola à direita ---------- */
+  .tela-desenho {
+    grid-template-columns: auto minmax(0, 1fr);
+    justify-items: stretch;
+    column-gap: 16px;
+    padding: 0 0 60px;
+  }
+
+  .tela-desenho .coluna-do-quadro {
+    display: contents;
+  }
+
+  .tela-desenho > *,
+  .tela-desenho .coluna-do-quadro > * {
+    grid-column: 2;
+  }
+
+  .tela-desenho .moldura-do-quadro {
+    grid-column: 1;
+    grid-row: 1 / span 12;
+    align-self: start;
+    position: sticky;
+    /* o <main> é quem rola: 12 px é o padding dele, para a borda de cima não sair da tela */
+    top: 12px;
+    /* altura da janela menos o padding do <main> e a sombra; no máximo metade da largura menos a folga da
+       barra do estande, que fica no canto de baixo à direita */
+    width: min(100vh - 40px, 50vw - 24px);
+  }
+
+  .tela-desenho .palavra-do-desenho,
+  .tela-desenho .charada-pequena {
+    order: 0;
+  }
+
+  .tela-desenho .ferramentas {
+    order: 1;
+  }
+
   /* ---------- Capítulos: a coluna rola entre a faixa de cima (controles) e a de baixo (barra) ---------- */
   .cena-vitrine:not(.cena-abertura) {
     padding: 60px 16px;
