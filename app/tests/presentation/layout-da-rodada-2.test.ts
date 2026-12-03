@@ -321,3 +321,19 @@ describe("Requisito: Navegação fixa sem cobrir a história, bits dentro da tel
     expect(bits.get("flex-wrap")).toBe("wrap");
   });
 });
+
+// Remedição final de 03/12 (5.1): em 1280x600 o "Início" do placar ficava numa linha própria, no fim do cartão, sob a
+// barra "Voz / Bastidores". Em tela larga e baixa, "Jogar de novo" e "Início" dividem a mesma linha.
+const BAIXO = lerCssDoApp("presentation/layout-baixo.css");
+
+describe("Requisito: Tela larga e baixa sem nada atrás da barra (R2-04)", () => {
+  it("test_tela_larga_e_baixa_placar_com_os_dois_botoes_na_mesma_linha", () => {
+    const bloco = blocoDoMedia(BAIXO, "@media (min-width: 901px) and (max-height: 650px)");
+    expect(regra(bloco, ".tela-placar .linha").get("flex-wrap")).toBe("nowrap");
+  });
+
+  it("test_tela_larga_e_baixa_arquivo_importado_depois_do_deitado", () => {
+    const deitado = MAIN.indexOf('import "./presentation/layout-deitado.css"');
+    expect(MAIN.indexOf('import "./presentation/layout-baixo.css"')).toBeGreaterThan(deitado);
+  });
+});
