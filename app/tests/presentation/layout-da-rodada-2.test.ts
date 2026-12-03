@@ -263,3 +263,18 @@ describe("Requisito: Texto e cartões maiores em telas grandes (R2-09)", () => {
     expect(MAIN).toContain('import "./presentation/tela-grande.css";');
   });
 });
+
+// Remedição de 03/12: 30 textos abaixo de 24 px em 667×375 e 844×390 (os controles compactos da 3.1 ficaram com
+// 18 px) e o rótulo do pote, que encolhia até 16 px em toda tela com menos de 1500 px de largura.
+describe("Requisito: Celular deitado utilizável, texto de 24 px (R2-01, padrão do projeto)", () => {
+  it.each([".pular-vitrine", ".navegar-vitrine"])("test_celular_deitado_%s_com_texto_de_24_px", (seletor) => {
+    const bloco = blocoDoMedia(DEITADO, FAIXA_DEITADA);
+    expect(Number.parseFloat(regra(bloco, seletor).get("font-size") ?? "0")).toBeGreaterThanOrEqual(24);
+  });
+
+  it("test_rotulo_do_pote_tem_24_px_e_quebra_linha_em_vez_de_encolher", () => {
+    const rotulo = regra(VITRINE, ".jarro span");
+    expect(rotulo.get("font-size")).toBe("24px");
+    expect(rotulo.get("white-space")).toBe("normal");
+  });
+});
