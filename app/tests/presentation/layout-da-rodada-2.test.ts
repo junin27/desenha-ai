@@ -84,3 +84,20 @@ describe("Requisito: Tablet em pé em coluna única (R2-02, R2-09)", () => {
     expect(linha).toContain("(orientation: landscape)");
   });
 });
+
+describe("Requisito: Formas com proporção na coluna estreita (R2-05)", () => {
+  const estreita = () => blocoDoMedia(ESTREITO, FAIXA_ESTREITA);
+
+  it("test_formas_com_proporcao_folha_do_desenho_fica_quadrada", () => {
+    const folha = regra(estreita(), ".cena-desenho .folha-vitrine");
+    expect(folha.get("aspect-ratio")).toBe("1");
+    expect(folha.get("height")).toBe("auto");
+  });
+
+  it("test_formas_com_proporcao_qlora_vira_grade_com_a_ao_lado_dos_pesos_e_b_em_cima", () => {
+    expect(regra(estreita(), ".cena-vitrine.cena-qlora").get("display")).toBe("grid");
+    expect(regra(estreita(), ".cena-qlora .pesos").get("aspect-ratio")).toBe("10 / 6");
+    expect(regra(estreita(), ".cena-qlora .adaptador.a").get("grid-area")).toBe("a");
+    expect(regra(estreita(), ".cena-qlora .adaptador.b").get("grid-area")).toBe("b");
+  });
+});
