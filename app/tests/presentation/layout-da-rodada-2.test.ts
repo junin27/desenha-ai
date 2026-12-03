@@ -232,3 +232,23 @@ describe("Requisito: Bastidores sem rolagem e legíveis (R2-06)", () => {
     expect(regra(bloco, ".painel").get("columns")).toBe("2");
   });
 });
+
+const GRANDE = "@media (min-width: 2200px) and (min-height: 1200px)";
+
+describe("Requisito: Texto e cartões maiores em telas grandes (R2-09)", () => {
+  const grande = () => blocoDoMedia(lerCssDoApp("presentation/tela-grande.css"), GRANDE);
+
+  it("test_monitor_de_2560_texto_base_e_grande_passam_dos_limites_de_1920", () => {
+    const raiz = regra(grande(), ":root");
+    expect(raiz.get("--texto-base")).toContain("48px");
+    expect(raiz.get("--texto-grande")).toContain("76px");
+  });
+
+  it("test_monitor_de_2560_cartao_da_charada_cresce_ate_1400_px", () => {
+    expect(regra(grande(), ".cartao-da-charada").get("width")).toBe("min(1400px, 92%)");
+  });
+
+  it("test_monitor_de_2560_tela_grande_importada_no_main", () => {
+    expect(MAIN).toContain('import "./presentation/tela-grande.css";');
+  });
+});
