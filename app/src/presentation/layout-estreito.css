@@ -309,6 +309,11 @@
     max-width: 100%;
   }
 
+  /* coluna do cartão limitada à largura: "Começar partida" numa linha (R2-08) não alarga o campo e as sugestões */
+  .cartao.apelido {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .resultado {
     grid-template-columns: minmax(0, 1fr);
     justify-items: center;
@@ -322,6 +327,8 @@
   .lado-do-resultado {
     justify-items: center;
     width: 100%;
+    /* coluna limitada à largura: um item largo (o botão numa linha) não alarga o balão e os cartões */
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .tela-placar .campo {
@@ -490,6 +497,16 @@
     width: 100%;
   }
 
+  /* Botões numa linha (correcoes-da-auditoria-ux-2, R2-08): em 360 px "Começar partida" e "Próxima rodada →"
+     quebravam em duas linhas; a letra encolhe com a largura só quando falta espaço. */
+  [data-acao="jogar"],
+  [data-acao="proxima"],
+  button.principal[data-acao="jogar"] {
+    white-space: nowrap;
+    font-size: min(var(--texto-grande), 6.7vw);
+    padding-inline: 0.5em;
+  }
+
   /* ---------- Botões da história ----------
      "‹ Voltar" e "Próximo ›" a 32 px quebravam em duas linhas a 375 px e cobriam a barra do rodapé. */
   .navegacao-vitrine {
@@ -540,5 +557,21 @@
 
   .topo-da-lateral {
     flex-wrap: wrap;
+  }
+}
+
+/* Celular baixo (360x640, 375x667; correcoes-da-auditoria-ux-2, R2-08): no convite o Zé de 32vh empurrava o
+   "JOGAR!" para baixo do "‹ Voltar" fixo; com o Zé menor, o botão fica acima da navegação. */
+@media (max-width: 900px) and (max-height: 700px) {
+  .cena-convite .ze-do-convite {
+    height: 20vh;
+  }
+}
+
+/* Veredito em celular estreito (correcoes-da-auditoria-ux-2, R2-08): os três cartões das redes não cabiam lado a
+   lado em 360 e 375 px e o "Ensemble" saía pela borda; aqui eles ficam um embaixo do outro. */
+@media (max-width: 420px) {
+  .redes {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
