@@ -451,6 +451,45 @@
     grid-area: antes;
   }
 
+  /* Ilustrações legíveis (correcoes-da-auditoria-ux-2, R2-07): na coluna elas ficavam com as larguras da tela
+     larga em vw (nuvem com 34vw, pote com 16vw, mapa com 46vw), miúdas num celular. */
+  .cena-destilacao .professor {
+    width: 90%;
+  }
+
+  .cena-destilacao .jarro {
+    width: 80%;
+    height: 180px;
+  }
+
+  /* na coluna a chuva vem antes do pote (cai da nuvem nele) e o contador depois */
+  .cena-destilacao .gotas {
+    width: 80%;
+    height: 48px;
+  }
+
+  .cena-destilacao .jarro {
+    order: 1;
+  }
+
+  .cena-destilacao .contador {
+    order: 2;
+  }
+
+  .cena-engenharia .hexagonos {
+    --altura-do-mapa: min(100vw - 32px, 560px);
+    width: 100%;
+    height: var(--altura-do-mapa);
+  }
+
+  .cena-engenharia .hex {
+    --lado: calc(var(--altura-do-mapa) / 2.7);
+  }
+
+  .cena-quantizacao .arquivo {
+    width: 100%;
+  }
+
   /* ---------- Botões da história ----------
      "‹ Voltar" e "Próximo ›" a 32 px quebravam em duas linhas a 375 px e cobriam a barra do rodapé. */
   .navegacao-vitrine {

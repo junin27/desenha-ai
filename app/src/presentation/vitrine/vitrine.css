@@ -524,7 +524,8 @@
   bottom: 8px;
   transform: translateX(-50%);
   white-space: nowrap;
-  font-size: 24px;
+  /* o pote tem 16vw: com 24 px fixos, "aluno · Qwen3 1,7B" era cortado em 1024 px (R2-07) */
+  font-size: clamp(16px, 1.6vw, 24px);
   color: #fff6df;
   font-family: var(--fonte-titulo);
   z-index: 1;
@@ -688,6 +689,7 @@
 }
 .arquivo .tamanho {
   font-family: var(--fonte-titulo);
+  white-space: nowrap; /* "1,83 GB" quebrava a linha no celular (R2-07) */
   font-size: 60px;
   color: var(--terracota);
   font-weight: 400;
