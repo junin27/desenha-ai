@@ -14,8 +14,9 @@
     gap: 20px;
     overflow-x: hidden;
     overflow-y: auto;
-    /* em cima, o "Jogar agora"; embaixo, a navegação e a barra do rodapé, fixos por cima da cena */
-    padding: 84px 16px 160px;
+    /* em cima, o "Jogar agora" (a faixa cresce com a altura: 84 px fixos deixavam o botão sobre o título do
+       convite em tablets altos); embaixo, a navegação e a barra do rodapé, fixos por cima da cena */
+    padding: var(--reserva-de-cima) 16px 160px;
   }
 
   .cena-vitrine:not(.cena-abertura)
