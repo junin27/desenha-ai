@@ -122,3 +122,20 @@ describe("Requisito: Ilustrações legíveis no celular (R2-07)", () => {
     expect(regra(VITRINE, ".jarro span").get("font-size") ?? "").toContain("vw");
   });
 });
+
+const CELULAR_BAIXO = "@media (max-width: 900px) and (max-height: 700px)";
+
+describe("Requisito: Botões numa linha em celulares baixos (R2-08)", () => {
+  it.each(['[data-acao="jogar"]', '[data-acao="proxima"]'])(
+    "test_botoes_numa_linha_%s_nao_quebra",
+    (seletor) => {
+      expect(regra(blocoDoMedia(ESTREITO, FAIXA_ESTREITA), seletor).get("white-space")).toBe("nowrap");
+    },
+  );
+
+  it("test_botoes_numa_linha_ze_do_convite_encolhe_para_jogar_ficar_acima_do_voltar", () => {
+    expect(
+      regra(blocoDoMedia(ESTREITO, CELULAR_BAIXO), ".cena-convite .ze-do-convite").get("height"),
+    ).toBeDefined();
+  });
+});
