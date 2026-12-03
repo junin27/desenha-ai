@@ -311,3 +311,13 @@ describe("Requisito: Tablet em pé em coluna única, folga do Jogar agora (R2-02
     );
   });
 });
+
+// Remedição final de 03/12 (5.1): em 1024x768 a fileira de 16 bits da quantização (left 50vw, 16 × 36 px) passava
+// da borda direita.
+describe("Requisito: Navegação fixa sem cobrir a história, bits dentro da tela (R2-04)", () => {
+  it("test_bits_da_quantizacao_quebram_linha_dentro_da_metade_direita", () => {
+    const bits = regra(VITRINE, ".bits");
+    expect(bits.get("right")).toBe("4vw");
+    expect(bits.get("flex-wrap")).toBe("wrap");
+  });
+});
