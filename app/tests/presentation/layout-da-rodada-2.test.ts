@@ -300,3 +300,14 @@ describe("Requisito: Crédito visível na abertura do celular baixo (R2-08, lice
     expect(regra(bloco, ".ze-na-abertura .ze").get("height")).toBe("80px");
   });
 });
+
+// Remedição final de 03/12 (5.1): em 820x1180 e 1024x1366 o "Jogar agora" (3vh do topo) cobria o "SÔ!" do título
+// do convite: os 84 px fixos de folga em cima valiam para 812 px de altura, não para tablets altos.
+describe("Requisito: Tablet em pé em coluna única, folga do Jogar agora (R2-02)", () => {
+  it("test_tablet_em_pe_capitulos_reservam_a_faixa_de_cima_proporcional", () => {
+    const bloco = blocoDoMedia(CAPITULOS_ESTREITOS, FAIXA_ESTREITA);
+    expect(regra(bloco, ".cena-vitrine:not(.cena-abertura)").get("padding")).toContain(
+      "var(--reserva-de-cima)",
+    );
+  });
+});
