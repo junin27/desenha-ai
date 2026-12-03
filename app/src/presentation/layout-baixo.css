@@ -13,4 +13,11 @@
   .tela-placar .linha > .principal {
     font-size: 28px;
   }
+
+  /* Desenho: a coluna da direita (relógio, palpites, Zé) é centrada na altura, e o balão do Zé descia para trás da
+     barra "Voz / Bastidores". O relógio de 96 px (era 130) devolve a altura que faltava; o número segue legível. */
+  .tela-desenho .relogio {
+    width: 96px;
+    height: 96px;
+  }
 }
