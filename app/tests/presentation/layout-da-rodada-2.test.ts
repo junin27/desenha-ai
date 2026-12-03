@@ -176,3 +176,21 @@ describe("Requisito: Celular deitado utilizável (R2-01), controles e capítulos
     expect(regra(deitada(), ".cena-vitrine:not(.cena-abertura)").get("padding")).toBe("60px 16px");
   });
 });
+
+describe("Requisito: Celular deitado utilizável (R2-01), abertura", () => {
+  const deitada = () => blocoDoMedia(DEITADO, FAIXA_DEITADA);
+
+  it("test_celular_deitado_abertura_titulo_e_credito_na_coluna_da_esquerda", () => {
+    expect(regra(deitada(), ".cena-abertura .titulo-vitrine").get("grid-column")).toBe("1");
+    expect(regra(deitada(), ".credito-da-abertura").get("grid-column")).toBe("1");
+  });
+
+  it("test_celular_deitado_abertura_botoes_e_ze_na_coluna_da_direita", () => {
+    expect(regra(deitada(), ".acoes-da-abertura").get("grid-column")).toBe("2");
+    expect(regra(deitada(), ".ze-na-abertura").get("grid-column")).toBe("2");
+  });
+
+  it("test_celular_deitado_abertura_sem_desenhos_decorativos", () => {
+    expect(regra(deitada(), ".desenho-da-abertura").get("display")).toBe("none");
+  });
+});
