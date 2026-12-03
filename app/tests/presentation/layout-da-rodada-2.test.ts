@@ -218,3 +218,17 @@ describe("Requisito: Celular deitado utilizável (R2-01), charada", () => {
     expect(charada.get("padding-bottom")).toBe("60px");
   });
 });
+
+const ESTILO = lerCssDoApp("estilo.css");
+const PAINEL = lerCssDoApp("presentation/painel-tecnico.css");
+
+describe("Requisito: Bastidores sem rolagem e legíveis (R2-06)", () => {
+  it.each([".painel", ".contadores"])("test_bastidores_legiveis_%s_tem_texto_de_24_px", (seletor) => {
+    expect(regra(ESTILO, seletor).get("font-size")).toBe("24px");
+  });
+
+  it("test_bastidores_sem_rolagem_painel_largo_em_duas_colunas_a_partir_de_1280_px", () => {
+    const bloco = blocoDoMedia(PAINEL, "@media (min-width: 1280px)");
+    expect(regra(bloco, ".painel").get("columns")).toBe("2");
+  });
+});
