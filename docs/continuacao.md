@@ -1,6 +1,26 @@
 # Continuação do trabalho (handoff entre sessões do Claude Code)
 
-## Estado em 03/12/2026 (madrugada) — LEIA PRIMEIRO: `correcoes-da-auditoria-ux-2` em andamento
+## Estado em 03/12/2026 (manhã) — LEIA PRIMEIRO: `correcoes-da-auditoria-ux-2` quase no fim
+
+Tudo no GitHub (`main`, último commit `4129b2a`); `bash scripts/verificar.sh` verde.
+
+**Feito desde o estado da madrugada** (abaixo):
+- 4.1 bastidores: fonte 24 px e duas colunas a partir de 1280 px (`presentation/painel-tecnico.css`); sem rolagem em 1280×720, 1366×768 e 1536×864.
+- 4.2 telas grandes (`presentation/tela-grande.css`, a partir de 2200×1200): texto até 48/76 px, cartão da charada 1400 px, quadro 840 px. Também: botão "SOM" do painel de desenho vazava da barra em qualquer tamanho; agora 24 px e largura da barra.
+- Refactor: capítulos da faixa estreita saíram de `layout-estreito.css` (577 → 419 linhas) para `layout-estreito-capitulos.css`, importado antes dele.
+- Tarefas 1.1 a 4.2 marcadas no `tasks.md`.
+
+**Falta (só a 5.1 e um ajuste):**
+1. **Ajuste antes da 5.1:** a remedição parcial mostrou **30 textos abaixo de 24 px em 667×375 e 844×390** (celular deitado). Suspeita: os controles fixos que a 3.1 reduziu para 18 px em `layout-deitado.css` (`.pular-vitrine`, `.navegar-vitrine`). Confirmar no JSON (`telas[*].sonda.textoAbaixo24`), escrever teste falhando e corrigir (24 px, talvez só ícone + nome acessível se não couber).
+2. **5.1:** com o dev server no ar (`preview_start` "jogo", porta 5173), remedir as 20 resoluções **uma por vez** (em paralelo as capturas pegam a tela errada):
+   `cd docs/auditoria-ux/rodada-2/scripts && for t in "360 800" "375 667" "390 844" "412 915" "430 932" "360 640" "844 390" "667 375" "768 1024" "820 1180" "1024 768" "1180 820" "1024 1366" "1280 600" "1280 720" "1366 768" "1440 900" "1536 864" "1920 1080" "2560 1440"; do URL_JOGO=http://localhost:5173/ timeout 900 node foto.mjs $t <pasta>; done` (≈ 1 h).
+   Olhar as capturas (os "choques" de telas que rolam com a barra/navegação fixas são falso positivo conhecido) e registrar antes/depois no `docs/auditoria-ux/rodada-2/README.md` por achado R2-01…R2-09.
+3. Reconstruir: `bash scripts/copiar_modelos.sh`, `npm --prefix app run build`, `git add -u app/dist && git add -f app/dist`, verificar e push. **Não** arquivar a change.
+4. Não fazer commit de `app/package-lock.json` (o npm local removeu linhas `libc`).
+
+**Remedição parcial de 03/12 (18 de 20; choques / fora da tela / textos < 24 px):** PC de 1024×768 a 1536×864: 0 choques, 0–1 fora, ≤ 1 texto pequeno. 1024×1366: 27/11/1. Celular em pé: 36–68 choques (maioria falso positivo de tela que rola, conferir nas capturas). Celular deitado: 22–30 choques, 32–33 fora, **30 textos < 24 px**. Tablets em pé: 35–44 choques. Esses números ficaram só na máquina de casa: refaça a medição no serviço.
+
+## Estado em 03/12/2026 (madrugada): `correcoes-da-auditoria-ux-2` em andamento
 
 Tudo no GitHub (`main`, último commit `7edbfcb`); `bash scripts/verificar.sh` verde.
 
