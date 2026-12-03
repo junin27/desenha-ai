@@ -1390,7 +1390,7 @@ textarea {
   background: rgb(43 26 10 / 94%);
   color: var(--papel);
   border-radius: 16px;
-  font-size: 20px;
+  font-size: 24px; /* mínimo do projeto (R2-06: eram 18 a 22 px) */
   text-align: left;
   z-index: 50;
 }
@@ -1410,7 +1410,7 @@ textarea {
 }
 
 .painel h3 {
-  font-size: 22px;
+  font-size: 26px;
 }
 
 .painel button[aria-pressed="true"] {
@@ -1427,7 +1427,7 @@ textarea {
   width: 100%;
   border-collapse: collapse;
   margin-top: 0.4em;
-  font-size: 18px;
+  font-size: 24px;
 }
 
 .contadores th,

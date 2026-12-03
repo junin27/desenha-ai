@@ -1,0 +1,21 @@
+/*
+ * Bastidores em tela larga (change correcoes-da-auditoria-ux-2, R2-06): com 560 px de largura e texto de 24 px o
+ * painel rolava em notebooks (778 de 684 px em 1366x768). De 1280 px para cima ele fica largo e o conteúdo corre
+ * em duas colunas, sem rolagem de 1280x720 para cima.
+ */
+@media (min-width: 1280px) {
+  .painel {
+    width: min(1200px, calc(100vw - 2 * var(--espaco)));
+    columns: 2;
+    column-gap: calc(var(--espaco) * 2);
+  }
+
+  .painel > * {
+    break-inside: avoid;
+  }
+
+  .painel h2,
+  .painel h3 {
+    break-after: avoid;
+  }
+}

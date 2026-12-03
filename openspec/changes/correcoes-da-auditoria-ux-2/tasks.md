@@ -20,7 +20,7 @@
 
 ## 4. Demais telas
 
-- [ ] 4.1 Teste e correção: bastidores sem rolagem em notebook e com texto de 24 px (R2-06)
+- [x] 4.1 Teste e correção: bastidores sem rolagem em notebook e com texto de 24 px (R2-06)
 - [ ] 4.2 Teste e correção: texto e cartões maiores em telas grandes (R2-09)
 
 ## 5. Conferência
