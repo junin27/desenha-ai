@@ -397,6 +397,60 @@
     justify-content: center;
   }
 
+  /* Formas com proporção (correcoes-da-auditoria-ux-2, D7, R2-05): na coluna a folha do desenho ficava com 44vw ×
+     78vh (faixa alta e fina) e os pesos da QLoRA com 40vw × 46vh (barras finas). A folha fica quadrada; a QLoRA
+     vira uma grade em que o adaptador A fica ao lado dos pesos e o B em cima deles, como na tela larga. */
+  .cena-desenho .folha-vitrine {
+    width: min(100%, 520px);
+    height: auto;
+    aspect-ratio: 1;
+  }
+
+  .cena-vitrine.cena-qlora {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    grid-template-areas:
+      "cartao cartao"
+      ". b"
+      "a pesos"
+      "legenda legenda"
+      "antes antes";
+    align-content: start;
+    gap: 12px;
+  }
+
+  .cena-qlora .cartao-vitrine {
+    grid-area: cartao;
+  }
+
+  .cena-qlora .pesos {
+    grid-area: pesos;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 10 / 6;
+  }
+
+  .cena-qlora .adaptador.a {
+    grid-area: a;
+    width: 40px;
+    height: auto;
+    align-self: stretch;
+  }
+
+  .cena-qlora .adaptador.b {
+    grid-area: b;
+    width: 100%;
+    height: 40px;
+  }
+
+  .cena-qlora .legenda-pesos {
+    grid-area: legenda;
+  }
+
+  .cena-qlora .antes-depois {
+    grid-area: antes;
+  }
+
   /* ---------- Botões da história ----------
      "‹ Voltar" e "Próximo ›" a 32 px quebravam em duas linhas a 375 px e cobriam a barra do rodapé. */
   .navegacao-vitrine {
