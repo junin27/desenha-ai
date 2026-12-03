@@ -287,5 +287,6 @@ describe("Requisito: Celular deitado utilizável, convite (R2-01)", () => {
   it("test_celular_deitado_convite_cabe_sem_rolar_com_ze_menor", () => {
     const bloco = blocoDoMedia(DEITADO, FAIXA_DEITADA);
     expect(regra(bloco, ".cena-convite .ze-do-convite").get("height")).toBe("18vh");
+    expect(regra(bloco, ".cena-vitrine.cena-convite").get("gap")).toBe("8px");
   });
 });

@@ -136,4 +136,19 @@
   .cena-vitrine:not(.cena-abertura) {
     padding: 60px 16px;
   }
+
+  /* Convite: com o Zé de 32vh o "JOGAR!" começava meio atrás da barra do estande (remedição de 03/12). Com 18vh
+     título, Zé e botão cabem entre as duas faixas sem rolar. */
+  .cena-convite .ze-do-convite {
+    height: 18vh;
+  }
+
+  /* sem a folga de 16 px do título (a coluna em pé precisa dela) e com 8 px entre os itens sobram ~40 px */
+  .cena-vitrine.cena-convite {
+    gap: 8px;
+  }
+
+  .cena-convite .titulo-vitrine.convite {
+    margin-top: 0;
+  }
 }
