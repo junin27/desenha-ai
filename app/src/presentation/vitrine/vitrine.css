@@ -657,7 +657,10 @@
   left: 50vw;
   /* abaixo do "Jogar agora": em 1280x600 a fileira passava por baixo dele (R2-04) */
   top: max(12vh, calc(var(--reserva-de-cima) + 8px));
+  /* até a margem direita, quebrando linha: em 1024 px os 16 bits (576 px) passavam da borda (remedição 5.1) */
+  right: 4vw;
   display: flex;
+  flex-wrap: wrap;
   gap: 6px;
 }
 .bits i {
