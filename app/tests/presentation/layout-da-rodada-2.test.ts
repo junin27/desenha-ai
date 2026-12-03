@@ -332,6 +332,14 @@ describe("Requisito: Tela larga e baixa sem nada atrás da barra (R2-04)", () =>
     expect(regra(bloco, ".tela-placar .linha").get("flex-wrap")).toBe("nowrap");
   });
 
+  it("test_tela_larga_e_baixa_desenho_com_relogio_menor_para_o_balao_do_ze", () => {
+    // Em 1280x600 a coluna da direita (relógio, palpites, Zé) é centrada na altura e o balão do Zé descia para trás
+    // da barra "Voz / Bastidores". O relógio menor devolve a altura que faltava.
+    const bloco = blocoDoMedia(BAIXO, "@media (min-width: 901px) and (max-height: 650px)");
+    expect(regra(bloco, ".tela-desenho .relogio").get("width")).toBe("96px");
+    expect(regra(bloco, ".tela-desenho .relogio").get("height")).toBe("96px");
+  });
+
   it("test_tela_larga_e_baixa_arquivo_importado_depois_do_deitado", () => {
     const deitado = MAIN.indexOf('import "./presentation/layout-deitado.css"');
     expect(MAIN.indexOf('import "./presentation/layout-baixo.css"')).toBeGreaterThan(deitado);
