@@ -290,3 +290,13 @@ describe("Requisito: Celular deitado utilizável, convite (R2-01)", () => {
     expect(regra(bloco, ".cena-vitrine.cena-convite").get("gap")).toBe("8px");
   });
 });
+
+// Remedição final de 03/12 (tarefa 5.1): em 360x640 e 375x667 o crédito "Quick, Draw! · CC BY 4.0" da abertura
+// ficava sob a barra "Voz / Bastidores"; a atribuição é exigência da licença.
+describe("Requisito: Crédito visível na abertura do celular baixo (R2-08, licença)", () => {
+  it("test_celular_baixo_abertura_encolhe_desenhos_e_ze_para_o_credito_caber", () => {
+    const bloco = blocoDoMedia(ESTREITO, CELULAR_BAIXO);
+    expect(regra(bloco, ".desenho-da-abertura").get("width")).toBe("min(24vw, 92px)");
+    expect(regra(bloco, ".ze-na-abertura .ze").get("height")).toBe("80px");
+  });
+});
