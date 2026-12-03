@@ -42,6 +42,7 @@ describe("Requisito: Navegação fixa sem cobrir a história em tela larga (R2-0
 });
 
 const ESTREITO = lerCssDoApp("presentation/layout-estreito.css");
+const CAPITULOS_ESTREITOS = lerCssDoApp("presentation/layout-estreito-capitulos.css");
 const FAIXA_DO_TABLET_DEITADO = "@media (min-width: 901px) and (max-width: 1280px)";
 
 describe("Requisito: Desenho inteiro em tablet deitado (R2-02)", () => {
@@ -86,7 +87,7 @@ describe("Requisito: Tablet em pé em coluna única (R2-02, R2-09)", () => {
 });
 
 describe("Requisito: Formas com proporção na coluna estreita (R2-05)", () => {
-  const estreita = () => blocoDoMedia(ESTREITO, FAIXA_ESTREITA);
+  const estreita = () => blocoDoMedia(CAPITULOS_ESTREITOS, FAIXA_ESTREITA);
 
   it("test_formas_com_proporcao_folha_do_desenho_fica_quadrada", () => {
     const folha = regra(estreita(), ".cena-desenho .folha-vitrine");
@@ -103,7 +104,7 @@ describe("Requisito: Formas com proporção na coluna estreita (R2-05)", () => {
 });
 
 describe("Requisito: Ilustrações legíveis no celular (R2-07)", () => {
-  const estreita = () => blocoDoMedia(ESTREITO, FAIXA_ESTREITA);
+  const estreita = () => blocoDoMedia(CAPITULOS_ESTREITOS, FAIXA_ESTREITA);
 
   it.each([
     [".cena-destilacao .professor", "90%"],

@@ -4,11 +4,16 @@ import { describe, expect, it } from "vitest";
 // Spec layout-responsivo. O happy-dom não calcula layout: aqui se prova que as regras existem no CSS; a
 // geometria real (nada fora da tela) é medida em navegador por `scripts/medir_layout.mjs`.
 const CAMINHO = new URL("../../src/presentation/layout-estreito.css", import.meta.url);
+// As regras dos capítulos na mesma faixa ficam num arquivo à parte (cada CSS abaixo de 500 linhas).
+const CAMINHO_DOS_CAPITULOS = new URL(
+  "../../src/presentation/layout-estreito-capitulos.css",
+  import.meta.url,
+);
 const LARGURA_MAXIMA_DA_FAIXA_ESTREITA = 900;
 const ALVO_MINIMO_DE_TOQUE = 44;
 
-function lerCss(): string {
-  return existsSync(CAMINHO) ? readFileSync(CAMINHO, "utf8") : "";
+function lerCss(caminho: URL = CAMINHO): string {
+  return existsSync(caminho) ? readFileSync(caminho, "utf8") : "";
 }
 
 /** Conteúdo do bloco `@media (max-width: 900px) { ... }` (chaves casadas). */
@@ -67,7 +72,8 @@ function propriedades(corpo: string): Map<string, string> {
 
 /** Regra `seletor` dentro da faixa estreita, ou mapa vazio. */
 function regraDaFaixa(seletor: string): Map<string, string> {
-  return propriedades(corpoDaRegra(blocoDaFaixaEstreita(lerCss()), seletor));
+  const faixa = blocoDaFaixaEstreita(lerCss()) + blocoDaFaixaEstreita(lerCss(CAMINHO_DOS_CAPITULOS));
+  return propriedades(corpoDaRegra(faixa, seletor));
 }
 
 describe("Requisito: Nada fora da tela na faixa estreita (spec layout-responsivo)", () => {
