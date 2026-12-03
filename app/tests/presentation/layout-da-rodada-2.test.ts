@@ -40,3 +40,18 @@ describe("Requisito: Navegação fixa sem cobrir a história em tela larga (R2-0
     expect(regra(bloco, ".navegacao-vitrine").get("left")).toBe("4vw");
   });
 });
+
+const ESTREITO = lerCssDoApp("presentation/layout-estreito.css");
+const FAIXA_DO_TABLET_DEITADO = "@media (min-width: 901px) and (max-width: 1280px)";
+
+describe("Requisito: Desenho inteiro em tablet deitado (R2-02)", () => {
+  it("test_desenho_inteiro_quadro_encolhe_para_a_lateral_caber_entre_901_e_1280_px", () => {
+    const bloco = blocoDoMedia(ESTREITO, FAIXA_DO_TABLET_DEITADO);
+    expect(regra(bloco, ".moldura-do-quadro").get("width") ?? "").toContain("100vw");
+  });
+
+  it("test_desenho_inteiro_linha_do_relogio_pode_quebrar_entre_901_e_1280_px", () => {
+    const bloco = blocoDoMedia(ESTREITO, FAIXA_DO_TABLET_DEITADO);
+    expect(regra(bloco, ".topo-da-lateral").get("flex-wrap")).toBe("wrap");
+  });
+});
