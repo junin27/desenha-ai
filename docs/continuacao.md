@@ -1,5 +1,25 @@
 # Continuação do trabalho (handoff entre sessões do Claude Code)
 
+## Estado em 03/12/2026 (madrugada) — LEIA PRIMEIRO: `correcoes-da-auditoria-ux-2` em andamento
+
+Tudo no GitHub (`main`, último commit `7edbfcb`); `bash scripts/verificar.sh` verde.
+
+**Feito nesta sessão** (cada tarefa com commit `test` falhando e depois `fix`, medida com `foto.mjs`):
+- 1.2 remedida: capítulos 02–11 sem choques em 1024×768, 1280×600, 1366×768, 1440×900 e 1536×864.
+- 1.3 desenho entre 901 e 1280 px (quadro `min(58vh, 600px, 100vw - 600px)`, relógio quebra linha).
+- 2.1 tablet em pé até 1100 px na coluna única; regras de 901–1400/1280 px só para tela deitada ou > 1100 px; texto cresce em tela estreita e alta.
+- 2.2 folha do desenho quadrada; QLoRA em grade (A ao lado dos pesos, B em cima).
+- 2.3 nuvem/pote/mapa/cartão maiores no celular; chuva entre nuvem e pote; "1,83 GB" sem quebra; rótulo do pote encolhe.
+- 2.4 "Começar partida" e "Próxima rodada →" numa linha (letra até 24 px); cartões das redes empilham até 420 px; Zé do convite menor em celular baixo.
+- 3.1 novo `app/src/presentation/layout-deitado.css` (importado depois do estreito em `main.ts`): controles compactos nos cantos, cenas com 60 px em cima e embaixo.
+- 3.2 abertura deitada em duas colunas (mancha marrom só na metade esquerda).
+
+**Falta, nesta ordem:** 3.3 (desenho deitado: quadro do tamanho da altura ao lado das ferramentas, D6), 3.4 (charada, apelido, veredito e placar deitados sem nada atrás da barra), 4.1 (bastidores sem rolar em 1280×720+ e texto ≥ 24 px), 4.2 (telas ≥ 2200×1200, D8), 5.1 (20 resoluções, antes/depois no README da rodada 2, rebuild do `app/dist`). Não arquivar.
+
+**Pendência de qualidade:** `app/src/presentation/layout-estreito.css` passou de 500 linhas (~580) com as correções. Separar num commit `refactor(app)` (por exemplo, mover as regras dos capítulos da história para um arquivo próprio) e ajustar `lerCssDoApp` nos testes de `layout-da-rodada-2.test.ts` e `layout-estreito.test.ts`.
+
+**Dicas de medição:** rode `foto.mjs` **um tamanho por vez** (vários Chromes em paralelo atrasam o jogo e a captura do desenho pega o veredito). A sonda de contraste dá falso positivo no título da abertura (a mancha é SVG). Choques com "Voz/Bastidores" ou "‹ Voltar" em telas que rolam na coluna estreita são o falso positivo já conhecido.
+
 ## Estado em 02/12/2026 (fim da tarde) — LEIA PRIMEIRO: change `correcoes-da-auditoria-ux-2`
 
 **Para continuar no Codex**, o prompt pronto está em `docs/prompt-codex.md`.
