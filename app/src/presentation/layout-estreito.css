@@ -426,3 +426,16 @@
     width: min(30vw, 170px);
   }
 }
+
+/* Tablet deitado e notebook estreito (change correcoes-da-auditoria-ux-2, D5, R2-02): entre 901 e 1280 px o
+   painel, o quadro e a lateral não cabiam lado a lado e a lateral saía pela borda direita. O quadro fica com o
+   que sobra depois do painel e da lateral (600 px), e a linha do relógio pode quebrar. */
+@media (min-width: 901px) and (max-width: 1280px) {
+  .moldura-do-quadro {
+    width: min(58vh, 600px, 100vw - 600px);
+  }
+
+  .topo-da-lateral {
+    flex-wrap: wrap;
+  }
+}

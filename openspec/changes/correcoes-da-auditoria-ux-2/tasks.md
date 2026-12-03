@@ -2,7 +2,7 @@
 
 - [x] 1.1 Teste e correção: crédito do desenho real fora da faixa da navegação (R2-03)
 - [x] 1.2 Teste e correção: faixas de reserva nas cenas da história (R2-04)
-- [ ] 1.3 Teste e correção: desenho cabe entre 901 e 1280 px (R2-02)
+- [x] 1.3 Teste e correção: desenho cabe entre 901 e 1280 px (R2-02)
 
 ## 2. Tablet e celular em pé
 
