@@ -34,6 +34,58 @@
     bottom: 8px;
   }
 
+  /* ---------- Abertura em duas colunas: título e crédito à esquerda, botões e Zé à direita ---------- */
+  .cena-abertura {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    align-items: center;
+    align-content: stretch;
+    gap: 8px 24px;
+    padding: 12px 16px 60px;
+  }
+
+  /* a mancha marrom fica só atrás da coluna da esquerda: centrada na tela, o título branco ficava metade
+     sobre o bege, sem contraste */
+  .tinta-abertura {
+    width: 50%;
+  }
+
+  .cena-abertura .titulo-vitrine {
+    grid-column: 1;
+    grid-row: 1;
+    font-size: clamp(32px, 11vh, 56px);
+  }
+
+  .credito-da-abertura {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .acoes-da-abertura {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .jogar-da-abertura,
+  .ver-tutorial {
+    font-size: 24px;
+  }
+
+  .ze-na-abertura {
+    grid-column: 2;
+    grid-row: 2;
+  }
+
+  .ze-na-abertura .ze {
+    height: 80px;
+  }
+
+  /* os desenhos e o material de desenho não cabem com 375 px de altura */
+  .desenho-da-abertura,
+  .material-da-abertura {
+    display: none;
+  }
+
   /* ---------- Capítulos: a coluna rola entre a faixa de cima (controles) e a de baixo (barra) ---------- */
   .cena-vitrine:not(.cena-abertura) {
     padding: 60px 16px;
