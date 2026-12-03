@@ -1,0 +1,24 @@
+/*
+ * Telas grandes (change correcoes-da-auditoria-ux-2, D8, R2-09): de 2200x1200 para cima o texto parava nos
+ * limites de 1920x1080 (36 e 56 px) e os cartões em 900-1000 px, perdidos no meio de um monitor de 2560.
+ * Os clamps abaixo dão o mesmo tamanho de 1920 em 2200 px e chegam a 48 e 76 px em 2560.
+ */
+@media (min-width: 2200px) and (min-height: 1200px) {
+  :root {
+    --texto-base: clamp(36px, 1.9vw, 48px);
+    --texto-grande: clamp(56px, 3vw, 76px);
+  }
+
+  .cartao-da-charada {
+    width: min(1400px, 92%);
+  }
+
+  /* o quadro acompanha a altura: 600 px sobravam numa tela de 1440 */
+  .moldura-do-quadro {
+    width: min(58vh, 840px);
+  }
+
+  .julgando {
+    width: min(1260px, 92%);
+  }
+}

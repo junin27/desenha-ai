@@ -6,6 +6,7 @@
 import "@fontsource/gochi-hand/latin-400.css";
 import "@fontsource/patrick-hand/latin-400.css";
 import "./estilo.css";
+import "./presentation/tela-grande.css";
 import { conferirParidade } from "./application/autoteste-de-paridade";
 import { ClassificadorMedido } from "./application/classificador-medido";
 import { contarFalasDaConversa, contarFalasDaPartida } from "./application/contador-de-falas";

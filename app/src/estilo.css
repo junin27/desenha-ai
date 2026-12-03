@@ -863,8 +863,12 @@ textarea {
   box-shadow: 2px 2px 0 var(--tinta);
 }
 
-.som-do-desenho {
-  padding: 0.2em 0.6em;
+/* a barra de ferramentas tem a largura da paleta (122 px): com o texto base (36 px) o "SOM" vazava dela */
+.painel-de-desenho .som-do-desenho {
+  width: 100%;
+  padding: 0.2em 0.3em;
+  font-size: 24px;
+  white-space: nowrap;
 }
 
 /* Texto que só o leitor de tela (e os testes) leem: o botão mostra o ícone. */

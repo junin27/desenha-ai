@@ -253,7 +253,9 @@ describe("Requisito: Texto e cartões maiores em telas grandes (R2-09)", () => {
   });
 
   it("test_monitor_de_2560_botao_de_som_cabe_na_barra_de_ferramentas", () => {
-    expect(regra(grande(), ".som-do-desenho").get("font-size")).toBe("36px");
+    expect(regra(lerCssDoApp("estilo.css"), ".painel-de-desenho .som-do-desenho").get("font-size")).toBe(
+      "24px",
+    );
   });
 
   it("test_monitor_de_2560_tela_grande_importada_no_main", () => {
