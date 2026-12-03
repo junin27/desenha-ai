@@ -16,7 +16,7 @@
 - [x] 3.1 Teste e correção: controles fixos compactos e cenas da história (R2-01)
 - [x] 3.2 Teste e correção: abertura em duas colunas (R2-01)
 - [x] 3.3 Teste e correção: desenho com o quadro ao lado das ferramentas (R2-01)
-- [ ] 3.4 Teste e correção: charada, apelido, veredito e placar sem nada atrás da barra (R2-01)
+- [x] 3.4 Teste e correção: charada, apelido, veredito e placar sem nada atrás da barra (R2-01)
 
 ## 4. Demais telas
 

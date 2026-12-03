@@ -124,6 +124,13 @@
     order: 1;
   }
 
+  /* ---------- Charada: rola, com folga embaixo para o "DESENHAR!" sair de trás da barra ---------- */
+  .tela-charada {
+    align-items: start;
+    overflow-y: auto;
+    padding-bottom: 60px;
+  }
+
   /* ---------- Capítulos: a coluna rola entre a faixa de cima (controles) e a de baixo (barra) ---------- */
   .cena-vitrine:not(.cena-abertura) {
     padding: 60px 16px;
