@@ -1,0 +1,41 @@
+/*
+ * Celular deitado (change correcoes-da-auditoria-ux-2, D6, R2-01): altura de até 500 px com a tela deitada.
+ * O layout estreito só olha a largura (até 900 px), e um celular deitado tem largura de tablet com 375 px de
+ * altura: a navegação cobria o texto dos capítulos, o título da abertura saía cortado e o quadro do desenho
+ * ficava fora da tela. Importado depois de layout-estreito.css (main.ts) para vencer a mesma especificidade.
+ */
+@media (max-height: 500px) and (orientation: landscape) {
+  /* ---------- Controles fixos compactos, nos cantos ---------- */
+  .pular-vitrine {
+    top: 8px;
+    right: 8px;
+    font-size: 18px;
+    padding: 4px 12px;
+    min-height: 44px;
+  }
+
+  .navegacao-vitrine {
+    top: 8px;
+    bottom: auto;
+    left: 8px;
+    translate: none;
+    gap: 8px;
+  }
+
+  .navegar-vitrine {
+    font-size: 18px;
+    padding: 4px 12px;
+    min-height: 44px;
+  }
+
+  .barra-do-estande {
+    left: auto;
+    right: 8px;
+    bottom: 8px;
+  }
+
+  /* ---------- Capítulos: a coluna rola entre a faixa de cima (controles) e a de baixo (barra) ---------- */
+  .cena-vitrine:not(.cena-abertura) {
+    padding: 60px 16px;
+  }
+}

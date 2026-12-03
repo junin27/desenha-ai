@@ -51,6 +51,8 @@ import { InterfaceDoJogo, type InformacoesDoJogo } from "./presentation/interfac
 import { PainelTecnico } from "./presentation/painel-tecnico";
 // Por último: reorganiza as telas em largura ≤ 900 px (spec layout-responsivo).
 import "./presentation/layout-estreito.css";
+// Depois do estreito: celular deitado, altura até 500 px (correcoes-da-auditoria-ux-2, D6).
+import "./presentation/layout-deitado.css";
 
 const PASTA_DOS_MODELOS = "modelos";
 const buscar: Buscador = (url, init) => fetch(url, init);

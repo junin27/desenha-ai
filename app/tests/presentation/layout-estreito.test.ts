@@ -84,8 +84,11 @@ describe("Requisito: Nada fora da tela na faixa estreita (spec layout-responsivo
     const ultimaImportacao = linhasDeImportacao.at(-1) ?? "";
     expect(estilo).toBeGreaterThanOrEqual(0);
     expect(estreito).toBeGreaterThan(estilo);
-    // Por último de todas: os CSS das telas (vitrine.css, ze.css) são importados pelos módulos das telas.
-    expect(ultimaImportacao).toBe('import "./presentation/layout-estreito.css";');
+    // Por último de todas: os CSS das telas (vitrine.css, ze.css) são importados pelos módulos das telas. Só o
+    // celular deitado vem depois, porque refina a faixa estreita (correcoes-da-auditoria-ux-2, D6).
+    const penultimaImportacao = linhasDeImportacao.at(-2) ?? "";
+    expect(penultimaImportacao).toBe('import "./presentation/layout-estreito.css";');
+    expect(ultimaImportacao).toBe('import "./presentation/layout-deitado.css";');
   });
 });
 
