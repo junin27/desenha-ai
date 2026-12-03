@@ -248,6 +248,14 @@ describe("Requisito: Texto e cartões maiores em telas grandes (R2-09)", () => {
     expect(regra(grande(), ".cartao-da-charada").get("width")).toBe("min(1400px, 92%)");
   });
 
+  it("test_monitor_de_2560_quadro_do_desenho_cresce_com_a_altura", () => {
+    expect(regra(grande(), ".moldura-do-quadro").get("width")).toBe("min(58vh, 840px)");
+  });
+
+  it("test_monitor_de_2560_botao_de_som_cabe_na_barra_de_ferramentas", () => {
+    expect(regra(grande(), ".som-do-desenho").get("font-size")).toBe("36px");
+  });
+
   it("test_monitor_de_2560_tela_grande_importada_no_main", () => {
     expect(MAIN).toContain('import "./presentation/tela-grande.css";');
   });
