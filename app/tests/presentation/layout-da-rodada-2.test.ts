@@ -146,3 +146,33 @@ describe("Requisito: Botões numa linha em celulares baixos (R2-08), veredito", 
     expect(regra(bloco, ".redes").get("grid-template-columns")).toBe("minmax(0, 1fr)");
   });
 });
+
+const DEITADO = lerCssDoApp("presentation/layout-deitado.css");
+const FAIXA_DEITADA = "@media (max-height: 500px) and (orientation: landscape)";
+const MAIN = lerCssDoApp("main.ts");
+
+describe("Requisito: Celular deitado utilizável (R2-01), controles e capítulos", () => {
+  const deitada = () => blocoDoMedia(DEITADO, FAIXA_DEITADA);
+
+  it("test_celular_deitado_layout_proprio_importado_depois_do_estreito", () => {
+    const estreito = MAIN.indexOf('import "./presentation/layout-estreito.css"');
+    expect(estreito).toBeGreaterThan(0);
+    expect(MAIN.indexOf('import "./presentation/layout-deitado.css"')).toBeGreaterThan(estreito);
+  });
+
+  it("test_celular_deitado_navegacao_vai_para_o_canto_de_cima_a_esquerda", () => {
+    const navegacao = regra(deitada(), ".navegacao-vitrine");
+    expect(navegacao.get("top")).toBeDefined();
+    expect(navegacao.get("bottom")).toBe("auto");
+    expect(navegacao.get("left")).toBeDefined();
+  });
+
+  it("test_celular_deitado_jogar_agora_e_barra_do_estande_compactos", () => {
+    expect(regra(deitada(), ".pular-vitrine").get("font-size")).toBe("18px");
+    expect(regra(deitada(), ".barra-do-estande").get("left")).toBe("auto");
+  });
+
+  it("test_celular_deitado_capitulos_reservam_60_px_em_cima_e_embaixo", () => {
+    expect(regra(deitada(), ".cena-vitrine:not(.cena-abertura)").get("padding")).toBe("60px 16px");
+  });
+});
