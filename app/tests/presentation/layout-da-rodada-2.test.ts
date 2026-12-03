@@ -101,3 +101,24 @@ describe("Requisito: Formas com proporção na coluna estreita (R2-05)", () => {
     expect(regra(estreita(), ".cena-qlora .adaptador.b").get("grid-area")).toBe("b");
   });
 });
+
+describe("Requisito: Ilustrações legíveis no celular (R2-07)", () => {
+  const estreita = () => blocoDoMedia(ESTREITO, FAIXA_ESTREITA);
+
+  it.each([
+    [".cena-destilacao .professor", "90%"],
+    [".cena-destilacao .jarro", "80%"],
+    [".cena-engenharia .hexagonos", "100%"],
+    [".cena-quantizacao .arquivo", "100%"],
+  ])("test_ilustracoes_legiveis_%s_ocupa_ao_menos_80_por_cento_da_coluna", (seletor, largura) => {
+    expect(regra(estreita(), seletor).get("width")).toBe(largura);
+  });
+
+  it("test_ilustracoes_legiveis_tamanho_do_arquivo_nao_quebra_linha", () => {
+    expect(regra(VITRINE, ".arquivo .tamanho").get("white-space")).toBe("nowrap");
+  });
+
+  it("test_ilustracoes_legiveis_rotulo_do_pote_encolhe_com_a_largura", () => {
+    expect(regra(VITRINE, ".jarro span").get("font-size") ?? "").toContain("vw");
+  });
+});
