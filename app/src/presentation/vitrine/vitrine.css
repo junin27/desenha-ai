@@ -523,9 +523,13 @@
   left: 50%;
   bottom: 8px;
   transform: translateX(-50%);
-  white-space: nowrap;
-  /* o pote tem 16vw: com 24 px fixos, "aluno · Qwen3 1,7B" era cortado em 1024 px (R2-07) */
-  font-size: clamp(16px, 1.6vw, 24px);
+  /* o pote tem 16vw: numa linha só, "aluno · Qwen3 1,7B" era cortado em 1024 px (R2-07); encolher a letra
+     baixava de 24 px, o mínimo do projeto, então o rótulo quebra em duas linhas dentro do pote */
+  width: 92%;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.05;
+  font-size: 24px;
   color: #fff6df;
   font-family: var(--fonte-titulo);
   z-index: 1;

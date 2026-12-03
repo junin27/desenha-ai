@@ -9,8 +9,9 @@
   .pular-vitrine {
     top: 8px;
     right: 8px;
-    font-size: 18px;
-    padding: 4px 12px;
+    /* 24 px, o mínimo do projeto (com 18 px a remedição de 03/12 reprovou); folga lateral menor compensa */
+    font-size: 24px;
+    padding: 2px 10px;
     min-height: 44px;
   }
 
@@ -23,8 +24,8 @@
   }
 
   .navegar-vitrine {
-    font-size: 18px;
-    padding: 4px 12px;
+    font-size: 24px;
+    padding: 2px 10px;
     min-height: 44px;
   }
 

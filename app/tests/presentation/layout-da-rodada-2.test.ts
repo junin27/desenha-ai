@@ -119,8 +119,10 @@ describe("Requisito: Ilustrações legíveis no celular (R2-07)", () => {
     expect(regra(VITRINE, ".arquivo .tamanho").get("white-space")).toBe("nowrap");
   });
 
-  it("test_ilustracoes_legiveis_rotulo_do_pote_encolhe_com_a_largura", () => {
-    expect(regra(VITRINE, ".jarro span").get("font-size") ?? "").toContain("vw");
+  // Antes o rótulo encolhia com a largura (vw); a remedição de 03/12 viu 16 px, abaixo do mínimo do projeto.
+  // Agora ele quebra linha dentro do pote: ver test_rotulo_do_pote_tem_24_px_e_quebra_linha_em_vez_de_encolher.
+  it("test_ilustracoes_legiveis_rotulo_do_pote_cabe_no_pote", () => {
+    expect(regra(VITRINE, ".jarro span").get("width")).toBe("92%");
   });
 });
 
@@ -169,7 +171,7 @@ describe("Requisito: Celular deitado utilizável (R2-01), controles e capítulos
   });
 
   it("test_celular_deitado_jogar_agora_e_barra_do_estande_compactos", () => {
-    expect(regra(deitada(), ".pular-vitrine").get("font-size")).toBe("18px");
+    expect(regra(deitada(), ".pular-vitrine").get("padding")).toBe("2px 10px");
     expect(regra(deitada(), ".barra-do-estande").get("left")).toBe("auto");
   });
 
