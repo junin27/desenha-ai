@@ -6,7 +6,7 @@
 
 ## 2. Tablet e celular em pé
 
-- [ ] 2.1 Teste e correção: tablet em pé até 1100 px usa a coluna única e texto maior (R2-02, R2-09)
+- [x] 2.1 Teste e correção: tablet em pé até 1100 px usa a coluna única e texto maior (R2-02, R2-09)
 - [ ] 2.2 Teste e correção: folha do desenho e pesos da QLoRA com proporção (R2-05)
 - [ ] 2.3 Teste e correção: ilustrações da destilação, engenharia e quantização maiores no celular (R2-07)
 - [ ] 2.4 Teste e correção: celulares baixos sem botões quebrando e sem Voltar sobre JOGAR! (R2-08)

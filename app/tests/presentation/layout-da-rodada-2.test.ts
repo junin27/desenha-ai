@@ -57,8 +57,7 @@ describe("Requisito: Desenho inteiro em tablet deitado (R2-02)", () => {
 });
 
 const FAIXA_ESTREITA = "@media (max-width: 900px), (max-width: 1100px) and (orientation: portrait)";
-const ESTREITA_E_ALTA =
-  "@media (max-width: 900px) and (min-height: 900px), (max-width: 1100px) and (orientation: portrait) and (min-height: 900px)";
+const ESTREITA_E_ALTA = "@media (max-width: 900px) and (min-height: 900px)";
 
 describe("Requisito: Tablet em pé em coluna única (R2-02, R2-09)", () => {
   it("test_tablet_em_pe_ate_1100_px_entra_na_faixa_estreita", () => {
@@ -66,6 +65,12 @@ describe("Requisito: Tablet em pé em coluna única (R2-02, R2-09)", () => {
   });
 
   it("test_tablet_em_pe_alto_tem_texto_base_que_cresce_com_a_largura", () => {
+    const limpo = semComentarios(ESTREITO);
+    const cabecalho = limpo.slice(
+      limpo.indexOf(ESTREITA_E_ALTA),
+      limpo.indexOf("{", limpo.indexOf(ESTREITA_E_ALTA)),
+    );
+    expect(cabecalho).toContain("(max-width: 1100px) and (orientation: portrait) and (min-height: 900px)");
     const bloco = blocoDoMedia(ESTREITO, ESTREITA_E_ALTA);
     expect(regra(bloco, ":root").get("--texto-base") ?? "").toContain("vw");
   });

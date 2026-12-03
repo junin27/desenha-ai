@@ -861,13 +861,15 @@
    no canto de cima à direita não há nada (o cartão "Pergunte ao Zé" começa mais embaixo). */
 /* Até 1400 px a navegação centrada encostava na barra "Voz / Bastidores" do canto de baixo à direita (visto ao
    medir o R2-03 em 1024x768): ali ela vai para a esquerda, onde o crédito e os selos já ficam acima dela. */
-@media (min-width: 901px) and (max-width: 1400px) {
+@media (min-width: 901px) and (max-width: 1400px) and (orientation: landscape),
+  (min-width: 1101px) and (max-width: 1400px) {
   .navegacao-vitrine {
     left: 4vw;
     translate: none;
   }
 }
-@media (min-width: 901px) and (max-height: 650px) {
+@media (min-width: 901px) and (max-height: 650px) and (orientation: landscape),
+  (min-width: 1101px) and (max-height: 650px) {
   .voltar-a-historia {
     left: auto;
     right: 4vw;

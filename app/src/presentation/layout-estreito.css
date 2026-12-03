@@ -1,6 +1,7 @@
 /*
  * Layout de tela estreita (change layout-responsivo, D1): celular em pé (375 px) e tablet em pé (768 px).
- * Um só ponto de quebra, 900 px; acima disso nada muda. CSS não aceita custom property dentro de @media,
+ * Um só ponto de quebra, 900 px; acima disso nada muda, exceto o tablet em pé de até 1100 px
+ * (correcoes-da-auditoria-ux-2, D4), que também usa a coluna única. CSS não aceita custom property dentro de @media,
  * então o número está aqui e no teste (LARGURA_MAXIMA_DA_FAIXA_ESTREITA). Importado por último em main.ts
  * para vencer a especificidade de estilo.css sem `!important`. Arquivo próprio para não engordar o
  * estilo.css, que já passa de 1500 linhas.
@@ -27,7 +28,7 @@
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 900px), (max-width: 1100px) and (orientation: portrait) {
   /* O <main> tem 29 px de padding de cada lado em 375 px: sobravam 317 px para o jogo; com 12 px sobram 351 px. */
   #jogo {
     padding: 12px;
@@ -413,7 +414,15 @@
 
 /* Tablet em pé (achado 08 da auditoria de UX): na faixa estreita e alta, a abertura deixava uma faixa vazia de
    ~165 px embaixo. Aqui o espaço sobrando é distribuído entre as linhas e o Zé cresce. */
-@media (max-width: 900px) and (min-height: 900px) {
+@media (max-width: 900px) and (min-height: 900px),
+  (max-width: 1100px) and (orientation: portrait) and (min-height: 900px) {
+  /* Tablet em pé (correcoes-da-auditoria-ux-2, D4, R2-09): o texto base cresce com a largura em vez de parar
+     no mínimo de 26 px; de 768 a 1024 px vai de 26 a ~35 px. */
+  :root {
+    --texto-base: clamp(26px, 3.4vw, 36px);
+    --texto-grande: clamp(34px, 4.6vw, 52px);
+  }
+
   .cena-abertura {
     align-content: space-evenly;
   }
@@ -430,7 +439,8 @@
 /* Tablet deitado e notebook estreito (change correcoes-da-auditoria-ux-2, D5, R2-02): entre 901 e 1280 px o
    painel, o quadro e a lateral não cabiam lado a lado e a lateral saía pela borda direita. O quadro fica com o
    que sobra depois do painel e da lateral (600 px), e a linha do relógio pode quebrar. */
-@media (min-width: 901px) and (max-width: 1280px) {
+@media (min-width: 901px) and (max-width: 1280px) and (orientation: landscape),
+  (min-width: 1101px) and (max-width: 1280px) {
   .moldura-do-quadro {
     width: min(58vh, 600px, 100vw - 600px);
   }
