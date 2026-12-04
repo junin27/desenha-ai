@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { PreferenciasDoDesenhoLocalStorage } from "../../src/infrastructure/preferencias-do-desenho";
+import {
+  CHAVE_DO_DESENHO,
+  PreferenciasDoDesenhoLocalStorage,
+} from "../../src/infrastructure/preferencias-do-desenho";
 import type { ArmazenamentoDoNavegador } from "../../src/infrastructure/placar-local-storage";
 
 class ArmazenamentoEmMemoria implements ArmazenamentoDoNavegador {
@@ -47,6 +50,32 @@ describe("Requisito: Som do desenho e Modo de desenho — preferências (specs l
   it("test_navegador_que_recusa_gravar_mantem_em_memoria", () => {
     const preferencias = new PreferenciasDoDesenhoLocalStorage(new ArmazenamentoQueRecusa());
     preferencias.gravarModo("mao");
+    expect(preferencias.modo()).toBe("mao");
+  });
+});
+
+// Spec `duracao-da-rodada`, "Duração lembrada no navegador" (change duracao-modo-e-rankings, D7).
+describe("Requisito: Duração lembrada no navegador", () => {
+  it("test_sem_escolha_a_duracao_e_20_s", () => {
+    const preferencias = new PreferenciasDoDesenhoLocalStorage(new ArmazenamentoEmMemoria());
+    expect(preferencias.duracao()).toEqual({ tipo: "limitada", segundos: 20 });
+  });
+
+  it.each([
+    [{ tipo: "limitada", segundos: 45 }, '"45"'],
+    [{ tipo: "ilimitada" }, '"ilimitada"'],
+  ] as const)("test_duracao_%j_lembrada_depois_de_recarregar", (duracao, guardado) => {
+    const armazenamento = new ArmazenamentoEmMemoria();
+    new PreferenciasDoDesenhoLocalStorage(armazenamento).gravarDuracao(duracao);
+    expect(armazenamento.valores.get(CHAVE_DO_DESENHO)).toContain(`"duracao":${guardado}`);
+    expect(new PreferenciasDoDesenhoLocalStorage(armazenamento).duracao()).toEqual(duracao);
+  });
+
+  it.each(['"abc"', '"3"', '"301"', "45"])("test_duracao_salva_invalida_%s_vira_20_s", (guardado) => {
+    const armazenamento = new ArmazenamentoEmMemoria();
+    armazenamento.setItem(CHAVE_DO_DESENHO, `{"som":true,"modo":"mao","duracao":${guardado}}`);
+    const preferencias = new PreferenciasDoDesenhoLocalStorage(armazenamento);
+    expect(preferencias.duracao()).toEqual({ tipo: "limitada", segundos: 20 });
     expect(preferencias.modo()).toBe("mao");
   });
 });
