@@ -1,7 +1,7 @@
 /*
  * Tela larga e baixa (change correcoes-da-auditoria-ux-2, remedição da tarefa 5.1): notebooks com até 650 px de
- * altura úteis, como 1280x600. Importado depois de layout-deitado.css (main.ts). Arquivo próprio porque estilo.css
- * já passa de 1500 linhas.
+ * altura úteis, como 1280x600, e o tablet deitado (1024x768), onde a altura também não basta para o cartão do
+ * apelido. Importado depois de layout-deitado.css (main.ts). Arquivo próprio porque estilo.css já passa de 1500 linhas.
  */
 @media (min-width: 901px) and (max-height: 650px) {
   /* Placar: "Início" ficava numa linha própria no fim do cartão, por baixo da barra "Voz / Bastidores". Com a letra
@@ -19,5 +19,26 @@
   .tela-desenho .relogio {
     width: 96px;
     height: 96px;
+  }
+
+  /* Apelido (change duracao-modo-e-rankings, 6.1): com a linha da duração, a última linha do cartão ficava cortada
+     em 1280x600; o espaço entre as linhas devolve a altura. */
+  .tela-inicio .cartao.apelido {
+    gap: 8px;
+    padding-block: 12px;
+  }
+}
+
+/* Tablet deitado (1024x768; change duracao-modo-e-rankings, 6.1): o cartão do apelido, mais alto com a duração, ia
+   até o pé da tela e passava por baixo de "‹ Voltar à história". O "Voltar" vai para a direita, acima do Pergunte ao
+   Zé (que começa mais embaixo), e as linhas do cartão ficam mais juntas. */
+@media (min-width: 901px) and (max-width: 1100px) and (orientation: landscape) {
+  .tela-inicio .voltar-a-historia {
+    left: auto;
+    right: 4vw;
+  }
+
+  .tela-inicio .cartao.apelido {
+    gap: 8px;
   }
 }
