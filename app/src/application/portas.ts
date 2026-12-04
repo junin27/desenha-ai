@@ -4,6 +4,7 @@ import type { Resultado } from "../domain/resultado";
 import type { PartidaNoPlacar } from "../domain/rodada/pontuacao";
 import type { Veredito } from "../domain/rodada/veredito";
 import type { LeituraParcial } from "../domain/ze/conversa";
+import type { ModoDeDesenho } from "../domain/rodada/modo-de-desenho";
 
 /**
  * Portas da aplicação (D1 do design da change jogo-web). Cada uma tem um adaptador real em
@@ -99,8 +100,8 @@ export interface PreferenciasDoEstande {
   gravarVozLigada(ligada: boolean): void;
 }
 
-/** Modo de desenho do visitante (spec `desenho-com-a-mao`, "Modo de desenho"). */
-export type ModoDeDesenho = "mouse" | "mao";
+/** Reexportado para quem já importava daqui; o tipo mora no domínio (D5). */
+export type { ModoDeDesenho };
 
 /** Preferências do desenho no navegador do estande: som do lápis e modo Mouse/Mão. */
 export interface PreferenciasDoDesenho {
