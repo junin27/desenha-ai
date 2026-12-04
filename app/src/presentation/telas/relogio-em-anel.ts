@@ -1,4 +1,4 @@
-import { SEGUNDOS_DA_RODADA } from "../../domain/rodada/pontuacao";
+import type { EstadoDaPartida } from "../../application/estado-da-partida";
 import { criar } from "../dom";
 import { segundosNaTela } from "../textos";
 import { SEGUNDOS_DE_SUSTO } from "../ze/controle-de-humor";
@@ -6,7 +6,10 @@ import { SEGUNDOS_DE_SUSTO } from "../ze/controle-de-humor";
 /** Comprimento do anel (2πr com r = 50), para o traço do tempo encolher. */
 const COMPRIMENTO_DO_ANEL = 314;
 
-/** Cronômetro do desenho: número no centro e um anel que se esvazia; treme nos últimos 5 s. */
+/**
+ * Cronômetro do desenho: número no centro e um anel que se esvazia na duração escolhida; treme nos últimos 5 s.
+ * Na rodada ilimitada conta os segundos decorridos, com o anel cheio (spec `duracao-da-rodada`).
+ */
 export class RelogioEmAnel {
   readonly raiz: HTMLElement;
   private readonly numero = criar("b", { classe: "cronometro", dados: { texto: "cronometro" } });
@@ -24,10 +27,21 @@ export class RelogioEmAnel {
     this.raiz.setAttribute("aria-label", "Tempo restante");
   }
 
-  mostrar(segundosRestantes: number): void {
-    this.numero.textContent = segundosNaTela(segundosRestantes);
-    const usado = 1 - Math.max(0, segundosRestantes) / SEGUNDOS_DA_RODADA;
+  mostrar(estado: Pick<EstadoDaPartida, "duracao" | "segundosRestantes" | "segundosDecorridos">): void {
+    const { duracao, segundosRestantes } = estado;
+    if (duracao.tipo === "ilimitada") {
+      this.desenhar(estado.segundosDecorridos, 0, "Tempo decorrido", false);
+      return;
+    }
+    const usado = 1 - Math.max(0, segundosRestantes) / duracao.segundos;
+    const urgente = segundosRestantes > 0 && segundosRestantes <= SEGUNDOS_DE_SUSTO;
+    this.desenhar(segundosRestantes, usado, "Tempo restante", urgente);
+  }
+
+  private desenhar(segundos: number, usado: number, rotulo: string, urgente: boolean): void {
+    this.numero.textContent = segundosNaTela(segundos);
     this.anel?.setAttribute("stroke-dashoffset", String(COMPRIMENTO_DO_ANEL * usado));
-    this.raiz.classList.toggle("urgente", segundosRestantes > 0 && segundosRestantes <= SEGUNDOS_DE_SUSTO);
+    this.raiz.setAttribute("aria-label", rotulo);
+    this.raiz.classList.toggle("urgente", urgente);
   }
 }

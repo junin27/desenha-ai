@@ -147,7 +147,7 @@ export class TelaDesenho implements Tela {
 
   atualizar(estado: EstadoDaPartida): void {
     this.ativarCaptura(estado.etapa === "desenhando");
-    this.relogio.mostrar(estado.segundosRestantes);
+    this.relogio.mostrar(estado);
     this.charada.textContent = estado.charada?.texto ?? "";
     this.palavra.textContent =
       this.informacoes.nomesDasCategorias[estado.categorias[estado.rodada] ?? -1] ?? "";

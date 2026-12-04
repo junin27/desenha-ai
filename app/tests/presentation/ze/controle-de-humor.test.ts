@@ -43,6 +43,12 @@ describe("Requisito: Quando cada humor aparece (spec personagem-do-ze)", () => {
     );
   });
 
+  // Change duracao-modo-e-rankings (5.4): sem fim de tempo, nada para assustar.
+  it("test_rodada_ilimitada_nao_assusta_o_ze", () => {
+    const ilimitada = estado({ etapa: "desenhando", duracao: { tipo: "ilimitada" }, segundosRestantes: 0 });
+    expect(humorDaPartida(ilimitada, { semTracos: false })).toBe("torcendo");
+  });
+
   it("test_tempo_acabando_a_5s_o_ze_fica_assustado", () => {
     expect(humorDaPartida(estado({ etapa: "desenhando", segundosRestantes: 5 }), { semTracos: false })).toBe(
       "assustado",

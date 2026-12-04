@@ -32,7 +32,10 @@ export function humorDaPartida(estado: EstadoDaPartida, contexto: ContextoDoHumo
     case "charada":
       return estado.charada === undefined ? "pensando" : "neutro";
     case "desenhando":
-      return estado.segundosRestantes <= SEGUNDOS_DE_SUSTO ? "assustado" : "torcendo";
+      // na rodada ilimitada não há fim de tempo para assustar (spec duracao-da-rodada)
+      return estado.duracao.tipo === "limitada" && estado.segundosRestantes <= SEGUNDOS_DE_SUSTO
+        ? "assustado"
+        : "torcendo";
     case "julgando":
       return "pensando";
     case "resultado":

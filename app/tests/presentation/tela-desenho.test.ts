@@ -156,11 +156,6 @@ describe("Requisito: Duração ilimitada (relógio crescente)", () => {
     expect(relogio()?.classList.contains("urgente")).toBe(false);
   });
 
-  it("test_ilimitada_nao_assusta_o_ze", () => {
-    tela.atualizar(estado({ duracao: { tipo: "ilimitada" }, segundosRestantes: 0, segundosDecorridos: 50 }));
-    expect(humor()).toBe("torcendo");
-  });
-
   it("test_anel_de_60_s_pela_metade_com_30_s_restantes", () => {
     tela.atualizar(estado({ duracao: { tipo: "limitada", segundos: 60 }, segundosRestantes: 30 }));
     expect(relogio()?.querySelector("circle.anel")?.getAttribute("stroke-dashoffset")).toBe("157");
