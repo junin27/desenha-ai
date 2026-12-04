@@ -10,7 +10,7 @@ import random
 from collections.abc import Callable, Sequence
 from typing import TypeVar
 
-from desenha_ml import pontuacao, veredito
+from desenha_ml import artefatos, pontuacao, veredito
 from desenha_ml.categorias import CATEGORIAS
 from desenha_ml.ensemble import combinar, top_k
 from desenha_ml.pontuacao import PartidaNoPlacar, limpar_nome, ordenar_placar, pontos_da_rodada
@@ -64,6 +64,7 @@ def _constantes() -> dict[str, Json]:
         "segundos_minimos_para_vitoria": veredito.SEGUNDOS_MINIMOS_PARA_VITORIA,
         "segundos_de_referencia_do_bonus": pontuacao.SEGUNDOS_DE_REFERENCIA_DO_BONUS,
         "rodadas_por_partida": pontuacao.RODADAS_POR_PARTIDA,
+        "palpites_por_rede": artefatos.PALPITES_POR_REDE,
         "pontos_acertou": pontuacao.PONTOS_ACERTOU,
         "pontos_quase": pontuacao.PONTOS_QUASE,
         "bonus_maximo": pontuacao.BONUS_MAXIMO,

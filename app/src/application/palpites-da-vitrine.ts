@@ -5,7 +5,8 @@ import type { ClassificadorDeDesenho } from "./portas";
 
 /** A vitrine mostra os palpites a cada 25% dos pontos (spec `vitrine-da-abertura`, "Palpites reais das redes"). */
 export const FRACOES_DA_VITRINE = [0.25, 0.5, 0.75, 1] as const;
-const PALPITES_POR_REDE = 3;
+/** Quantos palpites a vitrine mostra por rede; não é o top-5 do dataset (`PALPITES_POR_REDE`). */
+const PALPITES_NA_VITRINE = 3;
 
 export interface PalpitesNaFracao {
   readonly fracao: number;
@@ -52,9 +53,9 @@ async function palpitesNaFracao(
   if (!saida.ok) return undefined;
   const ensemble = combinar(saida.valor.cnn, saida.valor.lstm, pesoDaCnn);
   if (!ensemble.ok) return undefined;
-  const cnn = topK(saida.valor.cnn, PALPITES_POR_REDE);
-  const lstm = topK(saida.valor.lstm, PALPITES_POR_REDE);
-  const juntas = topK(ensemble.valor, PALPITES_POR_REDE);
+  const cnn = topK(saida.valor.cnn, PALPITES_NA_VITRINE);
+  const lstm = topK(saida.valor.lstm, PALPITES_NA_VITRINE);
+  const juntas = topK(ensemble.valor, PALPITES_NA_VITRINE);
   if (!cnn.ok || !lstm.ok || !juntas.ok) return undefined;
   return { fracao, cnn: cnn.valor, lstm: lstm.valor, ensemble: juntas.valor };
 }

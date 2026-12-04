@@ -5,8 +5,8 @@ import { entradaVeredito, lerFala, lerVeredito, type Palpites } from "../domain/
 import type { PalpiteDaRodada, ResultadoDaRodada } from "./estado-da-partida";
 import type { ModeloDoZe, NarradorDoJogo, OuvinteDaFala, ReservaDoZe } from "./portas";
 
-/** Mesmo número de palpites por rede das entradas VEREDITO do dataset do Zé. */
-const PALPITES_POR_REDE = 5;
+/** Mesmo número de palpites por rede das entradas VEREDITO do dataset do Zé (conferido em `contratos/regras.json`). */
+export const PALPITES_POR_REDE = 5;
 const SEM_PALPITE = "nada";
 
 export interface RodadaParaJulgar {
