@@ -162,6 +162,12 @@ button:has(> .icone) {
   gap: 0.4em;
 }
 
+/* depois da regra acima, de mesma especificidade: o inline-flex vencia o [hidden] do navegador e o "Jogar de novo"
+   aparecia no placar aberto pelo Início */
+button[hidden] {
+  display: none;
+}
+
 h2 {
   font-size: var(--texto-grande);
 }
