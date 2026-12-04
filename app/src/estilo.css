@@ -1180,6 +1180,8 @@ textarea {
   max-height: none;
   min-height: 0;
   overflow-y: auto;
+  /* a lista é grade: sem isto, com poucas partidas, as linhas esticam até a altura que sobra */
+  align-content: start;
 }
 
 .podio {
