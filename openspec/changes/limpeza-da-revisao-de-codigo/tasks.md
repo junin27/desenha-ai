@@ -10,8 +10,8 @@
 
 - [x] 3.1 Gerador de `contratos/regras.json` com `rodadas_por_partida` e `palpites_por_rede` (preservando CRLF em `contratos_regras.py`); teste do app falhando; depois exportar `PALPITES_POR_REDE` em `julgamento-da-rodada.ts` e renomear o da vitrine para `PALPITES_NA_VITRINE`
 - [x] 3.2 Teste falhando: o texto do capítulo do jogo contém "Você desenha a resposta em 20 segundos, ou no tempo que escolher."; depois usar `DURACAO_PADRAO_S` e apagar `SEGUNDOS_DA_RODADA`
-- [ ] 3.3 Apagar os três `index.ts` vazios, `palpitesNaTela`, o reexporte de `ModoDeDesenho` em `portas.ts`, `inicioDaSaidaDoCartao` e o reexporte de `opacidadeDaCenaNova` (testes apontam para a origem); `grep` antes de cada um
-- [ ] 3.4 `test_script_iniciar_demo.py` importa `job_do_windows` direto; apagar o `__all__` de `iniciar_demo.py`
+- [x] 3.3 Apagar os três `index.ts` vazios, `palpitesNaTela`, o reexporte de `ModoDeDesenho` em `portas.ts`, `inicioDaSaidaDoCartao` e o reexporte de `opacidadeDaCenaNova` (testes apontam para a origem); `grep` antes de cada um
+- [x] 3.4 `test_script_iniciar_demo.py` importa `job_do_windows` direto; apagar o `__all__` de `iniciar_demo.py`
 
 ## 4. Configuração da demo numa fonte só (D4)
 

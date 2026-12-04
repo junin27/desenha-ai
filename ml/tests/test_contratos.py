@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 
+from desenha_ml import artefatos, pontuacao
 from desenha_ml.contratos import (
     CASOS_OBRIGATORIOS,
     gerar_contrato_da_vitrine,
@@ -97,8 +98,6 @@ def _iguais_com_tolerancia(esperado: object, obtido: object) -> bool:
 
 def test_constantes_da_partida_no_contrato() -> None:
     """Spec `pontuacao-e-placar`, "Constantes da partida no contrato" (limpeza-da-revisao-de-codigo, D9)."""
-    from desenha_ml import artefatos, pontuacao
-
     constantes = gerar_contrato_de_regras()["constantes"]
     assert isinstance(constantes, dict)
     assert constantes["rodadas_por_partida"] == pontuacao.RODADAS_POR_PARTIDA

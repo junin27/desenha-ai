@@ -42,8 +42,6 @@ from desenha_ml.demo.servidores import (
 from desenha_ml.resultado import Erro
 from job_do_windows import JobDoWindows, criar_job_que_encerra_os_filhos, iniciar_no_job
 
-__all__ = ["criar_job_que_encerra_os_filhos", "iniciar_no_job"]
-
 NOME_DO_GGUF_BASE = "modelos/qwen3-1.7b-base-Q8_0.gguf"
 NOME_DO_GGUF_DO_ZE = "modelos/zedorabisco-1.7b.gguf"
 SEGUNDOS_DA_SONDA = 2

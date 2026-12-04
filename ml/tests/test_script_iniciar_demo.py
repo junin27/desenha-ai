@@ -9,15 +9,15 @@ from types import ModuleType
 
 import pytest
 
-CAMINHO_DO_SCRIPT = Path(__file__).parents[2] / "scripts" / "iniciar_demo.py"
+PASTA_DOS_SCRIPTS = Path(__file__).parents[2] / "scripts"
 PRAZO_PARA_TERMINAR_EM_SEGUNDOS = 5
 PROCESSO_DE_LONGA_DURACAO = "import time; time.sleep(120)"
 
 pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="Job Object é do Windows")
 
 
-def _carregar_script() -> ModuleType:
-    especificacao = importlib.util.spec_from_file_location("iniciar_demo", CAMINHO_DO_SCRIPT)
+def _carregar_script(nome: str = "iniciar_demo") -> ModuleType:
+    especificacao = importlib.util.spec_from_file_location(nome, PASTA_DOS_SCRIPTS / f"{nome}.py")
     assert especificacao is not None and especificacao.loader is not None
     modulo = importlib.util.module_from_spec(especificacao)
     especificacao.loader.exec_module(modulo)
@@ -34,9 +34,9 @@ def _esperar_terminar(processo: subprocess.Popen[bytes]) -> bool:
 
 
 def test_ctrl_c_fechar_o_job_encerra_o_processo_filho_em_ate_5_segundos() -> None:
-    script = _carregar_script()
-    job = script.criar_job_que_encerra_os_filhos()
-    filho = script.iniciar_no_job(job, [sys.executable, "-c", PROCESSO_DE_LONGA_DURACAO], None)
+    job_do_windows = _carregar_script("job_do_windows")
+    job = job_do_windows.criar_job_que_encerra_os_filhos()
+    filho = job_do_windows.iniciar_no_job(job, [sys.executable, "-c", PROCESSO_DE_LONGA_DURACAO], None)
     try:
         assert filho.poll() is None  # está rodando de verdade
 
@@ -50,8 +50,9 @@ def test_ctrl_c_fechar_o_job_encerra_o_processo_filho_em_ate_5_segundos() -> Non
 
 def test_encerrar_chama_terminate_e_o_filho_sai_limpo() -> None:
     script = _carregar_script()
-    job = script.criar_job_que_encerra_os_filhos()
-    filho = script.iniciar_no_job(job, [sys.executable, "-c", PROCESSO_DE_LONGA_DURACAO], None)
+    job_do_windows = _carregar_script("job_do_windows")
+    job = job_do_windows.criar_job_que_encerra_os_filhos()
+    filho = job_do_windows.iniciar_no_job(job, [sys.executable, "-c", PROCESSO_DE_LONGA_DURACAO], None)
     try:
         script.encerrar([filho], PRAZO_PARA_TERMINAR_EM_SEGUNDOS)
 
