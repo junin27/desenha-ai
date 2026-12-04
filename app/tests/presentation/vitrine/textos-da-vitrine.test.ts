@@ -42,3 +42,12 @@ describe("Requisito: Números lidos das métricas (spec vitrine-da-abertura)", (
     expect(cartaoDoCapitulo("engenharia", {}).texto).not.toContain("testes em Python");
   });
 });
+
+// Spec `vitrine-da-abertura`, "Texto do capítulo do jogo com a duração padrão" (limpeza-da-revisao-de-codigo, D9).
+describe("Requisito: Texto do capítulo do jogo com a duração padrão (spec vitrine-da-abertura)", () => {
+  it("test_capitulo_do_jogo_diz_20_segundos_ou_o_tempo_que_escolher", () => {
+    expect(cartaoDoCapitulo("jogo", COMPLETO).texto).toContain(
+      "Você desenha a resposta em 20 segundos, ou no tempo que escolher.",
+    );
+  });
+});
