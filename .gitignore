@@ -17,8 +17,12 @@ coverage/
 # Artefatos pesados (vêm do Colab; não versionar)
 *.gguf
 *.zip
-modelos/
+# só na raiz: uma regra solta pegava pastas de código com o mesmo nome (correcoes-da-revisao-de-codigo)
+/modelos/
 app/public/modelos/*.onnx
+# geradas por scripts/gerar_desenhos_da_vitrine.py e scripts/ficha_da_vitrine.py; ficavam fora só pela regra solta
+app/public/modelos/vitrine_tracos.json
+app/public/modelos/ficha_da_vitrine.json
 dados/
 saida/
 
@@ -27,8 +31,8 @@ saida/
 Thumbs.db
 .env
 
-# Demo preparada para o estande (gerada por scripts/preparar_demo.py)
-demo/
+# Demo preparada para o estande (gerada por scripts/preparar_demo.py), só na raiz
+/demo/
 
 # Resultados dos notebooks do Colab: binarios pesados ficam fora; metricas e figuras entram
 notebooks/resultados/**/*.gguf
