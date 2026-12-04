@@ -22,8 +22,8 @@
 ## 5. Um leitor por arquivo do treino (D3)
 
 - [x] 5.1 Testes dos leitores e da paridade ONNX passam a ler `app/public/modelos/` (versionado) sem `skipIf` (decidido na implementação: dispensa os exemplos em `contratos/treino/`)
-- [ ] 5.2 `metricas-do-treino.ts` ganha o que a vitrine usa (teste falhando antes)
-- [ ] 5.3 `resumo-da-vitrine.ts` recebe objetos tipados; `main.ts` baixa cada arquivo uma vez (teste com busca espiã contando pedidos)
+- [x] 5.2 `metricas-do-treino.ts` ganha o que a vitrine usa (teste falhando antes)
+- [x] 5.3 `resumo-da-vitrine.ts` recebe objetos tipados; `main.ts` baixa cada arquivo uma vez (teste com busca espiã contando pedidos)
 
 ## 6. Testes de distribuição num alvo próprio (D7)
 

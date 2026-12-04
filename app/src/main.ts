@@ -20,10 +20,10 @@ import type { ClassificadorDeDesenho, ModeloDoZe, Relogio } from "./application/
 import { buscarJson } from "./infrastructure/arquivos/buscar-json";
 import { lerCasosDeParidade } from "./infrastructure/arquivos/casos-de-paridade";
 import { lerClassesDoJogo, type ClassesDoJogo } from "./infrastructure/arquivos/classes-do-jogo";
-import { lerMetricasDasRedes, lerMetricasDoSlm } from "./infrastructure/arquivos/metricas-do-treino";
+import { lerArquivosDoTreino } from "./infrastructure/arquivos/arquivos-do-treino";
 import { lerDesenhosDaVitrine } from "./infrastructure/arquivos/desenhos-da-vitrine";
 import { palpitesDaVitrine } from "./application/palpites-da-vitrine";
-import { montarResumoDaVitrine } from "./application/resumo-da-vitrine";
+import type { ResumoDaVitrine } from "./application/resumo-da-vitrine";
 import type { ConteudoDaVitrine } from "./presentation/vitrine/tela-vitrine";
 import { enderecosDoZe } from "./infrastructure/enderecos-do-ze";
 import { NarradorLlamaServer, type Buscador } from "./infrastructure/narrador-llama-server";
@@ -94,9 +94,10 @@ async function iniciar(raiz: HTMLElement): Promise<void> {
   contarFalasDaPartida(partida, medicoes);
   contarFalasDaConversa(conversa, medicoes);
 
-  const metricas = await lerMetricasDoTreino();
+  // Cada arquivo do treino é baixado uma vez e serve o painel e a vitrine (limpeza-da-revisao-de-codigo, D3).
+  const metricas = await lerArquivosDoTreino(buscar, PASTA_DOS_MODELOS);
   // A vitrine usa as redes sem medição: os palpites dela não entram nas medições da partida (painel técnico).
-  const vitrine = await lerConteudoDaVitrine(classes, redes.valor);
+  const vitrine = await lerConteudoDaVitrine(classes, redes.valor, metricas.resumo);
   const tela = ligarTela(raiz, partida, conversa, telaDoPlacar(classes, placar, metricas), vitrine);
   montarBarraDoEstande(leitor, medicoes, narrador, metricas);
   void conferirRedesAoAbrir(redes.valor, tela, medicoes);
@@ -250,40 +251,18 @@ type MetricasDoTreino = Pick<
 /** Quando a pincelada cobre a tela e a troca acontece (spec `identidade-visual`). */
 const ATRASO_DA_TROCA_DE_TELA_MS = 450;
 
-/** Métricas opcionais do painel e da abertura: arquivo ausente vira "—" ou some. */
-async function lerMetricasDoTreino(): Promise<MetricasDoTreino> {
-  const [redes, slm] = await Promise.all([
-    buscarJson(buscar, `${PASTA_DOS_MODELOS}/metricas_redes.json`),
-    buscarJson(buscar, `${PASTA_DOS_MODELOS}/metricas_slm.json`),
-  ]);
-  return {
-    metricasDasRedes: redes.ok ? lerMetricasDasRedes(redes.valor) : undefined,
-    metricasDoSlm: slm.ok ? lerMetricasDoSlm(slm.valor) : undefined,
-  };
-}
-
 /** Vitrine (change vitrine-viva): desenhos reais, números das métricas e da ficha; o que faltar some da tela. */
 async function lerConteudoDaVitrine(
   classes: ClassesDoJogo,
   redes: ClassificadorDeDesenho,
+  resumo: ResumoDaVitrine,
 ): Promise<ConteudoDaVitrine> {
-  const [desenhos, metricasRedes, metricasSlm, ficha] = await Promise.all(
-    ["vitrine_tracos", "metricas_redes", "metricas_slm", "ficha_da_vitrine"].map((nome) =>
-      buscarJson(buscar, `${PASTA_DOS_MODELOS}/${nome}.json`),
-    ),
-  );
-  const lidos =
-    desenhos === undefined ? undefined : desenhos.ok ? lerDesenhosDaVitrine(desenhos.valor) : desenhos;
-  if (lidos !== undefined && !lidos.ok) console.warn("Vitrine sem desenhos reais:", lidos.erro.detalhe);
-  const conteudo = (resultado: typeof ficha): unknown =>
-    resultado?.ok === true ? resultado.valor : undefined;
+  const desenhos = await buscarJson(buscar, `${PASTA_DOS_MODELOS}/vitrine_tracos.json`);
+  const lidos = desenhos.ok ? lerDesenhosDaVitrine(desenhos.valor) : desenhos;
+  if (!lidos.ok) console.warn("Vitrine sem desenhos reais:", lidos.erro.detalhe);
   return {
-    desenhos: lidos?.ok === true ? lidos.valor : undefined,
-    resumo: montarResumoDaVitrine({
-      redes: conteudo(metricasRedes),
-      slm: conteudo(metricasSlm),
-      ficha: conteudo(ficha),
-    }),
+    desenhos: lidos.ok ? lidos.valor : undefined,
+    resumo,
     nomesDasCategorias: classes.nomesDasCategorias,
     palpitesDe: (desenho) => palpitesDaVitrine(desenho, redes, classes.pesoDaCnn),
     sortear: () => Math.random(),

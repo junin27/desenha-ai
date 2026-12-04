@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { formatarPorcentagem, montarResumoDaVitrine } from "../../src/application/resumo-da-vitrine";
+import { formatarPorcentagem } from "../../src/application/resumo-da-vitrine";
+import { lerResumoDaVitrine } from "../../src/infrastructure/arquivos/resumo-da-vitrine";
 
 const REDES = {
   teste: {
@@ -22,7 +23,7 @@ const FICHA = { testes: { python: 483, typescript: 664 } };
 
 describe("Requisito: Números lidos das métricas (spec vitrine-da-abertura)", () => {
   it("test_metricas_das_redes_formatadas_com_uma_casa_e_virgula", () => {
-    const resumo = montarResumoDaVitrine({ redes: REDES, slm: SLM, ficha: FICHA });
+    const resumo = lerResumoDaVitrine({ redes: REDES, slm: SLM, ficha: FICHA });
     expect(resumo.cnn && formatarPorcentagem(resumo.cnn.acuracia)).toBe("92,4%");
     expect(resumo.ensemble && formatarPorcentagem(resumo.ensemble.acuracia)).toBe("94,7%");
     expect(resumo.cnn && formatarPorcentagem(resumo.cnn.top3)).toBe("98,8%");
@@ -30,7 +31,7 @@ describe("Requisito: Números lidos das métricas (spec vitrine-da-abertura)", (
   });
 
   it("test_numeros_do_slm_e_da_ficha", () => {
-    const resumo = montarResumoDaVitrine({ redes: REDES, slm: SLM, ficha: FICHA });
+    const resumo = lerResumoDaVitrine({ redes: REDES, slm: SLM, ficha: FICHA });
     expect(resumo.lora).toEqual({ rank: 16, percentualTreinavel: 1.0132 });
     expect(resumo.exemplosDoZe).toBe(455);
     expect(resumo.formato).toEqual({ base: 0.7826, destilado: 1 });
@@ -39,7 +40,7 @@ describe("Requisito: Números lidos das métricas (spec vitrine-da-abertura)", (
   });
 
   it("test_metrica_ausente_e_omitida_sem_valor_inventado", () => {
-    const resumo = montarResumoDaVitrine({
+    const resumo = lerResumoDaVitrine({
       redes: REDES,
       slm: undefined,
       ficha: { testes: { python: "x" } },
@@ -52,7 +53,7 @@ describe("Requisito: Números lidos das métricas (spec vitrine-da-abertura)", (
   });
 
   it("test_arquivo_malformado_nao_quebra_e_nao_inventa", () => {
-    const resumo = montarResumoDaVitrine({ redes: "lixo", slm: { dados: { treino: -1 } }, ficha: null });
+    const resumo = lerResumoDaVitrine({ redes: "lixo", slm: { dados: { treino: -1 } }, ficha: null });
     expect(resumo).toEqual({});
   });
 });

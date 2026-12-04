@@ -56,7 +56,10 @@ describe("um leitor por arquivo do treino (achado 7)", () => {
   });
 
   it("test_arquivo_ausente_some_da_tela_sem_erro", async () => {
-    const lidos = await lerArquivosDoTreino(() => Promise.resolve(new Response("", { status: 404 })), "modelos");
+    const lidos = await lerArquivosDoTreino(
+      () => Promise.resolve(new Response("", { status: 404 })),
+      "modelos",
+    );
     expect(lidos).toEqual({ metricasDasRedes: undefined, metricasDoSlm: undefined, resumo: {} });
   });
 });
