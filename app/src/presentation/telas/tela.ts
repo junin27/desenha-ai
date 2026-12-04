@@ -1,10 +1,14 @@
 import type { EstadoDaPartida } from "../../application/estado-da-partida";
 import type { Desenho } from "../../domain/desenho/desenho";
 import type { PartidaNoPlacar } from "../../domain/rodada/pontuacao";
+import type { EscolhaDaPartida } from "../../application/partida";
+import type { ModoDeDesenho } from "../../domain/rodada/modo-de-desenho";
 
 /** Comandos da partida que a tela pode chamar (a `Partida` da aplicação os implementa). */
 export interface ComandosDoJogo {
-  comecar(nome: string): Promise<void>;
+  comecar(nome: string, escolha?: EscolhaDaPartida): Promise<void>;
+  /** A câmera falhou e o jogo voltou ao mouse: a partida passa a contar como mouse (D5). */
+  registrarModo(modo: ModoDeDesenho): void;
   desenhar(): void;
   registrarTraco(desenho: Desenho, tracoTerminado: boolean): Promise<void>;
   limparDesenho(): void;

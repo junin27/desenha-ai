@@ -202,6 +202,7 @@ export class TelaDesenho implements Tela {
     this.avisoDaCamera.textContent = "Câmera indisponível: desenhe com o mouse";
     this.avisoDaCamera.hidden = false;
     this.modo.mudar("mouse");
+    this.comandos.registrarModo("mouse");
   }
 
   private criarModoMao(mao: DependenciasDaMao | undefined): ModoMao | undefined {

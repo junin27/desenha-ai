@@ -40,7 +40,7 @@ export class TelaInicio implements Tela {
     conversa: ComandosDaConversa,
     aoVerPlacar: () => void,
     opcoesDoZe: OpcoesDoPersonagem = {},
-    modo: ModoDeDesenhoAtual = new ModoDeDesenhoAtual("mouse"),
+    private readonly modo: ModoDeDesenhoAtual = new ModoDeDesenhoAtual("mouse"),
     aoVoltarAHistoria?: () => void,
   ) {
     this.pergunta = new TelaPergunta(conversa, opcoesDoZe);
@@ -133,7 +133,7 @@ export class TelaInicio implements Tela {
   }
 
   private jogar(): void {
-    void this.comandos.comecar(this.campo.value);
+    void this.comandos.comecar(this.campo.value, { modo: this.modo.valor });
   }
 }
 
