@@ -157,6 +157,10 @@ _NOMES = [
     "    ",
     "a" * 17,
     "Gilberto Aparecid",
+    # caracteres invisíveis (Unicode Cf) saem do apelido (change correcoes-da-revisao-de-codigo)
+    "A\u200bna\u202e",
+    "\ufeffZé\u200d da Roça",
+    "\u200b\ufeff",
 ]
 
 
