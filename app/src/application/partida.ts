@@ -63,6 +63,8 @@ export class Partida {
   private readonly ouvintes = new Set<OuvinteDaPartida>();
   private inicioDaEtapaMs = 0;
   private primeiroTracoMs: number | undefined;
+  /** Segundos do primeiro traço ao fim do desenho; sem traço, a rodada é ERROU e o valor não conta. */
+  private segundosGastos = 0;
   private pararCronometro: Cancelamento = () => undefined;
   private julgamento: Promise<void> = Promise.resolve();
   private readonly filaDePalpites: FilaDePalpites;
@@ -202,6 +204,8 @@ export class Partida {
     this.pararCronometro();
     const agora = this.dependencias.relogio.agora();
     const restantes = this.primeiroTracoMs === undefined ? 0 : segundosRestantes(this.primeiroTracoMs, agora);
+    this.segundosGastos =
+      this.primeiroTracoMs === undefined ? 0 : segundosDecorridos(this.primeiroTracoMs, agora);
     this.mudar({ etapa: "julgando", segundosRestantes: restantes });
     this.julgamento = this.julgar(fracaoDoDesenho);
     return this.julgamento;
@@ -214,6 +218,7 @@ export class Partida {
       nomesDasCategorias: this.configuracao.categorias,
       palpite: estadoAtual.palpite,
       segundosRestantes: estadoAtual.segundosRestantes,
+      segundosGastos: this.segundosGastos,
       fracaoDoDesenho,
     };
     const { narrador, reserva } = this.dependencias;

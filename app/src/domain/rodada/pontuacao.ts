@@ -4,6 +4,8 @@ import type { ErroDeRegra } from "./erros";
 import type { Veredito } from "./veredito";
 
 export const SEGUNDOS_DA_RODADA = 20;
+/** O bônus conta sobre 20 s em qualquer duração da rodada: escolher mais tempo não dá mais pontos (D2). */
+export const SEGUNDOS_DE_REFERENCIA_DO_BONUS = 20;
 export const RODADAS_POR_PARTIDA = 3;
 const PONTOS_ACERTOU = 100;
 const PONTOS_QUASE = 30;
@@ -18,17 +20,19 @@ export interface PartidaNoPlacar {
 }
 
 /**
- * 100 + ⌊50 × restantes ÷ 20⌋ se acertou, 30 se quase, 0 se errou. Piso porque `Math.round` e o
- * `round()` do Python divergem em empates (D3 do design).
+ * 100 + ⌊50 × (20 − gastos) ÷ 20⌋ se acertou, com os gastos (desde o primeiro traço) limitados a [0, 20];
+ * 30 se quase, 0 se errou. Piso porque `Math.round` e o `round()` do Python divergem em empates (D3 do design
+ * de jogo-web).
  *
  * @example
  * pontosDaRodada("ACERTOU", 10); // 125
  */
-export function pontosDaRodada(veredito: Veredito, segundosRestantes: number): number {
+export function pontosDaRodada(veredito: Veredito, segundosGastos: number): number {
   if (veredito === "QUASE") return PONTOS_QUASE;
   if (veredito === "ERROU") return 0;
-  const restantes = Math.min(Math.max(segundosRestantes, 0), SEGUNDOS_DA_RODADA);
-  return PONTOS_ACERTOU + Math.floor((BONUS_MAXIMO * restantes) / SEGUNDOS_DA_RODADA);
+  const gastos = Math.min(Math.max(segundosGastos, 0), SEGUNDOS_DE_REFERENCIA_DO_BONUS);
+  const sobra = SEGUNDOS_DE_REFERENCIA_DO_BONUS - gastos;
+  return PONTOS_ACERTOU + Math.floor((BONUS_MAXIMO * sobra) / SEGUNDOS_DE_REFERENCIA_DO_BONUS);
 }
 
 export function pontosDaPartida(pontosDasRodadas: readonly number[]): number {

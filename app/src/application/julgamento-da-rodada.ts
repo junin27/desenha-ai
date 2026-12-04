@@ -14,6 +14,8 @@ export interface RodadaParaJulgar {
   readonly nomesDasCategorias: readonly string[];
   readonly palpite: PalpiteDaRodada | undefined;
   readonly segundosRestantes: number;
+  /** Segundos desde o primeiro traço até o fim do desenho: base do bônus (spec `pontuacao-e-placar`). */
+  readonly segundosGastos: number;
   /** Quanto do desenho as redes viram (1 = completo), informado ao Zé. */
   readonly fracaoDoDesenho: number;
 }
@@ -46,7 +48,7 @@ export async function julgarRodada(
   return {
     categoria: rodada.categoria,
     veredito,
-    pontos: pontosDaRodada(veredito, rodada.segundosRestantes),
+    pontos: pontosDaRodada(veredito, rodada.segundosGastos),
     segundosRestantes: rodada.segundosRestantes,
     narracao: narracao.texto,
     origemDaNarracao: narracao.origem,
