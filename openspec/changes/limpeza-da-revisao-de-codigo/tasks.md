@@ -4,7 +4,7 @@
 
 ## 2. Câmera fecha durante a abertura (D2)
 
-- [ ] 2.1 Teste falhando com câmera falsa de promessa atrasada: `desligar()` antes de a câmera abrir faz a câmera ser fechada quando abre, e nenhum quadro é lido. Depois mudar `modo-mao.ts`
+- [x] 2.1 Teste falhando com câmera falsa de promessa atrasada: `desligar()` antes de a câmera abrir faz a câmera ser fechada quando abre, e nenhum quadro é lido. Depois mudar `modo-mao.ts`
 
 ## 3. Constantes e sobras (D9)
 

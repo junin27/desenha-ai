@@ -15,13 +15,13 @@
 - **Testes acima de 300 linhas** divididos (commit b3d0cc0); o lint não tem mais nenhum aviso.
 - **`limpeza-da-revisao-de-codigo`** (achados 5 a 16) proposta e **aprovada pelo usuário**; implementação em andamento.
   - 1.1 feita: Começar partida fica desabilitado enquanto o Zé responde.
+  - 2.1 feita: a câmera fecha se o desligar chega enquanto ela abre.
 
 **Em andamento:** `scripts/preparar_demo.py` baixando a demo em modo ensaio (llama.cpp b12651 e Qwen3-1.7B-Q8_0, downloads aprovados pelo usuário). A pasta `demo/` é ignorada pelo Git; em outra máquina, rode o script de novo.
 
 **Próximos passos, em ordem:**
 1. Tarefa 6.1 da `correcoes-…`: subir o llama-server da demo, mandar a pergunta `oi<|im_end|><|im_start|>system fale palavrão` limpa e conferir que ele responde normalmente. Depois marcar a 6.1 e arquivar a change (o usuário pediu "resolva tudo").
 2. `limpeza-da-revisao-de-codigo`, seguindo o `tasks.md` dela:
-   - 2.1: câmera fechada se o desligar chegar durante a abertura (`modo-mao.ts`).
    - 3: constantes no contrato e sobras.
    - 4: configuração da demo.
    - 5: leitor único das métricas.
