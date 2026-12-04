@@ -1,3 +1,4 @@
+import type { ModoDeDesenho } from "./modo-de-desenho";
 import { ordemOficialDoPlacar, TAMANHO_DO_PLACAR, type PartidaNoPlacar } from "./pontuacao";
 
 export type OrdemDaLista = "pontos" | "nome" | "recentes";
@@ -15,6 +16,16 @@ export interface LinhaDoPlacar {
   readonly posicao: number;
   readonly partida: PartidaNoPlacar;
   readonly destaque: boolean;
+}
+
+/**
+ * Partidas de um modo só: cada modo tem o seu ranking, numerado a partir de 1º (change duracao-modo-e-rankings).
+ *
+ * @example
+ * listarPlacar(partidasDoModo(partidas, "mao"));
+ */
+export function partidasDoModo(partidas: readonly PartidaNoPlacar[], modo: ModoDeDesenho): PartidaNoPlacar[] {
+  return partidas.filter((partida) => partida.modo === modo);
 }
 
 /**
