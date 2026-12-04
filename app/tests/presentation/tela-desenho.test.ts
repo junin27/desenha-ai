@@ -141,3 +141,29 @@ describe("Requisito: Modo de desenho (seletor só na tela do apelido)", () => {
     expect(tela.raiz.querySelector("[data-modo]")).toBeNull();
   });
 });
+
+// Spec `duracao-da-rodada` (change duracao-modo-e-rankings, 5.4): o relógio segue a duração escolhida.
+describe("Requisito: Duração ilimitada (relógio crescente)", () => {
+  function relogio(): HTMLElement | null {
+    return tela.raiz.querySelector<HTMLElement>("[role=timer]");
+  }
+
+  it("test_ilimitada_mostra_os_segundos_decorridos_com_o_anel_cheio", () => {
+    tela.atualizar(estado({ duracao: { tipo: "ilimitada" }, segundosRestantes: 0, segundosDecorridos: 12 }));
+    expect(tela.raiz.querySelector("[data-texto=cronometro]")?.textContent).toBe("12");
+    expect(relogio()?.getAttribute("aria-label")).toBe("Tempo decorrido");
+    expect(relogio()?.querySelector("circle.anel")?.getAttribute("stroke-dashoffset")).toBe("0");
+    expect(relogio()?.classList.contains("urgente")).toBe(false);
+  });
+
+  it("test_ilimitada_nao_assusta_o_ze", () => {
+    tela.atualizar(estado({ duracao: { tipo: "ilimitada" }, segundosRestantes: 0, segundosDecorridos: 50 }));
+    expect(humor()).toBe("torcendo");
+  });
+
+  it("test_anel_de_60_s_pela_metade_com_30_s_restantes", () => {
+    tela.atualizar(estado({ duracao: { tipo: "limitada", segundos: 60 }, segundosRestantes: 30 }));
+    expect(relogio()?.querySelector("circle.anel")?.getAttribute("stroke-dashoffset")).toBe("157");
+    expect(relogio()?.getAttribute("aria-label")).toBe("Tempo restante");
+  });
+});
