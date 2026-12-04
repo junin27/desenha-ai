@@ -39,6 +39,8 @@ const CONVERSA_FECHADA: EstadoDaConversa = {
 export class ConversaComOZe {
   private atual: EstadoDaConversa = CONVERSA_FECHADA;
   private readonly ouvintes = new Set<OuvinteDaConversa>();
+  /** Liga quando a fala ao vivo da pergunta atual teve palavra bloqueada (D2 da correcoes-da-revisao-de-codigo). */
+  private falaAoVivoBloqueada = false;
 
   constructor(
     private readonly narrador: NarradorDoJogo,
@@ -77,6 +79,7 @@ export class ConversaComOZe {
       });
       return;
     }
+    this.falaAoVivoBloqueada = false;
     this.mudar({ respondendo: true, erro: undefined, resposta: undefined });
     const resposta = await this.respostaDoZe(entrada.valor);
     this.mudar({ respondendo: false, falaAoVivo: undefined, resposta });
@@ -84,12 +87,21 @@ export class ConversaComOZe {
 
   private async respostaDoZe(entrada: string): Promise<RespostaDoZe> {
     const fala = await this.narrador.falar(entrada, (falaAoVivo) => {
-      this.mudar({ falaAoVivo });
+      this.mostrarAoVivo(falaAoVivo);
     });
     const lida = fala.ok ? lerFala(fala.valor.texto) : fala;
     const texto = lida.ok ? aparar(lida.valor.resposta) : "";
     if (!fala.ok || texto === "") return { texto: this.reserva.resposta(), origem: "reserva" };
+    // o modelo também pode ofender: a tela e a voz recebem a resposta-modelo (spec pergunte-ao-ze, D2)
+    if (textoBloqueado(texto)) return { texto: this.reserva.respostaBloqueada(), origem: "reserva" };
     return { texto, origem: "ze", modelo: fala.valor.modelo };
+  }
+
+  /** Fala ao vivo com palavra bloqueada some e não volta: o resto do streaming é ignorado. */
+  private mostrarAoVivo(falaAoVivo: LeituraParcial): void {
+    if (this.falaAoVivoBloqueada) return;
+    this.falaAoVivoBloqueada = textoBloqueado(`${falaAoVivo.pensamento} ${falaAoVivo.resposta}`);
+    this.mudar({ falaAoVivo: this.falaAoVivoBloqueada ? undefined : falaAoVivo });
   }
 
   private mudar(alteracao: Partial<EstadoDaConversa>): void {
