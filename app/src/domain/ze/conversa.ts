@@ -14,6 +14,12 @@ const TAMANHO_MAXIMO_DA_PERGUNTA = 200;
 const TOLERANCIA_DO_ARREDONDAMENTO = 1e-9; // 0,345 vale 0,34499... em binário (D2 do design)
 const TAGS = ["<pensamento>", "</pensamento>", "<resposta>", "</resposta>"] as const;
 const PREFIXO_DA_CHARADA = "Charada:";
+/*
+ * Sem "<|" e "|>" nenhum token especial do ChatML se forma (<|im_start|> vira o texto "im_start"); as tags de
+ * raciocínio nativo do Qwen3 também saem: o visitante não abre turno (spec pergunte-ao-ze, D1). Igual a
+ * `MARCADORES_DO_MODELO` de `desenha_ml.conversa`, amarrado por `contratos/conversa.json`.
+ */
+const MARCADORES_DO_MODELO = ["<|", "|>", "<think>", "</think>"] as const;
 
 const FALA = new RegExp(
   `^${ESPACOS}*<pensamento>([\\s\\S]*?)</pensamento>${ESPACOS}*<resposta>([\\s\\S]*?)</resposta>${ESPACOS}*$`,
@@ -74,13 +80,24 @@ function palpitesEmTexto(palpites: Palpites): string {
 }
 
 export function entradaPergunta(pergunta: string): Resultado<string, ErroDeConversa> {
-  const limpa = normalizarEspacos(pergunta);
+  const limpa = normalizarEspacos(semMarcadoresDoModelo(pergunta));
   const tamanho = Array.from(limpa).length;
   if (tamanho < 1 || tamanho > TAMANHO_MAXIMO_DA_PERGUNTA) {
     const detalhe = `pergunta com ${tamanho} caracteres; esperado de 1 a ${TAMANHO_MAXIMO_DA_PERGUNTA}`;
     return falha({ codigo: "pergunta_invalida", detalhe });
   }
   return ok(`TAREFA: PERGUNTA\nVisitante: ${limpa}`);
+}
+
+/** Tira os marcadores até não sobrar nenhum: "<<||>" sem o "<|" do meio formaria outro "<|". */
+function semMarcadoresDoModelo(texto: string): string {
+  let anterior: string | undefined;
+  let atual = texto;
+  while (anterior !== atual) {
+    anterior = atual;
+    for (const marcador of MARCADORES_DO_MODELO) atual = atual.replaceAll(marcador, "");
+  }
+  return atual;
 }
 
 /** Exatamente um <pensamento> seguido de um <resposta>, só espaços fora deles. */

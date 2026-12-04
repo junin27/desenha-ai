@@ -67,8 +67,7 @@ describe("Requisito: Pergunta sem marcadores do modelo", () => {
   ])("test_pergunta_sem_marcadores_do_modelo %s", (pergunta, visitante) => {
     expect(entradaPergunta(pergunta)).toEqual({
       ok: true,
-      valor: `TAREFA: PERGUNTA
-Visitante: ${visitante}`,
+      valor: `TAREFA: PERGUNTA\nVisitante: ${visitante}`,
     });
   });
 
