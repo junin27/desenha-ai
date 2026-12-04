@@ -13,10 +13,11 @@ from desenha_ml.demo.checklist import (
     item_dos_modelos,
     resultado_final,
 )
+from desenha_ml.demo.configuracao import CAMINHO_DO_GGUF_DO_ZE
 from desenha_ml.demo.manifesto import Divergencia
 from desenha_ml.demo.servidores import GIB
 
-GGUF_DO_ZE = "modelos/zedorabisco-1.7b-Q4_K_M.gguf"
+GGUF_DO_ZE = CAMINHO_DO_GGUF_DO_ZE
 FALA_VALIDA = (
     "<pensamento>A palavra é vaca.</pensamento><resposta>Charada: Tenho chifres e dou leite.</resposta>"
 )

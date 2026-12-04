@@ -31,16 +31,26 @@ def test_configuracao_da_demo_tem_os_valores_do_estande() -> None:
 
 
 def test_servidores_e_checklist_usam_a_configuracao() -> None:
-    assert servidores.PORTA_DO_DESTILADO is configuracao.PORTA_DO_DESTILADO
-    assert servidores.MAXIMO_DE_TOKENS_POR_FALA is configuracao.MAXIMO_DE_TOKENS_POR_FALA
-    assert checklist.SEGUNDOS_MAXIMOS_DA_FALA is configuracao.SEGUNDOS_MAXIMOS_DA_FALA
+    entradas = servidores.EntradasDoPlano(
+        "llama-server", "ze.gguf", 1, "base.gguf", 1, "jogo", 8 * servidores.GIB
+    )
+    plano = servidores.planejar_servidores(entradas)
+    assert [servidor.porta for servidor in plano.servidores] == [
+        configuracao.PORTA_DO_DESTILADO,
+        configuracao.PORTA_DO_BASE,
+    ]
+    linha = plano.servidores[0].linha
+    assert linha[linha.index("-n") + 1] == str(configuracao.MAXIMO_DE_TOKENS_POR_FALA)
+    lenta = checklist.item_do_ze("x", configuracao.SEGUNDOS_MAXIMOS_DA_FALA + 1, 1)
+    assert lenta.situacao == "falha"
+    assert f"o limite é {configuracao.SEGUNDOS_MAXIMOS_DA_FALA} s" in lenta.detalhe
 
 
 def test_scripts_com_os_mesmos_nomes_de_gguf() -> None:
     preparar = _carregar_script("preparar_demo")
     iniciar = _carregar_script("iniciar_demo")
-    assert preparar.NOME_DO_GGUF_BASE_NA_DEMO == Path(configuracao.CAMINHO_DO_GGUF_BASE).name
-    assert preparar.NOME_DO_GGUF_DO_ZE_NA_DEMO == Path(configuracao.CAMINHO_DO_GGUF_DO_ZE).name
+    assert Path(configuracao.CAMINHO_DO_GGUF_BASE).name == preparar.NOME_DO_GGUF_BASE_NA_DEMO
+    assert Path(configuracao.CAMINHO_DO_GGUF_DO_ZE).name == preparar.NOME_DO_GGUF_DO_ZE_NA_DEMO
     assert iniciar.NOME_DO_GGUF_BASE == configuracao.CAMINHO_DO_GGUF_BASE
     assert iniciar.NOME_DO_GGUF_DO_ZE == configuracao.CAMINHO_DO_GGUF_DO_ZE
 

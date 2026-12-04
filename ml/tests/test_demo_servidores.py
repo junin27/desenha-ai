@@ -1,5 +1,6 @@
 """Requisitos "Um clique, sem internet" e "Modelo base conforme a memória" (spec inicializacao-da-demo)."""
 
+from desenha_ml.demo.configuracao import CAMINHO_DO_GGUF_BASE, CAMINHO_DO_GGUF_DO_ZE
 from desenha_ml.demo.servidores import (
     GIB,
     MENSAGEM_DO_MODO_ENSAIO,
@@ -10,8 +11,8 @@ from desenha_ml.demo.servidores import (
 )
 
 LLAMA = "demo/llama/llama-server.exe"
-GGUF_ZE = "demo/modelos/zedorabisco-1.7b-Q4_K_M.gguf"
-GGUF_BASE = "demo/modelos/qwen3-1.7b-base-Q4_K_M.gguf"
+GGUF_ZE = f"demo/{CAMINHO_DO_GGUF_DO_ZE}"
+GGUF_BASE = f"demo/{CAMINHO_DO_GGUF_BASE}"
 JOGO = "demo/jogo"
 TAMANHO_DO_ZE = int(1.1 * GIB)  # + 0,3 GiB de contexto e buffers = 1,4 GiB, como no cenário da spec
 TAMANHO_DO_BASE = int(1.1 * GIB)

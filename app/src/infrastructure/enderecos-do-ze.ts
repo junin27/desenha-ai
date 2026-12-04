@@ -1,6 +1,6 @@
 import type { ModeloDoZe } from "../application/portas";
 
-/** Portas que a `demo-offline` usa para subir os dois `llama-server` (D6 do design da bancada-do-ze). */
+/** Portas que a `demo-offline` usa para subir os dois `llama-server` (D6 da bancada-do-ze; conferidas em `contratos/demo.json`). */
 const ENDERECOS_PADRAO: Readonly<Record<ModeloDoZe, string>> = {
   destilado: "http://127.0.0.1:8080",
   base: "http://127.0.0.1:8081",

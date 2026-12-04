@@ -37,15 +37,17 @@ from desenha_ml.demo.checklist import (
     item_dos_modelos,
     resultado_final,
 )
-from desenha_ml.demo.manifesto import Manifesto, comparar_com_o_disco
-from desenha_ml.demo.saude import ServidorEsperado, esperar_servidores
-from desenha_ml.demo.servidores import (
+from desenha_ml.demo.configuracao import (
     HOST_LOCAL,
     MAXIMO_DE_TOKENS_POR_FALA,
+    PENALIDADE_DE_REPETICAO,
     PORTA_DO_BASE,
     PORTA_DO_DESTILADO,
-    planejar_servidores,
 )
+from desenha_ml.demo.configuracao import TEMPERATURA as TEMPERATURA_DA_CHARADA
+from desenha_ml.demo.manifesto import Manifesto, comparar_com_o_disco
+from desenha_ml.demo.saude import ServidorEsperado, esperar_servidores
+from desenha_ml.demo.servidores import planejar_servidores
 from desenha_ml.prompt_qwen import PARADA, prompt_de_inferencia
 from desenha_ml.resultado import Erro
 from iniciar_demo import (
@@ -61,8 +63,6 @@ CHAVES_DE_VOZES = (
     r"SOFTWARE\Microsoft\Speech_OneCore\Voices\Tokens",
     r"SOFTWARE\Microsoft\Speech\Voices\Tokens",
 )
-TEMPERATURA_DA_CHARADA = 0.3  # a mesma do jogo (narrador-llama-server.ts)
-PENALIDADE_DE_REPETICAO = 1.0  # idem: sem penalidade
 ACAO_REFAZER = "rode a preparação de novo"
 SEGUNDOS_MAXIMOS_DO_PEDIDO = 60
 SEGUNDOS_DA_CONEXAO = 0.5

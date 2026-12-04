@@ -26,6 +26,11 @@ from demo_comum import (
     configurar_saida_em_utf8,
     sha256_do_arquivo,
 )
+from desenha_ml.demo.configuracao import (
+    CAMINHO_DO_GGUF_BASE,
+    CAMINHO_DO_GGUF_DO_ZE,
+    PASTA_DOS_MODELOS,
+)
 from desenha_ml.demo.manifesto import (
     AVISO_SEM_ZE,
     ArquivoDaDemo,
@@ -49,10 +54,8 @@ ARQUIVO_DO_GGUF_BASE = "Qwen3-1.7B-Q8_0.gguf"  # mesma quantização do Zé (rod
 URL_DO_GGUF_BASE = f"https://huggingface.co/{REPOSITORIO_DO_GGUF_BASE}/resolve/main/{ARQUIVO_DO_GGUF_BASE}"
 TAMANHO_DO_GGUF_BASE = 1_834_426_944
 SHA256_DO_GGUF_BASE = "0becaa825564295d82e9af4d008bca5f8b7f5f73bf1c6a0b58f7c53ef26b47fd"
-NOME_DO_GGUF_BASE_NA_DEMO = "qwen3-1.7b-base-Q8_0.gguf"
-NOME_DO_GGUF_DO_ZE_NA_DEMO = (
-    "zedorabisco-1.7b.gguf"  # sem a quantização: ela fica no manifesto
-)
+NOME_DO_GGUF_BASE_NA_DEMO = Path(CAMINHO_DO_GGUF_BASE).name
+NOME_DO_GGUF_DO_ZE_NA_DEMO = Path(CAMINHO_DO_GGUF_DO_ZE).name
 SEGUNDOS_SEM_RESPOSTA = 60
 
 
@@ -149,7 +152,7 @@ def copiar_gguf_do_ze(origem: Path, pasta_da_demo: Path) -> Resultado[Path]:
             "arquivo_ausente",
             f"GGUF do Zé não encontrado em {origem}; esperado o arquivo do notebook 3",
         )
-    destino = pasta_da_demo / "modelos" / NOME_DO_GGUF_DO_ZE_NA_DEMO
+    destino = pasta_da_demo / PASTA_DOS_MODELOS / NOME_DO_GGUF_DO_ZE_NA_DEMO
     destino.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(origem, destino)
     return Ok(destino)
@@ -195,7 +198,7 @@ def gravar_manifesto(
     comuns = (
         *_arquivos_da_pasta(pasta_da_demo, "llama"),
         _arquivo_da_demo(
-            pasta_da_demo, pasta_da_demo / "modelos" / NOME_DO_GGUF_BASE_NA_DEMO
+            pasta_da_demo, pasta_da_demo / PASTA_DOS_MODELOS / NOME_DO_GGUF_BASE_NA_DEMO
         ),
         *_arquivos_da_pasta(pasta_da_demo, "jogo"),
     )
@@ -203,7 +206,8 @@ def gravar_manifesto(
         None
         if gguf_do_ze is None
         else _arquivo_da_demo(
-            pasta_da_demo, pasta_da_demo / "modelos" / NOME_DO_GGUF_DO_ZE_NA_DEMO
+            pasta_da_demo,
+            pasta_da_demo / PASTA_DOS_MODELOS / NOME_DO_GGUF_DO_ZE_NA_DEMO,
         )
     )
     manifesto = montar_manifesto(
@@ -237,7 +241,7 @@ def preparar(pasta_da_demo: Path, gguf_do_ze: Path | None) -> Resultado[Manifest
     servidor = extrair_llama_cpp(zip_do_llama.valor, pasta_da_demo / "llama")
     base = baixar_com_conferencia(
         URL_DO_GGUF_BASE,
-        pasta_da_demo / "modelos" / NOME_DO_GGUF_BASE_NA_DEMO,
+        pasta_da_demo / PASTA_DOS_MODELOS / NOME_DO_GGUF_BASE_NA_DEMO,
         TAMANHO_DO_GGUF_BASE,
         SHA256_DO_GGUF_BASE,
     )

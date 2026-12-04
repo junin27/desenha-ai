@@ -26,7 +26,9 @@ const contrato = JSON.parse(
 
 describe("Requisito: Configuração da demo numa fonte só (spec inicializacao-da-demo)", () => {
   it("test_narrador_com_a_url_os_tokens_a_temperatura_e_o_limite_do_contrato", () => {
-    expect(CONFIGURACAO_PADRAO.endereco).toBe(`http://${contrato.host}:${String(contrato.porta_do_destilado)}`);
+    expect(CONFIGURACAO_PADRAO.endereco).toBe(
+      `http://${contrato.host}:${String(contrato.porta_do_destilado)}`,
+    );
     expect(CONFIGURACAO_PADRAO.limiteMs).toBe(contrato.segundos_maximos_da_fala * 1000);
     expect(MAXIMO_DE_TOKENS_NOVOS).toBe(contrato.maximo_de_tokens_por_fala);
     expect(TEMPERATURA).toBe(contrato.temperatura);

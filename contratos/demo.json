@@ -1,0 +1,1 @@
+{"host": "127.0.0.1", "porta_do_destilado": 8080, "porta_do_base": 8081, "maximo_de_tokens_por_fala": 300, "temperatura": 0.3, "penalidade_de_repeticao": 1.0, "segundos_maximos_da_fala": 25}

@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from desenha_ml.conversa import ler_charada, ler_fala
+from desenha_ml.demo.configuracao import PORTA_DO_BASE, PORTA_DO_DESTILADO, SEGUNDOS_MAXIMOS_DA_FALA
 from desenha_ml.demo.manifesto import Divergencia
 from desenha_ml.demo.servidores import (
     GIB,
@@ -23,7 +24,6 @@ Situacao = Literal["ok", "falha", "aviso"]
 OcupacaoDaPorta = Literal["livre", "da_demo", "outro"]
 SIMBOLOS: Mapping[Situacao, str] = {"ok": "✓", "falha": "✗", "aviso": "⚠"}
 CODIGO_DO_IDIOMA_PT_BR = 0x416
-SEGUNDOS_MAXIMOS_DA_FALA = 25.0
 MENSAGEM_PRONTO = "Pronto para o evento"
 MENSAGEM_NAO_PRONTO = "Não pronto"
 ACAO_REFAZER_A_PREPARACAO = "rode a preparação de novo"
@@ -63,7 +63,9 @@ def item_de_arquivos(divergencias: Sequence[Divergencia]) -> ItemDoChecklist:
 def item_de_portas(ocupacao: Mapping[int, OcupacaoDaPorta]) -> ItemDoChecklist:
     ocupadas = [porta for porta, estado in ocupacao.items() if estado == "outro"]
     if not ocupadas:
-        return ItemDoChecklist("Portas", "ok", "8080 e 8081 livres ou da própria demo", "")
+        return ItemDoChecklist(
+            "Portas", "ok", f"{PORTA_DO_DESTILADO} e {PORTA_DO_BASE} livres ou da própria demo", ""
+        )
     detalhe = f"porta(s) {', '.join(str(porta) for porta in ocupadas)} ocupada(s) por outro programa"
     return ItemDoChecklist(
         "Portas", "falha", detalhe, "feche o programa que usa a porta ou reinicie o notebook"
@@ -133,7 +135,9 @@ def item_do_ze(
         return ItemDoChecklist(titulo, "aviso", detalhe, "rode o notebook 3 e a preparação com o GGUF do Zé")
     if problema is not None:
         detalhe = f"{problema}; recebido {resposta[:80]!r}"
-        return ItemDoChecklist(titulo, "falha", detalhe, "confira se o GGUF certo está na porta 8080")
+        return ItemDoChecklist(
+            titulo, "falha", detalhe, f"confira se o GGUF certo está na porta {PORTA_DO_DESTILADO}"
+        )
     velocidade = f"{tokens / segundos:.1f}".replace(".", ",") if segundos > 0 else "?"
     return ItemDoChecklist(titulo, "ok", f"charada em {segundos:.1f} s, {velocidade} tokens/s", "")
 

@@ -8,12 +8,15 @@ Exemplo:
 
 from dataclasses import dataclass
 
+from desenha_ml.demo.configuracao import (
+    HOST_LOCAL,
+    MAXIMO_DE_TOKENS_POR_FALA,
+    PORTA_DO_BASE,
+    PORTA_DO_DESTILADO,
+)
+
 GIB = 1024**3
-HOST_LOCAL = "127.0.0.1"
-PORTA_DO_DESTILADO = 8080
-PORTA_DO_BASE = 8081
 CONTEXTO_EM_TOKENS = 2048
-MAXIMO_DE_TOKENS_POR_FALA = 300
 THREADS = 8  # os 8 núcleos do Ryzen 7 5700U do estande
 # Medido no ensaio real (tarefa 3.1): cada llama-server ocupou 1,75-1,96 GiB para um GGUF de 1,03 GiB,
 # ou seja, ~0,9 GiB além do arquivo (contexto de 2048, buffers e o runtime). O design previa 0,3 GiB.

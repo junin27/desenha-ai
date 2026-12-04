@@ -15,9 +15,9 @@
 
 ## 4. Configuração da demo numa fonte só (D4)
 
-- [ ] 4.1 Teste falhando em `ml/tests`: `desenha_ml.demo.configuracao` tem host, portas, tokens, temperatura, penalidade, tempo-limite e nomes dos GGUF; depois criar o módulo e usar em `servidores.py` e `checklist.py`
-- [ ] 4.2 Gerador de `contratos/demo.json`; teste do app falhando contra `CONFIGURACAO_PADRAO` e `enderecos-do-ze.ts`; depois ajustar o app se preciso
-- [ ] 4.3 `preparar_demo.py`, `iniciar_demo.py` e `conferir_demo.py` usam o módulo; testes dos scripts e testes com `Q4_K_M` passam a usar os nomes do módulo
+- [x] 4.1 Teste falhando em `ml/tests`: `desenha_ml.demo.configuracao` tem host, portas, tokens, temperatura, penalidade, tempo-limite e nomes dos GGUF; depois criar o módulo e usar em `servidores.py` e `checklist.py`
+- [x] 4.2 Gerador de `contratos/demo.json`; teste do app falhando contra `CONFIGURACAO_PADRAO` e `enderecos-do-ze.ts`; depois ajustar o app se preciso
+- [x] 4.3 `preparar_demo.py`, `iniciar_demo.py` e `conferir_demo.py` usam o módulo; testes dos scripts e testes com `Q4_K_M` passam a usar os nomes do módulo
 
 ## 5. Um leitor por arquivo do treino (D3)
 

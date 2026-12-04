@@ -5,6 +5,7 @@ from collections.abc import Mapping
 
 import pytest
 
+from desenha_ml.demo.configuracao import CAMINHO_DO_GGUF_BASE, CAMINHO_DO_GGUF_DO_ZE
 from desenha_ml.demo.manifesto import (
     ArquivoDaDemo,
     Divergencia,
@@ -19,8 +20,8 @@ from desenha_ml.demo.manifesto import (
 from desenha_ml.resultado import Erro, Ok
 
 SHA_VAZIO = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-CAMINHO_BASE = "modelos/qwen3-1.7b-base-Q4_K_M.gguf"
-CAMINHO_ZE = "modelos/zedorabisco-1.7b-Q4_K_M.gguf"
+CAMINHO_BASE = CAMINHO_DO_GGUF_BASE
+CAMINHO_ZE = CAMINHO_DO_GGUF_DO_ZE
 CAMINHO_SERVIDOR = "llama/llama-server.exe"
 
 
@@ -47,7 +48,7 @@ def _arquivo(caminho: str, tamanho: int, sha256: str) -> ArquivoDaDemo:
 def _manifesto_completo() -> Manifesto:
     return montar_manifesto(
         versao_do_llama_cpp="b9999",
-        origem_do_gguf_base="unsloth/Qwen3-1.7B-GGUF:Qwen3-1.7B-Q4_K_M.gguf",
+        origem_do_gguf_base="unsloth/Qwen3-1.7B-GGUF:Qwen3-1.7B-Q8_0.gguf",
         arquivos_comuns=(
             _arquivo(CAMINHO_SERVIDOR, 100, "aa"),
             _arquivo(CAMINHO_BASE, 1_100, "bb"),
@@ -129,7 +130,7 @@ def test_preparacao_repetida_refaz_so_o_que_divergiu() -> None:
 def test_sem_o_gguf_do_ze_o_manifesto_registra_o_modo_ensaio_e_avisa() -> None:
     manifesto = montar_manifesto(
         versao_do_llama_cpp="b9999",
-        origem_do_gguf_base="unsloth/Qwen3-1.7B-GGUF:Qwen3-1.7B-Q4_K_M.gguf",
+        origem_do_gguf_base="unsloth/Qwen3-1.7B-GGUF:Qwen3-1.7B-Q8_0.gguf",
         arquivos_comuns=(_arquivo(CAMINHO_BASE, 1_100, "bb"),),
         gguf_do_ze=None,
     )

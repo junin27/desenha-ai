@@ -21,6 +21,12 @@ from demo_comum import (
     ler_manifesto,
     memoria_livre_em_bytes,
 )
+from desenha_ml.demo.configuracao import (
+    CAMINHO_DO_GGUF_BASE,
+    CAMINHO_DO_GGUF_DO_ZE,
+    HOST_LOCAL,
+    PORTA_DO_DESTILADO,
+)
 from desenha_ml.demo.manifesto import Manifesto
 from desenha_ml.demo.navegador import (
     PastasDoWindows,
@@ -33,17 +39,12 @@ from desenha_ml.demo.saude import (
     esperar_servidores,
     interpretar_health,
 )
-from desenha_ml.demo.servidores import (
-    HOST_LOCAL,
-    PORTA_DO_DESTILADO,
-    EntradasDoPlano,
-    planejar_servidores,
-)
+from desenha_ml.demo.servidores import EntradasDoPlano, planejar_servidores
 from desenha_ml.resultado import Erro
 from job_do_windows import JobDoWindows, criar_job_que_encerra_os_filhos, iniciar_no_job
 
-NOME_DO_GGUF_BASE = "modelos/qwen3-1.7b-base-Q8_0.gguf"
-NOME_DO_GGUF_DO_ZE = "modelos/zedorabisco-1.7b.gguf"
+NOME_DO_GGUF_BASE = CAMINHO_DO_GGUF_BASE
+NOME_DO_GGUF_DO_ZE = CAMINHO_DO_GGUF_DO_ZE
 SEGUNDOS_DA_SONDA = 2
 SEGUNDOS_PARA_ENCERRAR = 5
 SEGUNDOS_ENTRE_CONFERENCIAS = 1.0

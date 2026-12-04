@@ -18,6 +18,7 @@ from typing import TypedDict
 from desenha_ml.contratos_conversa import gerar_contrato_da_conversa
 from desenha_ml.contratos_prompt import gerar_contrato_do_prompt
 from desenha_ml.contratos_regras import gerar_contrato_de_regras
+from desenha_ml.demo.configuracao import gerar_contrato_da_demo
 from desenha_ml.desenho import Desenho, desenho_de_pontos
 from desenha_ml.leitura_quickdraw import ler_desenhos_ndjson
 from desenha_ml.normalizacao import normalizar
@@ -137,6 +138,7 @@ def main() -> None:
     _gravar(argumentos.pasta / "regras.json", gerar_contrato_de_regras())
     _gravar(argumentos.pasta / "conversa.json", gerar_contrato_da_conversa())
     _gravar(argumentos.pasta / "prompt_qwen.json", gerar_contrato_do_prompt())
+    _gravar(argumentos.pasta / "demo.json", gerar_contrato_da_demo())
     if argumentos.vitrine.exists():
         vitrine = json.loads(argumentos.vitrine.read_text(encoding="utf8"))
         _gravar(argumentos.pasta / "vitrine.json", gerar_contrato_da_vitrine(vitrine))
