@@ -48,6 +48,12 @@ describe("Requisito: Rankings lado a lado ou empilhados", () => {
     expect(regra(ESTILO, ".topo-do-placar .linha > .principal").get("font-size")).toBe("28px");
   });
 
+  // Bug visto no navegador (tarefa 6.2): no placar aberto pelo Início, "Jogar de novo" aparecia apesar de hidden,
+  // porque `button:has(> .icone)` dá display inline-flex e vence o [hidden] do navegador.
+  it("test_botao_escondido_some_mesmo_com_icone", () => {
+    expect(regra(ESTILO, "button[hidden]").get("display")).toBe("none");
+  });
+
   it("test_regras_do_placar_antigo_removidas", () => {
     expect(ESTILO).not.toContain(".lado-do-podio");
     expect(ESTILO).not.toContain(".tabela-do-placar");
