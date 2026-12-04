@@ -57,8 +57,8 @@ def test_notebook_pede_os_arquivos_que_precisa_pelo_menu_de_upload(nome: str) ->
         assert f'"{arquivo}"' in chamadas
 
 
-def _carregar_funcao_do_notebook() -> Callable[..., None]:
-    celula = next(c for c in _celulas_de_codigo(NOTEBOOKS[0]) if "def exigir_arquivos" in c)
+def _carregar_funcao_do_notebook(nome: str) -> Callable[..., None]:
+    celula = next(c for c in _celulas_de_codigo(nome) if "def exigir_arquivos" in c)
     espaco: dict[str, object] = {}
     exec(compile(celula, "celula", "exec"), espaco)
     funcao = espaco["exigir_arquivos"]
@@ -80,31 +80,22 @@ class ColabFalso:
         return {nome: b"x" for nome in enviados}
 
 
-def _com_colab_falso(
-    monkeypatch: pytest.MonkeyPatch, colab: ColabFalso, tela: "TelaFalsa | None" = None
-) -> Callable[..., None]:
-    """Instala `google.colab` e `IPython.display` falsos: a célula dos notebooks importa os dois."""
-    tela = tela or TelaFalsa()
+def _com_colab_falso(monkeypatch: pytest.MonkeyPatch, colab: ColabFalso, nome: str) -> Callable[..., None]:
+    """Instala um `google.colab` falso (a célula importa `files`); devolve o `exigir_arquivos` do notebook."""
     google, pacote_colab = types.ModuleType("google"), types.ModuleType("google.colab")
     pacote_colab.files = colab  # type: ignore[attr-defined]
-    ipython, exibicao = types.ModuleType("IPython"), types.ModuleType("IPython.display")
-    exibicao.HTML, exibicao.display = tela.HTML, tela.display  # type: ignore[attr-defined]
-    for nome, modulo in (
-        ("google", google),
-        ("google.colab", pacote_colab),
-        ("IPython", ipython),
-        ("IPython.display", exibicao),
-    ):
-        monkeypatch.setitem(sys.modules, nome, modulo)
-    return _carregar_funcao_do_notebook()
+    monkeypatch.setitem(sys.modules, "google", google)
+    monkeypatch.setitem(sys.modules, "google.colab", pacote_colab)
+    return _carregar_funcao_do_notebook(nome)
 
 
+@pytest.mark.parametrize("nome", NOTEBOOKS)
 def test_arquivo_que_ja_esta_na_pasta_nao_abre_o_menu(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    nome: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     (tmp_path / "desenha_ml-0.1.0-py3-none-any.whl").write_bytes(b"x")
     colab = ColabFalso(tmp_path, [])
-    exigir = _com_colab_falso(monkeypatch, colab)
+    exigir = _com_colab_falso(monkeypatch, colab, nome)
     exigir.__globals__["PASTA_DOS_ARQUIVOS"] = str(tmp_path)
 
     exigir("desenha_ml-*.whl")
@@ -112,11 +103,12 @@ def test_arquivo_que_ja_esta_na_pasta_nao_abre_o_menu(
     assert colab.chamadas == 0
 
 
+@pytest.mark.parametrize("nome", NOTEBOOKS)
 def test_arquivo_faltando_abre_o_menu_ate_todos_chegarem(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    nome: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     colab = ColabFalso(tmp_path, [["desenha_ml-0.1.0-py3-none-any.whl"], ["modelos_redes.zip"]])
-    exigir = _com_colab_falso(monkeypatch, colab)
+    exigir = _com_colab_falso(monkeypatch, colab, nome)
     exigir.__globals__["PASTA_DOS_ARQUIVOS"] = str(tmp_path)
 
     exigir("desenha_ml-*.whl", "modelos_redes.zip")
@@ -124,90 +116,24 @@ def test_arquivo_faltando_abre_o_menu_ate_todos_chegarem(
     assert colab.chamadas == 2
 
 
+@pytest.mark.parametrize("nome", NOTEBOOKS)
 def test_menu_fechado_sem_enviar_nada_vira_erro_com_o_que_faltou(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    nome: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     colab = ColabFalso(tmp_path, [[]])
-    exigir = _com_colab_falso(monkeypatch, colab)
+    exigir = _com_colab_falso(monkeypatch, colab, nome)
     exigir.__globals__["PASTA_DOS_ARQUIVOS"] = str(tmp_path)
 
     with pytest.raises(FileNotFoundError, match=r"modelos_redes\.zip"):
         exigir("modelos_redes.zip")
 
 
-class ColabComDownloadFalso(ColabFalso):
-    def __init__(self, pasta: Path) -> None:
-        super().__init__(pasta, [])
-        self.baixados: list[str] = []
-
-    def download(self, caminho: str) -> None:
-        self.baixados.append(caminho)
-
-
-class TelaFalsa:
-    """`IPython.display` simulado: guarda o HTML que o notebook mostraria."""
-
-    def __init__(self) -> None:
-        self.exibidos: list[str] = []
-
-    def HTML(self, texto: str) -> str:  # noqa: N802 - nome da classe real
-        return texto
-
-    def display(self, objeto: str) -> None:
-        self.exibidos.append(objeto)
-
-
-def _funcao_de_baixar(
-    monkeypatch: pytest.MonkeyPatch, colab: ColabComDownloadFalso, tela: TelaFalsa
-) -> Callable[..., None]:
-    _com_colab_falso(monkeypatch, colab, tela)
-    celula = next(c for c in _celulas_de_codigo(NOTEBOOKS[0]) if "def baixar_com_menu" in c)
-    espaco: dict[str, object] = {}
-    exec(compile(celula, "celula", "exec"), espaco)
-    funcao = espaco["baixar_com_menu"]
-    assert callable(funcao)
-    return funcao
-
-
-def test_arquivo_pequeno_mostra_botao_que_abre_a_janela_de_salvar_como(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    arquivo = tmp_path / "modelos_redes.zip"
-    arquivo.write_bytes(b"conteudo")
-    colab, tela = ColabComDownloadFalso(tmp_path), TelaFalsa()
-
-    _funcao_de_baixar(monkeypatch, colab, tela)(str(arquivo))
-
-    assert len(tela.exibidos) == 1 and colab.baixados == []
-    html = tela.exibidos[0]
-    assert "showSaveFilePicker" in html and "modelos_redes.zip" in html
-    assert "Y29udGV1ZG8=" in html  # base64 de "conteudo": o arquivo vai dentro do botão
-
-
-def test_se_o_navegador_nao_abre_a_janela_o_botao_cai_no_download_normal(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    arquivo = tmp_path / "metricas_slm.json"
-    arquivo.write_bytes(b"{}")
-    colab, tela = ColabComDownloadFalso(tmp_path), TelaFalsa()
-
-    _funcao_de_baixar(monkeypatch, colab, tela)(str(arquivo))
-
-    assert "a.download" in tela.exibidos[0]  # plano B no próprio botão
-
-
-def test_arquivo_grande_demais_para_o_botao_usa_o_download_normal(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    arquivo = tmp_path / "grande.bin"
-    arquivo.write_bytes(b"0" * 10)
-    colab, tela = ColabComDownloadFalso(tmp_path), TelaFalsa()
-    baixar = _funcao_de_baixar(monkeypatch, colab, tela)
-    baixar.__globals__["LIMITE_DO_BOTAO_EM_BYTES"] = 5
-
-    baixar(str(arquivo))
-
-    assert colab.baixados == [str(arquivo)] and tela.exibidos == []
+@pytest.mark.parametrize("nome", NOTEBOOKS)
+def test_notebook_usa_o_download_do_pacote_sem_copia_propria(nome: str) -> None:
+    """limpeza-da-revisao-de-codigo, D8: o botão de download mora em `desenha_ml.colab`, testado uma vez."""
+    codigo = "\n".join(_celulas_de_codigo(nome))
+    assert "def baixar_com_menu" not in codigo and "MODELO_DO_BOTAO" not in codigo
+    assert "from desenha_ml.colab import baixar_com_menu" in codigo
 
 
 @pytest.mark.parametrize(
