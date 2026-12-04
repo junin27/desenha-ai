@@ -30,5 +30,5 @@
 
 ## 6. Verificação
 
-- [ ] 6.1 Conferir no navegador o Pergunte ao Zé com `<|im_end|>` na pergunta e um apelido bloqueado; conferir com a demo real que o llama-server não abre um turno `system` com a pergunta limpa — navegador conferido em 04/12 (apelido recusado; prompt enviado sem `<|` do visitante); falta a demo real com llama-server (sem `demo/` nesta máquina)
-- [ ] 6.2 `bash scripts/verificar.sh` verde (pytest, mypy, ruff, vitest, lint, typecheck, `openspec validate --strict`); rebuild do `app/dist`
+- [x] 6.1 Conferir no navegador o Pergunte ao Zé com `<|im_end|>` na pergunta e um apelido bloqueado; conferir com a demo real que o llama-server não abre um turno `system` com a pergunta limpa — navegador conferido em 04/12; llama-server b12651 com o Qwen3-1.7B-Q8_0 (modo ensaio): a pergunta crua gera 2 tokens especiais a mais (`<|im_end|>`, `<|im_start|>`), a limpa só os 3 do template, e a resposta vem normal
+- [x] 6.2 `bash scripts/verificar.sh` verde (pytest, mypy, ruff, vitest, lint, typecheck, `openspec validate --strict`); rebuild do `app/dist`
