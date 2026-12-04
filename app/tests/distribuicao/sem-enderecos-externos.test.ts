@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { carregamentosExternos, citacaoPermitida, enderecosExternos } from "./enderecos";
@@ -63,19 +63,16 @@ describe("funcionamento offline", () => {
     expect(porArquivo(doJogo, enderecosExternos)).toEqual([]);
   });
 
-  it.skipIf(!existsSync(PASTA_DO_BUILD))("build sem endereços externos: nada é carregado de fora", () => {
+  it("build sem endereços externos: nada é carregado de fora", () => {
     expect(porArquivo(arquivos(PASTA_DO_BUILD), carregamentosExternos)).toEqual([]);
   });
 
-  it.skipIf(!existsSync(PASTA_DO_BUILD))(
-    "endereço externo novo no build reprova: só a lista fechada de textos de terceiros é aceita",
-    () => {
-      const novos = arquivos(PASTA_DO_BUILD).flatMap((caminho) =>
-        enderecosExternos(conteudo(caminho))
-          .filter((url) => !citacaoPermitida(caminho, url))
-          .map((url) => `${relative(RAIZ_DO_APP, caminho)}: ${url}`),
-      );
-      expect(novos).toEqual([]);
-    },
-  );
+  it("endereço externo novo no build reprova: só a lista fechada de textos de terceiros é aceita", () => {
+    const novos = arquivos(PASTA_DO_BUILD).flatMap((caminho) =>
+      enderecosExternos(conteudo(caminho))
+        .filter((url) => !citacaoPermitida(caminho, url))
+        .map((url) => `${relative(RAIZ_DO_APP, caminho)}: ${url}`),
+    );
+    expect(novos).toEqual([]);
+  });
 });

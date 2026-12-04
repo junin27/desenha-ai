@@ -27,7 +27,7 @@ def test_ficha_sem_contagem_reconhecivel_nao_inventa_numero() -> None:
 
 
 def test_ficha_soma_os_testes_normais_e_os_de_distribuicao() -> None:
-    """Os testes de distribuição rodam num alvo próprio (limpeza-da-revisao-de-codigo, D7): duas saídas do vitest."""
+    """Testes de distribuição num alvo próprio (limpeza-da-revisao-de-codigo, D7): duas saídas do vitest."""
     distribuicao = " Test Files  5 passed (5)\n      Tests  12 passed (12)\n"
     ficha = _carregar_script().montar_ficha(SAIDA_DO_PYTEST, SAIDA_DO_VITEST + distribuicao)
     assert ficha == {"testes": {"python": 483, "typescript": 676}}

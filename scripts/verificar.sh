@@ -15,12 +15,12 @@ echo "== Python: ruff, mypy --strict, pytest"
 "$PY" -m mypy --config-file ml/pyproject.toml ml/src ml/tests scripts
 "$PY" -m pytest ml | tee "$SAIDAS/pytest.txt"
 
-echo "== TypeScript: typecheck, lint, build, testes"
+echo "== TypeScript: typecheck, lint, testes, build e testes de distribuição"
 npm --prefix app run -s typecheck
 npm --prefix app run -s lint
-# O build vem antes dos testes: o teste "sem endereços externos" varre o dist/ (spec interface-do-jogo).
-npm --prefix app run -s build >/dev/null
 npm --prefix app test --silent | tee "$SAIDAS/vitest.txt"
+# test:dist faz o build e varre o dist/ (sem endereços externos, fontes, CSP, arquivos da mão); sem build, falha.
+npm --prefix app run -s test:dist | tee -a "$SAIDAS/vitest.txt"
 "$PY" scripts/ficha_da_vitrine.py "$SAIDAS/pytest.txt" "$SAIDAS/vitest.txt"   app/public/modelos/ficha_da_vitrine.json app/dist/modelos/ficha_da_vitrine.json
 
 echo "== OpenSpec"

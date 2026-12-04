@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
@@ -6,8 +6,8 @@ import { describe, expect, it } from "vitest";
 // conectar a localhost e 127.0.0.1 (o jogo e o Zé). O verificar.sh faz o build antes; sem dist/, pula.
 const INDEX = join(resolve(import.meta.dirname, "..", ".."), "dist", "index.html");
 
-describe.skipIf(!existsSync(INDEX))("Requisito: Rastreamento offline — política de conteúdo no build", () => {
-  const html = existsSync(INDEX) ? readFileSync(INDEX, "utf8") : "";
+describe("Requisito: Rastreamento offline — política de conteúdo no build", () => {
+  const html = readFileSync(INDEX, "utf8");
   // O Vite escreve as aspas simples como &#39; dentro do atributo.
   const politica = (
     /http-equiv="Content-Security-Policy" content="([^"]+)"/u.exec(html)?.[1] ?? ""

@@ -1,14 +1,13 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 // Spec identidade-visual, requisito "Fontes do jogo": as duas fontes dentro do build, nenhum @font-face
-// apontando para fora. O `scripts/verificar.sh` faz o build antes; sem dist/, o teste é pulado.
+// apontando para fora. Roda em `npm run test:dist`, que faz o build antes; sem dist/, o teste falha.
 const PASTA_DOS_ARQUIVOS = join(resolve(import.meta.dirname, "..", ".."), "dist", "assets");
-const temBuild = existsSync(PASTA_DOS_ARQUIVOS);
 
-describe.skipIf(!temBuild)("Requisito: Fontes do jogo — build offline", () => {
-  const arquivos = temBuild ? readdirSync(PASTA_DOS_ARQUIVOS) : [];
+describe("Requisito: Fontes do jogo — build offline", () => {
+  const arquivos = readdirSync(PASTA_DOS_ARQUIVOS);
 
   it("test_fontes_gochi_hand_e_patrick_hand_estao_no_build", () => {
     expect(arquivos.some((nome) => /^gochi-hand-latin-400-normal.*\.woff2$/u.test(nome))).toBe(true);

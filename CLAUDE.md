@@ -47,7 +47,7 @@ Regras por área ficam em `.claude/rules/` e carregam sozinhas quando você mexe
 - Python: `ml/.venv/Scripts/python -m pytest ml` · `… -m mypy --config-file ml/pyproject.toml ml/src ml/tests` · `… -m ruff check ml` · `… -m ruff format ml`
 - Tudo de uma vez: `bash scripts/verificar.sh`
 - Contratos: `ml/.venv/Scripts/python -m desenha_ml.contratos contratos/`
-- App: `npm --prefix app test` · `npm --prefix app run lint` · `npm --prefix app run typecheck` · `npm --prefix app run build`
+- App: `npm --prefix app test` · `npm --prefix app run test:dist` (build + testes do `dist/`) · `npm --prefix app run lint` · `npm --prefix app run typecheck` · `npm --prefix app run build`
 - Specs: `openspec validate --all --strict` · `openspec list`
 - **Pronto para commit** = pytest, mypy, ruff, vitest, lint, typecheck e `openspec validate` verdes.
 

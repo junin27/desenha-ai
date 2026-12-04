@@ -4,13 +4,12 @@ import { describe, expect, it } from "vitest";
 
 // Spec `desenho-com-a-mao`, "Rastreamento offline e fluido": o modelo da mão e o wasm do MediaPipe têm de
 // ir dentro do build (servidos pelo próprio jogo), senão o modo Mão cai para o mouse no estande offline.
-// Sem `dist/`, o teste é pulado; o `scripts/verificar.sh` faz o build antes dos testes.
+// Roda em `npm run test:dist`, que faz o build antes; sem `dist/`, o teste falha.
 const PASTA_DA_MAO = resolve(import.meta.dirname, "..", "..", "dist", "mao");
-const TEM_BUILD = existsSync(PASTA_DA_MAO);
 const TAMANHO_MINIMO_DO_MODELO = 5_000_000; // o hand_landmarker.task tem ~7,8 MB
 const TAMANHO_MINIMO_DO_WASM = 5_000_000; // o vision_wasm_internal.wasm tem ~14 MB
 
-describe.skipIf(!TEM_BUILD)("Requisito: Rastreamento offline e fluido — arquivos da mão no build", () => {
+describe("Requisito: Rastreamento offline e fluido — arquivos da mão no build", () => {
   it("test_build_traz_o_modelo_da_mao", () => {
     const modelo = join(PASTA_DA_MAO, "hand_landmarker.task");
     expect(existsSync(modelo)).toBe(true);

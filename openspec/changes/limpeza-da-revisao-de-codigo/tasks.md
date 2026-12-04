@@ -27,8 +27,8 @@
 
 ## 6. Testes de distribuição num alvo próprio (D7)
 
-- [ ] 6.1 `test:dist` no `package.json`; `npm test` exclui `tests/distribuicao`; tirar os `skipIf` do `dist`; mover `classificador-onnx.test.ts` para o alvo de distribuição lendo `app/public/modelos/`
-- [ ] 6.2 `verificar.sh` roda `test` e `test:dist` e grava a ficha só em `public/` antes do build
+- [x] 6.1 `test:dist` no `package.json`; `npm test` exclui `tests/distribuicao`; tirar os `skipIf` do `dist`; mover `classificador-onnx.test.ts` para o alvo de distribuição lendo `app/public/modelos/`
+- [x] 6.2 `verificar.sh` roda `test` e `test:dist` e grava a ficha só em `public/` antes do build
 
 ## 7. Notebooks sem cópia (D8)
 

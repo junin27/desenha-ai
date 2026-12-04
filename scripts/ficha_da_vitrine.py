@@ -26,12 +26,17 @@ class FichaDaVitrine(TypedDict):
 
 
 def montar_ficha(saida_pytest: str, saida_vitest: str) -> FichaDaVitrine | None:
-    """Usa a última contagem de cada saída; sem contagem reconhecível, não há ficha."""
+    """Última contagem do pytest e soma das execuções do vitest (normais e dist); sem contagem, não há ficha."""
     python = PASSARAM_NO_PYTEST.findall(saida_pytest)
     typescript = PASSARAM_NO_VITEST.findall(saida_vitest)
     if not python or not typescript:
         return None
-    return {"testes": {"python": int(python[-1]), "typescript": int(typescript[-1])}}
+    return {
+        "testes": {
+            "python": int(python[-1]),
+            "typescript": sum(int(total) for total in typescript),
+        }
+    }
 
 
 def main() -> None:
