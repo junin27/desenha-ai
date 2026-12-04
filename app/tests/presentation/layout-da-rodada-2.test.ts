@@ -362,9 +362,9 @@ describe("Requisito: Integridade das evidências da rodada 2", () => {
       nome.endsWith(".json"),
     );
     expect(linhas).toHaveLength(20);
-    expect(linhas.map((linha) => linha[1] + ".json").sort()).toEqual(arquivos.sort());
+    expect(linhas.map((linha) => `${String(linha[1])}.json`).sort()).toEqual(arquivos.sort());
     for (const [, resolucao, total] of linhas) {
-      const medida = JSON.parse(ler("medidas-sobreposicao/" + resolucao + ".json").toString()) as {
+      const medida = JSON.parse(ler(`medidas-sobreposicao/${String(resolucao)}.json`).toString()) as {
         telas: Record<string, { choques: string[] }>;
       };
       expect(Object.keys(medida.telas)).toHaveLength(18);
