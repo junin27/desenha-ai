@@ -43,7 +43,13 @@ export class ModoMao {
     const geracao = ++this.geracao;
     const camera = await this.dependencias.camera.ligar();
     const detector = camera.ok ? await this.carregarDetector() : camera;
-    if (geracao !== this.geracao) return; // desligaram enquanto carregava
+    if (geracao !== this.geracao) {
+      // desligaram enquanto a câmera abria: o desligar() de antes não tinha fluxo para parar (D2)
+      // o TypeScript não sabe que o desligar() pode ter mudado `ligado` durante o await
+      // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition
+      if (camera.ok && !this.ligado) this.dependencias.camera.desligar();
+      return;
+    }
     if (!detector.ok) {
       this.desligar();
       this.aoFalhar(detector.erro);
