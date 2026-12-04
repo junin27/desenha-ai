@@ -1,5 +1,16 @@
 # Continuação do trabalho (handoff entre sessões do Claude Code)
 
+## Estado em 04/12/2026 — LEIA PRIMEIRO: `duracao-modo-e-rankings` concluída (não arquivada)
+
+Pedido do usuário: escolher a duração da rodada na tela do apelido (padrão 20 s, atalhos 10/20/30/60 s, "Ilimitado" e campo livre de 5 a 300 s), modo mão/mouse só antes da partida e dois rankings separados (Mouse e Mão), cada um com pódio. Todas as tarefas do `tasks.md` marcadas; arquive só quando o usuário pedir.
+
+- Pontos: bônus pelos segundos gastos, `⌊50 × (20 − gastos) ÷ 20⌋` com os gastos entre 0 e 20, igual em Python e TypeScript (`contratos/regras.json` regenerado). Rodada ilimitada não esgota; o relógio conta para cima.
+- Placar v2 em `desenha-ai-so:placar:v2`; as partidas da v1 migram como "mao" (decisão do usuário) e a v1 fica guardada. Sem câmera, a partida cai para o mouse e é gravada como "mouse".
+- Layout medido com `foto.mjs` nas 20 resoluções: telas largas sem rolagem, sem choque com "Voz / Bastidores" e sem texto abaixo de 24 px. Ajustes: cartão do apelido em 1.5fr; faixa do tablet deitado (901–1100 px, deitado) e da tela baixa em `layout-baixo.css`; placar com folga de 64 px para a barra e topo em duas linhas.
+- Corrigido junto (o usuário pediu): `button[hidden]` com `display: none`, porque `button:has(> .icone)` mostrava "Jogar de novo" no placar aberto pelo Início. Também entraram as somas SHA-256 das folhas da remedição (trabalho de outro agente, commit 9a6bb91).
+- Não testado: o ranking "Mão" com câmera real (o navegador do agente não tem câmera).
+- Pendente, para o usuário decidir: a vitrine ainda diz "em 20 segundos" (`textos-da-vitrine.ts`, `SEGUNDOS_DA_RODADA`). Em 1280x600, o "‹ Voltar à história" encosta 7 px na borda de cima do cartão "Pergunte ao Zé"; isso já acontecia antes desta change.
+
 ## Estado em 03/12/2026 (tarde) — LEIA PRIMEIRO: `correcoes-da-auditoria-ux-2` concluída (não arquivada)
 
 Todas as tarefas do `tasks.md` marcadas, inclusive a 5.1. A change **não** foi arquivada: arquive só quando o usuário pedir (`/openspec-archive-change`).
