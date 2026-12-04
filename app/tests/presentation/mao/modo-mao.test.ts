@@ -73,9 +73,8 @@ describe("Requisito: Modo de desenho (spec desenho-com-a-mao)", () => {
     expect(seletor.raiz.querySelector("[data-modo=mao]")?.getAttribute("aria-pressed")).toBe("true");
   });
 
-  it("test_tela_de_desenho_tem_o_seletor", () => {
-    expect(tela.raiz.querySelector("[data-modo=mao]")).not.toBeNull();
-  });
+  // O antigo test_tela_de_desenho_tem_o_seletor saiu: o seletor ficou só na tela do apelido (duracao-modo-e-rankings,
+  // D4); o contrário é coberto em tela-desenho.test.ts.
 });
 
 describe("Requisito: Câmera só no modo Mão", () => {
@@ -118,7 +117,8 @@ describe("Requisito: Sem câmera, o jogo segue no Mouse", () => {
   });
 });
 
-describe("Requisito: Troca de modo durante o desenho", () => {
+// A troca pelo seletor saiu (duracao-modo-e-rankings, D4); a forçada pela falta de câmera continua no meio da rodada.
+describe("Requisito: Sem câmera, o jogo segue no Mouse (troca forçada no meio da rodada)", () => {
   it("test_trocar_no_meio_nao_apaga_nem_reinicia", async () => {
     tela.atualizar(estado({ segundosRestantes: 12 }));
     const canvas = tela.raiz.querySelector("canvas.quadro");

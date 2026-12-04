@@ -8,7 +8,7 @@ import { type OpcoesDoQuadro, QuadroDeDesenho } from "../lapis/quadro-de-desenho
 import { palpitesComChance, type PalpiteNaTela } from "../textos";
 import { humorDaPartida } from "../ze/controle-de-humor";
 import { type DependenciasDaMao, ModoMao } from "../mao/modo-mao";
-import { ModoDeDesenhoAtual, SeletorDeModo } from "../mao/seletor-de-modo";
+import { ModoDeDesenhoAtual } from "../mao/seletor-de-modo";
 import { PersonagemDoZe, type OpcoesDoPersonagem } from "../ze/personagem";
 import { RelogioEmAnel } from "./relogio-em-anel";
 import type { ComandosDoJogo, InformacoesDoJogo, Tela } from "./tela";
@@ -112,7 +112,10 @@ export class TelaDesenho implements Tela {
     ]);
   }
 
-  /** Cronômetro, seletor de modo, miniatura da câmera, palpites e o Zé. */
+  /**
+   * Cronômetro, miniatura da câmera, palpites e o Zé. Sem seletor de modo: ele fica só na tela do apelido, porque
+   * o modo é fixo na partida (change duracao-modo-e-rankings, D4).
+   */
   private montarLateral(): HTMLElement {
     const palpites = criar("div", { classe: "cartao palpites-ao-vivo" }, [
       comIcone("redes", criar("h2", { texto: "O que as redes acham" })),
@@ -120,10 +123,7 @@ export class TelaDesenho implements Tela {
       this.semPalpite,
     ]);
     return criar("aside", { classe: "lateral" }, [
-      criar("div", { classe: "linha topo-da-lateral" }, [
-        this.relogio.raiz,
-        new SeletorDeModo(this.modo).raiz,
-      ]),
+      criar("div", { classe: "linha topo-da-lateral" }, [this.relogio.raiz]),
       ...(this.modoMao === undefined ? [] : [this.modoMao.miniatura.raiz]),
       palpites,
       this.ze.raiz,

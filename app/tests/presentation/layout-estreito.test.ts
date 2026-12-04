@@ -245,8 +245,9 @@ describe("Botões da história no celular (pedido de 02/12)", () => {
 describe("Requisito: Botões do desenho com 24 px na faixa estreita (spec layout-responsivo)", () => {
   const MENOR_LETRA_DO_PROJETO = 24;
 
-  it("test_limpar_pronto_mouse_e_mao_com_ao_menos_24px", () => {
-    for (const seletor of [".tela-desenho .ferramentas button", ".tela-desenho .opcao-de-modo"]) {
+  // "Mouse"/"Mão" saíram da tela de desenho (change duracao-modo-e-rankings, D4); ficam Limpar e Pronto!.
+  it("test_limpar_e_pronto_com_ao_menos_24px", () => {
+    for (const seletor of [".tela-desenho .ferramentas button"]) {
       const tamanho = Number.parseFloat(regraDaFaixa(seletor).get("font-size") ?? "0");
       expect(tamanho, seletor).toBeGreaterThanOrEqual(MENOR_LETRA_DO_PROJETO);
     }

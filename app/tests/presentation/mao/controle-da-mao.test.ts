@@ -153,7 +153,8 @@ describe("Requisito: Tolerância a falhas da detecção (spec desenho-com-a-mao)
   });
 });
 
-describe("Requisito: Troca de modo durante o desenho", () => {
+// A troca pelo seletor saiu (duracao-modo-e-rankings, D4); a forçada pela falta de câmera continua no meio da rodada.
+describe("Requisito: Sem câmera, o jogo segue no Mouse (troca forçada no meio da rodada)", () => {
   it("test_parar_termina_o_traco_em_andamento", () => {
     detector.fila = [APONTANDO];
     quadros(5);
