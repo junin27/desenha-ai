@@ -14,19 +14,20 @@ from desenha_ml.veredito import Veredito
 
 
 @pytest.mark.parametrize(
-    ("veredito", "segundos_restantes", "pontos"),
+    ("veredito", "segundos_gastos", "pontos"),
     [
         ("ACERTOU", 10.0, 125),
-        ("ACERTOU", 0.7, 101),  # piso de 1,75
-        ("QUASE", 15.0, 30),
-        ("ERROU", 15.0, 0),
-        ("ACERTOU", -3.0, 100),
-        ("ACERTOU", 25.0, 150),
-        ("ACERTOU", 20.0, 150),
+        ("ACERTOU", 19.3, 101),  # piso de 1,75
+        ("QUASE", 5.0, 30),
+        ("ERROU", 5.0, 0),
+        ("ACERTOU", 45.0, 100),  # rodada de 60 s: passou dos 20 s de referência
+        ("ACERTOU", -3.0, 150),
+        ("ACERTOU", 0.0, 150),
+        ("ACERTOU", 8.0, 130),  # mesmo bônus em rodada de 20 s ou de 60 s
     ],
 )
-def test_pontos_da_rodada(veredito: Veredito, segundos_restantes: float, pontos: int) -> None:
-    assert pontos_da_rodada(veredito, segundos_restantes) == pontos
+def test_pontos_da_rodada_pelos_segundos_gastos(veredito: Veredito, segundos_gastos: float, pontos: int) -> None:
+    assert pontos_da_rodada(veredito, segundos_gastos=segundos_gastos) == pontos
 
 
 def test_pontos_da_partida_somam_as_rodadas() -> None:
