@@ -22,6 +22,21 @@ describe("etapas da partida", () => {
     expect(partida.estado.erro?.codigo).toBe("nome_invalido");
   });
 
+  // spec pontuacao-e-placar, "Apelido sem palavra ofensiva" (change correcoes-da-revisao-de-codigo, D3)
+  it("test_apelido_ofensivo_mantem_a_partida_em_inicio_com_nome_bloqueado", async () => {
+    const { partida, etapas } = montarPartida();
+    await partida.comecar("Merda Voadora");
+    expect(partida.estado.etapa).toBe("inicio");
+    expect(partida.estado.erro?.codigo).toBe("nome_bloqueado");
+    expect(etapas).not.toContain("charada");
+  });
+
+  it("test_apelido_parecido_com_palavra_bloqueada_comeca", async () => {
+    const { partida } = montarPartida();
+    await partida.comecar("Cuscuz");
+    expect(partida.estado.etapa).toBe("charada");
+  });
+
   it("nome valido é limpo e leva à charada da primeira rodada", async () => {
     const { partida } = montarPartida();
     await partida.comecar("  Zé   da Roça ");
