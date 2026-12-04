@@ -28,15 +28,16 @@ const PALAVRAS_BLOQUEADAS = new Set(
 const RAIZES_COMPARAVEIS = RAIZES_BLOQUEADAS.flatMap(formaComparavel);
 
 /**
- * Verdadeiro se a pergunta tem palavra ofensiva da lista. Falso positivo só troca a resposta por uma
- * educada; por isso a lista é curta e conservadora.
+ * Verdadeiro se o texto tem palavra ofensiva da lista: a pergunta e a resposta do Pergunte ao Zé e o apelido
+ * (change correcoes-da-revisao-de-codigo). Falso positivo só troca o texto por um educado; por isso a lista é
+ * curta e conservadora.
  *
  * @example
- * perguntaBloqueada("Qual é a PÓRRA do jogo?"); // true
- * perguntaBloqueada("Cuscuz é de Goiás?"); // false
+ * textoBloqueado("Qual é a PÓRRA do jogo?"); // true
+ * textoBloqueado("Cuscuz é de Goiás?"); // false
  */
-export function perguntaBloqueada(pergunta: string): boolean {
-  return formaComparavel(pergunta).some(
+export function textoBloqueado(texto: string): boolean {
+  return formaComparavel(texto).some(
     (palavra) =>
       PALAVRAS_BLOQUEADAS.has(palavra) || RAIZES_COMPARAVEIS.some((raiz) => palavra.startsWith(raiz)),
   );

@@ -1,4 +1,4 @@
-import { perguntaBloqueada } from "../domain/ze/bloqueio";
+import { textoBloqueado } from "../domain/ze/bloqueio";
 import { aparar } from "../domain/texto";
 import { entradaPergunta, lerFala, type ErroDeConversa, type LeituraParcial } from "../domain/ze/conversa";
 import type { OrigemDaFala } from "./estado-da-partida";
@@ -70,7 +70,7 @@ export class ConversaComOZe {
       this.mudar({ erro: entrada.erro, resposta: undefined });
       return;
     }
-    if (perguntaBloqueada(pergunta)) {
+    if (textoBloqueado(pergunta)) {
       this.mudar({
         erro: undefined,
         resposta: { texto: this.reserva.respostaBloqueada(), origem: "reserva" },
