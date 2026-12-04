@@ -13,6 +13,7 @@ import type { OpcoesDoPersonagem, PersonagemDoZe } from "./ze/personagem";
 import { ModoDeDesenhoAtual } from "./mao/seletor-de-modo";
 import { VigiaDoTedio } from "./ze/vigia-do-tedio";
 import { TelaVitrine, type ConteudoDaVitrine, type OpcoesDaVitrine } from "./vitrine/tela-vitrine";
+import type { OpcoesDaDuracao } from "./telas/seletor-de-duracao";
 
 export type { ComandosDaConversa, ComandosDoJogo, InformacoesDoJogo } from "./telas/tela";
 
@@ -23,6 +24,8 @@ export interface OpcoesDaInterface extends OpcoesDoPersonagem {
   readonly atrasoDaTrocaMs?: number;
   /** Conteúdo e opções da vitrine (change vitrine-viva); sem isso, vitrine sem desenhos e sem animação (testes). */
   readonly vitrine?: { readonly conteudo: ConteudoDaVitrine; readonly opcoes?: OpcoesDaVitrine };
+  /** Duração lembrada no navegador e onde gravar a nova escolha (change duracao-modo-e-rankings, D7). */
+  readonly duracao?: OpcoesDaDuracao;
 }
 
 type NomeDaTela = "abertura" | "inicio" | "charada" | "desenho" | "veredito" | "placar";
@@ -73,19 +76,9 @@ export class InterfaceDoJogo {
     const opcoesDoZe: OpcoesDoPersonagem = opcoes.esperar === undefined ? {} : { esperar: opcoes.esperar };
     const confete = criar("canvas", { classe: "confete" });
     const comemoracao = new Confete(confete);
-    const irPara = (tela: TelaDoInicio) => (): void => {
-      this.irParaOInicio(tela);
-    };
-    this.abertura = new TelaVitrine(
-      opcoes.vitrine?.conteudo ?? vitrineSemConteudo(informacoes),
-      (origem) => {
-        this.origemDoPortal = origem;
-        this.irParaOInicio("inicio");
-      },
-      { animar: false, ...opcoesDoZe, ...opcoes.vitrine?.opcoes },
-    );
+    this.abertura = this.criarAbertura(informacoes, opcoes, opcoesDoZe);
     const modo = opcoes.desenho?.modo ?? new ModoDeDesenhoAtual("mouse");
-    this.inicio = new TelaInicio(comandos, conversa, irPara("placar"), opcoesDoZe, modo, irPara("abertura"));
+    this.inicio = this.criarInicio(conversa, opcoesDoZe, modo, opcoes.duracao);
     this.charada = new TelaCharada(comandos, opcoesDoZe);
     this.desenho = new TelaDesenho(comandos, informacoes, { ...opcoesDoZe, ...opcoes.desenho, modo });
     this.veredito = new TelaVeredito(comandos, informacoes, {
@@ -111,6 +104,38 @@ export class InterfaceDoJogo {
     this.transicao = new TransicaoPorPincelada(opcoes.atrasoDaTrocaMs ?? 0);
     raiz.replaceChildren(...Object.values(this.telas).map((tela) => tela.raiz), confete, this.transicao.raiz);
     this.vigia = this.criarVigiaDoTedio();
+  }
+
+  /** Apelido com o Pergunte ao Zé, o modo e a duração; "Ver placar" e "‹ Voltar à história" trocam de tela. */
+  private criarInicio(
+    conversa: ComandosDaConversa,
+    opcoesDoZe: OpcoesDoPersonagem,
+    modo: ModoDeDesenhoAtual,
+    duracao: OpcoesDaDuracao | undefined,
+  ): TelaInicio {
+    const verPlacar = (): void => {
+      this.irParaOInicio("placar");
+    };
+    const voltarAHistoria = (): void => {
+      this.irParaOInicio("abertura");
+    };
+    return new TelaInicio(this.comandos, conversa, verPlacar, opcoesDoZe, modo, voltarAHistoria, duracao);
+  }
+
+  /** Vitrine da abertura: o portal leva ao apelido e guarda de onde o visitante saiu (change vitrine-viva). */
+  private criarAbertura(
+    informacoes: InformacoesDoJogo,
+    opcoes: OpcoesDaInterface,
+    opcoesDoZe: OpcoesDoPersonagem,
+  ): TelaVitrine {
+    return new TelaVitrine(
+      opcoes.vitrine?.conteudo ?? vitrineSemConteudo(informacoes),
+      (origem) => {
+        this.origemDoPortal = origem;
+        this.irParaOInicio("inicio");
+      },
+      { animar: false, ...opcoesDoZe, ...opcoes.vitrine?.opcoes },
+    );
   }
 
   mostrar(estado: EstadoDaPartida): void {

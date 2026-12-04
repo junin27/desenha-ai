@@ -151,6 +151,12 @@ function ligarTela(
       }),
       mao: dependenciasDaMao(),
     },
+    duracao: {
+      inicial: preferencias.duracao(),
+      aoEscolher: (duracao) => {
+        preferencias.gravarDuracao(duracao);
+      },
+    },
   });
   partida.aoMudar((estado) => {
     tela.mostrar(estado);

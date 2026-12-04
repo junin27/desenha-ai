@@ -1540,6 +1540,29 @@ textarea {
   flex-wrap: nowrap;
 }
 
+/* Duração da rodada (change duracao-modo-e-rankings, D8): atalhos como os chips de sugestão, sem as cores
+   alternadas, e o marcado em terracota como o modo escolhido. */
+.escolha-da-duracao {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.escolha-da-duracao button.atalho-de-duracao {
+  min-height: 44px;
+  background: var(--creme);
+}
+
+.escolha-da-duracao button.atalho-de-duracao[aria-pressed="true"] {
+  background: var(--terracota);
+  color: var(--quadro);
+}
+
+.campo-da-duracao {
+  width: 4.5em;
+  min-height: 44px;
+  text-align: center;
+}
+
 /* Miniatura espelhada: o visitante se vê como num espelho; o anel mostra o "limpar tudo". */
 .miniatura-da-camera {
   position: relative;

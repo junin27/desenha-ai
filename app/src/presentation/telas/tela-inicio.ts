@@ -6,6 +6,7 @@ import { botao, criar } from "../dom";
 import type { OpcoesDoPersonagem } from "../ze/personagem";
 import type { PersonagemDoZe } from "../ze/personagem";
 import { ModoDeDesenhoAtual, SeletorDeModo } from "../mao/seletor-de-modo";
+import { type OpcoesDaDuracao, SeletorDeDuracao } from "./seletor-de-duracao";
 import { TelaPergunta } from "./tela-pergunta";
 import type { ComandosDaConversa, ComandosDoJogo, Tela } from "./tela";
 
@@ -29,6 +30,7 @@ export class TelaInicio implements Tela {
     dados: { texto: "falta-apelido" },
   });
   private readonly pergunta: TelaPergunta;
+  private readonly duracao: SeletorDeDuracao;
   private readonly aviso = criar("p", {
     classe: "aviso",
     texto: "Redes divergentes do treino: confira os arquivos dos modelos.",
@@ -42,19 +44,13 @@ export class TelaInicio implements Tela {
     opcoesDoZe: OpcoesDoPersonagem = {},
     private readonly modo: ModoDeDesenhoAtual = new ModoDeDesenhoAtual("mouse"),
     aoVoltarAHistoria?: () => void,
+    opcoesDaDuracao: OpcoesDaDuracao = {},
   ) {
     this.pergunta = new TelaPergunta(conversa, opcoesDoZe);
-    this.campo.maxLength = TAMANHO_MAXIMO_DO_APELIDO;
-    this.campo.placeholder = "Ex.: Peão Veloz";
-    this.tituloDoApelido.id = "titulo-do-apelido";
-    this.campo.setAttribute("aria-labelledby", this.tituloDoApelido.id);
-    this.campo.autocomplete = "off";
-    this.campo.addEventListener("input", () => {
+    this.duracao = new SeletorDeDuracao(opcoesDaDuracao, () => {
       this.liberarComecar();
     });
-    this.campo.addEventListener("keydown", (evento) => {
-      if (evento.key === "Enter" && !this.comecar.disabled) this.jogar();
-    });
+    this.prepararCampo();
     this.aviso.hidden = true;
     this.comecar = botaoComIcone("jogar", "Começar partida", "jogar", () => {
       this.jogar();
@@ -72,6 +68,8 @@ export class TelaInicio implements Tela {
         criar("span", { classe: "dica", texto: "Desenhar com:" }),
         new SeletorDeModo(modo).raiz,
       ]),
+      this.duracao.raiz,
+      this.duracao.erro,
       // a frase vai na linha do "Ver placar", onde sobra espaço: numa linha própria ela empurrava o cartão
       // para fora da tela em 1280x600
       criar("div", { classe: "linha" }, [this.comecar, verPlacar, this.faltaApelido]),
@@ -86,6 +84,20 @@ export class TelaInicio implements Tela {
       this.pergunta.raiz,
     ]);
     this.liberarComecar();
+  }
+
+  private prepararCampo(): void {
+    this.campo.maxLength = TAMANHO_MAXIMO_DO_APELIDO;
+    this.campo.placeholder = "Ex.: Peão Veloz";
+    this.tituloDoApelido.id = "titulo-do-apelido";
+    this.campo.setAttribute("aria-labelledby", this.tituloDoApelido.id);
+    this.campo.autocomplete = "off";
+    this.campo.addEventListener("input", () => {
+      this.liberarComecar();
+    });
+    this.campo.addEventListener("keydown", (evento) => {
+      if (evento.key === "Enter" && !this.comecar.disabled) this.jogar();
+    });
   }
 
   /** O Zé do Pergunte ao Zé, para o vigia do tédio. */
@@ -128,12 +140,16 @@ export class TelaInicio implements Tela {
 
   /** "Começar partida" só com nome válido pela regra de `pontuacao-e-placar`. */
   private liberarComecar(): void {
-    this.comecar.disabled = !limparNome(this.campo.value).ok;
-    this.faltaApelido.hidden = !this.comecar.disabled;
+    const semApelido = !limparNome(this.campo.value).ok;
+    this.comecar.disabled = semApelido || this.duracao.valor === undefined;
+    this.faltaApelido.hidden = !semApelido;
   }
 
   private jogar(): void {
-    void this.comandos.comecar(this.campo.value, { modo: this.modo.valor });
+    const duracao = this.duracao.valor;
+    if (duracao === undefined) return;
+    this.duracao.lembrar();
+    void this.comandos.comecar(this.campo.value, { modo: this.modo.valor, duracao });
   }
 }
 
