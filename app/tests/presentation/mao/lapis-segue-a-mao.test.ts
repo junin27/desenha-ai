@@ -130,4 +130,23 @@ describe("Requisito: Modo de desenho na tela de apelido (spec desenho-com-a-mao)
     expect(modo.valor).toBe("mao");
     expect(gravados).toEqual(["mao"]);
   });
+
+  it("test_comecar_partida_leva_o_modo_escolhido_no_apelido", () => {
+    const modo = new ModoDeDesenhoAtual("mouse");
+    const comandos = new ComandosEspioes();
+    const semConversa = {
+      abrir: () => undefined,
+      perguntar: () => Promise.resolve(),
+      voltar: () => undefined,
+    };
+    const tela = new TelaInicio(comandos, semConversa, () => undefined, {}, modo);
+    tela.raiz.querySelector<HTMLButtonElement>("[data-modo=mao]")?.click();
+    const campo = tela.raiz.querySelector<HTMLInputElement>("[data-campo=apelido]");
+    if (campo !== null) {
+      campo.value = "Ana";
+      campo.dispatchEvent(new Event("input"));
+    }
+    tela.raiz.querySelector<HTMLButtonElement>("[data-acao=jogar]")?.click();
+    expect(comandos.escolhas[0]?.modo).toBe("mao");
+  });
 });

@@ -117,6 +117,17 @@ describe("Requisito: Sem câmera, o jogo segue no Mouse", () => {
   });
 });
 
+// Change duracao-modo-e-rankings (D5): quem perdeu a câmera termina a partida no ranking do mouse.
+describe("Requisito: Fim da partida e placar (modo rebaixado pela câmera)", () => {
+  it("test_camera_indisponivel_avisa_a_partida_que_virou_mouse", async () => {
+    montar(falha({ codigo: "permissao_negada", detalhe: "negado" }));
+    modo.mudar("mao");
+    tela.atualizar(estado());
+    await esperarTudo();
+    expect(comandos.chamadas).toContain("modo:mouse");
+  });
+});
+
 // A troca pelo seletor saiu (duracao-modo-e-rankings, D4); a forçada pela falta de câmera continua no meio da rodada.
 describe("Requisito: Sem câmera, o jogo segue no Mouse (troca forçada no meio da rodada)", () => {
   it("test_trocar_no_meio_nao_apaga_nem_reinicia", async () => {
