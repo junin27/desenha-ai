@@ -1,11 +1,7 @@
 import type { Desenho } from "../domain/desenho/desenho";
 import { prepararDesenhoCapturado } from "../domain/desenho/simplificacao";
-import {
-  limparNome,
-  pontosDaPartida,
-  RODADAS_POR_PARTIDA,
-  SEGUNDOS_DA_RODADA,
-} from "../domain/rodada/pontuacao";
+import { DURACAO_PADRAO, type DuracaoDaRodada } from "../domain/rodada/duracao";
+import { limparNome, pontosDaPartida, RODADAS_POR_PARTIDA } from "../domain/rodada/pontuacao";
 import { deveEncerrarAntes } from "../domain/rodada/veredito";
 import type { LeituraParcial } from "../domain/ze/conversa";
 import { nivelDaRodada, obterCharada } from "./charada-da-rodada";
@@ -63,8 +59,6 @@ export class Partida {
   private readonly ouvintes = new Set<OuvinteDaPartida>();
   private inicioDaEtapaMs = 0;
   private primeiroTracoMs: number | undefined;
-  /** Segundos do primeiro traço ao fim do desenho; sem traço, a rodada é ERROU e o valor não conta. */
-  private segundosGastos = 0;
   private pararCronometro: Cancelamento = () => undefined;
   private julgamento: Promise<void> = Promise.resolve();
   private readonly filaDePalpites: FilaDePalpites;
@@ -85,7 +79,7 @@ export class Partida {
     return () => this.ouvintes.delete(ouvinte);
   }
 
-  async comecar(nome: string): Promise<void> {
+  async comecar(nome: string, duracao: DuracaoDaRodada = DURACAO_PADRAO): Promise<void> {
     if (this.estadoAtual.etapa !== "inicio") return;
     const limpo = limparNome(nome);
     if (!limpo.ok) {
@@ -94,7 +88,7 @@ export class Partida {
     }
     const indices = this.configuracao.categorias.map((_, indice) => indice);
     const categorias = this.dependencias.sorteador.embaralhar(indices).slice(0, RODADAS_POR_PARTIDA);
-    this.mudar({ ...ESTADO_INICIAL, nome: limpo.valor, categorias });
+    this.mudar({ ...ESTADO_INICIAL, nome: limpo.valor, categorias, duracao });
     await this.iniciarRodada(0);
   }
 
@@ -108,7 +102,12 @@ export class Partida {
     this.inicioDaEtapaMs = this.dependencias.relogio.agora();
     this.primeiroTracoMs = undefined;
     this.filaDePalpites.descartarPendentes();
-    this.mudar({ etapa: "desenhando", segundosRestantes: SEGUNDOS_DA_RODADA, palpite: undefined });
+    this.mudar({
+      etapa: "desenhando",
+      segundosRestantes: this.limiteEmSegundos(),
+      segundosDecorridos: 0,
+      palpite: undefined,
+    });
     this.pararCronometro = this.dependencias.relogio.aCada(INTERVALO_DO_CRONOMETRO_MS, () => {
       this.conferirTempo();
     });
@@ -183,12 +182,28 @@ export class Partida {
   private conferirTempo(): void {
     const agora = this.dependencias.relogio.agora();
     if (this.primeiroTracoMs === undefined) {
-      if (esperaEsgotada(this.inicioDaEtapaMs, agora)) void this.encerrarDesenho();
+      if (esperaEsgotada(this.inicioDaEtapaMs, agora, this.estadoAtual.duracao)) void this.encerrarDesenho();
       return;
     }
-    const restantes = segundosRestantes(this.primeiroTracoMs, agora);
-    this.mudar({ segundosRestantes: restantes });
-    if (restantes <= 0) void this.encerrarDesenho();
+    const tempo = this.tempoDaRodada(agora);
+    this.mudar(tempo);
+    if (this.estadoAtual.duracao.tipo === "limitada" && tempo.segundosRestantes <= 0)
+      void this.encerrarDesenho();
+  }
+
+  /** Restantes (limitada) e decorridos desde o primeiro traço; antes dele, o relógio não andou. */
+  private tempoDaRodada(agora: number): { segundosRestantes: number; segundosDecorridos: number } {
+    if (this.primeiroTracoMs === undefined) return { segundosRestantes: 0, segundosDecorridos: 0 };
+    return {
+      segundosRestantes: segundosRestantes(this.primeiroTracoMs, agora, this.limiteEmSegundos()),
+      segundosDecorridos: segundosDecorridos(this.primeiroTracoMs, agora),
+    };
+  }
+
+  /** Limite da duração escolhida; a ilimitada não tem, e o valor fica 0 sem ser usado pela tela. */
+  private limiteEmSegundos(): number {
+    const { duracao } = this.estadoAtual;
+    return duracao.tipo === "limitada" ? duracao.segundos : 0;
   }
 
   private venceuAntes(ensemble: readonly number[]): boolean {
@@ -203,10 +218,7 @@ export class Partida {
     if (this.estadoAtual.etapa !== "desenhando") return this.julgamento;
     this.pararCronometro();
     const agora = this.dependencias.relogio.agora();
-    const restantes = this.primeiroTracoMs === undefined ? 0 : segundosRestantes(this.primeiroTracoMs, agora);
-    this.segundosGastos =
-      this.primeiroTracoMs === undefined ? 0 : segundosDecorridos(this.primeiroTracoMs, agora);
-    this.mudar({ etapa: "julgando", segundosRestantes: restantes });
+    this.mudar({ etapa: "julgando", ...this.tempoDaRodada(agora) });
     this.julgamento = this.julgar(fracaoDoDesenho);
     return this.julgamento;
   }
@@ -218,7 +230,7 @@ export class Partida {
       nomesDasCategorias: this.configuracao.categorias,
       palpite: estadoAtual.palpite,
       segundosRestantes: estadoAtual.segundosRestantes,
-      segundosGastos: this.segundosGastos,
+      segundosGastos: estadoAtual.segundosDecorridos,
       fracaoDoDesenho,
     };
     const { narrador, reserva } = this.dependencias;
@@ -232,7 +244,9 @@ export class Partida {
 
   private fracaoDoTempoUsado(): number {
     const agora = this.dependencias.relogio.agora();
-    return this.primeiroTracoMs === undefined ? DESENHO_COMPLETO : fracaoDoTempo(this.primeiroTracoMs, agora);
+    return this.primeiroTracoMs === undefined
+      ? DESENHO_COMPLETO
+      : fracaoDoTempo(this.primeiroTracoMs, agora, this.estadoAtual.duracao);
   }
 
   private estaDesenhando(): boolean {

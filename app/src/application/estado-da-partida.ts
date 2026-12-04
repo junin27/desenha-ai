@@ -1,5 +1,5 @@
+import { DURACAO_PADRAO, DURACAO_PADRAO_S, type DuracaoDaRodada } from "../domain/rodada/duracao";
 import type { ErroDeRegra } from "../domain/rodada/erros";
-import { SEGUNDOS_DA_RODADA } from "../domain/rodada/pontuacao";
 import type { Veredito } from "../domain/rodada/veredito";
 import type { LeituraParcial } from "../domain/ze/conversa";
 import type { ModeloDoZe } from "./portas";
@@ -49,7 +49,12 @@ export interface EstadoDaPartida {
   readonly charada: CharadaDaRodada | undefined;
   /** O que o Zé está gerando agora (charada ou narração), para a tela mostrá-lo "pensando". */
   readonly falaAoVivo: LeituraParcial | undefined;
+  /** Duração escolhida na tela do apelido, a mesma nas 3 rodadas (spec `duracao-da-rodada`). */
+  readonly duracao: DuracaoDaRodada;
+  /** Só tem sentido na duração limitada; na ilimitada a tela mostra `segundosDecorridos`. */
   readonly segundosRestantes: number;
+  /** Segundos desde o primeiro traço (0 antes dele); base do bônus e do relógio da rodada ilimitada. */
+  readonly segundosDecorridos: number;
   readonly palpite: PalpiteDaRodada | undefined;
   readonly resultados: readonly ResultadoDaRodada[];
   /** Soma das rodadas, preenchida no fim. */
@@ -64,7 +69,9 @@ export const ESTADO_INICIAL: EstadoDaPartida = {
   rodada: 0,
   charada: undefined,
   falaAoVivo: undefined,
-  segundosRestantes: SEGUNDOS_DA_RODADA,
+  duracao: DURACAO_PADRAO,
+  segundosRestantes: DURACAO_PADRAO_S,
+  segundosDecorridos: 0,
   palpite: undefined,
   resultados: [],
   total: 0,
