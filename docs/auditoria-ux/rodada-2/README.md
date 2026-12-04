@@ -184,3 +184,5 @@ A remedição usou `scripts/foto.mjs` nas mesmas 20 resoluções, uma por vez, c
 - 3 charadas de reserva traziam "O que e o que é" sem acento.
 
 **O que continua aparecendo e é esperado:** nas telas que rolam no celular, o conteúdo passa por baixo da barra fixa durante a rolagem. As capturas `-rolada` mostram que o fim de cada uma fica alcançável e livre.
+
+As 35 folhas de contato da remedição têm [somas SHA-256](folhas-depois/SHA256SUMS). O teste de integridade confere os arquivos das 18 telas e dos estados rolados, além dos totais de sobreposições da coluna «antes» nas 20 resoluções.
