@@ -29,12 +29,13 @@
   - 5.2 e 5.3 feitas: um leitor por arquivo do treino, na infraestrutura (`lerArquivosDoTreino`), e cada JSON baixado uma vez (conferido no navegador).
   - 6.1 e 6.2 feitas: `npm --prefix app run test:dist` faz o build e roda `tests/distribuicao`, sem `skipIf`; o `npm test` exclui essa pasta; o `verificar.sh` roda os dois, e a ficha soma as duas contagens.
   - 7.1 e 7.2 feitas: o botão de download do Colab está em `desenha_ml.colab`, os notebooks importam de lá, e o `exigir_arquivos` é testado nos três.
+  - 8.1 feita: `presentation/vitrine/roteiro.ts` guarda o tempo de cada portal; início, parada e duração da história saem dele (mesmos números do roteiro aprovado).
 
 **Demo nesta máquina:** `demo/` preparada em modo ensaio, só com o modelo base, sem o GGUF do Zé. A pasta é ignorada pelo Git; em outra máquina, rode `scripts/preparar_demo.py`.
 
 **Próximos passos, em ordem:**
 1. `limpeza-da-revisao-de-codigo`, seguindo o `tasks.md` dela:
-   - 8: roteiro da vitrine.
+   - 8.2: classes da vitrine num módulo só (`classes-da-vitrine.ts`), e a grade e os bits derivados de `PESOS_NA_GRADE` e `BITS_DO_PESO`.
    - 9: CSS por tela, medido antes e depois.
    - 10: verificação.
 2. Arquivar `limpeza-da-revisao-de-codigo` no fim.
