@@ -4,6 +4,7 @@ import type { Resultado } from "../domain/resultado";
 import type { PartidaNoPlacar } from "../domain/rodada/pontuacao";
 import type { Veredito } from "../domain/rodada/veredito";
 import type { LeituraParcial } from "../domain/ze/conversa";
+import type { DuracaoDaRodada } from "../domain/rodada/duracao";
 import type { ModoDeDesenho } from "../domain/rodada/modo-de-desenho";
 
 /**
@@ -103,12 +104,14 @@ export interface PreferenciasDoEstande {
 /** Reexportado para quem já importava daqui; o tipo mora no domínio (D5). */
 export type { ModoDeDesenho };
 
-/** Preferências do desenho no navegador do estande: som do lápis e modo Mouse/Mão. */
+/** Preferências do desenho no navegador do estande: som do lápis, modo Mouse/Mão e duração da rodada. */
 export interface PreferenciasDoDesenho {
   somLigado(): boolean;
   gravarSomLigado(ligado: boolean): void;
   modo(): ModoDeDesenho;
   gravarModo(modo: ModoDeDesenho): void;
+  duracao(): DuracaoDaRodada;
+  gravarDuracao(duracao: DuracaoDaRodada): void;
 }
 
 /** Por que a câmera não ligou (spec `desenho-com-a-mao`, "Sem câmera, o jogo segue no Mouse"). */
