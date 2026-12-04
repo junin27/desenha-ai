@@ -95,6 +95,16 @@ def _iguais_com_tolerancia(esperado: object, obtido: object) -> bool:
     return bool(esperado == obtido) and type(esperado) is type(obtido)
 
 
+def test_constantes_da_partida_no_contrato() -> None:
+    """Spec `pontuacao-e-placar`, "Constantes da partida no contrato" (limpeza-da-revisao-de-codigo, D9)."""
+    from desenha_ml import artefatos, pontuacao
+
+    constantes = gerar_contrato_de_regras()["constantes"]
+    assert isinstance(constantes, dict)
+    assert constantes["rodadas_por_partida"] == pontuacao.RODADAS_POR_PARTIDA
+    assert constantes["palpites_por_rede"] == artefatos.PALPITES_POR_REDE
+
+
 def test_comparacao_do_contrato_tolera_so_o_ultimo_bit_dos_floats() -> None:
     assert _iguais_com_tolerancia({"p": [0.5, 1]}, {"p": [0.5 + 3e-17, 1]})
     assert not _iguais_com_tolerancia({"p": [0.5]}, {"p": [0.5001]})
