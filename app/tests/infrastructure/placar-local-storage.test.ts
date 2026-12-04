@@ -29,7 +29,12 @@ class ArmazenamentoCheio extends ArmazenamentoEmMemoria {
   }
 }
 
-const partida = (nome: string, pontos: number) => ({ nome, pontos, terminadaEmMs: pontos * 1000 });
+const partida = (nome: string, pontos: number) => ({
+  nome,
+  pontos,
+  terminadaEmMs: pontos * 1000,
+  modo: "mouse" as const,
+});
 
 describe("persistência no navegador", () => {
   it("recarregar a pagina mantém as 5 partidas gravadas", () => {

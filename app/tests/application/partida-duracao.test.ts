@@ -18,7 +18,7 @@ const DEZ_SEGUNDOS: DuracaoDaRodada = { tipo: "limitada", segundos: 10 };
 
 async function comecarODesenho(duracao?: DuracaoDaRodada): Promise<PartidaDeTeste> {
   const montada = montarPartida();
-  await montada.partida.comecar("Ana", { duracao });
+  await montada.partida.comecar("Ana", duracao === undefined ? {} : { duracao });
   montada.partida.desenhar();
   return montada;
 }

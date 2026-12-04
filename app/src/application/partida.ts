@@ -1,6 +1,7 @@
 import type { Desenho } from "../domain/desenho/desenho";
 import { prepararDesenhoCapturado } from "../domain/desenho/simplificacao";
 import { DURACAO_PADRAO, type DuracaoDaRodada } from "../domain/rodada/duracao";
+import type { ModoDeDesenho } from "../domain/rodada/modo-de-desenho";
 import { limparNome, pontosDaPartida, RODADAS_POR_PARTIDA } from "../domain/rodada/pontuacao";
 import { deveEncerrarAntes } from "../domain/rodada/veredito";
 import type { LeituraParcial } from "../domain/ze/conversa";
@@ -44,6 +45,12 @@ export interface ConfiguracaoDaPartida {
   readonly pesoDaCnn: number;
 }
 
+/** O que o visitante escolhe na tela do apelido; o que faltar fica no padrão (20 s, Mouse). */
+export interface EscolhaDaPartida {
+  readonly duracao?: DuracaoDaRodada;
+  readonly modo?: ModoDeDesenho;
+}
+
 export type OuvinteDaPartida = (estado: EstadoDaPartida) => void;
 
 /**
@@ -79,7 +86,7 @@ export class Partida {
     return () => this.ouvintes.delete(ouvinte);
   }
 
-  async comecar(nome: string, duracao: DuracaoDaRodada = DURACAO_PADRAO): Promise<void> {
+  async comecar(nome: string, escolha: EscolhaDaPartida = {}): Promise<void> {
     if (this.estadoAtual.etapa !== "inicio") return;
     const limpo = limparNome(nome);
     if (!limpo.ok) {
@@ -88,7 +95,8 @@ export class Partida {
     }
     const indices = this.configuracao.categorias.map((_, indice) => indice);
     const categorias = this.dependencias.sorteador.embaralhar(indices).slice(0, RODADAS_POR_PARTIDA);
-    this.mudar({ ...ESTADO_INICIAL, nome: limpo.valor, categorias, duracao });
+    const { duracao = DURACAO_PADRAO, modo = "mouse" } = escolha;
+    this.mudar({ ...ESTADO_INICIAL, nome: limpo.valor, categorias, duracao, modo });
     await this.iniciarRodada(0);
   }
 
@@ -134,6 +142,15 @@ export class Partida {
     if (this.venceuAntes(palpite.ensemble)) await this.encerrarDesenho(this.fracaoDoTempoUsado());
   }
 
+  /**
+   * O modo mudou durante a partida: só acontece quando a câmera falha e o jogo volta para o mouse. A partida
+   * passa a contar como "mouse" (D5); fora da partida, não há o que registrar.
+   */
+  registrarModo(modo: ModoDeDesenho): void {
+    if (this.estadoAtual.etapa === "inicio" || this.estadoAtual.etapa === "fim") return;
+    if (modo === "mouse") this.mudar({ modo });
+  }
+
   /** Botão "Limpar": apaga o palpite, mas o cronômetro segue (spec `interface-do-jogo`). */
   limparDesenho(): void {
     if (this.estadoAtual.etapa !== "desenhando") return;
@@ -169,12 +186,13 @@ export class Partida {
 
   /** Soma as rodadas e grava no placar (spec `partida`, "Fim da partida e placar"). */
   private terminar(): void {
-    const { nome, resultados } = this.estadoAtual;
+    const { nome, resultados, modo } = this.estadoAtual;
     const total = pontosDaPartida(resultados.map((resultado) => resultado.pontos));
     this.dependencias.placar.gravar({
       nome,
       pontos: total,
       terminadaEmMs: this.dependencias.relogio.agora(),
+      modo,
     });
     this.mudar({ etapa: "fim", total });
   }

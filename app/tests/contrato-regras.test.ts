@@ -80,6 +80,7 @@ describe("contrato de regras (Python → TypeScript)", () => {
         nome: p.nome,
         pontos: p.pontos,
         terminadaEmMs: p.terminada_em_ms,
+        modo: "mouse", // o Python não tem modo; a ordem é a mesma dentro de cada ranking
       }));
       expect(ordenarPlacar(partidas).map((p) => p.nome)).toEqual(c.ordem);
     }

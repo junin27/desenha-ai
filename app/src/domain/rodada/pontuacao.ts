@@ -1,6 +1,7 @@
 import { falha, ok, type Resultado } from "../resultado";
 import { normalizarEspacos } from "../texto";
 import type { ErroDeRegra } from "./erros";
+import type { ModoDeDesenho } from "./modo-de-desenho";
 import type { Veredito } from "./veredito";
 
 export const SEGUNDOS_DA_RODADA = 20;
@@ -17,6 +18,8 @@ export interface PartidaNoPlacar {
   readonly nome: string;
   readonly pontos: number;
   readonly terminadaEmMs: number;
+  /** Cada modo tem o seu ranking (change duracao-modo-e-rankings, D5). */
+  readonly modo: ModoDeDesenho;
 }
 
 /**

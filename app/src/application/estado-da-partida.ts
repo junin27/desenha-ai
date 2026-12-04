@@ -1,5 +1,6 @@
 import { DURACAO_PADRAO, DURACAO_PADRAO_S, type DuracaoDaRodada } from "../domain/rodada/duracao";
 import type { ErroDeRegra } from "../domain/rodada/erros";
+import type { ModoDeDesenho } from "../domain/rodada/modo-de-desenho";
 import type { Veredito } from "../domain/rodada/veredito";
 import type { LeituraParcial } from "../domain/ze/conversa";
 import type { ModeloDoZe } from "./portas";
@@ -49,6 +50,8 @@ export interface EstadoDaPartida {
   readonly charada: CharadaDaRodada | undefined;
   /** O que o Zé está gerando agora (charada ou narração), para a tela mostrá-lo "pensando". */
   readonly falaAoVivo: LeituraParcial | undefined;
+  /** "mao" só enquanto todas as rodadas forem com a mão; a falta de câmera o rebaixa para "mouse" (D5). */
+  readonly modo: ModoDeDesenho;
   /** Duração escolhida na tela do apelido, a mesma nas 3 rodadas (spec `duracao-da-rodada`). */
   readonly duracao: DuracaoDaRodada;
   /** Só tem sentido na duração limitada; na ilimitada a tela mostra `segundosDecorridos`. */
@@ -69,6 +72,7 @@ export const ESTADO_INICIAL: EstadoDaPartida = {
   rodada: 0,
   charada: undefined,
   falaAoVivo: undefined,
+  modo: "mouse",
   duracao: DURACAO_PADRAO,
   segundosRestantes: DURACAO_PADRAO_S,
   segundosDecorridos: 0,

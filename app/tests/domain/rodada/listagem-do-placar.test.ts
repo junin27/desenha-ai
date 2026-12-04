@@ -6,6 +6,7 @@ const partida = (nome: string, pontos: number, minuto: number): PartidaNoPlacar 
   nome,
   pontos,
   terminadaEmMs: minuto * 60_000,
+  modo: "mouse",
 });
 // 12 partidas: J11 tem mais pontos (1º) e J0 menos (12º).
 const ULTIMA = partida("J0", 0, 0);

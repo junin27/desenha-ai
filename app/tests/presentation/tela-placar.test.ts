@@ -15,6 +15,7 @@ const partida = (nome: string, pontos: number, minuto: number): PartidaNoPlacar 
   nome,
   pontos,
   terminadaEmMs: minuto * 60_000,
+  modo: "mouse",
 });
 
 function fim(alteracao: Partial<EstadoDaPartida> = {}): EstadoDaPartida {

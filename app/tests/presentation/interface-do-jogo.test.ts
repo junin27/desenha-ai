@@ -114,8 +114,8 @@ describe("tela de apelido", () => {
 
   it("Ver placar mostra o placar ordenado (mais pontos primeiro)", () => {
     placar = [
-      { nome: "Bia", pontos: 30, terminadaEmMs: 1 },
-      { nome: "Ana", pontos: 165, terminadaEmMs: 2 },
+      { nome: "Bia", pontos: 30, terminadaEmMs: 1, modo: "mouse" },
+      { nome: "Ana", pontos: 165, terminadaEmMs: 2, modo: "mouse" },
     ];
     clicar("[data-acao=ver-placar]");
     const linhas = [...raiz.querySelectorAll("[data-lista=placar] li")].map((li) => li.textContent);
@@ -236,9 +236,9 @@ describe("tela do veredito", () => {
 describe("placar no fim da partida", () => {
   it("mostra o total e a posição no placar", () => {
     placar = [
-      { nome: "Bia", pontos: 200, terminadaEmMs: 1 },
-      { nome: "Ana", pontos: 165, terminadaEmMs: 2 },
-      { nome: "Caio", pontos: 30, terminadaEmMs: 3 },
+      { nome: "Bia", pontos: 200, terminadaEmMs: 1, modo: "mouse" },
+      { nome: "Ana", pontos: 165, terminadaEmMs: 2, modo: "mouse" },
+      { nome: "Caio", pontos: 30, terminadaEmMs: 3, modo: "mouse" },
     ];
     tela.mostrar(estado({ etapa: "fim", nome: "Ana", total: 165 }));
     expect(texto("[data-texto=total]")).toContain("165");

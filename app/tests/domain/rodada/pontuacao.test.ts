@@ -50,6 +50,7 @@ describe("Requisito: Ordem do placar", () => {
     nome,
     pontos,
     terminadaEmMs: minuto * 60_000,
+    modo: "mouse",
   });
 
   it("empate decidido por quem jogou antes", () => {
