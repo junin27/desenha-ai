@@ -1,6 +1,7 @@
 import type { EstadoDaConversa } from "../../application/conversa-com-o-ze";
 import { botaoComIcone, comIcone } from "../icones";
 import type { EstadoDaPartida } from "../../application/estado-da-partida";
+import type { ErroDeRegra } from "../../domain/rodada/erros";
 import { limparNome } from "../../domain/rodada/pontuacao";
 import { botao, criar } from "../dom";
 import type { OpcoesDoPersonagem } from "../ze/personagem";
@@ -11,7 +12,11 @@ import { TelaPergunta } from "./tela-pergunta";
 import type { ComandosDaConversa, ComandosDoJogo, Tela } from "./tela";
 
 const TAMANHO_MAXIMO_DO_APELIDO = 16;
-const MENSAGEM_DE_NOME_INVALIDO = "Escolha um apelido de 1 a 16 letras, sô!";
+const MENSAGENS_DO_APELIDO: Partial<Record<ErroDeRegra["codigo"], string>> = {
+  nome_invalido: "Escolha um apelido de 1 a 16 letras, sô!",
+  // apelido com palavra da lista de bloqueio (change correcoes-da-revisao-de-codigo)
+  nome_bloqueado: "Esse apelido não vale, sô! Escolha outro.",
+};
 /** Sugestões que preenchem o apelido com um toque (spec `tela-de-abertura`). */
 export const SUGESTOES_DE_APELIDO = ["Peão Veloz", "Rabisco de Ouro", "Lápis Ligeiro", "Traço Fino"];
 
@@ -106,7 +111,7 @@ export class TelaInicio implements Tela {
   }
 
   atualizar(estado: EstadoDaPartida): void {
-    this.erro.textContent = estado.erro?.codigo === "nome_invalido" ? MENSAGEM_DE_NOME_INVALIDO : "";
+    this.erro.textContent = estado.erro === undefined ? "" : (MENSAGENS_DO_APELIDO[estado.erro.codigo] ?? "");
     if (estado.nome === "" && estado.erro === undefined) this.campo.value = "";
     this.liberarComecar();
   }
