@@ -1,24 +1,13 @@
 import { CAPITULOS, type IdDoCapitulo } from "../../domain/vitrine/capitulos";
 import { aproximar, type EstadoDoMovimento } from "../../domain/vitrine/movimento";
+import { duracaoDaHistoria, iniciosDosCapitulos, paradasDosCapitulos } from "./roteiro";
 
 /**
- * Onde cada capítulo começa na linha do tempo da vitrine, em segundos (o roteiro aprovado no protótipo 16).
- * A transição para um capítulo começa ~1,5 s antes do início dele.
+ * Onde cada capítulo começa na linha do tempo da vitrine, em segundos: derivado de `TEMPO_DOS_PORTAIS`
+ * (roteiro.ts), porque o capítulo começa quando o portal que leva a ele termina.
  */
-export const INICIO_DOS_CAPITULOS: Readonly<Record<IdDoCapitulo, number>> = {
-  abertura: 0,
-  jogo: 6.2,
-  desenho: 13,
-  cnn: 20.3,
-  lstm: 27.3,
-  ze: 34.3,
-  destilacao: 41.3,
-  qlora: 48.3,
-  quantizacao: 55.3,
-  engenharia: 62.3,
-  convite: 69.3,
-};
-export const DURACAO_DA_HISTORIA = 75;
+export const INICIO_DOS_CAPITULOS: Readonly<Record<IdDoCapitulo, number>> = iniciosDosCapitulos();
+export const DURACAO_DA_HISTORIA = duracaoDaHistoria(INICIO_DOS_CAPITULOS.convite);
 
 /**
  * Quando o portal termina, a tela nova fica só com a cor do objeto por este tempo; depois os elementos do capítulo
@@ -32,21 +21,9 @@ export const INICIO_DAS_ENTRADAS: Readonly<Record<IdDoCapitulo, number>> = Objec
 
 /**
  * Paradas da história (spec "Avançar e voltar a história"): uma por capítulo, logo antes do portal que leva ao
- * seguinte (os tempos dos portais estão em `PORTAIS`, em animacao-da-vitrine.ts); a última é o fim do convite.
+ * seguinte (derivadas de `TEMPO_DOS_PORTAIS`, em roteiro.ts); a última é o fim do convite.
  */
-export const PARADAS_DOS_CAPITULOS: readonly number[] = [
-  4.45,
-  11.25,
-  18.55,
-  25.55,
-  32.55,
-  39.55,
-  46.55,
-  53.55,
-  60.55,
-  67.55,
-  DURACAO_DA_HISTORIA,
-];
+export const PARADAS_DOS_CAPITULOS: readonly number[] = paradasDosCapitulos(DURACAO_DA_HISTORIA);
 /**
  * Velocidade máxima, em segundos de história por segundo de relógio: entrada da abertura, passagem para a frente
  * (tecla, toque e rodinha: o portal de 1,7 s leva cerca de 1 s, com a aceleração e a freada) e para trás.

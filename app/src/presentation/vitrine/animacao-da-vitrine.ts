@@ -10,7 +10,12 @@ import {
   suavizar,
   type ObjetoDoPortal,
 } from "../../domain/vitrine/portal";
-import { INICIO_DAS_ENTRADAS, INICIO_DOS_CAPITULOS as INICIO } from "./controle-da-historia";
+import {
+  DURACAO_DA_HISTORIA,
+  INICIO_DAS_ENTRADAS,
+  INICIO_DOS_CAPITULOS as INICIO,
+} from "./controle-da-historia";
+import { type CapituloComPortal, TEMPO_DOS_PORTAIS } from "./roteiro";
 import { entradasDosCapitulos, nascerDaTela, type Cenas } from "./entradas-dos-capitulos";
 import { CongeladorDeVideo } from "./congelador-de-video";
 import { aplicarQuadro, medirNaCena } from "./motor-do-portal";
@@ -23,7 +28,7 @@ export const DURACAO_DO_PORTAL = 1.7;
 /** Cada metade do "mergulha e volta" (Engenharia → Sua vez): ida até tudo marrom e volta pela janela. */
 export const DURACAO_DA_METADE = 1.3;
 interface Portal {
-  readonly fora: IdDoCapitulo;
+  readonly fora: CapituloComPortal;
   readonly dentro: IdDoCapitulo;
   readonly objeto: string;
   readonly forma?: "circulo";
@@ -52,36 +57,56 @@ export const PORTAIS: readonly Portal[] = [
     objeto: "so",
     forma: "circulo",
     buraco: true,
-    t: 4.5,
+    t: TEMPO_DOS_PORTAIS.abertura,
   },
-  { fora: "jogo", dentro: "desenho", objeto: "janela", canto: 2, foco: ".folha-vitrine", t: 11.3 },
-  { fora: "desenho", dentro: "cnn", objeto: "desenho", foco: ".grade-caixa", t: 18.6 },
-  { fora: "cnn", dentro: "lstm", objeto: "grade", foco: ".trilha-vitrine", t: 25.6 },
+  {
+    fora: "jogo",
+    dentro: "desenho",
+    objeto: "janela",
+    canto: 2,
+    foco: ".folha-vitrine",
+    t: TEMPO_DOS_PORTAIS.jogo,
+  },
+  { fora: "desenho", dentro: "cnn", objeto: "desenho", foco: ".grade-caixa", t: TEMPO_DOS_PORTAIS.desenho },
+  { fora: "cnn", dentro: "lstm", objeto: "grade", foco: ".trilha-vitrine", t: TEMPO_DOS_PORTAIS.cnn },
   {
     fora: "lstm",
     dentro: "ze",
     objeto: "saida",
     canto: 24,
     foco: ".lugar-do-ze",
-    t: 32.6,
+    t: TEMPO_DOS_PORTAIS.lstm,
   },
-  { fora: "ze", dentro: "destilacao", objeto: "cabeca", canto: 0, foco: ".jarro", t: 39.6 },
+  { fora: "ze", dentro: "destilacao", objeto: "cabeca", canto: 0, foco: ".jarro", t: TEMPO_DOS_PORTAIS.ze },
   {
     fora: "destilacao",
     dentro: "qlora",
     objeto: "jarro",
     canto: 40,
     foco: ".pesos",
-    t: 46.6,
+    t: TEMPO_DOS_PORTAIS.destilacao,
   },
-  { fora: "qlora", dentro: "quantizacao", objeto: "peso", canto: 6, foco: ".arquivo", t: 53.6 },
-  { fora: "quantizacao", dentro: "engenharia", objeto: "miolo-do-arquivo", canto: 6, t: 60.6 },
+  {
+    fora: "qlora",
+    dentro: "quantizacao",
+    objeto: "peso",
+    canto: 6,
+    foco: ".arquivo",
+    t: TEMPO_DOS_PORTAIS.qlora,
+  },
+  {
+    fora: "quantizacao",
+    dentro: "engenharia",
+    objeto: "miolo-do-arquivo",
+    canto: 6,
+    t: TEMPO_DOS_PORTAIS.quantizacao,
+  },
   {
     fora: "engenharia",
     dentro: "convite",
     objeto: "miolo-do-hex",
     canto: 4,
-    t: 67.6,
+    t: TEMPO_DOS_PORTAIS.engenharia,
     // o inverso de O jogo → O desenho: a câmera sai de dentro da janela marrom da casa
     volta: { objeto: "janela", canto: 2 },
   },
@@ -119,7 +144,8 @@ export function montarAnimacao(cenas: Cenas): gsap.core.Timeline {
     if (portal.volta === undefined)
       nascerDaTela(tl, cenas[portal.dentro], portal.t, INICIO_DAS_ENTRADAS[portal.dentro]);
   }
-  tl.to({}, { duration: 1 }, INICIO.convite + 4.7);
+  // um segundo parado no fim: a linha do tempo dura a história inteira
+  tl.to({}, { duration: 1 }, DURACAO_DA_HISTORIA - 1);
   return tl;
 }
 
