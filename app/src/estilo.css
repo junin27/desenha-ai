@@ -1115,14 +1115,57 @@ textarea {
 }
 
 /* ---------- Placar ---------- */
+/* Topo com o resumo, a pesquisa e a ordem; embaixo, os rankings "Mouse" e "Mão", cada um com pódio e lista
+   (change duracao-modo-e-rankings, D9). A lista rola por dentro para a tela não rolar em 1366x768. */
 .tela-placar {
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: var(--espaco);
 }
 
-.lado-do-podio {
+.topo-do-placar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+}
+
+.topo-do-placar h2 {
+  margin: 0;
+}
+
+.rankings {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--espaco);
-  justify-items: center;
+  min-height: 0;
+}
+
+.ranking {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: 10px;
+  min-height: 0;
+}
+
+.ranking h2 {
+  margin: 0;
+}
+
+.ranking .podio {
+  height: 22vh;
+}
+
+.ranking .medalha {
+  width: 44px;
+  height: 44px;
+}
+
+.ranking .lista-do-placar {
+  max-height: none;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .podio {
@@ -1209,13 +1252,14 @@ textarea {
   font-size: 28px;
 }
 
-.tabela-do-placar .controles {
+.topo-do-placar .controles {
   display: flex;
+  flex: 1;
   gap: 10px;
   flex-wrap: wrap;
 }
 
-.tabela-do-placar .controles .campo {
+.topo-do-placar .controles .campo {
   flex: 1;
   min-width: 200px;
 }

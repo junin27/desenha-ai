@@ -331,6 +331,15 @@
     height: 30vh;
   }
 
+  /* Rankings empilhados (change duracao-modo-e-rankings): o do modo da partida que acabou vem primeiro. */
+  .rankings {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .rankings[data-primeiro="mao"] > [data-ranking="mao"] {
+    order: -1;
+  }
+
   /* Botões numa linha (correcoes-da-auditoria-ux-2, R2-08): em 360 px "Começar partida" e "Próxima rodada →"
      quebravam em duas linhas; a letra encolhe com a largura só quando falta espaço. */
   [data-acao="jogar"],
