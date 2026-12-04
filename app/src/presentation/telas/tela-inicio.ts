@@ -12,6 +12,9 @@ import { TelaPergunta } from "./tela-pergunta";
 import type { ComandosDaConversa, ComandosDoJogo, Tela } from "./tela";
 
 const TAMANHO_MAXIMO_DO_APELIDO = 16;
+const FRASE_SEM_APELIDO = "Escolha um apelido para começar";
+/** O llama-server atende um pedido por vez: a charada esperaria a resposta e cairia na reserva (D1). */
+const FRASE_ZE_RESPONDENDO = "Espere o Zé terminar de responder.";
 const MENSAGENS_DO_APELIDO: Partial<Record<ErroDeRegra["codigo"], string>> = {
   nome_invalido: "Escolha um apelido de 1 a 16 letras, sô!",
   // apelido com palavra da lista de bloqueio (change correcoes-da-revisao-de-codigo)
@@ -31,10 +34,11 @@ export class TelaInicio implements Tela {
   /** Diz por que "Começar partida" está desabilitado (achado 06 da auditoria de UX; Nielsen 1 e 5). */
   private readonly faltaApelido = criar("p", {
     classe: "dica falta-apelido",
-    texto: "Escolha um apelido para começar",
+    texto: FRASE_SEM_APELIDO,
     dados: { texto: "falta-apelido" },
   });
   private readonly pergunta: TelaPergunta;
+  private zeRespondendo = false;
   private readonly duracao: SeletorDeDuracao;
   private readonly aviso = criar("p", {
     classe: "aviso",
@@ -118,6 +122,8 @@ export class TelaInicio implements Tela {
 
   mostrarConversa(estado: EstadoDaConversa): void {
     this.pergunta.atualizar(estado);
+    this.zeRespondendo = estado.respondendo;
+    this.liberarComecar();
   }
 
   focar(): void {
@@ -143,11 +149,13 @@ export class TelaInicio implements Tela {
     );
   }
 
-  /** "Começar partida" só com nome válido pela regra de `pontuacao-e-placar`. */
+  /** "Começar partida" só com nome válido pela regra de `pontuacao-e-placar` e com o Zé livre. */
   private liberarComecar(): void {
     const semApelido = !limparNome(this.campo.value).ok;
-    this.comecar.disabled = semApelido || this.duracao.valor === undefined;
-    this.faltaApelido.hidden = !semApelido;
+    this.comecar.disabled = semApelido || this.zeRespondendo || this.duracao.valor === undefined;
+    // o Zé respondendo vem primeiro: é o único motivo que o visitante não resolve digitando
+    this.faltaApelido.textContent = this.zeRespondendo ? FRASE_ZE_RESPONDENDO : FRASE_SEM_APELIDO;
+    this.faltaApelido.hidden = !semApelido && !this.zeRespondendo;
   }
 
   private jogar(): void {
