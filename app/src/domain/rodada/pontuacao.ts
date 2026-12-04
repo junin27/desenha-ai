@@ -42,9 +42,16 @@ export function pontosDaPartida(pontosDasRodadas: readonly number[]): number {
   return pontosDasRodadas.reduce((a, b) => a + b, 0);
 }
 
-/** Tira espaços das pontas e repetidos; conta pontos de código (um emoji vale 1, como no Python). */
+/** Caracteres Unicode Cf (U+200B, U+202E...): escondem ou invertem o apelido no placar público. */
+const INVISIVEIS = /\p{Cf}/gu;
+
+/**
+ * Tira os invisíveis e os espaços das pontas e repetidos; conta pontos de código (um emoji vale 1, como no
+ * Python). Os invisíveis saem como em `desenha_ml.pontuacao.sem_invisiveis` (change
+ * correcoes-da-revisao-de-codigo).
+ */
 export function limparNome(nome: string): Resultado<string, ErroDeRegra> {
-  const limpo = normalizarEspacos(nome);
+  const limpo = normalizarEspacos(nome.replace(INVISIVEIS, ""));
   const tamanho = Array.from(limpo).length; // pontos de código, como len() no Python (D7)
   if (tamanho < 1 || tamanho > TAMANHO_MAXIMO_DO_NOME) {
     const detalhe = `nome "${limpo}" com ${tamanho} caracteres; esperado de 1 a ${TAMANHO_MAXIMO_DO_NOME}`;
