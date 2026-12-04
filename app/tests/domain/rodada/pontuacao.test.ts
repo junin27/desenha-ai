@@ -39,10 +39,19 @@ describe("Requisito: Nome no placar", () => {
     expect(limparNome("🤠".repeat(16))).toEqual({ ok: true, valor: "🤠".repeat(16) });
   });
 
-  it.each(["", "    ", "a".repeat(17), "Gilberto Aparecid", "🤠".repeat(17)])("recusa %j", (nome) => {
-    const resultado = limparNome(nome);
-    expect(resultado.ok ? null : resultado.erro.codigo).toBe("nome_invalido");
+  // change correcoes-da-revisao-de-codigo, D3: invisíveis (Unicode Cf) não chegam ao placar público
+  it("test_nome_sem_caracteres_invisiveis", () => {
+    expect(limparNome("A\u200bna\u202e")).toEqual({ ok: true, valor: "Ana" });
+    expect(limparNome("\ufeffZé\u200d da Roça")).toEqual({ ok: true, valor: "Zé da Roça" });
   });
+
+  it.each(["", "    ", "a".repeat(17), "Gilberto Aparecid", "🤠".repeat(17), "\u200b\ufeff"])(
+    "recusa %j",
+    (nome) => {
+      const resultado = limparNome(nome);
+      expect(resultado.ok ? null : resultado.erro.codigo).toBe("nome_invalido");
+    },
+  );
 });
 
 describe("Requisito: Ordem do placar", () => {
