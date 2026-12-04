@@ -19,12 +19,16 @@
 - **`limpeza-da-revisao-de-codigo`** (achados 5 a 16) proposta e **aprovada pelo usuário**; implementação em andamento.
   - 1.1 feita: Começar partida fica desabilitado enquanto o Zé responde.
   - 2.1 feita: a câmera fecha se o desligar chega enquanto ela abre.
+  - 3.1 a 3.4 feitas:
+    - `palpites_por_rede` no contrato, e o app confere as constantes contra `regras.json`;
+    - a vitrine diz "em 20 segundos, ou no tempo que escolher", e `SEGUNDOS_DA_RODADA` saiu;
+    - saíram os `index.ts` vazios, `palpitesNaTela` e os reexportes de teste;
+    - saiu o `__all__` de `iniciar_demo.py`.
 
 **Demo nesta máquina:** `demo/` preparada em modo ensaio, só com o modelo base, sem o GGUF do Zé. A pasta é ignorada pelo Git; em outra máquina, rode `scripts/preparar_demo.py`.
 
 **Próximos passos, em ordem:**
 1. `limpeza-da-revisao-de-codigo`, seguindo o `tasks.md` dela:
-   - 3: constantes no contrato e sobras.
    - 4: configuração da demo.
    - 5: leitor único das métricas.
    - 6: `test:dist`.
