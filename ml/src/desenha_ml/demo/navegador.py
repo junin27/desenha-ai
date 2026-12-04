@@ -4,7 +4,7 @@ Caminhos do Windows montados com `ntpath`, para a regra rodar igual em qualquer 
 
 Exemplo:
     >>> argumentos_do_navegador("http://127.0.0.1:8080/", "perfil")[:2]
-    ('--app=http://127.0.0.1:8080/', '--start-fullscreen')
+    ('--app=http://127.0.0.1:8080/', '--kiosk')
 """
 
 import ntpath
@@ -42,9 +42,13 @@ def localizar_navegador(existe: Callable[[str], bool], pastas: PastasDoWindows) 
 
 
 def argumentos_do_navegador(url: str, pasta_do_perfil: str) -> tuple[str, ...]:
-    """Modo aplicativo (sem barra de endereço) e perfil próprio: o placar do evento fica isolado."""
+    """Modo aplicativo (sem barra de endereço), quiosque e perfil próprio: o placar do evento fica isolado.
+
+    `--kiosk` impede que F11 e Esc tirem o jogo da tela cheia (change correcoes-da-revisao-de-codigo, D4).
+    """
     return (
         f"--app={url}",
+        "--kiosk",
         "--start-fullscreen",
         f"--user-data-dir={pasta_do_perfil}",
         "--no-first-run",
