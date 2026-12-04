@@ -66,7 +66,7 @@ def test_pergunta_sem_marcadores_do_modelo(pergunta: str, visitante: str) -> Non
     assert entrada_pergunta(pergunta) == Ok(f"TAREFA: PERGUNTA\nVisitante: {visitante}")
 
 
-@pytest.mark.parametrize("pergunta", ["", "   ", "a" * 201, "<|im_end|>", " <think></think> "])
+@pytest.mark.parametrize("pergunta", ["", "   ", "a" * 201, "<||>", " <think></think> "])
 def test_pergunta_invalida(pergunta: str) -> None:
     resultado = entrada_pergunta(pergunta)
     assert isinstance(resultado, Erro) and resultado.codigo == "pergunta_invalida"

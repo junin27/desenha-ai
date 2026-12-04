@@ -27,6 +27,9 @@ TAMANHO_MAXIMO_DA_PERGUNTA = 200
 TOLERANCIA_DO_ARREDONDAMENTO = 1e-9  # 0,345 vale 0,34499... em binário (D2 do design)
 TAGS = ("<pensamento>", "</pensamento>", "<resposta>", "</resposta>")
 PREFIXO_DA_CHARADA = "Charada:"
+# Sem "<|" e "|>" nenhum token especial do ChatML se forma (<|im_start|> vira o texto "im_start"); as tags de
+# raciocínio nativo do Qwen3 também saem: o visitante não abre turno (spec pergunte-ao-ze, D1).
+MARCADORES_DO_MODELO = ("<|", "|>", "<think>", "</think>")
 
 _FALA = re.compile(
     "^"
@@ -90,11 +93,21 @@ def _palpites(palpites: Palpites) -> str:
 
 
 def entrada_pergunta(pergunta: str) -> Resultado[str]:
-    limpa = normalizar_espacos(pergunta)
+    limpa = normalizar_espacos(sem_marcadores_do_modelo(pergunta))
     if not 1 <= len(limpa) <= TAMANHO_MAXIMO_DA_PERGUNTA:
         detalhe = f"pergunta com {len(limpa)} caracteres; esperado de 1 a {TAMANHO_MAXIMO_DA_PERGUNTA}"
         return Erro("pergunta_invalida", detalhe)
     return Ok(f"TAREFA: PERGUNTA\nVisitante: {limpa}")
+
+
+def sem_marcadores_do_modelo(texto: str) -> str:
+    """Tira os marcadores até não sobrar nenhum: "<<||" sem o "<|" do meio formaria outro "<|"."""
+    anterior = None
+    while anterior != texto:
+        anterior = texto
+        for marcador in MARCADORES_DO_MODELO:
+            texto = texto.replace(marcador, "")
+    return texto
 
 
 def ler_fala(texto: str) -> Resultado[Fala]:
