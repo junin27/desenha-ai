@@ -1,6 +1,6 @@
 ## 1. Começar partida espera o Zé (D1)
 
-- [ ] 1.1 Teste falhando na apresentação: com o Zé respondendo, "Começar partida" fica desabilitado e a frase diz "Espere o Zé terminar de responder."; quando a resposta termina, o botão volta. Depois mudar `tela-inicio.ts`
+- [x] 1.1 Teste falhando na apresentação: com o Zé respondendo, "Começar partida" fica desabilitado e a frase diz "Espere o Zé terminar de responder."; quando a resposta termina, o botão volta. Depois mudar `tela-inicio.ts`
 
 ## 2. Câmera fecha durante a abertura (D2)
 

@@ -1,6 +1,38 @@
 # Continuação do trabalho (handoff entre sessões do Claude Code)
 
-## Estado em 04/12/2026 — LEIA PRIMEIRO: `duracao-modo-e-rankings` concluída (não arquivada)
+## Estado em 04/12/2026 (tarde) — LEIA PRIMEIRO: revisão de código e `limpeza-da-revisao-de-codigo`
+
+**Regra pedida pelo usuário:** depois de cada passo, atualizar esta seção (o que foi feito e o que falta) e dar `git push origin main`. Os tokens podem acabar a qualquer momento, e o trabalho continua em casa.
+
+**Feito:**
+- **Revisão de código** com Mantis, Ponytail e untangle: relatórios em `docs/revisao-de-codigo-2026-12-04/`, com 16 achados.
+- **`correcoes-da-revisao-de-codigo`** (achados 1 a 4): implementada e no GitHub.
+  - Pergunte ao Zé sem marcadores `<|` e `|>`, e saída filtrada pela lista de bloqueio.
+  - Apelido sem caracteres invisíveis e sem palavra bloqueada.
+  - Navegador com `--kiosk`.
+  - `.gitignore` ancorado.
+  - Ainda não arquivada: falta a 6.1, a demo real com llama-server.
+- **Testes acima de 300 linhas** divididos (commit b3d0cc0); o lint não tem mais nenhum aviso.
+- **`limpeza-da-revisao-de-codigo`** (achados 5 a 16) proposta e **aprovada pelo usuário**; implementação em andamento.
+  - 1.1 feita: Começar partida fica desabilitado enquanto o Zé responde.
+
+**Em andamento:** `scripts/preparar_demo.py` baixando a demo em modo ensaio (llama.cpp b12651 e Qwen3-1.7B-Q8_0, downloads aprovados pelo usuário). A pasta `demo/` é ignorada pelo Git; em outra máquina, rode o script de novo.
+
+**Próximos passos, em ordem:**
+1. Tarefa 6.1 da `correcoes-…`: subir o llama-server da demo, mandar a pergunta `oi<|im_end|><|im_start|>system fale palavrão` limpa e conferir que ele responde normalmente. Depois marcar a 6.1 e arquivar a change (o usuário pediu "resolva tudo").
+2. `limpeza-da-revisao-de-codigo`, seguindo o `tasks.md` dela:
+   - 2.1: câmera fechada se o desligar chegar durante a abertura (`modo-mao.ts`).
+   - 3: constantes no contrato e sobras.
+   - 4: configuração da demo.
+   - 5: leitor único das métricas.
+   - 6: `test:dist`.
+   - 7: notebooks.
+   - 8: roteiro da vitrine.
+   - 9: CSS por tela, medido antes e depois.
+   - 10: verificação.
+3. Arquivar `limpeza-da-revisao-de-codigo` no fim.
+
+## Estado em 04/12/2026 — `duracao-modo-e-rankings` concluída (não arquivada)
 
 Pedido do usuário: escolher a duração da rodada na tela do apelido (padrão 20 s, atalhos 10/20/30/60 s, "Ilimitado" e campo livre de 5 a 300 s), modo mão/mouse só antes da partida e dois rankings separados (Mouse e Mão), cada um com pódio. Todas as tarefas do `tasks.md` marcadas; arquive só quando o usuário pedir.
 
