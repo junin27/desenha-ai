@@ -1,16 +1,16 @@
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { lerCasosDeParidade } from "../../src/infrastructure/arquivos/casos-de-paridade";
 
 // `teste_paridade_redes.json` vem da change treino-das-redes.
-const ARQUIVO_DO_ENSAIO = resolve(
+// Lê o arquivo que o jogo distribui (versionado em app/public/modelos), para o teste rodar sempre (limpeza-da-revisao-de-codigo, D3).
+const ARQUIVO_DO_JOGO = resolve(
   import.meta.dirname,
   "..",
   "..",
-  "..",
-  "saida",
-  "ensaio",
+  "public",
+  "modelos",
   "teste_paridade_redes.json",
 );
 
@@ -58,8 +58,8 @@ describe("leitura do teste_paridade_redes.json", () => {
     if (!lido.ok) expect(lido.erro.detalhe).toContain("esperado");
   });
 
-  it.skipIf(!existsSync(ARQUIVO_DO_ENSAIO))("lê o arquivo do ensaio local", () => {
-    const lido = lerCasosDeParidade(JSON.parse(readFileSync(ARQUIVO_DO_ENSAIO, "utf8")));
+  it("lê o arquivo que o jogo distribui", () => {
+    const lido = lerCasosDeParidade(JSON.parse(readFileSync(ARQUIVO_DO_JOGO, "utf8")));
     expect(lido.ok && lido.valor.length).toBeGreaterThan(0);
   });
 });

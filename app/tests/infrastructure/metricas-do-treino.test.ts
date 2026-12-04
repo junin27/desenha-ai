@@ -1,18 +1,11 @@
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { lerMetricasDasRedes, lerMetricasDoSlm } from "../../src/infrastructure/arquivos/metricas-do-treino";
 
 // Spec `painel-tecnico`, requisito "Métricas do treino".
-const METRICAS_DO_ENSAIO = resolve(
-  import.meta.dirname,
-  "..",
-  "..",
-  "..",
-  "saida",
-  "ensaio",
-  "metricas_redes.json",
-);
+// Lê o arquivo que o jogo distribui (versionado em app/public/modelos), para o teste rodar sempre (limpeza-da-revisao-de-codigo, D3).
+const METRICAS_DO_JOGO = resolve(import.meta.dirname, "..", "..", "public", "modelos", "metricas_redes.json");
 
 const REDES = {
   teste: {
@@ -77,8 +70,8 @@ describe("métricas das redes", () => {
     expect(lerMetricasDasRedes(conteudo)).toBeUndefined();
   });
 
-  it.skipIf(!existsSync(METRICAS_DO_ENSAIO))("lê o metricas_redes.json do ensaio local", () => {
-    expect(lerMetricasDasRedes(JSON.parse(readFileSync(METRICAS_DO_ENSAIO, "utf8")))?.redes).toHaveLength(3);
+  it("lê o metricas_redes.json que o jogo distribui", () => {
+    expect(lerMetricasDasRedes(JSON.parse(readFileSync(METRICAS_DO_JOGO, "utf8")))?.redes).toHaveLength(3);
   });
 });
 

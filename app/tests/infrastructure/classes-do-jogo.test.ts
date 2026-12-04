@@ -1,10 +1,11 @@
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { lerClassesDoJogo } from "../../src/infrastructure/arquivos/classes-do-jogo";
 
 // `classes.json` vem da change treino-das-redes: ordem das categorias e peso do ensemble.
-const CLASSES_DO_ENSAIO = resolve(import.meta.dirname, "..", "..", "..", "saida", "ensaio", "classes.json");
+// Lê o arquivo que o jogo distribui (versionado em app/public/modelos), para o teste rodar sempre (limpeza-da-revisao-de-codigo, D3).
+const CLASSES_DO_JOGO = resolve(import.meta.dirname, "..", "..", "public", "modelos", "classes.json");
 
 const valido = {
   categorias: [
@@ -34,8 +35,8 @@ describe("leitura do classes.json", () => {
     if (!lido.ok) expect(lido.erro.detalhe).toContain("esperado");
   });
 
-  it.skipIf(!existsSync(CLASSES_DO_ENSAIO))("lê o classes.json do ensaio local (30 categorias)", () => {
-    const lido = lerClassesDoJogo(JSON.parse(readFileSync(CLASSES_DO_ENSAIO, "utf8")));
+  it("lê o classes.json que o jogo distribui (30 categorias)", () => {
+    const lido = lerClassesDoJogo(JSON.parse(readFileSync(CLASSES_DO_JOGO, "utf8")));
     expect(lido.ok && lido.valor.nomesDasCategorias).toHaveLength(30);
   });
 });

@@ -49,8 +49,7 @@ Em `ModoMao.ligar`, depois do `await` da câmera: se `this.ligado` virou falso n
 - **Leitor único:** `infrastructure/arquivos/metricas-do-treino.ts` passa a ler tudo o que a vitrine usa: `curva_antecipada`, `lora`, `dados` e as linhas de quantização. Valem as regras dele, como `fracao` em 0..1 onde a métrica é fração.
 - **Resumo da vitrine:** `application/resumo-da-vitrine.ts` recebe `MetricasDoTreino` e a ficha já tipadas. `caminho`, `fracao` e `positivo` saem de lá.
 - **Um download por arquivo:** `main.ts` baixa cada JSON uma vez e passa o resultado para o painel, para a abertura e para a vitrine.
-- **Exemplos no contrato:** os testes de leitor que hoje têm `skipIf(!existsSync("saida/ensaio/…"))` passam a ler exemplos versionados em `contratos/treino/`: `classes.json`, `metricas_redes.json`, `metricas_slm.json` e `teste_paridade_redes.json`. O Python gera esses exemplos com as mesmas funções que montam os arquivos reais, a partir de entradas pequenas e fixas. Assim o formato tem um dono só (o Python), e o teste roda sempre.
-- **ONNX reais:** o `classificador-onnx.test.ts` precisa dos `.onnx` reais e continua dependendo de arquivo. Em vez de um `skipIf` silencioso, ele vai para o alvo de distribuição (D7) e lê `app/public/modelos/`, que é versionado.
+- **Arquivos que o jogo distribui (decidido na implementação):** os testes que tinham `skipIf(!existsSync("saida/ensaio/…"))` passam a ler os arquivos versionados em `app/public/modelos/`: `classes.json`, `metricas_redes.json`, `teste_paridade_redes.json`, `cnn.onnx` e `lstm.onnx`. Esses arquivos sempre existem e são os que o estande serve, então o teste roda sempre, sem precisar de exemplos gerados em `contratos/treino/`. A paridade ONNX leva cerca de 200 ms e fica nos testes normais.
 
 ### D4. `desenha_ml.demo.configuracao` e `contratos/demo.json` (achado 8)
 

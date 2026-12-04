@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import * as ort from "onnxruntime-node";
 import { describe, expect, it } from "vitest";
@@ -6,11 +6,9 @@ import { ClassificadorOnnx } from "../../src/infrastructure/onnx/classificador-o
 import { executorDeSessao, type ExecutorDeRede } from "../../src/infrastructure/onnx/executor-de-rede";
 import { criarDesenho, type Traco } from "../../src/domain/desenho/desenho";
 
-// Spec `palpites-ao-vivo`. Os modelos do ensaio local ficam fora do Git: sem eles, o teste de paridade é pulado.
-const PASTA_DO_ENSAIO = resolve(import.meta.dirname, "..", "..", "..", "saida", "ensaio");
-const TEM_MODELOS = ["cnn.onnx", "lstm.onnx", "teste_paridade_redes.json"].every((nome) =>
-  existsSync(resolve(PASTA_DO_ENSAIO, nome)),
-);
+// Spec `palpites-ao-vivo`. Usa os modelos que o jogo distribui (versionados em app/public/modelos), para a
+// paridade rodar sempre (limpeza-da-revisao-de-codigo, D3).
+const PASTA_DO_JOGO = resolve(import.meta.dirname, "..", "..", "public", "modelos");
 const TOLERANCIA_DE_PARIDADE = 1e-4;
 
 interface CasoDeParidade {
@@ -21,7 +19,7 @@ interface CasoDeParidade {
 }
 
 async function sessao(nome: string): Promise<ExecutorDeRede> {
-  return executorDeSessao(await ort.InferenceSession.create(resolve(PASTA_DO_ENSAIO, nome)), ort.Tensor);
+  return executorDeSessao(await ort.InferenceSession.create(resolve(PASTA_DO_JOGO, nome)), ort.Tensor);
 }
 
 function maiorDiferenca(a: readonly number[], b: readonly number[]): number {
@@ -76,10 +74,10 @@ describe("palpite a cada traço (adaptador ONNX)", () => {
   });
 });
 
-describe.skipIf(!TEM_MODELOS)("paridade com o treino (modelos do ensaio local)", () => {
+describe("paridade com o treino (modelos que o jogo distribui)", () => {
   it("as redes no runtime ONNX repetem as probabilidades do treino (diferença máxima 1e-4)", async () => {
     const classificador = new ClassificadorOnnx(await sessao("cnn.onnx"), await sessao("lstm.onnx"));
-    const texto = readFileSync(resolve(PASTA_DO_ENSAIO, "teste_paridade_redes.json"), "utf8");
+    const texto = readFileSync(resolve(PASTA_DO_JOGO, "teste_paridade_redes.json"), "utf8");
     const casos = JSON.parse(texto) as CasoDeParidade[];
     for (const caso of casos) {
       const resposta = await classificador.classificar(criarDesenho(caso.tracos));
