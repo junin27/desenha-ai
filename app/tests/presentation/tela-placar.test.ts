@@ -69,7 +69,7 @@ describe("Requisito: Pesquisa por apelido e posição oficial", () => {
     tela.atualizar(fim());
     pesquisar("xyz");
     expect(linhas()).toEqual([]);
-    expect(tela.raiz.textContent).toContain('Ninguém com "xyz" no placar.');
+    expect(tela.raiz.textContent).toContain('Ninguém com "xyz" neste modo.');
   });
 });
 
@@ -99,5 +99,68 @@ describe("Requisito: Partida recém-jogada em destaque", () => {
     tela.raiz.querySelector<HTMLButtonElement>("[data-acao=voltar-do-placar]")?.click();
     expect(comandos.chamadas).toEqual(["nova"]);
     expect(voltou).toBe(1);
+  });
+});
+
+// Change duracao-modo-e-rankings (D9): um ranking por modo, cada um com pódio e lista.
+const daMao = (nome: string, pontos: number, minuto: number): PartidaNoPlacar => ({
+  ...partida(nome, pontos, minuto),
+  modo: "mao",
+});
+
+function ranking(modo: string): HTMLElement | null {
+  return tela.raiz.querySelector<HTMLElement>(`[data-ranking=${modo}]`);
+}
+
+describe("Requisito: Dois rankings na tela do placar", () => {
+  it("test_dois_rankings_com_titulo_podio_e_lista", () => {
+    tela.atualizar(fim());
+    for (const [modo, titulo] of [
+      ["mouse", "Mouse"],
+      ["mao", "Mão"],
+    ] as const) {
+      expect(ranking(modo)?.querySelector("h2")?.textContent).toBe(titulo);
+      expect(ranking(modo)?.querySelector("[data-parte=podio]")).not.toBeNull();
+      expect(ranking(modo)?.querySelector("[data-lista=placar]")).not.toBeNull();
+    }
+  });
+
+  it("test_ranking_vazio_avisa_que_ninguem_jogou_no_modo", () => {
+    placar = [partida("Bia", 100, 1)];
+    tela.atualizar(fim());
+    expect(ranking("mao")?.textContent).toContain("Ninguém jogou neste modo ainda");
+    expect(ranking("mouse")?.textContent).not.toContain("Ninguém jogou neste modo ainda");
+  });
+
+  it("test_um_podio_por_modo", () => {
+    placar = [daMao("Ana", 300, 1), partida("Bia", 100, 2)];
+    tela.atualizar(fim());
+    const primeiroDo = (modo: string) =>
+      ranking(modo)?.querySelector("[data-parte=podio] [data-posicao='1']")?.textContent;
+    expect(primeiroDo("mao")).toContain("Ana");
+    expect(primeiroDo("mouse")).toContain("Bia");
+  });
+
+  it("test_pesquisa_filtra_os_dois_rankings", () => {
+    placar = [daMao("Peão Veloz", 30, 1), partida("Peão Ligeiro", 40, 2), partida("Ana", 165, 3)];
+    tela.atualizar(fim());
+    pesquisar("peao");
+    const linhasDo = (modo: string) =>
+      [...(ranking(modo)?.querySelectorAll("[data-lista=placar] li") ?? [])].map((li) => li.textContent);
+    expect(linhasDo("mao")).toEqual(["1º Peão Veloz 30 pts"]);
+    expect(linhasDo("mouse")).toEqual(["2º Peão Ligeiro 40 pts"]);
+  });
+
+  it("test_partida_destacada_no_ranking_do_seu_modo", () => {
+    placar = [partida("Bia", 200, 1), partida("Ana", 165, 2), daMao("Caio", 500, 3)];
+    tela.atualizar(fim({ nome: "Ana", total: 165, modo: "mouse" }));
+    expect(ranking("mouse")?.querySelector("li.destaque")?.textContent).toContain("2º Ana");
+    expect(ranking("mao")?.querySelector("li.destaque")).toBeNull();
+    expect(tela.raiz.querySelector("[data-texto=posicao]")?.textContent).toBe("2º lugar no ranking Mouse");
+  });
+
+  it("test_ranking_do_modo_da_partida_vem_primeiro_quando_empilha", () => {
+    tela.atualizar(fim({ modo: "mao" }));
+    expect(tela.raiz.querySelector<HTMLElement>(".rankings")?.dataset["primeiro"]).toBe("mao");
   });
 });
