@@ -26,7 +26,7 @@ interface ContratoDeRegras {
     segundos_decorridos: number;
     resultado: ResultadoNoContrato<boolean>;
   }[];
-  pontos_da_rodada: { veredito: Veredito; segundos_restantes: number; pontos: number }[];
+  pontos_da_rodada: { veredito: Veredito; segundos_gastos: number; pontos: number }[];
   nome: { entrada: string; resultado: ResultadoNoContrato<string> }[];
   placar: { partidas: { nome: string; pontos: number; terminada_em_ms: number }[]; ordem: string[] }[];
   forma_comparavel: { texto: string; palavras: string[] }[];
@@ -72,7 +72,7 @@ describe("contrato de regras (Python → TypeScript)", () => {
 
   it("pontos, nome e placar: resultados idênticos", () => {
     for (const c of contrato.pontos_da_rodada) {
-      expect(pontosDaRodada(c.veredito, c.segundos_restantes)).toBe(c.pontos);
+      expect(pontosDaRodada(c.veredito, c.segundos_gastos)).toBe(c.pontos);
     }
     for (const c of contrato.nome) expect(noFormatoDoContrato(limparNome(c.entrada))).toEqual(c.resultado);
     for (const c of contrato.placar) {

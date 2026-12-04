@@ -11,14 +11,15 @@ import {
 describe("Requisito: Pontos da rodada", () => {
   it.each([
     ["ACERTOU", 10, 125],
-    ["ACERTOU", 0.7, 101],
-    ["QUASE", 15, 30],
-    ["ERROU", 15, 0],
-    ["ACERTOU", -3, 100],
-    ["ACERTOU", 25, 150],
-    ["ACERTOU", 20, 150],
-  ] as const)("%s com %s s restantes vale %s", (veredito, restantes, pontos) => {
-    expect(pontosDaRodada(veredito, restantes)).toBe(pontos);
+    ["ACERTOU", 19.3, 101],
+    ["QUASE", 5, 30],
+    ["ERROU", 5, 0],
+    ["ACERTOU", 45, 100],
+    ["ACERTOU", -3, 150],
+    ["ACERTOU", 0, 150],
+    ["ACERTOU", 8, 130],
+  ] as const)("%s gastando %s s vale %s", (veredito, gastos, pontos) => {
+    expect(pontosDaRodada(veredito, gastos)).toBe(pontos);
   });
 });
 
