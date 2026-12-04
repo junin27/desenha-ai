@@ -57,6 +57,9 @@ export class RankingDoPlacar {
       ...(recemJogada === undefined ? {} : { recemJogada }),
     });
     this.lista.replaceChildren(...linhas.map(itemDaLista));
+    // pódio e lista vazios escondidos: senão ocupam a altura e o aviso cai no pé do cartão, atrás da barra do estande
+    this.podio.hidden = partidas.length === 0;
+    this.lista.hidden = linhas.length === 0;
     this.vazio.hidden = linhas.length > 0;
     // texto só quando vazio: o aviso escondido não deve aparecer para leitor de tela nem em textContent
     this.vazio.textContent = linhas.length > 0 ? "" : mensagemDoVazio(filtro.busca.trim());

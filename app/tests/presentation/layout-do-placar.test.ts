@@ -31,7 +31,7 @@ describe("Requisito: Rankings lado a lado ou empilhados", () => {
   // Medido no navegador em 1366x768 (tarefa 6.2): os cartões dos rankings desciam até atrás de "Voz / Bastidores"
   // e o topo ocupava três linhas.
   it("test_rankings_param_acima_da_barra_do_estande", () => {
-    expect(regra(ESTILO, ".tela-placar").get("padding-bottom")).toBe("56px");
+    expect(regra(ESTILO, ".tela-placar").get("padding-bottom")).toBe("64px");
   });
 
   it("test_parte_escondida_do_ranking_some_de_verdade", () => {

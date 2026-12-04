@@ -550,7 +550,14 @@ textarea {
 
 /* ---------- Apelido + Pergunte ao Zé ---------- */
 .tela-inicio {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  /* o cartão do apelido é mais largo para a linha "Duração:" caber numa linha só em 1366x768 (tarefa 6.1 da change
+     duracao-modo-e-rankings); o Pergunte ao Zé quebra o texto e cabe na coluna menor */
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+}
+
+/* "Começar partida" ao lado de "Ver placar": em duas linhas o cartão passava da altura de 1366x768 */
+.tela-inicio .linha > button.principal {
+  padding-inline: 0.7em;
 }
 
 .conversa .ze-svg {
@@ -1122,6 +1129,8 @@ textarea {
   grid-template-rows: auto minmax(0, 1fr);
   align-items: stretch;
   gap: var(--espaco);
+  /* os rankings esticam até o fim da tela: a folga é a altura da barra "Voz / Bastidores" (fixa no canto) e a sombra */
+  padding-bottom: 64px;
 }
 
 .topo-do-placar {
@@ -1151,6 +1160,11 @@ textarea {
 
 .ranking h2 {
   margin: 0;
+}
+
+/* `.podio` e a lista têm display próprio, que venceria o [hidden] do navegador */
+.ranking [hidden] {
+  display: none;
 }
 
 .ranking .podio {
@@ -1252,11 +1266,18 @@ textarea {
   font-size: 28px;
 }
 
+/* Topo em duas linhas: título, resumo e botões em cima; pesquisa e ordem embaixo, numa linha só */
 .topo-do-placar .controles {
   display: flex;
   flex: 1;
+  flex-basis: 100%;
+  order: 1;
   gap: 10px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+}
+
+.topo-do-placar .linha > .principal {
+  font-size: 28px;
 }
 
 .topo-do-placar .controles .campo {
@@ -1549,6 +1570,7 @@ textarea {
 
 .escolha-da-duracao button.atalho-de-duracao {
   min-height: 44px;
+  padding: 0.15em 0.4em;
   background: var(--creme);
 }
 
@@ -1558,8 +1580,9 @@ textarea {
 }
 
 .campo-da-duracao {
-  width: 4.5em;
+  width: 3.2em;
   min-height: 44px;
+  padding-inline: 0.3em;
   text-align: center;
 }
 
