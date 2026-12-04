@@ -6,6 +6,7 @@ Exemplo:
 """
 
 import math
+import unicodedata
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 
@@ -48,9 +49,14 @@ def pontos_da_partida(pontos_das_rodadas: Iterable[int]) -> int:
     return sum(pontos_das_rodadas)
 
 
+def sem_invisiveis(texto: str) -> str:
+    """Tira os caracteres Cf (U+200B, U+202E...), que escondem ou invertem o apelido no placar."""
+    return "".join(caractere for caractere in texto if unicodedata.category(caractere) != "Cf")
+
+
 def limpar_nome(nome: str) -> Resultado[str]:
-    """Tira espaços das pontas e repetidos; o tamanho conta caracteres (um emoji vale 1)."""
-    limpo = normalizar_espacos(nome)
+    """Tira os invisíveis (Unicode Cf) e os espaços das pontas e repetidos; o tamanho conta caracteres."""
+    limpo = normalizar_espacos(sem_invisiveis(nome))
     if not 1 <= len(limpo) <= TAMANHO_MAXIMO_DO_NOME:
         detalhe = f"nome {limpo!r} com {len(limpo)} caracteres; esperado de 1 a {TAMANHO_MAXIMO_DO_NOME}"
         return Erro("nome_invalido", detalhe)
