@@ -21,6 +21,7 @@ O que **não dá para conferir por programa**. O que dá está em `Conferir Dese
 - [ ] `Conferir Desenha Aí.bat` terminou com **Pronto para o evento**.
 - [ ] `Iniciar Desenha Aí.bat` aberto, jogo em tela cheia.
 - [ ] **Placar zerado**: na tela de início, Ctrl+Shift+Z.
+- [ ] **Nunca deixe o estande sozinho destravado**: ao sair de perto, **Win+L**. O jogo abre em modo quiosque (F11 e Esc não saem da tela cheia), mas pelo teclado ainda dá para fechar a janela (Alt+F4) ou abrir as ferramentas do navegador e mexer no placar.
 
 ## Plano B (se algo falhar na hora)
 
