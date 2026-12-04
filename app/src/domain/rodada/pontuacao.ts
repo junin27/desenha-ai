@@ -4,7 +4,6 @@ import type { ErroDeRegra } from "./erros";
 import type { ModoDeDesenho } from "./modo-de-desenho";
 import type { Veredito } from "./veredito";
 
-export const SEGUNDOS_DA_RODADA = 20;
 /** O bônus conta sobre 20 s em qualquer duração da rodada: escolher mais tempo não dá mais pontos (D2). */
 export const SEGUNDOS_DE_REFERENCIA_DO_BONUS = 20;
 export const RODADAS_POR_PARTIDA = 3;

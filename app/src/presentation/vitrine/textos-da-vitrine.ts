@@ -1,5 +1,5 @@
 import { formatarPorcentagem, type ResumoDaVitrine } from "../../application/resumo-da-vitrine";
-import { SEGUNDOS_DA_RODADA } from "../../domain/rodada/pontuacao";
+import { DURACAO_PADRAO_S } from "../../domain/rodada/duracao";
 import type { IdDoCapitulo } from "../../domain/vitrine/capitulos";
 
 /** Cartão explicativo de um capítulo (spec `vitrine-da-abertura`: até 320 caracteres de texto, sem o título). */
@@ -30,7 +30,7 @@ const MONTADORES: Readonly<Record<CapituloComCartao, (r: ResumoDaVitrine) => Car
     sobre: "01 · o jogo",
     titulo: "Ô de casa,",
     destaque: "sô!",
-    texto: `O Zé do Rabisco te dá uma charada. Você desenha a resposta em ${SEGUNDOS_DA_RODADA} segundos. Duas redes neurais tentam adivinhar ao vivo — e o Zé dá o veredito.`,
+    texto: `O Zé do Rabisco te dá uma charada. Você desenha a resposta em ${DURACAO_PADRAO_S} segundos, ou no tempo que escolher. Duas redes neurais tentam adivinhar ao vivo — e o Zé dá o veredito.`,
   }),
   desenho: () => ({
     sobre: "02 · o desenho",
