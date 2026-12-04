@@ -101,9 +101,6 @@ export interface PreferenciasDoEstande {
   gravarVozLigada(ligada: boolean): void;
 }
 
-/** Reexportado para quem já importava daqui; o tipo mora no domínio (D5). */
-export type { ModoDeDesenho };
-
 /** Preferências do desenho no navegador do estande: som do lápis, modo Mouse/Mão e duração da rodada. */
 export interface PreferenciasDoDesenho {
   somLigado(): boolean;

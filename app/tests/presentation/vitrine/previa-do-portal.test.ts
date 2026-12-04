@@ -1,10 +1,7 @@
 // @vitest-environment happy-dom
 import { describe, expect, it } from "vitest";
-import {
-  inicioDaSaidaDoCartao,
-  opacidadeDaCenaNova,
-  saidaDoCapitulo,
-} from "../../../src/presentation/vitrine/animacao-da-vitrine";
+import { opacidadeDaCenaNova } from "../../../src/domain/vitrine/portal";
+import { saidaDoCapitulo } from "../../../src/presentation/vitrine/animacao-da-vitrine";
 import { PARADAS_DOS_CAPITULOS } from "../../../src/presentation/vitrine/controle-da-historia";
 
 describe("Requisito: Transição por portal (spec vitrine-da-abertura)", () => {
@@ -42,7 +39,7 @@ describe("Requisito: História só anda com o visitante (spec vitrine-da-abertur
       "engenharia",
     ] as const;
     ids.forEach((id, i) => {
-      expect(inicioDaSaidaDoCartao(id)).toBeGreaterThan(PARADAS_DOS_CAPITULOS[i + 1] ?? 0);
+      expect(saidaDoCapitulo(id)).toBeGreaterThan(PARADAS_DOS_CAPITULOS[i + 1] ?? 0);
     });
   });
 });

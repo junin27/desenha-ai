@@ -1,4 +1,4 @@
-import type { ModoDeDesenho } from "../../application/portas";
+import type { ModoDeDesenho } from "../../domain/rodada/modo-de-desenho";
 import { criar } from "../dom";
 import { criarIcone } from "../icones";
 

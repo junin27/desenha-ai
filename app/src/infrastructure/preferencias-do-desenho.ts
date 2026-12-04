@@ -1,4 +1,5 @@
-import type { ModoDeDesenho, PreferenciasDoDesenho } from "../application/portas";
+import type { PreferenciasDoDesenho } from "../application/portas";
+import type { ModoDeDesenho } from "../domain/rodada/modo-de-desenho";
 import {
   criarDuracao,
   DURACAO_ILIMITADA,

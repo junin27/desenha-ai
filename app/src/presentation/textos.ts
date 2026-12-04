@@ -36,11 +36,6 @@ export function palpitesComChance(
   }));
 }
 
-/** "vaca 85%" para os 3 primeiros palpites do ensemble. */
-export function palpitesNaTela(probabilidades: readonly number[], nomes: readonly string[]): string[] {
-  return palpitesComChance(probabilidades, nomes).map(({ nome, chance }) => `${nome} ${String(chance)}%`);
-}
-
 /** O que o Zé está gerando agora: o raciocínio enquanto pensa, depois a resposta. */
 export function falaAoVivoNaTela(leitura: LeituraParcial | undefined): string {
   if (leitura === undefined) return "";

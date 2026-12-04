@@ -20,7 +20,6 @@ import { entradaDaAbertura } from "./entrada-da-abertura";
 gsap.registerPlugin(DrawSVGPlugin, MorphSVGPlugin, SplitText);
 
 export const DURACAO_DO_PORTAL = 1.7;
-export { opacidadeDaCenaNova };
 /** Cada metade do "mergulha e volta" (Engenharia → Sua vez): ida até tudo marrom e volta pela janela. */
 export const DURACAO_DA_METADE = 1.3;
 interface Portal {
@@ -93,14 +92,6 @@ export function saidaDoCapitulo(id: IdDoCapitulo): number {
   return PORTAIS.find((p) => p.fora === id)?.t ?? INICIO[id] + 6;
 }
 
-/**
- * O cartão de texto só sai quando o portal começa: a parada fica 0,05 s antes do portal, e um cartão que saía
- * 0,3 s antes deixava o capítulo parado sem texto nenhum.
- */
-export function inicioDaSaidaDoCartao(id: IdDoCapitulo): number {
-  return saidaDoCapitulo(id);
-}
-
 /** Monta a linha do tempo pausada da história inteira; quem a dirige é o `ControleDaHistoria`. */
 export function montarAnimacao(cenas: Cenas): gsap.core.Timeline {
   const tl = gsap.timeline({ paused: true, defaults: { ease: "power3.out" } });
@@ -118,7 +109,8 @@ export function montarAnimacao(cenas: Cenas): gsap.core.Timeline {
     "quantizacao",
     "engenharia",
   ] as const) {
-    cartao(tl, cenas[id], INICIO_DAS_ENTRADAS[id] + 0.1, inicioDaSaidaDoCartao(id));
+    // o cartão só sai quando o portal começa: um cartão que saía 0,3 s antes deixava o capítulo sem texto
+    cartao(tl, cenas[id], INICIO_DAS_ENTRADAS[id] + 0.1, saidaDoCapitulo(id));
   }
   entradasDosCapitulos(tl, cenas);
   for (const portal of PORTAIS) adicionarPortal(tl, cenas, portal);
