@@ -26,12 +26,12 @@
     - saiu o `__all__` de `iniciar_demo.py`.
   - 4.1 a 4.3 feitas: `desenha_ml.demo.configuracao` é a fonte única da configuração da demo, com `contratos/demo.json` conferido pelo app.
   - 5.1 feita: os testes com `skipIf(saida/ensaio)` leem os arquivos versionados em `app/public/modelos/` e rodam sempre.
+  - 5.2 e 5.3 feitas: um leitor por arquivo do treino, na infraestrutura (`lerArquivosDoTreino`), e cada JSON baixado uma vez (conferido no navegador).
 
 **Demo nesta máquina:** `demo/` preparada em modo ensaio, só com o modelo base, sem o GGUF do Zé. A pasta é ignorada pelo Git; em outra máquina, rode `scripts/preparar_demo.py`.
 
 **Próximos passos, em ordem:**
 1. `limpeza-da-revisao-de-codigo`, seguindo o `tasks.md` dela:
-   - 5.2 e 5.3: leitor único das métricas (a vitrine lê de `infrastructure`, e o `main.ts` baixa cada JSON uma vez).
    - 6: `test:dist`.
    - 7: notebooks.
    - 8: roteiro da vitrine.
