@@ -18,7 +18,7 @@ O nome do jogador SHALL perder os caracteres invisíveis da categoria Unicode `C
 - **THEN** o resultado é o erro `nome_invalido`
 
 #### Scenario: Caracteres invisíveis removidos
-- **WHEN** o nome digitado é "A​na‮"
+- **WHEN** o nome digitado é "A\u200Bna\u202E"
 - **THEN** o nome no placar é "Ana"
 
 #### Scenario: Só caracteres invisíveis

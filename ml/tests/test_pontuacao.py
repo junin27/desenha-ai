@@ -48,7 +48,13 @@ def test_emoji_conta_como_um_caractere() -> None:
     assert limpar_nome("🤠" * 16) == Ok("🤠" * 16)
 
 
-@pytest.mark.parametrize("nome", ["", "    ", "a" * 17, "Gilberto Aparecid"])
+def test_nome_sem_caracteres_invisiveis() -> None:
+    # spec pontuacao-e-placar, "Nome no placar" (change correcoes-da-revisao-de-codigo, D3)
+    assert limpar_nome("A\u200bna\u202e") == Ok("Ana")
+    assert limpar_nome("\ufeffZé\u200d da Roça") == Ok("Zé da Roça")
+
+
+@pytest.mark.parametrize("nome", ["", "    ", "a" * 17, "Gilberto Aparecid", "\u200b\ufeff"])
 def test_nome_invalido(nome: str) -> None:
     resultado = limpar_nome(nome)
     assert isinstance(resultado, Erro)
