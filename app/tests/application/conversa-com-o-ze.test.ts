@@ -106,6 +106,33 @@ describe("resposta de reserva e bloqueio", () => {
     expect(narrador.entradasRecebidas).toEqual([]);
   });
 
+  // spec pergunte-ao-ze, "Resposta ofensiva não chega ao público" (change correcoes-da-revisao-de-codigo, D2)
+  it("test_resposta_final_ofensiva_vira_a_resposta_de_bloqueio", async () => {
+    const { conversa, narrador } = montar();
+    narrador.programarFala(falaDoZe("ok", "Que PÓRRA de pergunta"));
+    await conversa.perguntar("O que é CNN?");
+    expect(conversa.estado.resposta).toMatchObject({ texto: "Resposta de bloqueio", origem: "reserva" });
+  });
+
+  it("test_resposta_inocente_passa_com_origem_ze", async () => {
+    const { conversa, narrador } = montar();
+    narrador.programarFala(falaDoZe("ok", "Cuscuz é bão demais, sô!"));
+    await conversa.perguntar("Cuscuz é de Goiás?");
+    expect(conversa.estado.resposta).toMatchObject({ texto: "Cuscuz é bão demais, sô!", origem: "ze" });
+  });
+
+  it("test_fala_ao_vivo_ofensiva_some_da_tela_ate_o_fim", async () => {
+    const { conversa, narrador } = montar();
+    narrador.programarFala(falaDoZe("vou responder", "isso é uma merda de pergunta, viu, sô, sem dúvida"));
+    const aoVivo: (LeituraParcial | undefined)[] = [];
+    conversa.aoMudar((estado) => aoVivo.push(estado.falaAoVivo));
+    await conversa.perguntar("O que é CNN?");
+    const publicadas = aoVivo.filter((fala) => fala !== undefined);
+    expect(publicadas.some((fala) => fala.resposta.includes("merd"))).toBe(false);
+    const primeiraOcultada = aoVivo.findIndex((fala, i) => i > 0 && fala === undefined);
+    expect(aoVivo.slice(primeiraOcultada).every((fala) => fala === undefined)).toBe(true);
+  });
+
   it("o painel conta a resposta da conversa no modelo do pedido", async () => {
     const { conversa, narrador } = montar();
     const medicoes = new MedicoesDaSessao();
