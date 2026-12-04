@@ -20,7 +20,7 @@
 
 - [ ] 4.1 Teste falhando: `rankingDoModo(partidas, modo)` filtra, ordena e corta em 10; depois mudar `listagem-do-placar.ts`
 - [ ] 4.2 Teste falhando: `PlacarLocalStorage` grava em `placar:v2`; migra um JSON v1 real como "mao" sem apagar a v1; JSON corrompido dá placar vazio; zerar apaga v1 e v2; depois mudar o adaptador (D6)
-- [ ] 4.3 Teste falhando: a tela do placar tem duas listas com os títulos "Mouse" e "Mão"; o ranking vazio mostra "Ninguém jogou neste modo ainda"; o destaque fica no ranking do modo da partida; depois mudar `tela-placar.ts`
+- [ ] 4.3 Teste falhando: a tela do placar tem duas colunas com os títulos "Mouse" e "Mão", cada uma com o seu pódio e a sua lista; o ranking vazio mostra "Ninguém jogou neste modo ainda"; a pesquisa filtra as duas; o destaque fica no ranking do modo da partida; depois mudar `tela-placar.ts` (D9)
 - [ ] 4.4 Teste de CSS falhando: `.rankings` em 2 colunas acima de 900 px e 1 abaixo, com a ordem pelo modo da partida; depois o CSS
 
 ## 5. Escolha da duração na tela do apelido

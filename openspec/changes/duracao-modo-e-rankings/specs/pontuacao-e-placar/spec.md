@@ -39,7 +39,9 @@ O bônus SHALL ser ⌊50 × (20 − segundos gastos) ÷ 20⌋, arredondado para 
 - **THEN** as duas rodadas valem 130 pontos
 
 ### Requirement: Ordem do placar
-Cada ranking por modo SHALL ordenar as partidas daquele modo por pontos (decrescente) e, em empate, pela partida terminada primeiro (horário crescente). Cada ranking SHALL mostrar no máximo as 10 primeiras.
+Cada ranking por modo SHALL ordenar as partidas daquele modo por pontos (decrescente) e, em empate, pela partida terminada primeiro (horário crescente). Essa ordem oficial SHALL numerar, a partir de 1º, todas as partidas gravadas do modo.
+
+Sem pesquisa, cada ranking SHALL mostrar no máximo as 10 primeiras. A pesquisa SHALL alcançar todas as partidas do modo, cada uma com a sua posição na ordem do ranking.
 
 #### Scenario: Empate decidido por quem jogou antes
 - **WHEN** no ranking do mouse Ana fez 200 pontos às 10h05, Bia fez 200 às 10h01 e Caio fez 250 às 10h10
@@ -48,6 +50,10 @@ Cada ranking por modo SHALL ordenar as partidas daquele modo por pontos (decresc
 #### Scenario: Só as 10 melhores
 - **WHEN** existem 12 partidas de mouse e 3 de mão
 - **THEN** o ranking do mouse mostra 10 e o da mão mostra 3
+
+#### Scenario: Pesquisa alcança além das 10
+- **WHEN** existem 12 partidas de mouse e o visitante pesquisa o apelido da 12ª colocada
+- **THEN** a lista "Mouse" mostra essa partida como 12º
 
 #### Scenario: Modos não se misturam
 - **WHEN** Ana fez 300 pontos com a mão e Bia fez 100 com o mouse

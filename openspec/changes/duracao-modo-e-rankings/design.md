@@ -91,6 +91,16 @@ A duração vai em `preferencias-local-storage.ts`, como o modo: `"20"`, `"45"` 
 
 Rodar `foto.mjs` nas 20 resoluções da rodada 2 para as telas 15 (apelido) e 17 (placar).
 
+### D9. Um pódio por ranking
+Cada coluna da tela do placar ("Mouse" e "Mão") tem o seu pódio Top 5 e a sua lista, por decisão do usuário em 04/12/2026.
+- A pesquisa e os botões de ordem ficam numa faixa só, acima das duas colunas, e valem para as duas.
+- `listarPlacar` continua igual, mas recebe só as partidas do modo (`partidasDoModo`). A posição oficial passa a ser a do ranking do modo.
+- Para caber sem rolar a tela em 1366×768, cada lista tem altura máxima e rola por dentro, como hoje, e o pódio fica mais baixo.
+
+**Descartadas:**
+- **Tirar o pódio:** perde o destaque visual que o público vê de longe.
+- **Pódio só do modo da partida:** a tela muda conforme quem jogou por último e confunde quem só passa para ver.
+
 ## Risks / Trade-offs
 
 - **Regra de pontos muda em duas linguagens.** Mitigação: o contrato regenerado e os testes dos dois lados. Os casos antigos com 20 s dão os mesmos números.

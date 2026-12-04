@@ -12,7 +12,7 @@ A rodada tem 20 s fixos, o que é pouco para quem desenha com a mão na webcam o
 - **BREAKING (regra de pontos):** o bônus de velocidade passa a contar pelos segundos gastos, contados do primeiro traço: `⌊50 × (20 − gastos) ÷ 20⌋`, com os gastos limitados a [0, 20]. A mesma regra vale para qualquer duração, então escolher mais tempo não dá vantagem no ranking. Com 20 s o resultado é idêntico ao de hoje. Python, TypeScript e `contratos/regras.json` mudam juntos.
 - **BREAKING (modo de desenho):** o seletor Mouse/Mão sai da tela de desenho e fica só na tela do apelido. A troca durante a rodada deixa de existir.
 - **Modo gravado:** cada partida no placar guarda o modo. A partida só conta como "Mão" se todas as rodadas foram desenhadas com a mão; se a câmera cair e o jogo voltar para o mouse, ela conta como "Mouse".
-- **Dois rankings:** a tela do placar mostra dois rankings lado a lado, "Mouse" e "Mão", com 10 posições cada; no celular ficam um embaixo do outro. As partidas já gravadas, que não têm modo, contam como "Mão" (decisão do usuário em 04/12/2026).
+- **Dois rankings:** a tela do placar mostra dois rankings lado a lado, "Mouse" e "Mão", cada um com o seu pódio Top 5 e a sua lista de 10 posições; no celular ficam um embaixo do outro. A pesquisa e a ordenação ficam acima dos dois. As partidas já gravadas, que não têm modo, contam como "Mão" (decisão do usuário em 04/12/2026).
 
 **Disciplinas:** é sobretudo interface e regra de jogo. Contribui para **Redes Neurais** porque separa a avaliação do reconhecimento por fonte do traço: o traço do mouse e o traço da mão chegam diferentes às mesmas CNN/LSTM.
 
@@ -27,6 +27,7 @@ A rodada tem 20 s fixos, o que é pouco para quem desenha com a mão na webcam o
 - `desenho-com-a-mao`: o seletor fica só na tela do apelido; o requisito "Troca de modo durante o desenho" é removido.
 - `placar-local`: o formato gravado leva o modo; as partidas antigas sem modo são lidas como "Mão".
 - `interface-do-jogo`: a tela do placar mostra os dois rankings.
+- `placar-com-busca`: um pódio por modo; a pesquisa filtra os dois rankings; o destaque fica no ranking do modo da partida.
 
 ## Fora do escopo
 
@@ -57,4 +58,4 @@ A rodada tem 20 s fixos, o que é pouco para quem desenha com a mão na webcam o
   - `tela-desenho.ts`: sem `SeletorDeModo`, relógio crescente no ilimitado;
   - `tela-placar.ts`: dois rankings;
   - CSS das faixas de layout, mantendo 24 px e sem rolagem em 1366×768 e 1920×1080.
-- **Dependência de arquivamento:** as capabilities `partida`, `placar-local`, `interface-do-jogo` e `desenho-com-a-mao` ainda vivem nas changes `jogo-web` e `desenho-com-a-mao`, não arquivadas. Esta change só pode ser arquivada depois delas.
+- **Dependência de arquivamento:** as capabilities `partida`, `placar-local`, `interface-do-jogo`, `desenho-com-a-mao` e `placar-com-busca` ainda vivem nas changes `jogo-web`, `desenho-com-a-mao` e `visual-tinta-cinetica`, não arquivadas. Esta change só pode ser arquivada depois delas.
