@@ -133,3 +133,11 @@ describe("Requisito: Anúncios para leitor de tela (spec interface-do-jogo)", ()
     expect(tela.raiz.querySelector('[role="timer"]')).not.toBeNull();
   });
 });
+
+// Change duracao-modo-e-rankings (D4): com rankings separados por modo, o modo fica fixo na partida.
+describe("Requisito: Modo de desenho (seletor só na tela do apelido)", () => {
+  it("test_tela_de_desenho_sem_seletor_de_modo", () => {
+    expect(tela.raiz.querySelector("[data-parte=seletor-de-modo]")).toBeNull();
+    expect(tela.raiz.querySelector("[data-modo]")).toBeNull();
+  });
+});
