@@ -62,7 +62,7 @@ def _constantes() -> dict[str, Json]:
     return {
         "probabilidade_de_vitoria_antecipada": veredito.PROBABILIDADE_DE_VITORIA_ANTECIPADA,
         "segundos_minimos_para_vitoria": veredito.SEGUNDOS_MINIMOS_PARA_VITORIA,
-        "segundos_da_rodada": pontuacao.SEGUNDOS_DA_RODADA,
+        "segundos_de_referencia_do_bonus": pontuacao.SEGUNDOS_DE_REFERENCIA_DO_BONUS,
         "rodadas_por_partida": pontuacao.RODADAS_POR_PARTIDA,
         "pontos_acertou": pontuacao.PONTOS_ACERTOU,
         "pontos_quase": pontuacao.PONTOS_QUASE,
@@ -142,10 +142,10 @@ def _casos_de_vitoria() -> list[Json]:
 
 def _casos_de_pontos() -> list[Json]:
     entradas: list[tuple[veredito.Veredito, float]] = [
-        ("ACERTOU", 10.0), ("ACERTOU", 0.7), ("QUASE", 15.0), ("ERROU", 15.0),
-        ("ACERTOU", -3.0), ("ACERTOU", 25.0), ("ACERTOU", 20.0), ("ACERTOU", 7.9999),
+        ("ACERTOU", 10.0), ("ACERTOU", 19.3), ("QUASE", 5.0), ("ERROU", 5.0), ("ACERTOU", 45.0),
+        ("ACERTOU", -3.0), ("ACERTOU", 0.0), ("ACERTOU", 8.0), ("ACERTOU", 12.0001),
     ]  # fmt: skip
-    return [{"veredito": v, "segundos_restantes": s, "pontos": pontos_da_rodada(v, s)} for v, s in entradas]
+    return [{"veredito": v, "segundos_gastos": s, "pontos": pontos_da_rodada(v, s)} for v, s in entradas]
 
 
 _NOMES = [

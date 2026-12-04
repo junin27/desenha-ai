@@ -26,7 +26,9 @@ from desenha_ml.veredito import Veredito
         ("ACERTOU", 8.0, 130),  # mesmo bônus em rodada de 20 s ou de 60 s
     ],
 )
-def test_pontos_da_rodada_pelos_segundos_gastos(veredito: Veredito, segundos_gastos: float, pontos: int) -> None:
+def test_pontos_da_rodada_pelos_segundos_gastos(
+    veredito: Veredito, segundos_gastos: float, pontos: int
+) -> None:
     assert pontos_da_rodada(veredito, segundos_gastos=segundos_gastos) == pontos
 
 

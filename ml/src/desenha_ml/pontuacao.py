@@ -1,7 +1,7 @@
 """Pontos da rodada, da partida e ordem do placar (spec pontuacao-e-placar).
 
 Exemplo:
-    >>> pontos_da_rodada("ACERTOU", segundos_restantes=10.0)
+    >>> pontos_da_rodada("ACERTOU", segundos_gastos=10.0)
     125
 """
 
@@ -13,7 +13,8 @@ from desenha_ml.resultado import Erro, Ok, Resultado
 from desenha_ml.texto import normalizar_espacos
 from desenha_ml.veredito import Veredito
 
-SEGUNDOS_DA_RODADA = 20.0
+# O bônus conta sobre 20 s em qualquer duração da rodada: escolher mais tempo não dá mais pontos.
+SEGUNDOS_DE_REFERENCIA_DO_BONUS = 20.0
 RODADAS_POR_PARTIDA = 3
 PONTOS_ACERTOU = 100
 PONTOS_QUASE = 30
@@ -29,14 +30,18 @@ class PartidaNoPlacar:
     terminada_em_ms: int  # milissegundos desde 1970 (UTC)
 
 
-def pontos_da_rodada(veredito: Veredito, segundos_restantes: float) -> int:
-    """Piso no bônus: round() do Python e Math.round do JS divergem em empates (D3 do design)."""
+def pontos_da_rodada(veredito: Veredito, segundos_gastos: float) -> int:
+    """Bônus pelos segundos gastos desde o primeiro traço, limitados a [0, 20].
+
+    Piso no bônus: round() do Python e Math.round do JS divergem em empates (D3 do design de jogo-web).
+    """
     if veredito == "QUASE":
         return PONTOS_QUASE
     if veredito == "ERROU":
         return 0
-    restantes = min(max(segundos_restantes, 0.0), SEGUNDOS_DA_RODADA)
-    return PONTOS_ACERTOU + math.floor(BONUS_MAXIMO * restantes / SEGUNDOS_DA_RODADA)
+    gastos = min(max(segundos_gastos, 0.0), SEGUNDOS_DE_REFERENCIA_DO_BONUS)
+    sobra = SEGUNDOS_DE_REFERENCIA_DO_BONUS - gastos
+    return PONTOS_ACERTOU + math.floor(BONUS_MAXIMO * sobra / SEGUNDOS_DE_REFERENCIA_DO_BONUS)
 
 
 def pontos_da_partida(pontos_das_rodadas: Iterable[int]) -> int:
