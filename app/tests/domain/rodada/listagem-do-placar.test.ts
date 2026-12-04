@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { listarPlacar } from "../../../src/domain/rodada/listagem-do-placar";
+import { listarPlacar, partidasDoModo } from "../../../src/domain/rodada/listagem-do-placar";
 import type { PartidaNoPlacar } from "../../../src/domain/rodada/pontuacao";
 
 const partida = (nome: string, pontos: number, minuto: number): PartidaNoPlacar => ({
@@ -67,5 +67,28 @@ describe("Requisito: Ordem do placar e listagem (specs pontuacao-e-placar e plac
     const linhas = listarPlacar(DOZE, { recemJogada: PRIMEIRA });
     expect(linhas).toHaveLength(10);
     expect(linhas[0]?.destaque).toBe(true);
+  });
+});
+
+// Change duracao-modo-e-rankings: cada modo tem o seu ranking, numerado a partir de 1º.
+describe("Requisito: Ordem do placar (um ranking por modo)", () => {
+  const ANA_MAO: PartidaNoPlacar = { nome: "Ana", pontos: 300, terminadaEmMs: 1, modo: "mao" };
+  const BIA_MOUSE: PartidaNoPlacar = { nome: "Bia", pontos: 100, terminadaEmMs: 2, modo: "mouse" };
+
+  it("test_modos_nao_se_misturam", () => {
+    expect(partidasDoModo([ANA_MAO, BIA_MOUSE], "mao")).toEqual([ANA_MAO]);
+    expect(partidasDoModo([ANA_MAO, BIA_MOUSE], "mouse")).toEqual([BIA_MOUSE]);
+  });
+
+  it("test_so_as_10_melhores_de_cada_modo", () => {
+    const tresDeMao = [1, 2, 3].map((i): PartidaNoPlacar => ({ ...partida(`M${i}`, i, i), modo: "mao" }));
+    const todas = [...DOZE, ...tresDeMao];
+    expect(listarPlacar(partidasDoModo(todas, "mouse"))).toHaveLength(10);
+    expect(listarPlacar(partidasDoModo(todas, "mao"))).toHaveLength(3);
+  });
+
+  it("test_posicao_e_a_do_ranking_do_modo", () => {
+    const linhas = listarPlacar(partidasDoModo([ANA_MAO, BIA_MOUSE], "mouse"));
+    expect(linhas[0]?.posicao).toBe(1);
   });
 });
