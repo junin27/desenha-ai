@@ -16,6 +16,8 @@ describe("Requisito: Rankings lado a lado ou empilhados", () => {
 
   it("test_lista_rola_por_dentro_para_a_tela_nao_rolar", () => {
     expect(regra(ESTILO, ".ranking .lista-do-placar").get("overflow-y")).toBe("auto");
+    // a lista é grade: sem isto, com poucas partidas cada linha esticava até 88 px (medido em 1366x768)
+    expect(regra(ESTILO, ".ranking .lista-do-placar").get("align-content")).toBe("start");
   });
 
   it("test_rankings_empilhados_na_faixa_estreita", () => {
