@@ -102,6 +102,12 @@ describe("tela de apelido", () => {
     expect(texto("[data-texto=erro]")).toContain("apelido");
   });
 
+  // spec pontuacao-e-placar, "Apelido sem palavra ofensiva" (change correcoes-da-revisao-de-codigo)
+  it("test_apelido_bloqueado_mostra_escolha_outro", () => {
+    tela.mostrar({ ...ESTADO_INICIAL, erro: { codigo: "nome_bloqueado", detalhe: "x" } });
+    expect(texto("[data-texto=erro]")).toBe("Esse apelido não vale, sô! Escolha outro.");
+  });
+
   it("nome inválido deixa Começar partida desabilitado", () => {
     expect(raiz.querySelector<HTMLButtonElement>("[data-acao=jogar]")?.disabled).toBe(true);
   });
