@@ -46,8 +46,10 @@ def test_sem_nenhum_dos_dois_diz_onde_procurou() -> None:
 def test_argumentos_abrem_o_jogo_em_modo_aplicativo_e_tela_cheia_com_perfil_proprio() -> None:
     argumentos = argumentos_do_navegador("http://127.0.0.1:8080/", "demo\\perfil")
 
+    # --kiosk: F11 e Esc não tiram o jogo da tela cheia (change correcoes-da-revisao-de-codigo, D4)
     assert argumentos == (
         "--app=http://127.0.0.1:8080/",
+        "--kiosk",
         "--start-fullscreen",
         "--user-data-dir=demo\\perfil",
         "--no-first-run",
