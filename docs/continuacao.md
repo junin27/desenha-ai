@@ -24,12 +24,12 @@
     - a vitrine diz "em 20 segundos, ou no tempo que escolher", e `SEGUNDOS_DA_RODADA` saiu;
     - saíram os `index.ts` vazios, `palpitesNaTela` e os reexportes de teste;
     - saiu o `__all__` de `iniciar_demo.py`.
+  - 4.1 a 4.3 feitas: `desenha_ml.demo.configuracao` é a fonte única da configuração da demo, com `contratos/demo.json` conferido pelo app.
 
 **Demo nesta máquina:** `demo/` preparada em modo ensaio, só com o modelo base, sem o GGUF do Zé. A pasta é ignorada pelo Git; em outra máquina, rode `scripts/preparar_demo.py`.
 
 **Próximos passos, em ordem:**
 1. `limpeza-da-revisao-de-codigo`, seguindo o `tasks.md` dela:
-   - 4: configuração da demo.
    - 5: leitor único das métricas.
    - 6: `test:dist`.
    - 7: notebooks.
