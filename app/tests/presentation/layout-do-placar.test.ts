@@ -28,6 +28,24 @@ describe("Requisito: Rankings lado a lado ou empilhados", () => {
     expect(regra(bloco, '.rankings[data-primeiro="mao"] > [data-ranking="mao"]').get("order")).toBe("-1");
   });
 
+  // Medido no navegador em 1366x768 (tarefa 6.2): os cartões dos rankings desciam até atrás de "Voz / Bastidores"
+  // e o topo ocupava três linhas.
+  it("test_rankings_param_acima_da_barra_do_estande", () => {
+    expect(regra(ESTILO, ".tela-placar").get("padding-bottom")).toBe("56px");
+  });
+
+  it("test_parte_escondida_do_ranking_some_de_verdade", () => {
+    expect(regra(ESTILO, ".ranking [hidden]").get("display")).toBe("none");
+  });
+
+  it("test_topo_do_placar_em_duas_linhas", () => {
+    const controles = regra(ESTILO, ".topo-do-placar .controles");
+    expect(controles.get("flex-basis")).toBe("100%");
+    expect(controles.get("order")).toBe("1");
+    expect(controles.get("flex-wrap")).toBe("nowrap");
+    expect(regra(ESTILO, ".topo-do-placar .linha > .principal").get("font-size")).toBe("28px");
+  });
+
   it("test_regras_do_placar_antigo_removidas", () => {
     expect(ESTILO).not.toContain(".lado-do-podio");
     expect(ESTILO).not.toContain(".tabela-do-placar");

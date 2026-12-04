@@ -132,6 +132,18 @@ describe("Requisito: Dois rankings na tela do placar", () => {
     expect(ranking("mouse")?.textContent).not.toContain("Ninguém jogou neste modo ainda");
   });
 
+  it("test_ranking_vazio_esconde_podio_e_lista_para_o_aviso_ficar_no_alto", () => {
+    placar = [partida("Bia", 100, 1)];
+    tela.atualizar(fim());
+    // medido em 1366x768: com o pódio e a lista vazios ocupando a altura, o aviso caía atrás de "Voz / Bastidores"
+    const parte = (modo: string, seletor: string) =>
+      ranking(modo)?.querySelector<HTMLElement>(seletor)?.hidden;
+    expect(parte("mao", "[data-parte=podio]")).toBe(true);
+    expect(parte("mao", "[data-lista=placar]")).toBe(true);
+    expect(parte("mouse", "[data-parte=podio]")).toBe(false);
+    expect(parte("mouse", "[data-lista=placar]")).toBe(false);
+  });
+
   it("test_um_podio_por_modo", () => {
     placar = [daMao("Ana", 300, 1), partida("Bia", 100, 2)];
     tela.atualizar(fim());
