@@ -32,8 +32,8 @@
 
 ## 7. Notebooks sem cópia (D8)
 
-- [ ] 7.1 Teste falhando em `ml/tests`: `desenha_ml.colab.baixar_com_menu` com dublê do Colab (limite de 40 MB e download normal); depois criar o módulo
-- [ ] 7.2 As três fontes importam de `desenha_ml.colab`; o teste de `exigir_arquivos` cobre os três notebooks com `parametrize`; regenerar os `.ipynb`
+- [x] 7.1 Teste falhando em `ml/tests`: `desenha_ml.colab.baixar_com_menu` com dublê do Colab (limite de 40 MB e download normal); depois criar o módulo
+- [x] 7.2 As três fontes importam de `desenha_ml.colab`; o teste de `exigir_arquivos` cobre os três notebooks com `parametrize`; regenerar os `.ipynb`
 
 ## 8. Roteiro da vitrine numa tabela (D6)
 

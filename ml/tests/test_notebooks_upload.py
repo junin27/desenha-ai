@@ -149,7 +149,7 @@ def test_notebook_entrega_o_arquivo_pelo_menu_de_salvar_e_nao_pelo_download_dire
 ) -> None:
     codigo = "\n".join(_celulas_de_codigo(nome))
 
-    assert codigo.count("files.download(") == 1  # só dentro de baixar_com_menu (arquivos grandes)
+    assert "files.download(" not in codigo  # só em desenha_ml.colab (arquivos grandes)
     assert re.search(r"^baixar_com_menu\(.*\)$", codigo, flags=re.MULTILINE)
     assert arquivo in codigo
 

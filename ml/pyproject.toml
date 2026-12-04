@@ -34,6 +34,11 @@ mypy_path = "src"
 module = ["PIL", "PIL.*"]
 ignore_missing_imports = true
 
+# Só existem no Colab; desenha_ml.colab os importa dentro das funções (limpeza-da-revisao-de-codigo, D8).
+[[tool.mypy.overrides]]
+module = ["google.colab", "google.colab.*", "IPython", "IPython.*"]
+ignore_missing_imports = true
+
 [tool.ruff]
 line-length = 110
 target-version = "py311"
