@@ -378,182 +378,6 @@ textarea {
   color: var(--terracota);
 }
 
-/* ---------- Abertura ---------- */
-.tela-abertura {
-  grid-template-columns: 1fr 1fr;
-}
-
-.titulo-do-jogo {
-  margin: 0;
-  width: 100%;
-}
-
-.titulo-do-jogo .titulo {
-  width: 100%;
-  max-width: 640px;
-  overflow: visible;
-}
-
-.titulo text {
-  font: 400 132px var(--fonte-titulo);
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  fill: transparent;
-  stroke: var(--tinta);
-  stroke-width: 2.5;
-  stroke-dasharray: 1400;
-  stroke-dashoffset: 1400;
-  animation:
-    traco-do-titulo 2s cubic-bezier(0.6, 0, 0.2, 1) forwards,
-    enche-tinta 0.5s 1.8s forwards;
-}
-
-.titulo .so {
-  stroke: var(--terracota);
-  animation:
-    traco-do-titulo 2s 0.3s cubic-bezier(0.6, 0, 0.2, 1) forwards,
-    enche-terracota 0.5s 2.1s forwards;
-}
-
-.titulo .risco {
-  fill: none;
-  stroke: var(--mostarda);
-  stroke-width: 9;
-  stroke-linecap: round;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: traco-que-se-desenha 1s 2.3s forwards;
-}
-
-@keyframes traco-do-titulo {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-@keyframes enche-tinta {
-  to {
-    fill: var(--tinta);
-  }
-}
-
-@keyframes enche-terracota {
-  to {
-    fill: var(--terracota);
-  }
-}
-
-.chamada-da-abertura {
-  display: grid;
-  gap: calc(var(--espaco) * 1.4);
-  justify-items: start;
-}
-
-.chamada {
-  max-width: 30ch;
-  color: var(--tinta-suave);
-  line-height: 1.35;
-}
-
-.numeros {
-  display: flex;
-  gap: calc(var(--espaco) * 2.5);
-  color: var(--tinta-suave);
-}
-
-.numero strong {
-  display: block;
-  font-size: clamp(40px, 3.4vw, 60px);
-  color: var(--tinta);
-  font-variant-numeric: tabular-nums;
-}
-
-.demonstracao {
-  align-self: center;
-}
-
-.demo-grade {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: var(--espaco);
-  align-items: start;
-}
-
-.quadrinho {
-  background: #fff;
-  border: 3px solid var(--tinta);
-  border-radius: var(--torto-2);
-  aspect-ratio: 1;
-}
-
-.quadrinho svg {
-  width: 100%;
-  height: 100%;
-}
-
-.traco-que-se-desenha {
-  fill: none;
-  stroke: var(--tinta);
-  stroke-width: 7;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-dasharray: 1;
-  stroke-dashoffset: 1;
-  animation: traco-que-se-desenha 0.8s ease-in-out forwards;
-}
-
-@keyframes traco-que-se-desenha {
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-
-.passos {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 10px;
-  counter-reset: passo;
-}
-
-.passo {
-  counter-increment: passo;
-  border: 3px solid var(--tinta);
-  border-radius: var(--torto);
-  padding: 0.3em 0.5em;
-  background: var(--creme);
-  line-height: 1.2;
-}
-
-.passo:nth-child(2) {
-  background: var(--pessego);
-}
-
-.passo:nth-child(3) {
-  background: var(--verde-claro);
-}
-
-.passo::before {
-  content: counter(passo);
-  display: block;
-  font-weight: 900;
-  color: var(--terracota);
-}
-
-.ze-da-abertura {
-  position: absolute;
-  top: 0;
-  right: 0;
-  max-width: 560px;
-  flex-direction: row-reverse;
-}
-
-.ze-da-abertura .balao {
-  border-radius: 22px 22px 4px 22px;
-}
-
 /* ---------- Apelido + Pergunte ao Zé ---------- */
 .tela-inicio {
   /* o cartão do apelido é mais largo para a linha "Duração:" caber numa linha só em 1366x768 (tarefa 6.1 da change
@@ -1400,6 +1224,13 @@ textarea {
   pointer-events: none;
 }
 
+/* o traço de cada rabisco se desenha sozinho (antes esta animação ficava na seção da abertura antiga) */
+@keyframes traco-que-se-desenha {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
 .fundo-de-rabiscos path {
   fill: none;
   stroke-width: 4;
@@ -1520,20 +1351,6 @@ textarea {
   *::after {
     animation: none !important;
     transition: none !important;
-  }
-
-  .titulo text {
-    fill: var(--tinta);
-    stroke-dashoffset: 0;
-  }
-
-  .titulo .so {
-    fill: var(--terracota);
-  }
-
-  .titulo .risco,
-  .traco-que-se-desenha {
-    stroke-dashoffset: 0;
   }
 
   .fundo-de-rabiscos,
