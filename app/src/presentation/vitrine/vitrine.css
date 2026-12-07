@@ -830,16 +830,19 @@
   outline: 4px dashed #3d6c9e;
   outline-offset: 6px;
 }
-/* Tela de apelido durante o portal: cobre a tela no mesmo lugar da vitrine. */
+/* Tela de apelido durante o portal: fica no lugar normal dela, acima da vitrine (que é fixa e não ocupa espaço no
+   #jogo). Antes ela ia para `position: fixed; inset: 0` e pulava para o lugar final no último quadro (D10 da change
+   limpeza-da-revisao-de-codigo: em 1920x1080 o campo andava 122 px). */
 .em-portal {
-  position: fixed !important;
-  inset: 0;
   z-index: 6;
-  transform-origin: 0 0;
-  /* fundo do jogo e o mesmo padding do <main>: sem isso a vitrine aparecia por trás e a tela pulava no fim */
+}
+/* Fundo do jogo atrás do apelido: sem ele a vitrine aparecia em volta da tela enquanto os elementos nascem. */
+.em-portal::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
   background: var(--papel);
-  padding: inherit;
-  box-sizing: border-box;
 }
 /* A cor do botão cobrindo a tela no meio do portal (como a cor do objeto nas passagens do tutorial). */
 .veu-do-portal {
