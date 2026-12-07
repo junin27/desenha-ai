@@ -31,6 +31,7 @@
   - 7.1 e 7.2 feitas: o botão de download do Colab está em `desenha_ml.colab`, os notebooks importam de lá, e o `exigir_arquivos` é testado nos três.
   - 8.1 feita: `presentation/vitrine/roteiro.ts` guarda o tempo de cada portal; início, parada e duração da história saem dele (mesmos números do roteiro aprovado).
   - 8.2 feita: `presentation/vitrine/classes-da-vitrine.ts` guarda as classes que a animação procura, usadas pelas cenas e pelas entradas; a grade dos pesos (`--colunas-dos-pesos`) e os bits que caem saem de `COLUNAS_DOS_PESOS` e `BITS_QUE_FICAM` (`cenas-tecnicas.ts`). Conferido no navegador.
+  - 8.3 feita (pedido do usuário em 07/12): a tela de apelido não pula mais no fim do portal do "Jogar". O `.em-portal` deixou de ser `position: fixed; inset: 0` (a tela ficava presa no canto e ia para o centro no último quadro; em 1920×1080 o campo andava 122 px); agora a tela fica no lugar dela e só um `::before` de papel cobre a vitrine. Medido no navegador em 1920×1080, 1366×768 e 375×812: o campo fica parado do último quadro ao fim, na ida e na volta.
 
 **Demo nesta máquina:** `demo/` preparada em modo ensaio, só com o modelo base, sem o GGUF do Zé. A pasta é ignorada pelo Git; em outra máquina, rode `scripts/preparar_demo.py`.
 
