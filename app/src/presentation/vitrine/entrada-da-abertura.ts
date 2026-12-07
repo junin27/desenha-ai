@@ -1,6 +1,7 @@
 import { gsap } from "gsap";
 import { SplitText } from "gsap/SplitText";
 import { ESCALA_DA_MANCHA, liberarOHover } from "./cena-abertura";
+import { CLASSES_DA_VITRINE as CLASSES } from "./classes-da-vitrine";
 
 /**
  * Tempos da abertura, em segundos da história. Tudo termina antes da primeira parada (4,45 s), quando a história
@@ -96,7 +97,7 @@ function entradaDoTitulo(tl: gsap.core.Timeline, cena: HTMLElement): void {
 
 /** Um desenho real traçado na ordem dos traços, como alguém desenhando; o palpite das redes vem no fim. */
 function tracarDesenho(tl: gsap.core.Timeline, desenho: Element, inicio: number): void {
-  const tracos = desenho.querySelectorAll(".traco-vitrine");
+  const tracos = desenho.querySelectorAll(`.${CLASSES.tracoVitrine}`);
   const espaco = tracos.length > 1 ? TRACO_DO_DESENHO / tracos.length : 0;
   tl.from(desenho, { autoAlpha: 0, duration: 0.15 }, inicio)
     .fromTo(

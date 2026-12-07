@@ -1,3 +1,4 @@
+import { CLASSES_DA_VITRINE as CLASSES } from "./classes-da-vitrine";
 import { medirNaCena } from "./motor-do-portal";
 import { svgDeTexto } from "./svg-de-texto";
 
@@ -48,7 +49,7 @@ const COM_COR = "inset(-30% -30% -30% -30%)";
 const FOLGA_DO_ESBOCO = 6;
 
 /** Fundo do capítulo e elementos que não "nascem" (o vídeo é a própria tela; as marcas são invisíveis). */
-const NAO_NASCEM = ".fundo-video, .detalhes-do-fundo, .objeto-do-portal, .tinta-despintada, .esboco-ao-vivo";
+const NAO_NASCEM = `.fundo-video, .${CLASSES.detalhesDoFundo}, .objeto-do-portal, .tinta-despintada, .esboco-ao-vivo`;
 const TRACOS_DE_DENTRO = "path, line, polyline, circle, ellipse, rect";
 
 /** Esconde os elementos durante o portal e desenha cada um ao vivo a partir de `inicio`. */
@@ -147,7 +148,7 @@ function tracarPorDentro(
   const tracos = [...elemento.querySelectorAll<SVGGeometryElement>(TRACOS_DE_DENTRO)].filter(
     (traco) =>
       traco.closest("defs") === null &&
-      !traco.classList.contains("traco-vitrine") &&
+      !traco.classList.contains(CLASSES.tracoVitrine) &&
       typeof traco.getTotalLength === "function" &&
       getComputedStyle(traco).stroke !== "none" &&
       traco.getClientRects().length > 0,

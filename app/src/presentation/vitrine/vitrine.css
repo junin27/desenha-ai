@@ -598,7 +598,8 @@
   width: 40vw;
   height: var(--altura-dos-pesos);
   display: grid;
-  grid-template-columns: repeat(10, 1fr);
+  /* as colunas vêm de COLUNAS_DOS_PESOS (cenas-tecnicas.ts), a mesma grade que a animação percorre */
+  grid-template-columns: repeat(var(--colunas-dos-pesos), 1fr);
   gap: 6px;
 }
 .pesos .peso {

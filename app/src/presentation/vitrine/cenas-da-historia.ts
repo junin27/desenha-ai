@@ -10,8 +10,10 @@ import { svgDeTexto } from "./svg-de-texto";
 import { criarTintaDespintada } from "./tinta-despintada";
 import { PersonagemDoZe, type OpcoesDoPersonagem } from "../ze/personagem";
 import { cartaoDoCapitulo, type CartaoDoCapitulo } from "./textos-da-vitrine";
+import { CLASSES_DA_VITRINE as CLASSES } from "./classes-da-vitrine";
 
 /** Vídeo toon da roça (Google Flow/Veo 3.1, 1280×720) e a janela da casa medida nos pixels dele. */
+
 export const VIDEO_DA_ROCA = "vitrine/fundo-roca-toon.mp4";
 export const QUADRO_DO_VIDEO = { largura: 1280, altura: 720 };
 export const JANELA_DA_CASA = { x: 225, y: 374, largura: 22.5, altura: 30 };
@@ -49,9 +51,9 @@ const RABISCOS = [
 function criarDetalhesDoFundo(id: IdDoCapitulo): HTMLElement {
   const caminhos = RABISCOS.map((d) => `<path d="${d}"/>`).join("");
   const desenho = svgDeTexto(
-    `<svg class="rabiscos-do-fundo" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${caminhos}</svg>`,
+    `<svg class="${CLASSES.rabiscosDoFundo}" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${caminhos}</svg>`,
   );
-  return criar("div", { classe: `detalhes-do-fundo detalhes-${id}`, dados: { parte: "detalhes" } }, [
+  return criar("div", { classe: `${CLASSES.detalhesDoFundo} detalhes-${id}`, dados: { parte: "detalhes" } }, [
     desenho,
   ]);
 }
@@ -114,7 +116,7 @@ export function cenaJogo(
   video: HTMLVideoElement;
 } {
   const ze = new PersonagemDoZe(opcoesDoZe);
-  ze.raiz.classList.add("ze-da-vitrine");
+  ze.raiz.classList.add(CLASSES.zeDaVitrine);
   const video = criarVideoDaRoca();
   const cena = criarCena("jogo", [
     video,
@@ -131,7 +133,7 @@ export function svgDoDesenho(desenho: Desenho, classe: string): SVGSVGElement {
   const lado = LIMITE_DO_DESENHO + 24;
   const caminhos = desenho.tracos
     .map((traco) => traco.map(([x, y], i) => `${i === 0 ? "M" : "L"}${x} ${y}`).join(" "))
-    .map((d) => `<path class="traco-vitrine" d="${d}"/>`)
+    .map((d) => `<path class="${CLASSES.tracoVitrine}" d="${d}"/>`)
     .join("");
   return svgDeTexto(
     `<svg class="${classe}" viewBox="-12 -12 ${lado} ${lado}" aria-hidden="true">${caminhos}</svg>`,
@@ -171,7 +173,7 @@ export function cenaCnn(dados: DadosDasCenas): HTMLElement {
     criar("div", { classe: "janela-conv", dados: { parte: "janela-conv" } }),
     criar("span", { classe: "rotulo", texto: `${LADO_DA_IMAGEM} × ${LADO_DA_IMAGEM} pixels` }),
   ]);
-  const pilha = criar("div", { classe: "pilha-vitrine" });
+  const pilha = criar("div", { classe: CLASSES.pilha });
   if (dados.desenho !== undefined) {
     const imagem = entradaDaGrade(dados.desenho.desenho);
     grade.dataset.entrada = "cnn";
@@ -185,7 +187,7 @@ export function cenaCnn(dados: DadosDasCenas): HTMLElement {
     for (const [i, filtro] of FILTROS_3X3.entries()) {
       const mapa = criar("canvas");
       pintarMapa(mapa, convoluir(imagem, filtro), LADO_DA_IMAGEM - 2, cores[i] ?? [43, 26, 10]);
-      pilha.append(criar("div", { classe: "plano" }, [mapa]));
+      pilha.append(criar("div", { classe: CLASSES.plano }, [mapa]));
     }
   }
   return criarCena("cnn", [
@@ -197,7 +199,7 @@ export function cenaCnn(dados: DadosDasCenas): HTMLElement {
 }
 
 function barrasDaCnn(dados: DadosDasCenas): HTMLElement {
-  const lista = criar("ol", { classe: "barras-vitrine", dados: { parte: "barras-cnn" } });
+  const lista = criar("ol", { classe: CLASSES.barras, dados: { parte: "barras-cnn" } });
   const completo = dados.palpites?.at(-1);
   for (const [indice, p] of completo?.cnn ?? []) {
     const porcentagem = Math.round(p * 100);
@@ -221,16 +223,19 @@ export function cenaLstm(dados: DadosDasCenas): HTMLElement {
   const entradas = ["(Δx, Δy, ✎)", "(Δx, Δy, ✎)", "(Δx, Δy, ↑)", "(Δx, Δy, ✎)", "(Δx, Δy, ✎)", "…"];
   for (const entrada of entradas) {
     corrente.append(
-      criar("div", { classe: "celula" }, [document.createTextNode("LSTM"), criar("em", { texto: entrada })]),
+      criar("div", { classe: CLASSES.celula }, [
+        document.createTextNode("LSTM"),
+        criar("em", { texto: entrada }),
+      ]),
     );
   }
-  const saida = criar("div", { classe: "saida-lstm" }, [criarAlvoDoPortal("saida")]);
+  const saida = criar("div", { classe: CLASSES.saidaLstm }, [criarAlvoDoPortal("saida")]);
   for (const p of dados.palpites ?? []) {
     const [indice, prob] = p.lstm[0] ?? [0, 0];
     const nome = dados.nomesDasCategorias[indice] ?? "?";
     saida.append(
       criar("span", {
-        classe: "chute",
+        classe: CLASSES.chute,
         texto: `${nome}${p.fracao < 1 ? "?" : "!"} ${Math.round(prob * 100)}%`,
         dados: { fracao: String(p.fracao) },
       }),
@@ -238,7 +243,7 @@ export function cenaLstm(dados: DadosDasCenas): HTMLElement {
   }
   return criarCena("lstm", [
     trilha,
-    criar("div", { classe: "memoria-vitrine" }, [criar("i")]),
+    criar("div", { classe: CLASSES.memoria }, [criar("i")]),
     corrente,
     saida,
     criarCartao(cartaoDoCapitulo("lstm", dados.resumo)),

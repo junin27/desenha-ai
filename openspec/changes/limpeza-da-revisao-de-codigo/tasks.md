@@ -38,7 +38,7 @@
 ## 8. Roteiro da vitrine numa tabela (D6)
 
 - [x] 8.1 Teste da derivação: início, parada, portal e duração da história saem de `roteiro.ts`; depois criar `roteiro.ts` e derivar as constantes de `controle-da-historia.ts` e `animacao-da-vitrine.ts`
-- [ ] 8.2 `classes-da-vitrine.ts` com as classes procuradas pelas entradas; `cenas-*.ts` e `entradas-dos-capitulos.ts` usam as constantes; `grid` e `nth-child` derivados de `PESOS_NA_GRADE` e `BITS_DO_PESO`
+- [x] 8.2 `classes-da-vitrine.ts` com as classes procuradas pelas entradas; `cenas-*.ts` e `entradas-dos-capitulos.ts` usam as constantes; `grid` e `nth-child` derivados de `PESOS_NA_GRADE` e `BITS_DO_PESO`
 
 ## 9. CSS dentro do limite (D5)
 

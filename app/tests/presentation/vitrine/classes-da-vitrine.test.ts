@@ -1,3 +1,4 @@
+// @vitest-environment happy-dom
 import { describe, expect, it } from "vitest";
 import { criarDesenho } from "../../../src/domain/desenho/desenho";
 import { CLASSES_DA_VITRINE } from "../../../src/presentation/vitrine/classes-da-vitrine";

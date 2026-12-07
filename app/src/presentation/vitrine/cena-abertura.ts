@@ -6,6 +6,7 @@ import { criar } from "../dom";
 import { criarIcone } from "../icones";
 import { PersonagemDoZe, type OpcoesDoPersonagem } from "../ze/personagem";
 import { criarCena, svgDoDesenho } from "./cenas-da-historia";
+import { CLASSES_DA_VITRINE as CLASSES } from "./classes-da-vitrine";
 import { criarMaterialDeDesenho } from "./material-de-desenho";
 import { svgDeTexto } from "./svg-de-texto";
 
@@ -99,7 +100,7 @@ function criarTitulo(): HTMLElement {
 /** "Jogar!" grande logo abaixo do título (spec "Jogar direto da abertura"): o mesmo portal do convite. */
 function criarJogar(aoJogar: (botao: HTMLElement) => void): HTMLButtonElement {
   const jogar = criar("button", {
-    classe: "jogar-vitrine jogar-da-abertura",
+    classe: `${CLASSES.jogarVitrine} jogar-da-abertura`,
     texto: "Jogar",
     dados: { acao: "jogar-abertura" },
   });
@@ -114,7 +115,7 @@ function criarJogar(aoJogar: (botao: HTMLElement) => void): HTMLButtonElement {
 /** "Ver tutorial" ao lado do "Jogar!" (spec "Ver tutorial na abertura"): a história em capítulos é o tutorial. */
 function criarVerTutorial(aoVerTutorial: () => void): HTMLButtonElement {
   const botao = criar("button", {
-    classe: "jogar-vitrine ver-tutorial",
+    classe: `${CLASSES.jogarVitrine} ver-tutorial`,
     texto: "Ver tutorial",
     dados: { acao: "ver-tutorial" },
   });
