@@ -1,4 +1,3 @@
-import "./vitrine.css";
 import type { DesenhoDaVitrine, DesenhosDaVitrine } from "../../application/desenhos-da-vitrine";
 import type { PalpitesNaFracao } from "../../application/palpites-da-vitrine";
 import type { ResumoDaVitrine } from "../../application/resumo-da-vitrine";

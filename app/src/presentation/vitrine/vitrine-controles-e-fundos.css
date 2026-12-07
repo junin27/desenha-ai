@@ -1,0 +1,226 @@
+/* Vitrine: botões, navegação, portal do apelido, ajustes por tela e detalhes dos fundos (D5). */
+.jogar-vitrine,
+.pular-vitrine,
+.navegar-vitrine {
+  font-family: var(--fonte-titulo);
+  text-transform: uppercase;
+  color: #fff6df;
+  background: var(--terracota);
+  border: 4px solid var(--tinta);
+  cursor: pointer;
+  border-radius: 255px 18px 225px 18px / 18px 225px 18px 255px;
+  box-shadow: 6px 6px 0 var(--tinta);
+}
+.jogar-vitrine {
+  position: absolute;
+  left: 50%;
+  top: 62%;
+  translate: -50% -50%;
+  font-size: clamp(48px, 5vw, 86px);
+  padding: 6px 60px;
+  z-index: 3;
+}
+.pular-vitrine {
+  position: absolute;
+  right: 4vw;
+  top: 3vh;
+  font-size: 32px;
+  padding: 8px 26px;
+  z-index: 10;
+}
+/* o ícone dá `display: inline-flex` ao botão, que venceria o atributo hidden na abertura */
+.pular-vitrine[hidden] {
+  display: none;
+}
+/* "‹ Voltar" e "Próximo ›" embaixo, no centro (D1h): o mesmo estilo do "Jogar agora ›". */
+.navegacao-vitrine {
+  position: absolute;
+  z-index: 10;
+  left: 50%;
+  bottom: 3vh;
+  translate: -50% 0;
+  display: flex;
+  gap: 20px;
+}
+.navegar-vitrine {
+  font-size: 32px;
+  padding: 8px 26px;
+}
+.jogar-vitrine:focus-visible,
+.pular-vitrine:focus-visible,
+.navegar-vitrine:focus-visible {
+  outline: 4px dashed #3d6c9e;
+  outline-offset: 6px;
+}
+/* Tela de apelido durante o portal: fica no lugar normal dela, acima da vitrine (que é fixa e não ocupa espaço no
+   #jogo). Antes ela ia para `position: fixed; inset: 0` e pulava para o lugar final no último quadro (D10 da change
+   limpeza-da-revisao-de-codigo: em 1920x1080 o campo andava 122 px). */
+.em-portal {
+  z-index: 6;
+}
+/* Fundo do jogo atrás do apelido: sem ele a vitrine aparecia em volta da tela enquanto os elementos nascem. */
+.em-portal::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--papel);
+}
+/* A cor do botão cobrindo a tela no meio do portal (como a cor do objeto nas passagens do tutorial). */
+.veu-do-portal {
+  position: fixed;
+  inset: 0;
+  z-index: 8;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fundo-video {
+    display: none;
+  }
+}
+.voltar-a-historia {
+  position: fixed;
+  left: 4vw;
+  top: 3vh;
+  z-index: 7;
+  font-family: var(--fonte-texto);
+  font-size: 26px;
+  background: #fff6df;
+  border: 3px solid var(--tinta);
+  border-radius: 255px 18px 225px 18px / 18px 225px 18px 255px;
+  padding: 2px 16px;
+  cursor: pointer;
+}
+/* Tela larga e baixa (1280x600, achado 09): no canto de cima à esquerda o botão cobria o título do apelido;
+   no canto de cima à direita não há nada (o cartão "Pergunte ao Zé" começa mais embaixo). */
+/* Até 1400 px a navegação centrada encostava na barra "Voz / Bastidores" do canto de baixo à direita (visto ao
+   medir o R2-03 em 1024x768): ali ela vai para a esquerda, onde o crédito e os selos já ficam acima dela. */
+@media (min-width: 901px) and (max-width: 1400px) and (orientation: landscape),
+  (min-width: 1101px) and (max-width: 1400px) {
+  .navegacao-vitrine {
+    left: 4vw;
+    translate: none;
+  }
+}
+@media (min-width: 901px) and (max-height: 650px) and (orientation: landscape),
+  (min-width: 1101px) and (max-height: 650px) {
+  .voltar-a-historia {
+    left: auto;
+    right: 4vw;
+  }
+}
+
+/*
+ * Fundo de cada capítulo = cor do objeto do portal que leva a ele. A câmera mergulha no objeto até a cor dele
+ * cobrir a tela; se o capítulo seguinte começar dessa mesma cor, ele parece já estar lá dentro (não há troca de
+ * cor no corte). Cores medidas no fim do zoom de cada objeto.
+ */
+.cena-desenho {
+  background: #5d442d; /* interior da janela da casa, medido nos pixels do vídeo da roça */
+}
+.cena-cnn {
+  background:
+    linear-gradient(#efe6d2 1px, transparent 1px) 0 0 / 34px 34px,
+    linear-gradient(90deg, #efe6d2 1px, transparent 1px) 0 0 / 34px 34px,
+    #fffdf6; /* papel da folha onde o desenho foi feito */
+}
+.cena-lstm,
+.cena-ze {
+  background: #fffdf6; /* papel da grade 28×28 e da caixa da resposta da LSTM */
+}
+.cena-destilacao {
+  background: #f3c79b; /* pele do Zé: o professor ensina "dentro da cabeça" dele */
+}
+.cena-qlora {
+  background: var(--tinta); /* a tinta no fundo do jarro do aluno */
+}
+.cena-qlora .legenda-pesos,
+.cena-qlora .antes-depois {
+  color: #fff6df;
+}
+.cena-qlora .antes-depois b {
+  color: #a5d6a7;
+}
+.cena-quantizacao {
+  background: #cfc3a6; /* o peso em que a câmera entra */
+}
+.cena-engenharia {
+  background: #fff6df; /* o creme do arquivo GGUF em que a câmera entra */
+}
+/* a classe "ze" (papel do hexágono) é a mesma do personagem em ze.css, que centraliza os filhos: sem isto o miolo
+   marrom virava uma faixa fina e a câmera não tinha cor onde mergulhar */
+.hex.ze {
+  align-items: stretch;
+}
+.hex.ze span {
+  background: #5d442d; /* o marrom da janela da casa: a câmera entra aqui e sai por ela no convite */
+  color: #fff6df;
+}
+
+/* Detalhes do fundo: linhas e rabiscos na mesma família de cor do fundo (nascem 1 s depois do portal). */
+.detalhes-do-fundo {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+.rabiscos-do-fundo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.rabiscos-do-fundo path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cena-cnn {
+  background: #fffdf6; /* a grade passa para a camada de detalhes: o corte chega no papel liso */
+}
+.detalhes-desenho {
+  color: #75583b;
+  background: repeating-linear-gradient(90deg, transparent 0 118px, #4f3925 118px 123px);
+}
+.detalhes-cnn {
+  color: #eadcbe;
+  background:
+    linear-gradient(#efe6d2 1px, transparent 1px) 0 0 / 34px 34px,
+    linear-gradient(90deg, #efe6d2 1px, transparent 1px) 0 0 / 34px 34px;
+}
+.detalhes-lstm,
+.detalhes-ze {
+  color: #eadcbe;
+  background: radial-gradient(circle, #efe3c8 2px, transparent 3px) 0 0 / 40px 40px;
+}
+.detalhes-destilacao {
+  color: #e5ad7c;
+  background:
+    radial-gradient(circle at 12% 80%, #f7d3ae 0 60px, transparent 61px),
+    radial-gradient(circle at 88% 20%, #f7d3ae 0 90px, transparent 91px);
+}
+.detalhes-qlora {
+  color: #4a3420;
+  background:
+    linear-gradient(#3a2614 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, #3a2614 1px, transparent 1px) 0 0 / 40px 40px;
+}
+.detalhes-quantizacao {
+  color: #b6a889;
+  background: repeating-linear-gradient(135deg, transparent 0 26px, #c4b796 26px 30px);
+}
+.detalhes-engenharia {
+  color: #e0cda4;
+  background: repeating-linear-gradient(90deg, transparent 0 118px, #f4e7c9 118px 123px);
+}
+.detalhes-jogo {
+  display: none; /* a roça já é o vídeo */
+}
+
+/* Sem animação (corte direto), o jarro já aparece cheio; a animação o enche de 0 a 68%. */
+.jarro .nivel {
+  height: 68%;
+}

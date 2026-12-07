@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { blocoDoMedia, lerCssDoApp, regra } from "./regras-de-css";
+import { blocoDoMedia, lerCssDasTelas, lerCssDoApp, regra } from "./regras-de-css";
 
 // Spec `duracao-da-rodada`, "Escolha da duração na tela do apelido" (change duracao-modo-e-rankings, tarefa 6.1).
 // Medido no navegador em 1366x768: a linha "Duração:" ocupava duas linhas e o cartão do apelido passava 34 px da
 // altura da tela, cobrindo o título com "Voltar à história". A geometria é conferida com
 // docs/auditoria-ux/rodada-2/scripts/foto.mjs; aqui ficam as regras que a fazem caber.
-const ESTILO = lerCssDoApp("estilo.css");
+const ESTILO = lerCssDasTelas();
 const BAIXO = lerCssDoApp("presentation/layout-baixo.css");
 const TABLET_DEITADO = "@media (min-width: 901px) and (max-width: 1100px) and (orientation: landscape)";
 const LARGA_E_BAIXA = "@media (min-width: 901px) and (max-height: 650px)";

@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { beforeEach, describe, expect, it } from "vitest";
+import { lerCssDaVitrine } from "../regras-de-css";
 import {
   DURACAO_DO_PORTAL_DO_APELIDO_MS as DURACAO,
   FAIXA_LISA,
@@ -110,7 +111,7 @@ describe("Requisito: Portal do Jogar igual ao do tutorial (spec vitrine-da-abert
   });
 
   it("test_apelido_durante_o_portal_tem_fundo_de_papel_e_o_veu_cobre_a_tela", () => {
-    const css = readFileSync(resolve(__dirname, "../../../src/presentation/vitrine/vitrine.css"), "utf8");
+    const css = lerCssDaVitrine();
     // o fundo fica num ::before fixo, para a tela de apelido não sair do lugar (D10 de limpeza-da-revisao-de-codigo)
     expect(css).toMatch(/\.em-portal::before \{[^}]*background: var\(--papel\);/);
     expect(css).toMatch(/\.veu-do-portal \{[^}]*position: fixed;/);

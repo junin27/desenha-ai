@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, statSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
+import { lerCssDaVitrine } from "../regras-de-css";
 import type { PalpitesNaFracao } from "../../../src/application/palpites-da-vitrine";
 import { criarDesenho } from "../../../src/domain/desenho/desenho";
 import { ClassificadorOnnx } from "../../../src/infrastructure/onnx/classificador-onnx";
@@ -148,7 +149,7 @@ describe("Destilação: o Teacher chove no pote do aluno (pedido de 02/12)", () 
   it("test_chuva_de_gotas_caindo_sobre_o_pote", async () => {
     const tela = await montada(conteudo());
     expect(cena(tela, "destilacao").querySelectorAll(".gotas i").length).toBeGreaterThanOrEqual(8);
-    const css = readFileSync(resolve(__dirname, "../../../src/presentation/vitrine/vitrine.css"), "utf8");
+    const css = lerCssDaVitrine();
     expect(css).toContain("animation: chover");
     expect(css).toContain("@keyframes chover");
     expect(css).toMatch(/prefers-reduced-motion: reduce\) \{[^@]*\.gotas i \{\s*animation: none/);

@@ -1,8 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { blocoDoMedia, lerCssDoApp, regra, semComentarios } from "./regras-de-css";
+import {
+  blocoDoMedia,
+  folhasNaOrdemDaCascata,
+  lerCssDaVitrine,
+  lerCssDasTelas,
+  lerCssDoApp,
+  regra,
+  semComentarios,
+} from "./regras-de-css";
 
 // Change correcoes-da-auditoria-ux-2 (spec layout-responsivo). Achados em docs/auditoria-ux/rodada-2.
-const VITRINE = lerCssDoApp("presentation/vitrine/vitrine.css");
+const VITRINE = lerCssDaVitrine();
 
 describe("Requisito: Crédito do desenho real sempre visível (R2-03)", () => {
   it("test_credito_do_desenho_real_fica_acima_da_faixa_da_navegacao", () => {
@@ -152,15 +160,16 @@ describe("Requisito: Botões numa linha em celulares baixos (R2-08), veredito", 
 
 const DEITADO = lerCssDoApp("presentation/layout-deitado.css");
 const FAIXA_DEITADA = "@media (max-height: 500px) and (orientation: landscape)";
-const MAIN = lerCssDoApp("main.ts");
+// a ordem da cascata fica na entrada estilos.css (D5 de limpeza-da-revisao-de-codigo)
+const FOLHAS = folhasNaOrdemDaCascata();
 
 describe("Requisito: Celular deitado utilizável (R2-01), controles e capítulos", () => {
   const deitada = () => blocoDoMedia(DEITADO, FAIXA_DEITADA);
 
   it("test_celular_deitado_layout_proprio_importado_depois_do_estreito", () => {
-    const estreito = MAIN.indexOf('import "./presentation/layout-estreito.css"');
+    const estreito = FOLHAS.indexOf("presentation/layout-estreito.css");
     expect(estreito).toBeGreaterThan(0);
-    expect(MAIN.indexOf('import "./presentation/layout-deitado.css"')).toBeGreaterThan(estreito);
+    expect(FOLHAS.indexOf("presentation/layout-deitado.css")).toBeGreaterThan(estreito);
   });
 
   it("test_celular_deitado_navegacao_vai_para_o_canto_de_cima_a_esquerda", () => {
@@ -222,7 +231,7 @@ describe("Requisito: Celular deitado utilizável (R2-01), charada", () => {
   });
 });
 
-const ESTILO = lerCssDoApp("estilo.css");
+const ESTILO = lerCssDasTelas();
 const PAINEL = lerCssDoApp("presentation/painel-tecnico.css");
 
 describe("Requisito: Bastidores sem rolagem e legíveis (R2-06)", () => {
@@ -256,13 +265,11 @@ describe("Requisito: Texto e cartões maiores em telas grandes (R2-09)", () => {
   });
 
   it("test_monitor_de_2560_botao_de_som_cabe_na_barra_de_ferramentas", () => {
-    expect(regra(lerCssDoApp("estilo.css"), ".painel-de-desenho .som-do-desenho").get("font-size")).toBe(
-      "24px",
-    );
+    expect(regra(lerCssDasTelas(), ".painel-de-desenho .som-do-desenho").get("font-size")).toBe("24px");
   });
 
   it("test_monitor_de_2560_tela_grande_importada_no_main", () => {
-    expect(MAIN).toContain('import "./presentation/tela-grande.css";');
+    expect(FOLHAS).toContain("presentation/tela-grande.css");
   });
 });
 
@@ -341,7 +348,7 @@ describe("Requisito: Tela larga e baixa sem nada atrás da barra (R2-04)", () =>
   });
 
   it("test_tela_larga_e_baixa_arquivo_importado_depois_do_deitado", () => {
-    const deitado = MAIN.indexOf('import "./presentation/layout-deitado.css"');
-    expect(MAIN.indexOf('import "./presentation/layout-baixo.css"')).toBeGreaterThan(deitado);
+    const deitado = FOLHAS.indexOf("presentation/layout-deitado.css");
+    expect(FOLHAS.indexOf("presentation/layout-baixo.css")).toBeGreaterThan(deitado);
   });
 });

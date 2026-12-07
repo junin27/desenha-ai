@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { lerCssDaVitrine, lerCssDasTelas } from "./regras-de-css";
 
 // Pedido do usuário (02/12): Jogar e Ver tutorial do mesmo tamanho, em maiúsculas e com a mesma animação de
 // hover dos botões Voz do Zé e Bastidores; LIGADA/DESLIGADA em verde e vermelho.
@@ -7,7 +8,7 @@ const ABERTURA = readFileSync(
   new URL("../../src/presentation/vitrine/abertura.css", import.meta.url),
   "utf8",
 );
-const ESTILO = readFileSync(new URL("../../src/estilo.css", import.meta.url), "utf8");
+const ESTILO = lerCssDasTelas();
 
 /** Corpo da primeira regra cujo seletor é exatamente `seletor`, ou "". */
 function corpo(css: string, seletor: string): string {
@@ -52,7 +53,7 @@ describe("Estado da voz em verde e vermelho", () => {
   });
 });
 
-const VITRINE = readFileSync(new URL("../../src/presentation/vitrine/vitrine.css", import.meta.url), "utf8");
+const VITRINE = lerCssDaVitrine();
 
 /** Corpo da última regra `seletor {`: as classes dos botões também aparecem numa regra conjunta anterior. */
 function regraPropria(css: string, seletor: string): string {

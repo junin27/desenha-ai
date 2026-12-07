@@ -2,11 +2,8 @@
  * Raiz de composição (D-04): o único arquivo que conhece todas as camadas. Lê os arquivos do jogo, cria
  * os adaptadores reais, monta a partida, a conversa, a voz e o painel e liga a tela.
  */
-// Fontes embutidas no build (spec identidade-visual): só o subconjunto latino, peso 400.
-import "@fontsource/gochi-hand/latin-400.css";
-import "@fontsource/patrick-hand/latin-400.css";
-import "./estilo.css";
-import "./presentation/tela-grande.css";
+// Todo o CSS, com as fontes, entra por uma folha só: a ordem da cascata fica em estilos.css (D5).
+import "./estilos.css";
 import { conferirParidade } from "./application/autoteste-de-paridade";
 import { ClassificadorMedido } from "./application/classificador-medido";
 import { contarFalasDaConversa, contarFalasDaPartida } from "./application/contador-de-falas";
@@ -50,13 +47,6 @@ import { ModoDeDesenhoAtual } from "./presentation/mao/seletor-de-modo";
 import { FundoDeRabiscos } from "./presentation/fundo-de-rabiscos";
 import { InterfaceDoJogo, type InformacoesDoJogo } from "./presentation/interface-do-jogo";
 import { PainelTecnico } from "./presentation/painel-tecnico";
-// Por último: reorganiza as telas em largura ≤ 900 px (spec layout-responsivo).
-import "./presentation/layout-estreito-capitulos.css";
-import "./presentation/layout-estreito.css";
-// Depois do estreito: celular deitado, altura até 500 px (correcoes-da-auditoria-ux-2, D6).
-import "./presentation/layout-deitado.css";
-// Tela larga e baixa (1280x600): ajustes finos depois de todos os layouts (correcoes-da-auditoria-ux-2).
-import "./presentation/layout-baixo.css";
 
 const PASTA_DOS_MODELOS = "modelos";
 const buscar: Buscador = (url, init) => fetch(url, init);

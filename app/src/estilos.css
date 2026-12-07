@@ -1,0 +1,39 @@
+/*
+ * Entrada única do CSS do jogo (D5 de limpeza-da-revisao-de-codigo). A ordem abaixo É a cascata: regras de mesma
+ * especificidade valem pela posição, então mudar a ordem muda a tela. Antes, essa ordem vinha da ordem dos
+ * `import "…css"` espalhados pelo TypeScript; o build sai igual, byte a byte.
+ */
+
+/* Fontes embutidas no build (spec identidade-visual): só o subconjunto latino, peso 400. */
+@import "@fontsource/gochi-hand/latin-400.css";
+@import "@fontsource/patrick-hand/latin-400.css";
+
+/* Base e telas do jogo (eram o estilo.css). */
+@import "./estilos/base.css";
+@import "./estilos/tela-inicio.css";
+@import "./estilos/tela-charada.css";
+@import "./estilos/tela-desenho.css";
+@import "./estilos/tela-veredito.css";
+@import "./estilos/tela-placar.css";
+@import "./estilos/fundo-e-bastidores.css";
+@import "./estilos/modo-mao-e-duracao.css";
+
+/* Telas a partir de 2200×1200 (correcoes-da-auditoria-ux-2, R2-09). */
+@import "./presentation/tela-grande.css";
+
+/* O Zé e a vitrine, na ordem em que os módulos das telas importavam o CSS deles. */
+@import "./presentation/ze/ze.css";
+@import "./presentation/vitrine/vitrine.css";
+@import "./presentation/vitrine/vitrine-redes.css";
+@import "./presentation/vitrine/vitrine-slm.css";
+@import "./presentation/vitrine/vitrine-controles-e-fundos.css";
+@import "./presentation/vitrine/abertura.css";
+@import "./presentation/painel-tecnico.css";
+
+/* Por último: reorganiza as telas em largura ≤ 900 px (spec layout-responsivo). */
+@import "./presentation/layout-estreito-capitulos.css";
+@import "./presentation/layout-estreito.css";
+/* Depois do estreito: celular deitado, altura até 500 px (correcoes-da-auditoria-ux-2, D6). */
+@import "./presentation/layout-deitado.css";
+/* Tela larga e baixa (1280x600): ajustes finos depois de todos os layouts (correcoes-da-auditoria-ux-2). */
+@import "./presentation/layout-baixo.css";

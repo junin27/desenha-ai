@@ -1,8 +1,8 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { lerCssDasTelas } from "./regras-de-css";
 
 // Spec identidade-visual: paleta, contraste do texto e legibilidade (>= 24 px fora dos bastidores).
-const CSS = readFileSync(new URL("../../src/estilo.css", import.meta.url), "utf8");
+const CSS = lerCssDasTelas();
 
 const PALETA: Readonly<Record<string, string>> = {
   papel: "#f7ecd4",

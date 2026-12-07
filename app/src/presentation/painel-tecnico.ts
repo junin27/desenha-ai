@@ -2,7 +2,6 @@ import type { ContagemDoModelo, RetratoDasMedicoes } from "../application/medico
 import type { MetricasDasRedes, MetricasDoSlm } from "../application/metricas-do-treino";
 import type { Cancelamento, ModeloDoZe } from "../application/portas";
 import { botao, criar, preencherLista } from "./dom";
-import "./painel-tecnico.css";
 import { comIcone } from "./icones";
 import {
   linhasDasMetricasDoSlm,

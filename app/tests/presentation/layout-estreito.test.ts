@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { folhasNaOrdemDaCascata } from "./regras-de-css";
 
 // Spec layout-responsivo. O happy-dom não calcula layout: aqui se prova que as regras existem no CSS; a
 // geometria real (nada fora da tela) é medida em navegador por `scripts/medir_layout.mjs`.
@@ -83,19 +84,18 @@ describe("Requisito: Nada fora da tela na faixa estreita (spec layout-responsivo
   });
 
   it("test_nada_fora_da_tela_arquivo_importado_depois_do_estilo_principal", () => {
-    const principal = readFileSync(new URL("../../src/main.ts", import.meta.url), "utf8");
-    const estilo = principal.indexOf('import "./estilo.css"');
-    const estreito = principal.indexOf('import "./presentation/layout-estreito.css"');
-    const linhasDeImportacao = principal.split("\n").filter((linha) => linha.startsWith("import "));
-    const ultimaImportacao = linhasDeImportacao.at(-1) ?? "";
-    expect(estilo).toBeGreaterThanOrEqual(0);
-    expect(estreito).toBeGreaterThan(estilo);
-    // Por último de todas: os CSS das telas (vitrine.css, ze.css) são importados pelos módulos das telas. Só o
-    // celular deitado e a tela larga e baixa vêm depois, porque refinam faixas específicas
-    // (correcoes-da-auditoria-ux-2, D6 e remedição da 5.1).
-    expect(linhasDeImportacao.at(-3)).toBe('import "./presentation/layout-estreito.css";');
-    expect(linhasDeImportacao.at(-2)).toBe('import "./presentation/layout-deitado.css";');
-    expect(ultimaImportacao).toBe('import "./presentation/layout-baixo.css";');
+    // a ordem da cascata fica na entrada estilos.css (D5 de limpeza-da-revisao-de-codigo)
+    const folhas = folhasNaOrdemDaCascata();
+    const base = folhas.indexOf("estilos/base.css");
+    expect(base).toBeGreaterThanOrEqual(0);
+    expect(folhas.indexOf("presentation/layout-estreito.css")).toBeGreaterThan(base);
+    // Por último de todas, depois das telas, do Zé e da vitrine. Só o celular deitado e a tela larga e baixa vêm
+    // depois do estreito, porque refinam faixas específicas (correcoes-da-auditoria-ux-2, D6 e remedição da 5.1).
+    expect(folhas.slice(-3)).toEqual([
+      "presentation/layout-estreito.css",
+      "presentation/layout-deitado.css",
+      "presentation/layout-baixo.css",
+    ]);
   });
 });
 

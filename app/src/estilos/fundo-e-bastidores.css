@@ -1,0 +1,196 @@
+/* Confete, pincelada, fundo de rabiscos, erro de carregamento, barra do estande e movimento reduzido (D5). */
+/* ---------- Confete, pincelada e fundo ---------- */
+.confete {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 30;
+  pointer-events: none;
+}
+
+.pincelada {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+}
+
+/* Fora da animação a pincelada nem é desenhada (a ponta do traço ficava na borda da tela). */
+.pincelada:not(.vai) {
+  display: none;
+}
+
+.pincelada svg {
+  width: 100%;
+  height: 100%;
+}
+
+.pincelada path {
+  fill: none;
+  stroke: var(--terracota);
+  stroke-width: 1100;
+  stroke-linecap: butt;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.pincelada.vai path {
+  animation: pincelada 1.1s cubic-bezier(0.7, 0, 0.2, 1) forwards;
+}
+
+@keyframes pincelada {
+  0% {
+    stroke-dashoffset: 1;
+  }
+  50% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -1;
+  }
+}
+
+.fundo-de-rabiscos {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* o traço de cada rabisco se desenha sozinho (antes esta animação ficava na seção da abertura antiga) */
+@keyframes traco-que-se-desenha {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.fundo-de-rabiscos path {
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.5;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: traco-que-se-desenha 1.4s cubic-bezier(0.6, 0, 0.2, 1) forwards;
+}
+
+.fundo-de-rabiscos path.sumindo {
+  opacity: 0;
+  transition: opacity 0.8s;
+}
+
+/* ---------- Erro de carregamento ---------- */
+.tela-erro {
+  place-items: center;
+  text-align: center;
+}
+
+/* Barra do estande e painel técnico (bancada-do-ze): bastidores, fora do fluxo do jogo. */
+.barra-do-estande {
+  position: fixed;
+  right: var(--espaco);
+  bottom: var(--espaco);
+  display: flex;
+  gap: 8px;
+  z-index: 20;
+}
+
+.barra-do-estande button {
+  font-size: 18px;
+  padding: 0.3em 0.8em;
+  background: var(--tinta-suave);
+  color: var(--quadro);
+  box-shadow: 0 3px 0 var(--tinta);
+}
+
+/* "ligada" em verde e "desligada" em vermelho (pedido de 02/12). O fundo creme garante o contraste: verde e
+   vermelho escuros sobre o marrom do botão ficavam ilegíveis. */
+.estado-da-voz {
+  padding: 0 0.4em;
+  border-radius: 8px;
+  background: var(--creme);
+}
+
+.estado-da-voz.ligada {
+  color: var(--verde);
+}
+
+.estado-da-voz.desligada {
+  color: var(--vermelho);
+}
+
+.painel {
+  position: fixed;
+  top: var(--espaco);
+  right: var(--espaco);
+  bottom: calc(var(--espaco) + 56px);
+  width: min(560px, 46vw);
+  overflow-y: auto;
+  padding: var(--espaco);
+  background: rgb(43 26 10 / 94%);
+  color: var(--papel);
+  border-radius: 16px;
+  font-size: 24px; /* mínimo do projeto (R2-06: eram 18 a 22 px) */
+  text-align: left;
+  z-index: 50;
+}
+
+.painel[hidden] {
+  display: none;
+}
+
+.painel h2,
+.painel h3 {
+  color: #ffd27a;
+  margin: 0.4em 0 0.2em;
+}
+
+.painel h2 {
+  font-size: 30px;
+}
+
+.painel h3 {
+  font-size: 26px;
+}
+
+.painel button[aria-pressed="true"] {
+  background: var(--verde);
+  color: var(--quadro);
+}
+
+.painel button[aria-pressed="false"] {
+  background: var(--tinta-suave);
+  color: var(--quadro);
+}
+
+.contadores {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 0.4em;
+  font-size: 24px;
+}
+
+.contadores th,
+.contadores td {
+  padding: 0.1em 0.3em;
+  text-align: center;
+}
+
+/* Movimento reduzido: nada se mexe sozinho; o jogo continua completo (spec identidade-visual). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .fundo-de-rabiscos,
+  .pincelada {
+    display: none;
+  }
+}

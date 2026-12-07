@@ -1,0 +1,121 @@
+/* Modo Mão, duração da rodada e miniatura da câmera; ficam depois do resto porque refinam as telas (D5). */
+/* ---------- Modo Mão (change desenho-com-a-mao) ---------- */
+.topo-da-lateral {
+  justify-content: space-between;
+  flex-wrap: nowrap;
+}
+
+.seletor-de-modo {
+  display: flex;
+  gap: 8px;
+}
+
+.opcao-de-modo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0.2em 0.6em;
+}
+
+.opcao-de-modo[aria-pressed="true"] {
+  background: var(--terracota);
+  color: var(--quadro);
+}
+
+.escolha-do-modo {
+  flex-wrap: nowrap;
+}
+
+/* Duração da rodada (change duracao-modo-e-rankings, D8): atalhos como os chips de sugestão, sem as cores
+   alternadas, e o marcado em terracota como o modo escolhido. */
+.escolha-da-duracao {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.escolha-da-duracao button.atalho-de-duracao {
+  min-height: 44px;
+  padding: 0.15em 0.4em;
+  background: var(--creme);
+}
+
+.escolha-da-duracao button.atalho-de-duracao[aria-pressed="true"] {
+  background: var(--terracota);
+  color: var(--quadro);
+}
+
+.campo-da-duracao {
+  width: 3.2em;
+  min-height: 44px;
+  padding-inline: 0.3em;
+  text-align: center;
+}
+
+/* Miniatura espelhada: o visitante se vê como num espelho; o anel mostra o "limpar tudo". */
+.miniatura-da-camera {
+  position: relative;
+  width: 200px;
+  height: 150px;
+  border: 3px solid var(--tinta);
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--tinta);
+  box-shadow: 4px 4px 0 var(--mostarda);
+}
+
+.miniatura-da-camera[hidden] {
+  display: none;
+}
+
+.video-da-camera,
+.pontos-da-mao {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.video-da-camera {
+  object-fit: cover;
+  transform: scaleX(-1);
+}
+
+.nome-do-gesto {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  padding: 0 0.4em;
+  font-size: 24px;
+  text-transform: uppercase;
+  color: var(--tinta);
+  background: var(--creme);
+  border: 2px solid var(--tinta);
+  border-radius: 10px;
+}
+
+.miniatura-da-camera::after {
+  content: "";
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: conic-gradient(var(--terracota) calc(var(--limpeza, 0) * 360deg), transparent 0);
+  opacity: calc(var(--limpeza, 0) * 10);
+}
+
+.aviso-da-camera {
+  color: var(--vermelho);
+  font-weight: 700;
+}
+
+.aviso-da-camera[hidden] {
+  display: none;
+}
+
+/* "Escolha um apelido para começar" ao lado do "Ver placar" (achado 06 da auditoria de UX). */
+.falta-apelido {
+  align-self: center;
+  margin: 0;
+}

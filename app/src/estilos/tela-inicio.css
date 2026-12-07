@@ -1,0 +1,31 @@
+/* Tela de apelido e "Pergunte ao Zé" (saiu de estilo.css: D5 de limpeza-da-revisao-de-codigo). */
+/* ---------- Apelido + Pergunte ao Zé ---------- */
+.tela-inicio {
+  /* o cartão do apelido é mais largo para a linha "Duração:" caber numa linha só em 1366x768 (tarefa 6.1 da change
+     duracao-modo-e-rankings); o Pergunte ao Zé quebra o texto e cabe na coluna menor */
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+}
+
+/* "Começar partida" ao lado de "Ver placar": em duas linhas o cartão passava da altura de 1366x768 */
+.tela-inicio .linha > button.principal {
+  padding-inline: 0.7em;
+}
+
+.conversa .ze-svg {
+  width: 110px;
+}
+
+.conversa .ze-ao-vivo {
+  color: var(--tinta-suave);
+  font-style: italic;
+  max-height: 3.2em;
+  overflow: hidden;
+}
+
+.conversa .ze-ao-vivo[hidden] {
+  display: none;
+}
+
+.conversa .linha {
+  flex-wrap: nowrap;
+}

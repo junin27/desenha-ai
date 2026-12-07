@@ -73,6 +73,15 @@ Em `ModoMao.ligar`, depois do `await` da câmera: se `this.ligado` virou falso n
   - `scripts/medir_layout.mjs`, rodado antes e depois nas 20 resoluções da auditoria, dá as mesmas medidas.
 - **Limite testado:** um teste em `app/tests/presentation` lista os `.css` de `src` e reprova qualquer um acima de 500 linhas. O ESLint só mede `.ts`, e foi por isso que o CSS escapou.
 
+**Como ficou (07/12):**
+
+- Os cortes seguem a ordem da cascata, em blocos contínuos: `estilos/base.css`, `tela-inicio.css`, `tela-charada.css`, `tela-desenho.css`, `tela-veredito.css`, `tela-placar.css`, `fundo-e-bastidores.css` e `modo-mao-e-duracao.css`.
+  - Não há `tela-pergunta.css` nem `transicao.css`: essas regras estão no meio de outras seções, e tirá-las de lá mudaria a ordem.
+  - O "Modo Mão" e a "Duração" ficam num arquivo próprio no fim, porque vinham depois do placar.
+- A `vitrine.css` virou `vitrine.css` (palco, abertura, jogo e desenho), `vitrine-redes.css`, `vitrine-slm.css` e `vitrine-controles-e-fundos.css`.
+- **Prova mais forte que a medição:** o CSS do build saiu idêntico byte a byte ao de antes da divisão (mesmo hash no nome do arquivo).
+- Os testes de CSS leem os pedaços concatenados na ordem da entrada (`regras-de-css.ts`), ou seja, o mesmo texto de antes.
+
 Alternativa descartada: **CSS Modules ou CSS-in-TS.** Mudaria todos os seletores e os testes de CSS, sem ganho para o achado.
 
 ### D6. Roteiro da vitrine numa tabela (achado 10)

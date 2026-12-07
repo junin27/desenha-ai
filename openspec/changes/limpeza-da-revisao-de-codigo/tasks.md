@@ -44,9 +44,9 @@
 ## 9. CSS dentro do limite (D5)
 
 - [ ] 9.1 Medir o layout antes (`scripts/medir_layout.mjs` nas 20 resoluções) e guardar o resultado
-- [ ] 9.2 Teste falhando: nenhum `.css` de `app/src` acima de 500 linhas
-- [ ] 9.3 Apagar a seção morta da abertura em `estilo.css` (depois de `grep` nas classes)
-- [ ] 9.4 Dividir `estilo.css` por tela e `vitrine.css` por capítulos; criar `estilos.css` com a ordem da cascata; `main.ts` importa só a entrada
+- [x] 9.2 Teste falhando: nenhum `.css` de `app/src` acima de 500 linhas
+- [x] 9.3 Apagar a seção morta da abertura em `estilo.css` (depois de `grep` nas classes)
+- [x] 9.4 Dividir `estilo.css` por tela e `vitrine.css` por capítulos; criar `estilos.css` com a ordem da cascata; `main.ts` importa só a entrada
 - [ ] 9.5 Medir o layout depois e comparar com 9.1 (tem de ser igual); capturas das 18 telas conferidas no navegador
 
 ## 10. Verificação

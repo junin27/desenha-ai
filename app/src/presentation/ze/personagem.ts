@@ -1,7 +1,6 @@
 import { criar } from "../dom";
 import type { Humor } from "./controle-de-humor";
 import { DESENHO_DO_ZE } from "./desenho-do-ze";
-import "./ze.css";
 
 /** Intervalo entre letras quando o Zé "digita" a fala. */
 const MS_POR_LETRA = 22;

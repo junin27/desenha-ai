@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { blocoDoMedia, lerCssDoApp, regra } from "./regras-de-css";
+import { blocoDoMedia, lerCssDasTelas, lerCssDoApp, regra } from "./regras-de-css";
 
 // Spec `interface-do-jogo`, "Rankings lado a lado ou empilhados" (change duracao-modo-e-rankings, D9). A geometria
 // (sem rolagem em 1366x768 e 1920x1080) é medida com docs/auditoria-ux/rodada-2/scripts/foto.mjs.
-const ESTILO = lerCssDoApp("estilo.css");
+const ESTILO = lerCssDasTelas();
 const ESTREITO = lerCssDoApp("presentation/layout-estreito.css");
 const FAIXA_ESTREITA = "@media (max-width: 900px), (max-width: 1100px) and (orientation: portrait)";
 

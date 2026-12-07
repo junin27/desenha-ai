@@ -1,0 +1,191 @@
+/* Vitrine: capítulos da CNN e da LSTM (saiu de vitrine.css: D5 de limpeza-da-revisao-de-codigo). */
+.cena-cnn,
+.cena-qlora,
+.cena-engenharia {
+  background:
+    linear-gradient(#e6d3ab 1px, transparent 1px) 0 0 / 34px 34px,
+    linear-gradient(90deg, #e6d3ab 1px, transparent 1px) 0 0 / 34px 34px,
+    var(--papel);
+}
+.grade-caixa {
+  position: absolute;
+  left: 50vw;
+  top: 12vh;
+  /* encolhe em tela baixa para o rótulo "28 × 28" não encostar nas barras, que sobem (R2-04) */
+  width: min(42vh, calc(88vh - var(--reserva-de-baixo) - 200px));
+  height: min(42vh, calc(88vh - var(--reserva-de-baixo) - 200px));
+  border: 4px solid var(--tinta);
+  box-shadow: 8px 8px 0 var(--tinta);
+  background: #fffdf6;
+}
+.grade-vitrine {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  display: block;
+}
+.janela-conv {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(100% * 3 / 28);
+  height: calc(100% * 3 / 28);
+  border: 3px solid var(--terracota);
+  background: #b5401f33;
+}
+.grade-caixa .rotulo {
+  position: absolute;
+  left: 0;
+  top: 100%;
+  margin-top: 8px;
+  font-size: 26px;
+  white-space: nowrap;
+}
+.pilha-vitrine {
+  position: absolute;
+  left: 80vw;
+  top: 16vh;
+  width: 16vh;
+  height: 16vh;
+  perspective: 900px;
+}
+.pilha-vitrine .plano {
+  position: absolute;
+  inset: 0;
+  border: 3px solid var(--tinta);
+  background: #fffdf6;
+  box-shadow: 4px 4px 0 var(--tinta);
+}
+.pilha-vitrine .plano:nth-child(2) {
+  transform: translate(22px, 30px) translateZ(-70px) rotateY(-32deg);
+}
+.pilha-vitrine .plano:nth-child(3) {
+  transform: translate(44px, 60px) translateZ(-140px) rotateY(-32deg);
+}
+.pilha-vitrine .plano:nth-child(4) {
+  transform: translate(66px, 90px) translateZ(-210px) rotateY(-32deg);
+}
+.pilha-vitrine .plano canvas {
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  display: block;
+}
+.barras-vitrine {
+  position: absolute;
+  left: 50vw;
+  top: min(66vh, calc(100vh - var(--reserva-de-baixo) - 150px));
+  width: 44vw;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 6px;
+  font-size: 28px;
+}
+.barras-vitrine li {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 12px;
+  border: 3px solid var(--tinta);
+  border-radius: 8px 24px 8px 20px;
+  background: #fff6df;
+  z-index: 0;
+}
+.barras-vitrine .barra {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: var(--mostarda);
+  opacity: 0.55;
+  z-index: -1;
+}
+.barras-vitrine li:first-child .barra {
+  background: var(--terracota);
+}
+
+.trilha-vitrine {
+  position: absolute;
+  left: 56vw;
+  top: 6vh;
+  width: 54vh;
+  height: 54vh;
+  overflow: visible;
+}
+.trilha-vitrine .traco-vitrine {
+  stroke: var(--azul, #3d6c9e);
+  stroke-dasharray: 2 14;
+}
+.corrente-vitrine {
+  position: absolute;
+  left: 4vw;
+  right: 18vw;
+  top: var(--topo-da-corrente);
+  height: 18vh;
+  display: flex;
+  gap: 2vw;
+  align-items: center;
+}
+.celula {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  border: 4px solid var(--tinta);
+  border-radius: 14px 30px 14px 26px;
+  background: #fff6df;
+  box-shadow: 5px 5px 0 var(--tinta);
+  display: grid;
+  place-content: center;
+  font-family: var(--fonte-titulo);
+  font-size: 28px;
+}
+.celula em {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 4px);
+  transform: translateX(-50%);
+  font-style: normal;
+  font-size: 24px;
+  white-space: nowrap;
+}
+.memoria-vitrine {
+  position: absolute;
+  left: 4vw;
+  right: 18vw;
+  top: calc(var(--topo-da-corrente) - 22px);
+  height: 8px;
+  background: var(--mostarda);
+  border: 2px solid var(--tinta);
+  border-radius: 6px;
+}
+.memoria-vitrine i {
+  position: absolute;
+  top: -8px;
+  left: 0;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--terracota);
+  border: 3px solid var(--tinta);
+}
+.saida-lstm {
+  position: absolute;
+  right: 3vw;
+  top: calc(var(--topo-da-corrente) - 2vh);
+  width: 13vw;
+  height: 22vh;
+  border: 4px solid #2f7d32;
+  border-radius: 255px 18px 225px 18px / 18px 225px 18px 255px;
+  background: #fffdf6;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  font-family: var(--fonte-titulo);
+  font-size: clamp(30px, 2.4vw, 44px);
+  color: #2f7d32;
+}
+.saida-lstm .chute {
+  grid-area: 1 / 1;
+}

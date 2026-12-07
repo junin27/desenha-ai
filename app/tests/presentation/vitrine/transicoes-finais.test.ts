@@ -1,5 +1,3 @@
-import { readFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   DURACAO_DA_METADE,
@@ -7,13 +5,11 @@ import {
   PORTAIS,
 } from "../../../src/presentation/vitrine/animacao-da-vitrine";
 import { INICIO_DAS_ENTRADAS } from "../../../src/presentation/vitrine/controle-da-historia";
+import { lerCssDaVitrine } from "../regras-de-css";
 
 // Pedido do usuário (02/12): Quantização → Engenharia vira mergulho no arquivo GGUF; Engenharia → Sua vez
 // mergulha no marrom e depois a câmera se afasta da janela da casa (o inverso de O jogo → O desenho).
-const CSS = readFileSync(
-  resolve(import.meta.dirname, "../../../src/presentation/vitrine/vitrine.css"),
-  "utf8",
-);
+const CSS = lerCssDaVitrine();
 const portalPara = (id: string) => PORTAIS.find((p) => p.dentro === id);
 
 describe("Transição Quantização → Engenharia", () => {

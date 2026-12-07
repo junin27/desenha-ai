@@ -1,0 +1,379 @@
+/*
+ * Visual "Tinta cinética" (change visual-tinta-cinetica, spec identidade-visual): papel creme, contornos de
+ * caneta tortos, sombras chapadas e a paleta do jogo. Legível a 1,5 m (texto do jogo >= 24 px) e sem
+ * rolagem em 1366x768 e 1920x1080 (spec interface-do-jogo). Fontes do sistema: o jogo roda offline.
+ * Animações só com transform e opacity; com movimento reduzido, desligadas no fim do arquivo.
+ */
+:root {
+  --papel: #f7ecd4;
+  --papel-escuro: #ead7ad;
+  --quadro: #fffdf6;
+  --tinta: #2b1a0a;
+  --tinta-suave: #6b4f2e;
+  --terracota: #b5401f;
+  --mostarda: #c98a00;
+  --mostarda-texto: #8a5c00;
+  --verde: #2f7d32;
+  --vermelho: #b3261e;
+  /* Tons claros derivados, só para fundos. */
+  --creme: #fff6df;
+  --pessego: #f9e3c9;
+  --verde-claro: #eef6e6;
+  --rosado: #f9dcd6;
+  /* A Patrick Hand é mais estreita que a fonte do sistema: o tamanho sobe ~12% (D10 do design). */
+  --texto-base: clamp(26px, 2.1vw, 36px);
+  --texto-grande: clamp(34px, 3.2vw, 56px);
+  /* Fontes embutidas no build (Fontsource, OFL); a do sistema só entra se elas não carregarem. */
+  --fonte-titulo: "Gochi Hand", "Segoe UI", system-ui, sans-serif;
+  --fonte-texto: "Patrick Hand", "Segoe UI", system-ui, sans-serif;
+  --espaco: clamp(12px, 1.8vh, 24px);
+  /* Contorno torto de caneta: raios diferentes em cada canto. */
+  --torto: 255px 18px 225px 18px / 18px 225px 18px 255px;
+  --torto-2: 18px 255px 18px 225px / 225px 18px 255px 18px;
+  font-family: var(--fonte-texto);
+  color: var(--tinta);
+  background: var(--papel);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+body {
+  background: var(--papel);
+}
+
+/* Manchas de aquarela que respiram atrás de tudo, sem receber cliques. */
+body::before,
+body::after {
+  content: "";
+  position: fixed;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%;
+  opacity: 0.5;
+  animation: respira 12s ease-in-out infinite;
+}
+
+body::before {
+  width: 420px;
+  height: 360px;
+  left: -120px;
+  top: -100px;
+  background: #f2c36b;
+}
+
+body::after {
+  width: 380px;
+  height: 340px;
+  right: -110px;
+  bottom: -130px;
+  background: #e9a184;
+  animation-delay: -6s;
+}
+
+@keyframes respira {
+  50% {
+    transform: scale(1.08) rotate(8deg);
+  }
+}
+
+#jogo {
+  position: relative;
+  z-index: 1;
+  height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: var(--espaco) calc(var(--espaco) * 2);
+  font-size: var(--texto-base);
+}
+
+.tela {
+  position: relative;
+  width: min(100%, 1600px);
+  height: 100%;
+  max-height: 100%;
+  display: grid;
+  align-items: center;
+  gap: calc(var(--espaco) * 2);
+  animation: entra-tela 0.5s cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+
+.tela[hidden] {
+  display: none;
+}
+
+@keyframes entra-tela {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.98);
+  }
+}
+
+/* Títulos em Gochi Hand e em maiúsculas (spec identidade-visual, "Fontes do jogo" e "Títulos e botões em
+   maiúsculas"). Só o CSS muda a caixa: o texto no código continua igual para a voz e os leitores de tela. */
+h1,
+h2 {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+p {
+  margin: 0;
+}
+
+/* Ícones desenhados (spec identidade-visual): traço de caneta na cor do texto ao lado. */
+.icone {
+  width: 1.15em;
+  height: 1.15em;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+h2:has(> .icone) {
+  display: flex;
+  align-items: center;
+  gap: 0.35em;
+}
+
+h2 > .icone {
+  color: var(--terracota);
+  transform: rotate(-6deg);
+}
+
+button:has(> .icone) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+}
+
+/* depois da regra acima, de mesma especificidade: o inline-flex vencia o [hidden] do navegador e o "Jogar de novo"
+   aparecia no placar aberto pelo Início */
+button[hidden] {
+  display: none;
+}
+
+h2 {
+  font-size: var(--texto-grande);
+}
+
+.linha {
+  display: flex;
+  gap: var(--espaco);
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+/* ---------- Cartões, botões e campos com traço de caneta ---------- */
+.cartao {
+  background: var(--quadro);
+  border: 3px solid var(--tinta);
+  border-radius: var(--torto);
+  box-shadow: 8px 8px 0 var(--terracota);
+  padding: calc(var(--espaco) * 1.4);
+  display: grid;
+  gap: var(--espaco);
+  align-content: start;
+}
+
+button {
+  font: inherit;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  color: var(--tinta);
+  background: var(--quadro);
+  border: 3px solid var(--tinta);
+  border-radius: 14px 40px 14px 40px / 40px 14px 40px 14px;
+  box-shadow: 4px 4px 0 var(--tinta);
+  padding: 0.35em 0.9em;
+  transition:
+    transform 0.12s,
+    box-shadow 0.12s;
+}
+
+button:hover:not(:disabled) {
+  transform: translate(-2px, -2px) rotate(-1deg);
+  box-shadow: 6px 6px 0 var(--tinta);
+}
+
+button:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 var(--tinta);
+}
+
+button:disabled {
+  cursor: default;
+  color: var(--tinta-suave);
+  background: var(--papel-escuro);
+  box-shadow: none;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 4px dashed var(--terracota);
+  outline-offset: 4px;
+}
+
+button.principal {
+  background: var(--terracota);
+  color: var(--quadro);
+  border-radius: var(--torto);
+  box-shadow: 6px 6px 0 var(--tinta);
+  font-size: var(--texto-grande);
+  padding: 0.3em 1.2em;
+}
+
+button.principal:disabled {
+  background: var(--papel-escuro);
+  color: var(--tinta-suave);
+}
+
+button.secundario {
+  background: var(--mostarda);
+  color: var(--tinta);
+}
+
+button.chip {
+  padding: 0.15em 0.7em;
+  background: var(--creme);
+}
+
+button.chip:nth-child(3n + 2) {
+  background: var(--pessego);
+}
+
+button.chip:nth-child(3n) {
+  background: var(--verde-claro);
+}
+
+.sugestoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+input,
+textarea,
+.campo {
+  font: inherit;
+  text-transform: none;
+  color: var(--tinta);
+  background: #fff;
+  border: 3px solid var(--tinta);
+  border-radius: var(--torto-2);
+  padding: 0.3em 0.6em;
+  width: 100%;
+}
+
+textarea {
+  resize: none;
+}
+
+::placeholder {
+  color: var(--tinta-suave);
+}
+
+.dica {
+  color: var(--tinta-suave);
+}
+
+.dica[hidden],
+.erro:empty {
+  display: none;
+}
+
+.erro {
+  color: var(--vermelho);
+  font-weight: 700;
+}
+
+.aviso {
+  color: var(--vermelho);
+  font-weight: 700;
+}
+
+.aviso[hidden] {
+  display: none;
+}
+
+.selo {
+  font-size: 24px;
+  color: var(--tinta-suave);
+  font-style: italic;
+}
+
+.selo[hidden] {
+  display: none;
+}
+
+/* ---------- Zé (traço e humores ficam em presentation/ze/ze.css) ---------- */
+.ze .balao {
+  background: var(--creme);
+  border: 3px solid var(--tinta);
+  border-radius: 22px 22px 22px 4px;
+  padding: 0.4em 0.7em;
+  line-height: 1.3;
+}
+
+.ze .balao:empty {
+  display: none;
+}
+
+/* ---------- Palpites como traço de marcador ---------- */
+.palpites {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+
+.palpite {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 0.1em 0 0.45em;
+  border-bottom: 2px dashed var(--papel-escuro);
+  font-weight: 700;
+}
+
+.palpite .barra {
+  position: absolute;
+  left: 0;
+  bottom: 4px;
+  height: 12px;
+  border-radius: 10px;
+  background: var(--mostarda);
+  transition: width 0.5s cubic-bezier(0.2, 1.2, 0.3, 1);
+}
+
+.palpite:nth-child(3) .barra {
+  background: var(--verde);
+}
+
+.palpite.lider .barra {
+  background: var(--terracota);
+}
+
+.palpite.lider {
+  color: var(--terracota);
+}

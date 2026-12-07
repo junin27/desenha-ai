@@ -1,0 +1,212 @@
+/* Tela do placar (saiu de estilo.css: D5 de limpeza-da-revisao-de-codigo). */
+/* ---------- Placar ---------- */
+/* Topo com o resumo, a pesquisa e a ordem; embaixo, os rankings "Mouse" e "Mão", cada um com pódio e lista
+   (change duracao-modo-e-rankings, D9). A lista rola por dentro para a tela não rolar em 1366x768. */
+.tela-placar {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: var(--espaco);
+  /* os rankings esticam até o fim da tela: a folga é a altura da barra "Voz / Bastidores" (fixa no canto) e a sombra */
+  padding-bottom: 64px;
+}
+
+.topo-do-placar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 20px;
+}
+
+.topo-do-placar h2 {
+  margin: 0;
+}
+
+.rankings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--espaco);
+  min-height: 0;
+}
+
+.ranking {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  gap: 10px;
+  min-height: 0;
+}
+
+.ranking h2 {
+  margin: 0;
+}
+
+/* `.podio` e a lista têm display próprio, que venceria o [hidden] do navegador */
+.ranking [hidden] {
+  display: none;
+}
+
+.ranking .podio {
+  height: 22vh;
+}
+
+.ranking .medalha {
+  width: 44px;
+  height: 44px;
+}
+
+.ranking .lista-do-placar {
+  max-height: none;
+  min-height: 0;
+  overflow-y: auto;
+  /* a lista é grade: sem isto, com poucas partidas, as linhas esticam até a altura que sobra */
+  align-content: start;
+}
+
+.podio {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 10px;
+  height: 46vh;
+  width: 100%;
+}
+
+.degrau {
+  flex: 1;
+  max-width: 150px;
+  min-width: 0;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 4px;
+  padding-top: 12px;
+  color: var(--quadro);
+  font-weight: 800;
+  border: 3px solid var(--tinta);
+  border-bottom: 0;
+  border-radius: 16px 16px 0 0;
+  box-shadow: 6px 0 0 var(--tinta);
+  transform-origin: bottom;
+  animation: sobe 0.9s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+  animation-delay: calc(var(--ordem) * 100ms);
+}
+
+.degrau[data-posicao="1"] {
+  height: 100%;
+  background: var(--mostarda);
+  color: var(--tinta);
+}
+
+.degrau[data-posicao="2"] {
+  height: 82%;
+  background: var(--tinta-suave);
+}
+
+.degrau[data-posicao="3"] {
+  height: 66%;
+  background: var(--terracota);
+}
+
+.degrau[data-posicao="4"] {
+  height: 52%;
+  background: var(--verde);
+}
+
+.degrau[data-posicao="5"] {
+  height: 40%;
+  background: var(--tinta);
+}
+
+@keyframes sobe {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+.medalha {
+  width: 56px;
+  height: 56px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 3px solid var(--tinta);
+  background: var(--quadro);
+  color: var(--tinta);
+}
+
+.degrau .nome {
+  font-size: 24px;
+  text-align: center;
+  overflow-wrap: anywhere;
+  line-height: 1.1;
+  padding: 0 4px;
+}
+
+.degrau .pts {
+  font-size: 28px;
+}
+
+/* Topo em duas linhas: título, resumo e botões em cima; pesquisa e ordem embaixo, numa linha só */
+.topo-do-placar .controles {
+  display: flex;
+  flex: 1;
+  flex-basis: 100%;
+  order: 1;
+  gap: 10px;
+  flex-wrap: nowrap;
+}
+
+.topo-do-placar .linha > .principal {
+  font-size: 28px;
+}
+
+.topo-do-placar .controles .campo {
+  flex: 1;
+  min-width: 200px;
+}
+
+.ordem[aria-pressed="true"] {
+  background: var(--terracota);
+  color: var(--quadro);
+}
+
+.lista-do-placar {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+  max-height: 38vh;
+  overflow-y: auto;
+}
+
+.linha-do-placar {
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  gap: 10px;
+  padding: 0.15em 0.6em;
+  border: 2px solid var(--tinta);
+  border-radius: 12px;
+  background: var(--quadro);
+}
+
+.linha-do-placar:nth-child(odd) {
+  background: var(--creme);
+}
+
+.linha-do-placar.destaque {
+  background: var(--pessego);
+  box-shadow: inset 0 0 0 3px var(--mostarda);
+}
+
+.resumo-da-partida {
+  font-weight: 700;
+}
+
+.resumo-da-partida[hidden] {
+  display: none;
+}
+
+.total {
+  font-size: var(--texto-grande);
+}

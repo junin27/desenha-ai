@@ -1,0 +1,351 @@
+/* Vitrine: capítulos do Zé, destilação, QLoRA, quantização, engenharia e convite (D5). */
+.cena-ze {
+  background: radial-gradient(circle at 75% 60%, #fbe7bf 0 30%, transparent 60%), var(--papel);
+}
+.balao-tokens {
+  position: absolute;
+  left: 4vw;
+  top: 58vh;
+  width: 58vw;
+  background: #fff;
+  border: 4px solid var(--tinta);
+  border-radius: 255px 18px 225px 18px / 18px 225px 18px 255px;
+  box-shadow: 6px 6px 0 var(--tinta);
+  padding: 14px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 30px;
+}
+.balao-tokens .token {
+  padding: 0 8px;
+  border-radius: 8px;
+  background: #f3e3bf;
+  border: 2px dashed #6b4f2e;
+  white-space: pre;
+}
+.balao-tokens .gravada {
+  flex-basis: 100%;
+  font-size: 24px;
+  color: #6b4f2e;
+}
+
+.professor {
+  position: absolute;
+  left: 54vw;
+  /* 9vh: mais acima a nuvem passava por baixo do "Jogar agora" */
+  top: 9vh;
+  width: 34vw;
+  text-align: center;
+  font-size: 28px;
+  font-family: var(--fonte-titulo);
+}
+.professor svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.professor .nuvem {
+  fill: #e7eef6;
+  stroke: var(--tinta);
+  stroke-width: 5;
+}
+.professor text {
+  font-family: var(--fonte-titulo);
+  fill: var(--tinta);
+  text-anchor: middle;
+}
+.professor .nome-na-nuvem {
+  font-size: 34px;
+}
+.professor .modelo-na-nuvem {
+  font-size: 18px;
+}
+.professor circle {
+  fill: var(--tinta);
+}
+.professor .boca {
+  fill: none;
+  stroke: var(--tinta);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.jarro {
+  position: absolute;
+  left: 63vw;
+  top: 56vh;
+  width: 16vw;
+  height: 30vh;
+  border: 5px solid var(--tinta);
+  border-top: none;
+  border-radius: 0 0 40px 40px;
+  overflow: hidden;
+  background: #fffdf6aa;
+}
+.jarro .nivel {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 0;
+  background: var(--tinta);
+}
+.jarro span {
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  transform: translateX(-50%);
+  /* o pote tem 16vw: numa linha só, "aluno · Qwen3 1,7B" era cortado em 1024 px (R2-07); encolher a letra
+     baixava de 24 px, o mínimo do projeto, então o rótulo quebra em duas linhas dentro do pote */
+  width: 92%;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.05;
+  font-size: 24px;
+  color: #fff6df;
+  font-family: var(--fonte-titulo);
+  z-index: 1;
+}
+/* Chuva do Teacher no pote: gotas da cor da tinta (a mesma do nível), da base da nuvem até a boca do pote. */
+.gotas {
+  position: absolute;
+  left: 63vw;
+  top: 39vh;
+  width: 16vw;
+  height: 19vh;
+  pointer-events: none;
+}
+.gotas i {
+  position: absolute;
+  top: 0;
+  left: calc(var(--ordem) * 8.5% + 5%);
+  width: 1.3vh;
+  height: 2.4vh;
+  background: var(--tinta);
+  border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+  opacity: 0;
+  animation: chover 1.3s linear infinite;
+  /* atrasos negativos e fora de ordem: a chuva já começa caindo, sem parecer uma fila */
+  animation-delay: calc(var(--ordem) * -0.47s);
+}
+@keyframes chover {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(17vh);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gotas i {
+    animation: none;
+  }
+}
+.contador {
+  position: absolute;
+  left: 4vw;
+  top: 70vh;
+  margin: 0;
+  font-size: 30px;
+}
+.contador b {
+  font-family: var(--fonte-titulo);
+  font-size: 56px;
+  color: var(--terracota);
+  font-weight: 400;
+}
+
+.pesos {
+  position: absolute;
+  left: 52vw;
+  top: 22vh;
+  width: 40vw;
+  height: var(--altura-dos-pesos);
+  display: grid;
+  /* as colunas vêm de COLUNAS_DOS_PESOS (cenas-tecnicas.ts), a mesma grade que a animação percorre */
+  grid-template-columns: repeat(var(--colunas-dos-pesos), 1fr);
+  gap: 6px;
+}
+.pesos .peso {
+  background: #cfc3a6;
+  border: 3px solid var(--tinta);
+  border-radius: 6px;
+}
+.adaptador {
+  position: absolute;
+  display: grid;
+  place-content: center;
+  font-family: var(--fonte-titulo);
+  font-size: 34px;
+  color: #fff6df;
+  border: 4px solid var(--tinta);
+  border-radius: 10px;
+}
+.adaptador.a {
+  left: 46vw;
+  top: 22vh;
+  width: 4vw;
+  height: var(--altura-dos-pesos);
+  background: var(--terracota);
+}
+.adaptador.b {
+  left: 52vw;
+  top: 13vh;
+  width: 40vw;
+  height: 6vh;
+  background: #2f7d32;
+}
+.legenda-pesos {
+  position: absolute;
+  left: 52vw;
+  top: min(72vh, calc(100vh - var(--reserva-de-baixo) - 110px));
+  margin: 0;
+  font-size: 26px;
+}
+.antes-depois {
+  position: absolute;
+  left: 52vw;
+  top: min(80vh, calc(100vh - var(--reserva-de-baixo) - 64px));
+  margin: 0;
+  font-size: 26px;
+}
+.antes-depois b {
+  font-family: var(--fonte-titulo);
+  font-size: 48px;
+  color: #2f7d32;
+  font-weight: 400;
+  margin-left: 10px;
+}
+
+.bits {
+  position: absolute;
+  left: 50vw;
+  /* abaixo do "Jogar agora": em 1280x600 a fileira passava por baixo dele (R2-04) */
+  top: max(12vh, calc(var(--reserva-de-cima) + 8px));
+  /* até a margem direita, quebrando linha: em 1024 px os 16 bits (576 px) passavam da borda (remedição 5.1) */
+  right: 4vw;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.bits i {
+  width: 2.4vw;
+  height: 2.4vw;
+  min-width: 30px;
+  min-height: 30px;
+  border: 3px solid var(--tinta);
+  border-radius: 6px;
+  background: var(--mostarda);
+  display: grid;
+  place-content: center;
+  font-style: normal;
+  font-family: var(--fonte-titulo);
+  font-size: 24px;
+}
+.arquivo {
+  position: absolute;
+  left: 50vw;
+  top: 30vh;
+  width: 44vw;
+  border: 4px solid var(--tinta);
+  border-radius: 255px 18px 225px 18px / 18px 225px 18px 255px;
+  background: #fff6df;
+  box-shadow: 8px 8px 0 var(--tinta);
+  padding: 16px 24px;
+  font-size: 26px;
+  display: grid;
+  gap: 6px;
+}
+.arquivo .icone {
+  font-size: 48px;
+}
+.arquivo .tamanho {
+  font-family: var(--fonte-titulo);
+  white-space: nowrap; /* "1,83 GB" quebrava a linha no celular (R2-07) */
+  font-size: 60px;
+  color: var(--terracota);
+  font-weight: 400;
+}
+.cpu {
+  position: absolute;
+  left: 50vw;
+  top: min(74vh, calc(100vh - var(--reserva-de-baixo) - 70px));
+  margin: 0;
+  padding: 10px 22px;
+  border: 4px solid var(--tinta);
+  border-radius: 14px;
+  background: #3d6c9e;
+  color: #fff6df;
+  font-family: var(--fonte-titulo);
+  font-size: 32px;
+}
+
+.hexagonos {
+  /* entre o "Jogar agora" e os selos (R2-04): o hexágono de cima passava por baixo do botão */
+  --topo-do-mapa: max(8vh, calc(var(--reserva-de-cima) + 4px));
+  --altura-do-mapa: calc(var(--topo-dos-selos) - var(--topo-do-mapa) - 12px);
+  position: absolute;
+  left: 50vw;
+  top: max(8vh, calc(var(--reserva-de-cima) + 4px));
+  width: 46vw;
+  height: var(--altura-do-mapa);
+}
+.hex {
+  /* três fileiras de 0,82 lado mais um lado: 2,64 lados; 2,7 dá folga */
+  --lado: min(13vw, calc(var(--altura-do-mapa) / 2.7));
+  position: absolute;
+  left: calc(50% + var(--dx) * var(--lado) * 0.9 - var(--lado) / 2);
+  top: calc(50% + var(--dy) * var(--lado) * 0.82 - var(--lado) * 0.5);
+  width: var(--lado);
+  height: var(--lado);
+  display: grid;
+  clip-path: polygon(25% 6%, 75% 6%, 100% 50%, 75% 94%, 25% 94%, 0 50%);
+  background: var(--tinta);
+}
+.hex span {
+  margin: 6px;
+  clip-path: inherit;
+  background: #fff6df;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  padding: 0 12px;
+  font-family: var(--fonte-titulo);
+  font-size: 24px;
+  line-height: 1.05;
+}
+.hex.centro span {
+  background: var(--mostarda);
+}
+.selos {
+  position: absolute;
+  left: 4vw;
+  right: 4vw;
+  top: var(--topo-dos-selos);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 26px;
+}
+.selos span {
+  border: 3px solid var(--tinta);
+  border-radius: 10px 26px 10px 22px;
+  padding: 2px 14px;
+  background: #fff6df;
+  box-shadow: 4px 4px 0 var(--tinta);
+}
+
+.por-do-sol {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #f1a24a55, #b5401f33 60%, #2b1a0a44);
+  mix-blend-mode: multiply;
+}

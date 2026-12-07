@@ -1,0 +1,37 @@
+/* Tela da charada (saiu de estilo.css: D5 de limpeza-da-revisao-de-codigo). */
+/* ---------- Charada ---------- */
+.tela-charada {
+  place-items: center;
+}
+
+.cartao-da-charada {
+  width: min(1000px, 92%);
+  justify-items: center;
+  text-align: center;
+}
+
+.rodada {
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--tinta-suave);
+}
+
+.charada {
+  font-size: var(--texto-grande);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.charada:empty {
+  display: none;
+}
+
+.ze-ao-vivo.pensando {
+  color: var(--tinta-suave);
+  font-size: var(--texto-grande);
+}
+
+.ze-ao-vivo[hidden] {
+  display: none;
+}
