@@ -51,4 +51,4 @@
 
 ## 10. Verificação
 
-- [ ] 10.1 `bash scripts/verificar.sh` verde; rebuild do `app/dist`; conferir no navegador a abertura, uma partida inteira e o "Pergunte ao Zé" com Começar travado
+- [x] 10.1 `bash scripts/verificar.sh` verde; rebuild do `app/dist`; conferir no navegador a abertura, uma partida inteira e o "Pergunte ao Zé" com Começar travado

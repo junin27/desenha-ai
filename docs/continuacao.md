@@ -1,6 +1,6 @@
 # Continuação do trabalho (handoff entre sessões do Claude Code)
 
-## Estado em 04/12/2026 (tarde) — LEIA PRIMEIRO: revisão de código e `limpeza-da-revisao-de-codigo`
+## Estado em 07/12/2026 — LEIA PRIMEIRO: revisão de código concluída, `limpeza-da-revisao-de-codigo` arquivada
 
 **Regra pedida pelo usuário:** depois de cada passo, atualizar esta seção (o que foi feito e o que falta) e dar `git push origin main`. Os tokens podem acabar a qualquer momento, e o trabalho continua em casa.
 
@@ -47,9 +47,18 @@
 
 **Pendência pequena (fora da change):** `scripts/capturar_telas.mjs` ainda troca para o modo Mão no meio da rodada, e o jogo não deixa mais. O script para com erro depois da captura `4b`. Precisa decidir como capturar a `4c-desenho-mao` sem câmera.
 
+  - 10.1 feita (07/12): `verificar.sh` verde e `dist` reconstruído. No Chrome headless, a abertura, a história e uma partida de 3 rodadas até o placar estão certas. O "Começar partida" trava junto com o "Enviar" enquanto o Zé responde e volta quando a resposta chega.
+  - **Arquivada** em 07/12 (`openspec/changes/archive/2026-12-07-limpeza-da-revisao-de-codigo`).
+    - As specs vivas `inicializacao-da-demo` e `pontuacao-e-placar` ganharam um requisito cada.
+    - Foram criadas `desenho-com-a-mao`, `interface-do-jogo` e `vitrine-da-abertura`. As changes de origem delas ainda não estão arquivadas.
+    - O Purpose dessas três foi trocado pelo das changes de origem (`desenho-com-a-mao`, `jogo-web` e `vitrine-viva`), porque o arquivamento delas ignora o Purpose do delta.
+
 **Próximos passos, em ordem:**
-1. `limpeza-da-revisao-de-codigo`, 10.1: `verificar.sh`, rebuild do `dist` e conferência no navegador: a abertura, uma partida inteira e o "Pergunte ao Zé" com Começar travado.
-2. Arquivar `limpeza-da-revisao-de-codigo` (o usuário pediu "resolva tudo").
+1. Nada pendente da revisão de código: os 16 achados estão resolvidos e as duas changes, arquivadas.
+2. Para o usuário decidir: arquivar as changes concluídas que ainda estão abertas.
+   - A ordem importa. `desenho-com-a-mao` vem antes de `duracao-modo-e-rankings`, que modifica o requisito "Modo de desenho" criado por ela.
+   - `openspec validate --all --strict` mostra as outras dependências como INFO.
+3. A pendência pequena do `capturar_telas.mjs`, acima.
 
 ## Estado em 04/12/2026 — `duracao-modo-e-rankings` concluída (não arquivada)
 

@@ -87,3 +87,10 @@ Um apelido que, depois da limpeza do "Nome no placar", contenha palavra da lista
 #### Scenario: Palavra inocente parecida
 - **WHEN** o visitante começa com o apelido "Cuscuz"
 - **THEN** a partida começa normalmente
+
+### Requirement: Constantes da partida no contrato
+`contratos/regras.json` SHALL trazer `rodadas_por_partida` e `palpites_por_rede`, gerados a partir das constantes do Python. Os testes do app SHALL reprovar se `RODADAS_POR_PARTIDA` ou `PALPITES_POR_REDE` do TypeScript forem diferentes do contrato.
+
+#### Scenario: Constantes iguais
+- **WHEN** os testes do app leem `contratos/regras.json`
+- **THEN** `RODADAS_POR_PARTIDA` e `PALPITES_POR_REDE` do app são iguais a `rodadas_por_partida` e `palpites_por_rede` do contrato
