@@ -81,6 +81,14 @@ Em `ModoMao.ligar`, depois do `await` da câmera: se `this.ligado` virou falso n
 - A `vitrine.css` virou `vitrine.css` (palco, abertura, jogo e desenho), `vitrine-redes.css`, `vitrine-slm.css` e `vitrine-controles-e-fundos.css`.
 - **Prova mais forte que a medição:** o CSS do build saiu idêntico byte a byte ao de antes da divisão (mesmo hash no nome do arquivo).
 - Os testes de CSS leem os pedaços concatenados na ordem da entrada (`regras-de-css.ts`), ou seja, o mesmo texto de antes.
+- **Medição (9.1 e 9.5):**
+  - O `medir_layout.mjs` foi rodado nas 20 resoluções contra o `dist` de antes da 9.3 e contra o novo.
+  - O topo do quadro de desenho e o crédito variam de uma execução para outra no mesmo build. O primeiro depende da charada sorteada, que muda a altura do texto acima do quadro; o segundo, do momento da animação.
+  - Com o `Math.random` fixo nos dois builds, os 20 JSONs saíram idênticos byte a byte.
+- **Capturas:**
+  - As 9 telas da partida e os 10 capítulos da história foram capturados em 1366×768, nos dois builds.
+  - As diferenças ficam só no vídeo de fundo da roça e no Zé, que se mexe.
+  - O `capturar_telas.mjs` parou na troca de modo no meio da rodada, que a `duracao-modo-e-rankings` tirou do jogo. A conferência usou uma cópia sem esse passo.
 
 Alternativa descartada: **CSS Modules ou CSS-in-TS.** Mudaria todos os seletores e os testes de CSS, sem ganho para o achado.
 

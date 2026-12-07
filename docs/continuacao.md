@@ -35,11 +35,21 @@
 
 **Demo nesta máquina:** `demo/` preparada em modo ensaio, só com o modelo base, sem o GGUF do Zé. A pasta é ignorada pelo Git; em outra máquina, rode `scripts/preparar_demo.py`.
 
+  - 9.1 a 9.5 feitas (07/12): nenhum CSS do app passa de 500 linhas, e há um teste para isso.
+    - `estilo.css` virou `app/src/estilos/` (base e um arquivo por tela).
+    - `vitrine.css` virou quatro arquivos.
+    - A seção morta da abertura antiga saiu.
+    - `app/src/estilos.css` é a entrada única, e a ordem dos `@import` dela é a cascata. Só o `main.ts` importa CSS.
+    - O CSS do build saiu idêntico byte a byte.
+    - Com o sorteio fixo, `medir_layout.mjs` deu o mesmo resultado nas 20 resoluções, antes e depois.
+    - As capturas da partida e dos 10 capítulos foram conferidas; detalhes no D5 do `design.md`.
+  - Ao medir, ver que o topo do quadro de desenho muda com a charada sorteada. Para comparar dois builds, fixe o `Math.random`.
+
+**Pendência pequena (fora da change):** `scripts/capturar_telas.mjs` ainda troca para o modo Mão no meio da rodada, e o jogo não deixa mais. O script para com erro depois da captura `4b`. Precisa decidir como capturar a `4c-desenho-mao` sem câmera.
+
 **Próximos passos, em ordem:**
-1. `limpeza-da-revisao-de-codigo`, seguindo o `tasks.md` dela:
-   - 9: CSS por tela, medido antes e depois.
-   - 10: verificação.
-2. Arquivar `limpeza-da-revisao-de-codigo` no fim.
+1. `limpeza-da-revisao-de-codigo`, 10.1: `verificar.sh`, rebuild do `dist` e conferência no navegador: a abertura, uma partida inteira e o "Pergunte ao Zé" com Começar travado.
+2. Arquivar `limpeza-da-revisao-de-codigo` (o usuário pediu "resolva tudo").
 
 ## Estado em 04/12/2026 — `duracao-modo-e-rankings` concluída (não arquivada)
 
