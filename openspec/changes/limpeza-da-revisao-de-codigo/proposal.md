@@ -30,6 +30,7 @@ O evento já passou (30/11). O código continua como portfólio e como base para
   - Sai `SEGUNDOS_DA_RODADA`; o texto da vitrine usa a duração padrão.
   - Saem os três `index.ts` vazios.
   - Saem o código morto e os reexportes que só os testes usavam.
+- **Apelido nasce no lugar final (pedido do usuário em 07/12):** durante o portal do "Jogar", a tela de apelido fica no mesmo lugar e tamanho em que termina. Hoje ela fica presa no canto da tela e pula para o centro no último quadro (em 1920×1080, o campo anda 122 px).
 - **Constantes no contrato (16):** `RODADAS_POR_PARTIDA` e `PALPITES_POR_REDE` entram em `contratos/regras.json`.
 
 **Fora desta change:**
@@ -47,7 +48,7 @@ Nenhuma.
 
 - `interface-do-jogo`: Começar partida fica desabilitado enquanto o Zé responde.
 - `desenho-com-a-mao`: a câmera fecha mesmo quando o desligamento chega durante a abertura.
-- `vitrine-da-abertura`: o texto do capítulo do jogo usa a duração padrão da rodada.
+- `vitrine-da-abertura`: o texto do capítulo do jogo usa a duração padrão da rodada, e a tela de apelido não muda de lugar no fim do portal.
 - `inicializacao-da-demo`: a configuração da demo tem uma fonte só, conferida por contrato.
 - `pontuacao-e-placar`: rodadas por partida e palpites por rede entram no contrato de regras.
 

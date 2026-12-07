@@ -123,6 +123,12 @@ Alternativa descartada: **"um capítulo = um módulo" completo (untangle C1).** 
 - **`test:dist` faz o build de novo,** o que deixa o `verificar.sh` alguns segundos mais lento.
 - **O texto novo da vitrine muda o que o visitante lê.** A frase nova é mais fiel à regra atual.
 
+### D10. Apelido no lugar final durante o portal (pedido do usuário em 07/12)
+
+- **Causa:** `.em-portal` punha a tela de apelido em `position: fixed; inset: 0`, com `padding: inherit`. Ela ficava presa no canto, com a largura e o padding errados, e voltava ao lugar normal no último quadro. Em 1920×1080 o campo andava 122 px para a direita e crescia 46 px; em 350 px de largura andava 12 px.
+- **Correção:** a tela fica no lugar normal dela (a vitrine já é `position: fixed`, então não disputa espaço no `#jogo`). Só o fundo de papel cobre a vitrine, num `::before` fixo atrás do conteúdo.
+- **Teste:** o happy-dom não calcula layout. O teste confere a regra no CSS, e a medição no navegador confere as posições antes e depois.
+
 ## Migration Plan
 
 Nenhuma migração de dados. Os `.ipynb` regenerados entram no mesmo commit das fontes, e o `app/dist` é refeito no fim.

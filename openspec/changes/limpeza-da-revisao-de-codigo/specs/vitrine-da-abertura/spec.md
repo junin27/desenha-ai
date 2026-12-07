@@ -12,3 +12,10 @@ O texto do capítulo que apresenta o jogo SHALL usar a duração padrão da roda
 #### Scenario: Duração padrão de 20 s
 - **WHEN** a vitrine mostra o capítulo do jogo com `DURACAO_PADRAO_S` igual a 20
 - **THEN** o texto contém "Você desenha a resposta em 20 segundos, ou no tempo que escolher."
+
+### Requirement: Tela de apelido no lugar final durante o portal
+Durante o portal que leva da vitrine à tela de apelido, a tela de apelido SHALL ocupar o mesmo lugar e o mesmo tamanho em que fica depois do portal. O fim do portal SHALL NOT mover nem redimensionar nenhum elemento dela.
+
+#### Scenario: Fim do portal sem pulo
+- **WHEN** o visitante aperta "Jogar" na abertura e o portal termina
+- **THEN** o campo de apelido está na mesma posição e no mesmo tamanho do último quadro do portal
