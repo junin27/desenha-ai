@@ -1,7 +1,7 @@
 import { falha, type Resultado } from "../domain/resultado";
 import type { ErroDeRegra } from "../domain/rodada/erros";
 import { limparNome, type PartidaNoPlacar } from "../domain/rodada/pontuacao";
-import { textoBloqueado } from "../domain/ze/bloqueio";
+import { temCaractereVisivel, textoBloqueado } from "../domain/ze/bloqueio";
 
 /**
  * Nome limpo pela regra do placar e sem palavra da lista de bloqueio do Pergunte ao Zé (spec pontuacao-e-placar,
@@ -13,6 +13,13 @@ import { textoBloqueado } from "../domain/ze/bloqueio";
  */
 export function apelidoAceito(nome: string): Resultado<string, ErroDeRegra> {
   const limpo = limparNome(nome);
+  if (limpo.ok && !temCaractereVisivel(limpo.valor)) {
+    // só preenchedores fora de Cf (U+3164, U+2800…): apareceria em branco no placar (7º ciclo do Mantis)
+    return falha({
+      codigo: "nome_invalido",
+      detalhe: "apelido sem caractere visível; esperado ao menos uma letra",
+    });
+  }
   if (!limpo.ok || !textoBloqueado(limpo.valor)) return limpo;
   return falha({
     codigo: "nome_bloqueado",

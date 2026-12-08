@@ -25,7 +25,7 @@
 
 - [x] 3.8 Teste e correção: palavra com alfabetos misturados bloqueia o texto (6º ciclo: 4c0e8af7, D9)
 
-- [ ] 3.9 Teste e correção: apelido só de preenchedores invisíveis é recusado (7º ciclo: 60e3194f)
+- [x] 3.9 Teste e correção: apelido só de preenchedores invisíveis é recusado (7º ciclo: 60e3194f)
 
 ## 4. Conferência
 

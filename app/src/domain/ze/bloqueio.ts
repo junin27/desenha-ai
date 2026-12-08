@@ -97,6 +97,11 @@ const ZEROS_DOS_DIGITOS_DECIMAIS = [
 ];
 const DIGITOS_POR_BLOCO = 10;
 
+/** Verdadeiro se sobra algum caractere fora de espaço e preenchedor invisível (apelido em branco, 7º ciclo). */
+export function temCaractereVisivel(texto: string): boolean {
+  return Array.from(texto).some((letra) => letra.trim() !== "" && !PREENCHEDORES_SEM_CF.includes(letra));
+}
+
 /** Dígito decimal de outro alfabeto vira o ASCII de mesmo valor; o resto fica como está. */
 function digitoEmAscii(letra: string): string {
   const numero = letra.codePointAt(0) ?? 0;
