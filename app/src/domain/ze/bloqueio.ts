@@ -84,6 +84,9 @@ const PREENCHEDORES_SEM_CF = [0x115f, 0x1160, 0x2800, 0x3164, 0xffa0].map((numer
   String.fromCodePoint(numero),
 );
 const INVISIVEIS = /\p{Cf}/gu;
+// O que a lista lê depois das trocas: letra latina, acento, dígito, pontuação ASCII e espaço. Qualquer outro
+// caractere (outro alfabeto, emoji, símbolo raro) sai, em vez de separar a palavra (decisão do usuário, D7).
+const LEGIVEL_PELA_LISTA = /[\p{Script=Latin}\p{M}0-9\s\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]/u;
 // Zero de cada bloco de dez dígitos decimais fora do ASCII (árabe, persa, devanágari, bengali…): a troca por
 // letra só lê 0-9 ASCII, então o dígito de outro alfabeto passava (D6).
 const ZEROS_DOS_DIGITOS_DECIMAIS = [
@@ -109,7 +112,9 @@ function semDisfarceDeCaractere(texto: string): string {
   return Array.from(
     semInvisiveis,
     (letra) => LETRA_LATINA_DO_CODIGO.get(letra.codePointAt(0) ?? 0) ?? digitoEmAscii(letra),
-  ).join("");
+  )
+    .filter((letra) => LEGIVEL_PELA_LISTA.test(letra))
+    .join("");
 }
 
 function palavraBloqueada(palavra: string): boolean {
