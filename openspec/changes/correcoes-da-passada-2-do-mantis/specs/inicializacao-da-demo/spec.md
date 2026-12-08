@@ -23,3 +23,15 @@ O `preparar_demo.py` SHALL recusar membro do zip do llama.cpp cujo caminho sai d
 #### Scenario: GGUF sem SHA ou diferente
 - **WHEN** o GGUF não tem `.sha256` ao lado ou o SHA difere
 - **THEN** a cópia é recusada com o SHA esperado e o recebido
+
+### Requirement: Notebooks compilam e .sha256 vazio é erro
+
+As fontes dos notebooks SHALL compilar como Python. Um `.sha256` vazio ou só com espaços ao lado do GGUF SHALL ser recusado com erro `arquivo_adulterado`, sem exceção (10º ciclo do Mantis: 01474f8c, 1d55ee5b).
+
+#### Scenario: Fonte do notebook compila
+- **WHEN** os testes compilam cada `notebooks/fontes/*.py`
+- **THEN** nenhuma dá erro de sintaxe
+
+#### Scenario: .sha256 vazio
+- **WHEN** o `.sha256` ao lado do GGUF está vazio
+- **THEN** a cópia é recusada com `arquivo_adulterado`

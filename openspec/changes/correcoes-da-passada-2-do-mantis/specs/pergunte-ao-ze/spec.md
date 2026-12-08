@@ -154,3 +154,23 @@ A lista SHALL bloquear "puta" e "puto" com derivados, sem bloquear palavras que 
 #### Scenario: Letra estrangeira como disfarce
 - **WHEN** o texto é "pørra"
 - **THEN** o texto é bloqueado
+
+### Requirement: Pedaços separados sem falso positivo
+
+Palavras vizinhas SHALL ser juntadas de 2 até 6 pedaços ("p o rr a", "ca r al ho"). A junção SHALL ser ignorada quando todos os pedaços são palavras comuns do português ("cor no"). Palavras inocentes que começam com uma raiz da lista ("porrete", "porre", "porrinha", "cacetete", "cacetinho", "babaçu") e o símbolo de micro antes de unidade ("10 μg") SHALL ser aceitos (10º ciclo do Mantis: 03cdefe5, 629d2b79, 76f70fe3, 7b96098a).
+
+#### Scenario: Palavrão em quatro pedaços
+- **WHEN** o texto é "p o rr a" ou "ca r al ho"
+- **THEN** o texto é bloqueado
+
+#### Scenario: Frase com palavras comuns
+- **WHEN** o texto é "Qual é a cor no céu?"
+- **THEN** o texto não é bloqueado
+
+#### Scenario: Palavra inocente com raiz da lista
+- **WHEN** o texto contém "porrete", "porre", "porrinha", "cacetete", "pão cacetinho" ou "babaçu"
+- **THEN** o texto não é bloqueado
+
+#### Scenario: Unidade com micro
+- **WHEN** o texto é "10 μg de sal"
+- **THEN** o texto não é bloqueado
