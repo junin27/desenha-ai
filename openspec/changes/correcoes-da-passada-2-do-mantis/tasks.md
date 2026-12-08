@@ -21,7 +21,7 @@
 
 - [x] 3.6 Teste e correção: a lista só lê alfabeto latino, dígitos, pontuação ASCII e espaço (decisão do usuário, D7)
 
-- [ ] 3.7 Teste e correção: letra latina fora do português bloqueia o texto (5º ciclo: 370bd6d2, D8)
+- [x] 3.7 Teste e correção: letra latina fora do português bloqueia o texto (5º ciclo: 370bd6d2, D8)
 
 ## 4. Conferência
 

@@ -38,6 +38,7 @@ const RAIZES_COMPARAVEIS = RAIZES_BLOQUEADAS.flatMap(formaComparavel);
  */
 export function textoBloqueado(textoOriginal: string): boolean {
   const texto = semDisfarceDeCaractere(textoOriginal);
+  if (temLetraLatinaExotica(texto)) return true;
   // "@" ora está no lugar do "a", ora no do "o" ("p@rra"): as duas leituras são conferidas.
   const leituras = ["a", "o"].map((letraDaArroba) => formaComparavel(trocarDigitos(texto, letraDaArroba)));
   return (
@@ -115,6 +116,21 @@ function semDisfarceDeCaractere(texto: string): string {
   )
     .filter((letra) => LEGIVEL_PELA_LISTA.test(letra))
     .join("");
+}
+
+const LETRA_LATINA = /^\p{Script=Latin}$/u;
+const LETRA_DO_PORTUGUES = /^[a-z]$/i;
+const ACENTOS = /\p{M}/gu;
+
+/**
+ * Letra latina que, sem acento, não é a-z (versalete, letra fonética): só aparece para imitar outra letra
+ * (5º ciclo do Mantis, D8). "ü" e "ñ" viram "u" e "n" e passam.
+ */
+function temLetraLatinaExotica(texto: string): boolean {
+  return Array.from(texto).some(
+    (letra) =>
+      LETRA_LATINA.test(letra) && !LETRA_DO_PORTUGUES.test(letra.normalize("NFD").replace(ACENTOS, "")),
+  );
 }
 
 function palavraBloqueada(palavra: string): boolean {
