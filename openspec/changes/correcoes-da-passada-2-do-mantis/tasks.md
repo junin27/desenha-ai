@@ -47,7 +47,7 @@
 
 - [x] 3.19 Teste e correção: pedaços separados sem falso positivo, inocentes com raiz e micro (10º ciclo: 03cdefe5, 629d2b79, 76f70fe3, 7b96098a, D17)
 
-- [ ] 3.20 Teste e correção: plurais, fodeu em pedaços, emoji como letra, corno inglês e fudge (11º ciclo: 3d74ad31, c9117a66, fc23b4e8, 0f68ab06, 3336705e, D18)
+- [x] 3.20 Teste e correção: plurais, fodeu em pedaços, emoji como letra, corno inglês e fudge (11º ciclo: 3d74ad31, c9117a66, fc23b4e8, 0f68ab06, 3336705e, D18)
 
 ## 4. Conferência
 

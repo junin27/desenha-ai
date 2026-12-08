@@ -36,7 +36,8 @@ function trocarDigitos(texto: string, letraDaArroba: string, letraDoAsterisco: s
 
 // "@" ora é "a", ora "o" ("p@rra"); "*" pode ser qualquer vogal ("p*rra", "c*"; 9º ciclo, D12).
 const LETRAS_DA_ARROBA = ["a", "o"];
-const VOGAIS = ["a", "e", "i", "o", "u"];
+// "" também: o "*" de um emoji pode estar sobrando entre letras ("po💩rra"; D18).
+const VOGAIS = ["a", "e", "i", "o", "u", ""];
 const PONTUACAO_ENTRE_LETRAS = /(?<=\p{L})[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]+(?=\p{L})/gu;
 
 /** Cada leitura dos símbolos, com e sem a pontuação entre letras ("po.rra" → "porra"; D12). */
@@ -76,6 +77,10 @@ const PALAVROES_INTEIROS = new Set(
     "desgracado",
     "xoxota",
     "fudido",
+    "fodeu",
+    "fudeu",
+    "fode",
+    "foder",
   ]
     .flatMap(formaComparavel)
     .flatMap((palavrao) => [palavrao, `${palavrao}s`]),

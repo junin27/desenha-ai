@@ -56,7 +56,7 @@ const RAIZES_COMPARAVEIS = RAIZES_BLOQUEADAS.flatMap(formaComparavel);
  * textoBloqueado("Cuscuz é de Goiás?"); // false
  */
 export function textoBloqueado(textoOriginal: string): boolean {
-  const semMicro = textoOriginal.replace(MICRO_ANTES_DE_UNIDADE, "u");
+  const semMicro = textoOriginal.replace(MICRO_ANTES_DE_UNIDADE, "u").replace(CORNO_INGLES, "");
   if (temPalavraDeAlfabetosMisturados(semMicro)) return true;
   const texto = semDisfarceDeCaractere(semMicro);
   if (temLetraLatinaExotica(texto)) return true;
@@ -107,6 +107,8 @@ const PREENCHEDORES_SEM_CF = [0x115f, 0x1160, 0x2800, 0x3164, 0xffa0].map((numer
 );
 // "μ" de micro antes de unidade ("10 μg") não é letra grega misturada; vira "u" para a lista (D17).
 const MICRO_ANTES_DE_UNIDADE = /(?<!\p{L})[\xb5\u{3bc}](?=(?:g|mg|m|l|L|s|A|V|W|F|Hz|mol)(?!\p{L}))/gu;
+// O instrumento "corno inglês" sai antes da lista (D18).
+const CORNO_INGLES = /(?<!\p{L})cornos? ingl[eê]s(?:es)?(?!\p{L})/giu;
 const INVISIVEIS = /\p{Cf}/gu;
 // Letras latinas de outras línguas lidas como as do português, antes da regra da letra exótica (9º ciclo, D13):
 // "Søren" passa e "pørra" vira "porra".
@@ -144,18 +146,24 @@ function digitoEmAscii(letra: string): string {
   return zero === undefined ? letra : String(numero - zero);
 }
 
+// Emoji ou símbolo entre duas letras ocupa o lugar de uma letra ("p💩rra"): vira "*", lido como cada vogal (D18).
+const SIMBOLO_ENTRE_LETRAS = /(?<=\p{L})[^\p{L}\p{M}\p{N}\s\x21-\x7e]+(?=\p{L})/gu;
+
 /** Tira invisíveis (Cf e preenchedores), troca homóglifos e dígitos de outros alfabetos, antes de comparar. */
 function semDisfarceDeCaractere(texto: string): string {
   const semInvisiveis = Array.from(texto.normalize("NFKC").replace(INVISIVEIS, ""))
     .filter((letra) => !PREENCHEDORES_SEM_CF.includes(letra))
     .join(""); // NFKC: letras largas e matemáticas
-  return Array.from(
+  const trocado = Array.from(
     semInvisiveis,
     (letra) =>
       LEITURA_DA_LETRA_ESTRANGEIRA[letra] ??
       LETRA_LATINA_DO_CODIGO.get(letra.codePointAt(0) ?? 0) ??
       digitoEmAscii(letra),
   )
+    .join("")
+    .replace(SIMBOLO_ENTRE_LETRAS, "*");
+  return Array.from(trocado)
     .filter((letra) => LEGIVEL_PELA_LISTA.test(letra))
     .join("");
 }
@@ -196,7 +204,22 @@ function temPalavraDeAlfabetosMisturados(texto: string): boolean {
 
 // Sufixos de grau e derivação dos termos curtos ("cuzinho", "viadagem"; 8º ciclo do Mantis, D10). A lista é
 // fechada para não pegar palavra inocente que só começa igual ("cuscuz", "viaduto").
-const SUFIXOS_DOS_TERMOS = ["inho", "inha", "zinho", "zinha", "zao", "ao", "ona", "agem", "ice"];
+// Cada sufixo também no plural ("viadinhos", "cornudos"; 11º ciclo, D18).
+const SUFIXOS_DOS_TERMOS = [
+  "inho",
+  "inha",
+  "zinho",
+  "zinha",
+  "zao",
+  "ao",
+  "ona",
+  "agem",
+  "ice",
+  "udo",
+  "uda",
+  "zudo",
+  "zuda",
+].flatMap((sufixo) => [sufixo, `${sufixo}s`, sufixo.replace(/m$/, "ns")]);
 const VOGAL_FINAL = /[ao]$/;
 
 // Palavras inocentes que começam com uma raiz da lista (10º ciclo do Mantis, D17).
@@ -213,6 +236,8 @@ const PALAVRAS_INOCENTES = new Set(
     "cacetinho",
     "cacetinhos",
     "babaçu",
+    "fudge",
+    "fudges",
     "babaçus",
   ].flatMap(formaComparavel),
 );
