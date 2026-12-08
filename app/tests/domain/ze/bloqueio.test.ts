@@ -236,3 +236,30 @@ describe("Requisito: Pedaços separados sem falso positivo", () => {
     expect(textoBloqueado(texto)).toBe(false);
   });
 });
+
+// spec pergunte-ao-ze, "Plurais, conjugações e símbolo no lugar de letra" (correcoes-da-passada-2-do-mantis, D18)
+describe("Requisito: Plurais, conjugações e símbolo no lugar de letra", () => {
+  const coco = String.fromCodePoint(0x1f4a9);
+  it.each([
+    "Mandaram viadinhos",
+    "putinhas",
+    "cuzinhos",
+    "viadagens",
+    "cuzudo",
+    "cornudos",
+    "fu deu",
+    "f u deu",
+    "fo de u",
+    `p${coco}rra`,
+    `po${coco}rra`,
+  ])("test_plural_conjugacao_ou_emoji_e_bloqueado %s", (texto) => {
+    expect(textoBloqueado(texto)).toBe(true);
+  });
+
+  it.each(["Toco corno inglês", "Quero um brownie de fudge", `Oi ${coco} tudo bem?`, `bolo${coco}gostoso`])(
+    "test_instrumento_doce_e_emoji_inocente_passam %s",
+    (texto) => {
+      expect(textoBloqueado(texto)).toBe(false);
+    },
+  );
+});
