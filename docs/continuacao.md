@@ -7,6 +7,13 @@
 - `mantis-pipeline-adapter` não entra: é uma consultoria para montar outro orquestrador, e a própria skill diz para não usá-la ao rodar o pipeline.
 - Achado novo vira tarefa 3.22 em diante na change, com teste vermelho antes da correção, como nos ciclos anteriores.
 - Se a sessão cair, refaça o ciclo do zero sobre o commit mais novo: a pasta temporária não sobrevive.
+- Andamento (08/12):
+  - Estágios 0 a 4 prontos: 33 aprendizados do histórico, índice de 399 arquivos, 38 resumos, arquitetura, 10 ameaças e plano com 23 investigações em seis grupos.
+  - Estágio 5: o grupo G5 terminou. Os grupos G1 a G4 e G6 pararam no limite de uso e foram retomados.
+- Candidatos do G5, ainda não confirmados pelos estágios 6 a 9:
+  - **Porta ocupada (média):** `iniciar_demo.py` abre o quiosque em qualquer programa que responda `/health` na 8080, mesmo com o `llama-server` dele já morto. O navegador fica aberto depois da saída com erro.
+  - **Queda da 8081 derruba o jogo (baixa):** a queda do servidor opcional da 8081 encerra o servidor da 8080, que serve o jogo.
+- Próximo: estágios 6 a 15 e o `mantis-advise`. Depois, cada achado confirmado vira tarefa 3.22 em diante.
 
 ## Estado em 07/12/2026 (noite) — LEIA PRIMEIRO: revisão manual (não é Mantis); ciclo completo do Mantis em andamento
 
