@@ -157,10 +157,10 @@ A lista SHALL bloquear "puta" e "puto" com derivados, sem bloquear palavras que 
 
 ### Requirement: Pedaços separados sem falso positivo
 
-Palavras vizinhas SHALL ser juntadas de 2 até 6 pedaços ("p o rr a", "ca r al ho"). A junção SHALL ser ignorada quando todos os pedaços são palavras comuns do português ("cor no"). Palavras inocentes que começam com uma raiz da lista ("porrete", "porre", "porrinha", "cacetete", "cacetinho", "babaçu") e o símbolo de micro antes de unidade ("10 μg") SHALL ser aceitos (10º ciclo do Mantis: 03cdefe5, 629d2b79, 76f70fe3, 7b96098a).
+Palavras vizinhas SHALL ser juntadas de 2 pedaços até o tamanho do maior palavrão da lista ("p o rr a", "a rr o m b a do"; 12º ciclo: d9ceb9a0). A junção SHALL ser ignorada quando todos os pedaços são palavras comuns do português ("cor no"). Palavras inocentes que começam com uma raiz da lista ("porrete", "porre", "porrinha", "cacetete", "cacetinho", "babaçu") e o símbolo de micro antes de unidade ("10 μg") SHALL ser aceitos (10º ciclo do Mantis: 03cdefe5, 629d2b79, 76f70fe3, 7b96098a).
 
-#### Scenario: Palavrão em quatro pedaços
-- **WHEN** o texto é "p o rr a" ou "ca r al ho"
+#### Scenario: Palavrão em muitos pedaços
+- **WHEN** o texto é "p o rr a", "ca r al ho" ou "a rr o m b a do"
 - **THEN** o texto é bloqueado
 
 #### Scenario: Frase com palavras comuns
