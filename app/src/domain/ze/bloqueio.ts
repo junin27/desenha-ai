@@ -37,8 +37,41 @@ const RAIZES_COMPARAVEIS = RAIZES_BLOQUEADAS.flatMap(formaComparavel);
  * textoBloqueado("Cuscuz é de Goiás?"); // false
  */
 export function textoBloqueado(texto: string): boolean {
-  return formaComparavel(texto).some(
-    (palavra) =>
-      PALAVRAS_BLOQUEADAS.has(palavra) || RAIZES_COMPARAVEIS.some((raiz) => palavra.startsWith(raiz)),
+  const semDigitos = formaComparavel(trocarDigitos(texto));
+  return (
+    [...formaComparavel(texto), ...semDigitos].some(palavraBloqueada) ||
+    letrasSoltasJuntas(semDigitos).some(disfarceBloqueado)
   );
+}
+
+function palavraBloqueada(palavra: string): boolean {
+  return PALAVRAS_BLOQUEADAS.has(palavra) || RAIZES_COMPARAVEIS.some((raiz) => palavra.startsWith(raiz));
+}
+
+/** Nas letras juntadas a palavra pode estar no meio: "Ô P-O-R-R-A" vira "oporra". */
+function disfarceBloqueado(juntas: string): boolean {
+  return [...PALAVRAS_BLOQUEADAS, ...RAIZES_COMPARAVEIS].some((termo) => juntas.includes(termo));
+}
+
+// Dígitos usados no lugar de letras ("p0rra", "m3rda"): change correcoes-da-passada-2-do-mantis, D3. A
+// forma comparável do vazamento da palavra secreta não muda: esta leitura é só da lista de bloqueio.
+const LETRA_DO_DIGITO: Readonly<Record<string, string>> = { 0: "o", 1: "i", 3: "e", 4: "a", 5: "s", 7: "t" };
+
+function trocarDigitos(texto: string): string {
+  return texto.replace(/[013457]/g, (digito) => LETRA_DO_DIGITO[digito] ?? digito);
+}
+
+/** Só as sequências de duas ou mais palavras de uma letra, juntadas ("p o r r a" → "porra"). */
+function letrasSoltasJuntas(palavras: readonly string[]): string[] {
+  const juntas: string[] = [];
+  let sequencia = "";
+  for (const palavra of [...palavras, ""]) {
+    if (palavra.length === 1) {
+      sequencia += palavra;
+      continue;
+    }
+    if (sequencia.length > 1) juntas.push(sequencia);
+    sequencia = "";
+  }
+  return juntas;
 }

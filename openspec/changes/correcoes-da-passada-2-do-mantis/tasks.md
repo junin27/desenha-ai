@@ -10,7 +10,7 @@
 
 ## 3. B3 (ciclo completo do Mantis, achado 358ca0bd): disfarces na lista de bloqueio
 
-- [ ] 3.1 Teste e correção: letras separadas e dígitos no lugar de letras são bloqueados
+- [x] 3.1 Teste e correção: letras separadas e dígitos no lugar de letras são bloqueados
 
 ## 4. Conferência
 
