@@ -1,5 +1,13 @@
 # Continuação do trabalho (handoff entre sessões do Claude Code)
 
+## Estado em 08/12/2026 (tarde) — LEIA PRIMEIRO: 13º ciclo do Mantis (tarefa 4.1) nesta máquina
+
+- A outra máquina fez 12 ciclos do Mantis em `correcoes-da-passada-2-do-mantis`, até `031b3d2` (3.1 a 3.21), e foi desligada. Esta máquina assumiu a 4.1: um ciclo completo, com todas as skills, sobre `031b3d2`.
+- Como roda: estágios 0 a 15 do `mantis-meta-agent`, cada um num subagente com a sua skill. Não há `--sync`. O código analisado é uma cópia `git worktree` na pasta temporária da sessão, e o projeto não é tocado durante a análise.
+- `mantis-pipeline-adapter` não entra: é uma consultoria para montar outro orquestrador, e a própria skill diz para não usá-la ao rodar o pipeline.
+- Achado novo vira tarefa 3.22 em diante na change, com teste vermelho antes da correção, como nos ciclos anteriores.
+- Se a sessão cair, refaça o ciclo do zero sobre o commit mais novo: a pasta temporária não sobrevive.
+
 ## Estado em 07/12/2026 (noite) — LEIA PRIMEIRO: revisão manual (não é Mantis); ciclo completo do Mantis em andamento
 
 - **Revisão manual** (nenhuma skill do Mantis rodou) sobre `7e6b582`: A1, A2 e A3 continuam corrigidos. Dois resíduos validados e corrigidos na change **`correcoes-da-passada-2-do-mantis`** (todas as tarefas feitas, **não arquivada**; arquive só quando o usuário pedir):
