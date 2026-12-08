@@ -91,7 +91,13 @@ def problema_do_sha_ao_lado(gguf: Path) -> Erro | None:
             "arquivo_adulterado",
             f"falta {arquivo_do_sha.name} ao lado do GGUF; esperado o arquivo gerado pelo notebook 3",
         )
-    esperado = arquivo_do_sha.read_text(encoding="utf8").split()[0].lower()
+    campos = arquivo_do_sha.read_text(encoding="utf8").split()
+    if not campos:
+        return Erro(
+            "arquivo_adulterado",
+            f"{arquivo_do_sha.name} está vazio; esperado o SHA-256 de {gguf.name} em hexadecimal",
+        )
+    esperado = campos[0].lower()
     recebido = sha256_do_arquivo(gguf)
     if recebido != esperado:
         return Erro(
