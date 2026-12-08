@@ -1,0 +1,9 @@
+## Context
+
+Achados B1 e B2 da passada 2 do Mantis (`docs/revisao-de-codigo-2026-12-04/mantis-passada-2.md`).
+
+## Decisions
+
+**D1. Lista explícita dos tokens especiais do Qwen3.** Os tokens `<|…|>` já saem pelos pedaços `<|` e `|>`. Os restantes têm forma de tag: `<think>`, `</think>`, `<tool_call>`, `</tool_call>`, `<tool_response>` e `</tool_response>`. A lista continua igual nas duas linguagens e o contrato prova isso. Alternativa descartada: tokenizar no `llama-server` e recusar perguntas com token especial, porque exige uma ida ao servidor a mais e não funciona com o narrador de reserva.
+
+**D2. O placar filtra na leitura com `apelidoAceito`.** A regra do apelido mora na aplicação (a lista fica em `domain/ze`), então o filtro também fica na aplicação, sobre o que o repositório devolve, e não no adaptador do `localStorage`. Nada é apagado do navegador.
