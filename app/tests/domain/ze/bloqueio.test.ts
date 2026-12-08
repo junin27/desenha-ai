@@ -150,3 +150,30 @@ describe("Requisito: Palavra com alfabetos misturados bloqueia o texto", () => {
     },
   );
 });
+
+// spec pergunte-ao-ze, "Lista de bloqueio pega derivados e grafias comuns" (correcoes-da-passada-2-do-mantis, D10)
+describe("Requisito: Lista de bloqueio pega derivados e grafias comuns", () => {
+  it.each([
+    "cuzinho",
+    "Que cuzão!",
+    "viadinho",
+    "viadagem",
+    "corninho",
+    "bostinha",
+    "idiotinha",
+    "fdpzinho",
+    "boceta",
+    "xoxota",
+    "vou te fuder",
+    "fudido",
+  ])("test_derivado_ou_grafia_comum_e_bloqueado %s", (texto) => {
+    expect(textoBloqueado(texto)).toBe(true);
+  });
+
+  it.each(["cuscuz", "viaduto", "Boston", "cuidado", "cuia", "cultura", "idiomas"])(
+    "test_palavra_inocente_parecida_nao_e_bloqueada %s",
+    (texto) => {
+      expect(textoBloqueado(texto)).toBe(false);
+    },
+  );
+});
