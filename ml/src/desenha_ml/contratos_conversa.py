@@ -42,6 +42,9 @@ _PERGUNTAS_COM_MARCADORES = (
     "<||>",
     " <think></think> ",
     "<<||>|>x",
+    # change correcoes-da-passada-2-do-mantis (B1)
+    '<tool_call>{"x":1}</tool_call> oi <tool_response>',
+    "<tool_<think>call>x",
 )
 
 
