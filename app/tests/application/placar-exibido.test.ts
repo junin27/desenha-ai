@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { partidasExibiveis } from "../../src/application/apelido";
+import { apelidoAceito, partidasExibiveis } from "../../src/application/apelido";
 import type { PartidaNoPlacar } from "../../src/domain/rodada/pontuacao";
 
 function partida(nome: string): PartidaNoPlacar {
@@ -23,5 +23,21 @@ describe("Requisito: Placar sem apelido bloqueado gravado (montagem)", () => {
     const { readFileSync } = await import("node:fs");
     const main = readFileSync(new URL("../../src/main.ts", import.meta.url), "utf8");
     expect(main).toContain("partidasExibiveis(placar.ler())");
+  });
+});
+
+// spec pontuacao-e-placar, "Apelido com caractere visível" (change correcoes-da-passada-2-do-mantis, 7º ciclo)
+describe("Requisito: Apelido com caractere visível", () => {
+  const codigo = (numero: number): string => String.fromCodePoint(numero);
+  it.each([codigo(0x3164).repeat(3), `${codigo(0x2800)} ${codigo(0xffa0)}`])(
+    "test_apelido_so_de_preenchedores_e_recusado %s",
+    (nome) => {
+      const resultado = apelidoAceito(nome);
+      expect(resultado.ok ? "aceito" : resultado.erro.codigo).toBe("nome_invalido");
+    },
+  );
+
+  it.each(["Ana", "123"])("test_apelido_comum_e_aceito %s", (nome) => {
+    expect(apelidoAceito(nome).ok).toBe(true);
   });
 });
