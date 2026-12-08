@@ -23,7 +23,7 @@
 
 - [x] 3.7 Teste e correção: letra latina fora do português bloqueia o texto (5º ciclo: 370bd6d2, D8)
 
-- [ ] 3.8 Teste e correção: palavra com alfabetos misturados bloqueia o texto (6º ciclo: 4c0e8af7, D9)
+- [x] 3.8 Teste e correção: palavra com alfabetos misturados bloqueia o texto (6º ciclo: 4c0e8af7, D9)
 
 ## 4. Conferência
 

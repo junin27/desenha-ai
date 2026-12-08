@@ -37,6 +37,7 @@ const RAIZES_COMPARAVEIS = RAIZES_BLOQUEADAS.flatMap(formaComparavel);
  * textoBloqueado("Cuscuz é de Goiás?"); // false
  */
 export function textoBloqueado(textoOriginal: string): boolean {
+  if (temPalavraDeAlfabetosMisturados(textoOriginal)) return true;
   const texto = semDisfarceDeCaractere(textoOriginal);
   if (temLetraLatinaExotica(texto)) return true;
   // "@" ora está no lugar do "a", ora no do "o" ("p@rra"): as duas leituras são conferidas.
@@ -131,6 +132,25 @@ function temLetraLatinaExotica(texto: string): boolean {
     (letra) =>
       LETRA_LATINA.test(letra) && !LETRA_DO_PORTUGUES.test(letra.normalize("NFD").replace(ACENTOS, "")),
   );
+}
+
+const SEPARADOR_DE_PALAVRAS = /[^\p{L}\p{M}]+/u;
+const LETRA = /^\p{L}$/u;
+
+/**
+ * Palavra com letra latina e letra de outro alfabeto ("caτalho"): a mistura só serve para imitar letras
+ * (6º ciclo do Mantis, D9). Confere o texto original, antes das trocas: "привет" inteiro em russo passa.
+ */
+function temPalavraDeAlfabetosMisturados(texto: string): boolean {
+  return texto
+    .normalize("NFKC")
+    .split(SEPARADOR_DE_PALAVRAS)
+    .some((palavra) => {
+      const letras = Array.from(palavra).filter((letra) => LETRA.test(letra));
+      return (
+        letras.some((letra) => LETRA_LATINA.test(letra)) && letras.some((letra) => !LETRA_LATINA.test(letra))
+      );
+    });
 }
 
 function palavraBloqueada(palavra: string): boolean {
