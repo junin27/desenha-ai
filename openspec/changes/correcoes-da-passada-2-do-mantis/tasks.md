@@ -8,6 +8,10 @@
 
 - [x] 2.1 Teste e correção: o placar não mostra partida com apelido que não passa pela regra do apelido
 
-## 3. Conferência
+## 3. B3 (ciclo completo do Mantis, achado 358ca0bd): disfarces na lista de bloqueio
 
-- [x] 3.1 Passada 3 do Mantis sobre o código corrigido, sem achados abertos
+- [ ] 3.1 Teste e correção: letras separadas e dígitos no lugar de letras são bloqueados
+
+## 4. Conferência
+
+- [ ] 4.1 Ciclo completo do Mantis (todas as skills) sobre o código corrigido, sem achados abertos

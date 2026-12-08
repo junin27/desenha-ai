@@ -24,3 +24,20 @@ describe("bloqueio de perguntas ofensivas", () => {
     expect(textoBloqueado("   ")).toBe(false);
   });
 });
+
+// spec pergunte-ao-ze, "Lista de bloqueio resiste a disfarces simples" (change correcoes-da-passada-2-do-mantis, B3)
+describe("Requisito: Lista de bloqueio resiste a disfarces simples", () => {
+  it.each(["p o r r a", "p.o.r.r.a", "p0rra", "m3rda", "Ô P-O-R-R-A, sô"])(
+    "test_disfarce_simples_e_bloqueado %s",
+    (texto) => {
+      expect(textoBloqueado(texto)).toBe(true);
+    },
+  );
+
+  it.each(["O Zé e a vaca", "Cuscuz é bão, sô", "Tenho 10 anos e 1 gato", "a b c d e"])(
+    "test_frase_inocente_com_letras_soltas_nao_e_bloqueada %s",
+    (texto) => {
+      expect(textoBloqueado(texto)).toBe(false);
+    },
+  );
+});
