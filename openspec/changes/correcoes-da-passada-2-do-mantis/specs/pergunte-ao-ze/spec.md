@@ -98,3 +98,19 @@ A lista de bloqueio SHALL conferir a pergunta já limpa dos marcadores do modelo
 #### Scenario: Marcador escondendo o palavrão
 - **WHEN** a pergunta é `p<think></think>orra`
 - **THEN** a resposta é a de bloqueio e o Zé não recebe pedido
+
+### Requirement: Lista de bloqueio pega derivados e grafias comuns
+
+A lista de bloqueio SHALL bloquear diminutivos, aumentativos e derivados dos termos curtos ("cuzinho", "cuzão", "viadinho", "viadagem", "corninho", "bostinha", "idiotinha", "fdpzinho") e as grafias "boceta", "xoxota", "fuder" e "fudido" (8º ciclo do Mantis, 9b34677b). Palavras inocentes como "cuscuz" e "viaduto" SHALL continuar aceitas.
+
+#### Scenario: Diminutivo bloqueado
+- **WHEN** o texto contém "cuzinho" ou "viadinho"
+- **THEN** o texto é bloqueado
+
+#### Scenario: Grafia comum bloqueada
+- **WHEN** o texto contém "boceta", "xoxota", "fuder" ou "fudido"
+- **THEN** o texto é bloqueado
+
+#### Scenario: Palavra inocente parecida
+- **WHEN** o texto contém "cuscuz" ou "viaduto"
+- **THEN** o texto não é bloqueado
