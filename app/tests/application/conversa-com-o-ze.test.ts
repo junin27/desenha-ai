@@ -106,6 +106,14 @@ describe("resposta de reserva e bloqueio", () => {
     expect(narrador.entradasRecebidas).toEqual([]);
   });
 
+  // spec pergunte-ao-ze, "Pergunta conferida depois da limpeza" (change correcoes-da-passada-2-do-mantis, F-4)
+  it("test_marcador_escondendo_o_palavrao_e_bloqueado_e_o_ze_nao_recebe_pedido", async () => {
+    const { conversa, narrador } = montar();
+    await conversa.perguntar("p<think></think>orra");
+    expect(conversa.estado.resposta).toMatchObject({ texto: "Resposta de bloqueio", origem: "reserva" });
+    expect(narrador.entradasRecebidas).toEqual([]);
+  });
+
   // spec pergunte-ao-ze, "Resposta ofensiva não chega ao público" (change correcoes-da-revisao-de-codigo, D2)
   it("test_resposta_final_ofensiva_vira_a_resposta_de_bloqueio", async () => {
     const { conversa, narrador } = montar();

@@ -41,7 +41,7 @@ A comparação com a lista de bloqueio SHALL também olhar o texto com os dígit
 - **THEN** o texto não é bloqueado
 
 ### Requirement: Lista de bloqueio ignora invisíveis, símbolo e outros alfabetos
-Antes da comparação com a lista de bloqueio, o texto SHALL perder os caracteres invisíveis (categoria Unicode Cf) e SHALL ter `@` e as letras cirílicas e gregas parecidas com as latinas trocadas pelas latinas. Separar pedaços de uma palavra com pontuação SHALL continuar passando: é risco aceito pelo usuário.
+Antes da comparação com a lista de bloqueio, o texto SHALL passar por NFKC, perder os caracteres invisíveis (Cf) e ter as letras cirílicas e gregas parecidas trocadas pelas latinas. Os símbolos `@ $ ! | + #` e os dígitos 2, 6, 8 e 9 SHALL também ser lidos como letras. Separar pedaços de uma palavra com pontuação SHALL continuar passando: é risco aceito pelo usuário.
 
 #### Scenario: Caractere invisível, símbolo ou letra de outro alfabeto
 - **WHEN** o texto é `po​rra`, `p@rra` ou `роrra` com `р` e `о` cirílicos
@@ -50,3 +50,14 @@ Antes da comparação com a lista de bloqueio, o texto SHALL perder os caractere
 #### Scenario: Separador no meio da palavra (risco aceito)
 - **WHEN** o texto é `po.rra`
 - **THEN** o texto não é bloqueado: separar pedaços de palavra é risco aceito pelo usuário, porque bloqueá-lo trocaria frases inocentes como `comer da`
+
+#### Scenario: Letras largas, dígitos e símbolos extras
+- **WHEN** o texto é `porra` em letras largas (U+FF50…) (letras largas), `8ost4`, `put$` ou `c4r4lh!nh0`
+- **THEN** o texto é bloqueado
+
+### Requirement: Pergunta conferida depois da limpeza
+A lista de bloqueio SHALL conferir a pergunta já limpa dos marcadores do modelo, que é o texto que o Zé recebe, e não só a pergunta digitada.
+
+#### Scenario: Marcador escondendo o palavrão
+- **WHEN** a pergunta é `p<think></think>orra`
+- **THEN** a resposta é a de bloqueio e o Zé não recebe pedido

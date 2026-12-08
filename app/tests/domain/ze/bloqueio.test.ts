@@ -57,3 +57,21 @@ describe("Requisito: Lista de bloqueio ignora invisíveis, símbolo e outros alf
     expect(textoBloqueado(texto)).toBe(false);
   });
 });
+
+// spec pergunte-ao-ze, "Lista de bloqueio ignora invisíveis, símbolo e outros alfabetos" (correcoes-da-passada-2-do-mantis, D5)
+describe("Requisito: Lista de bloqueio ignora invisíveis, símbolo e outros alfabetos (3º ciclo)", () => {
+  const largas = Array.from("porra", (letra) => String.fromCharCode(letra.charCodeAt(0) + 0xfee0)).join("");
+  it.each([largas, "8ost4", "bo$ta", "p!roca", "p|roca", "o+ario"])(
+    "test_letras_largas_digitos_e_simbolos_extras_sao_bloqueados %s",
+    (texto) => {
+      expect(textoBloqueado(texto)).toBe(true);
+    },
+  );
+
+  it.each(["Tenho 2 cachorros e 9 gatos!", "Custa R$ 8, sô!", "C# é linguagem?", "1 + 1 = 2"])(
+    "test_frase_inocente_com_digitos_e_simbolos_nao_e_bloqueada %s",
+    (texto) => {
+      expect(textoBloqueado(texto)).toBe(false);
+    },
+  );
+});
