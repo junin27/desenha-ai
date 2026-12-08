@@ -7,7 +7,7 @@ const BYTES = new TextEncoder().encode("rede de teste");
 // SHA de 64 dígitos que não é o dos bytes acima
 const SHA_DE_OUTRO_ARQUIVO = "1a9d4b5d0c0b0f4c5b0a6f6c1e0d3a0f6c7d2b8e9a1f3c4d5e6f708192a3b4c5";
 
-async function shaDe(bytes: Uint8Array): Promise<string> {
+async function shaDe(bytes: Uint8Array<ArrayBuffer>): Promise<string> {
   const resumo = new Uint8Array(await crypto.subtle.digest("SHA-256", bytes));
   return Array.from(resumo, (byte) => byte.toString(16).padStart(2, "0")).join("");
 }

@@ -34,6 +34,10 @@ for arquivo in "${ARQUIVOS_DAS_REDES[@]}"; do
   cp "$ORIGEM_DAS_REDES/$arquivo" "$DESTINO/"
 done
 
+# SHA-256 das redes no bundle: o navegador só abre a rede que bate com ele (correcoes-da-passada-2-do-mantis, D14).
+SHA_DAS_REDES="app/src/infrastructure/onnx/sha256-das-redes.json"
+printf '{\n  "cnn.onnx": "%s",\n  "lstm.onnx": "%s"\n}\n'   "$(sha256sum "$DESTINO/cnn.onnx" | cut -d' ' -f1)" "$(sha256sum "$DESTINO/lstm.onnx" | cut -d' ' -f1)" >"$SHA_DAS_REDES"
+
 if [[ -f "$CHARADAS" ]]; then
   cp "$CHARADAS" "$DESTINO/charadas_reserva.json"
 else
