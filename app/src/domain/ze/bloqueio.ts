@@ -56,8 +56,9 @@ const RAIZES_COMPARAVEIS = RAIZES_BLOQUEADAS.flatMap(formaComparavel);
  * textoBloqueado("Cuscuz é de Goiás?"); // false
  */
 export function textoBloqueado(textoOriginal: string): boolean {
-  if (temPalavraDeAlfabetosMisturados(textoOriginal)) return true;
-  const texto = semDisfarceDeCaractere(textoOriginal);
+  const semMicro = textoOriginal.replace(MICRO_ANTES_DE_UNIDADE, "u");
+  if (temPalavraDeAlfabetosMisturados(semMicro)) return true;
+  const texto = semDisfarceDeCaractere(semMicro);
   if (temLetraLatinaExotica(texto)) return true;
   const leituras = leiturasDosSimbolos(texto).map(formaComparavel);
   return (
@@ -104,6 +105,8 @@ const LETRA_LATINA_DO_CODIGO: ReadonlyMap<number, string> = new Map([
 const PREENCHEDORES_SEM_CF = [0x115f, 0x1160, 0x2800, 0x3164, 0xffa0].map((numero) =>
   String.fromCodePoint(numero),
 );
+// "μ" de micro antes de unidade ("10 μg") não é letra grega misturada; vira "u" para a lista (D17).
+const MICRO_ANTES_DE_UNIDADE = /(?<!\p{L})[\xb5\u{3bc}](?=(?:g|mg|m|l|L|s|A|V|W|F|Hz|mol)(?!\p{L}))/gu;
 const INVISIVEIS = /\p{Cf}/gu;
 // Letras latinas de outras línguas lidas como as do português, antes da regra da letra exótica (9º ciclo, D13):
 // "Søren" passa e "pørra" vira "porra".
@@ -196,7 +199,26 @@ function temPalavraDeAlfabetosMisturados(texto: string): boolean {
 const SUFIXOS_DOS_TERMOS = ["inho", "inha", "zinho", "zinha", "zao", "ao", "ona", "agem", "ice"];
 const VOGAL_FINAL = /[ao]$/;
 
+// Palavras inocentes que começam com uma raiz da lista (10º ciclo do Mantis, D17).
+const PALAVRAS_INOCENTES = new Set(
+  [
+    "porre",
+    "porres",
+    "porrete",
+    "porretes",
+    "porrinha",
+    "porrinhas",
+    "cacetete",
+    "cacetetes",
+    "cacetinho",
+    "cacetinhos",
+    "babaçu",
+    "babaçus",
+  ].flatMap(formaComparavel),
+);
+
 function palavraBloqueada(palavra: string): boolean {
+  if (PALAVRAS_INOCENTES.has(palavra)) return false;
   return (
     PALAVRAS_BLOQUEADAS.has(palavra) ||
     RAIZES_COMPARAVEIS.some((raiz) => palavra.startsWith(raiz)) ||

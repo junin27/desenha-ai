@@ -41,11 +41,11 @@
 
 - [x] 3.16 Teste e correção: manifesto SHA-256 dos desenhos do Quick Draw (9º ciclo: 4baa90cf, D16)
 
-- [ ] 3.17 Teste e correção: fontes dos notebooks compilam (10º ciclo: 01474f8c)
+- [x] 3.17 Teste e correção: fontes dos notebooks compilam (10º ciclo: 01474f8c)
 
-- [ ] 3.18 Teste e correção: .sha256 vazio é erro (10º ciclo: 1d55ee5b)
+- [x] 3.18 Teste e correção: .sha256 vazio é erro (10º ciclo: 1d55ee5b)
 
-- [ ] 3.19 Teste e correção: pedaços separados sem falso positivo, inocentes com raiz e micro (10º ciclo: 03cdefe5, 629d2b79, 76f70fe3, 7b96098a, D17)
+- [x] 3.19 Teste e correção: pedaços separados sem falso positivo, inocentes com raiz e micro (10º ciclo: 03cdefe5, 629d2b79, 76f70fe3, 7b96098a, D17)
 
 ## 4. Conferência
 
