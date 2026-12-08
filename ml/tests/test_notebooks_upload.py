@@ -298,3 +298,14 @@ def test_notebook_3_baixa_tambem_o_gguf_q8_em_celula_propria() -> None:
     celula_do_q8 = next(c for c in celulas if "baixar_com_menu(GGUF_Q8_DO_ZE)" in c)
     assert "baixar_com_menu(GGUF_DO_ZE)" not in celula_do_q8
     assert "zedorabisco-1.7b-Q8_0.gguf" in "\n".join(celulas)
+
+
+# spec inicializacao-da-demo, "Notebooks compilam e .sha256 vazio é erro" (D17)
+@pytest.mark.parametrize("fonte", sorted((RAIZ / "notebooks" / "fontes").glob("*.py")), ids=lambda p: p.name)
+def test_fonte_do_notebook_compila(fonte: Path) -> None:
+    codigo = "\n".join(
+        linha
+        for linha in fonte.read_text(encoding="utf8").splitlines()
+        if not linha.lstrip().startswith(("!", "%"))
+    )
+    compile(codigo, str(fonte), "exec")

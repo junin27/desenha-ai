@@ -222,3 +222,16 @@ def test_gguf_com_sha256_certo_e_copiado(tmp_path: Path) -> None:
 
     assert isinstance(resultado, Ok)
     assert resultado.valor.read_bytes() == CONTEUDO
+
+
+@pytest.mark.parametrize("conteudo", ["", "   \n"])
+def test_sha256_vazio_e_recusado_sem_excecao(tmp_path: Path, conteudo: str) -> None:
+    script = _carregar_script()
+    gguf = tmp_path / "ze.gguf"
+    gguf.write_bytes(CONTEUDO)
+    (tmp_path / "ze.gguf.sha256").write_text(conteudo, encoding="utf8")
+
+    resultado = script.copiar_gguf_do_ze(gguf, tmp_path / "demo")
+
+    assert isinstance(resultado, Erro)
+    assert resultado.codigo == "arquivo_adulterado"

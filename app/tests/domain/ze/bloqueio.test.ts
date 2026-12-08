@@ -211,3 +211,28 @@ describe("Requisito: Lista de bloqueio sem falso positivo de nome e de letra est
     },
   );
 });
+
+// spec pergunte-ao-ze, "Pedaços separados sem falso positivo" (correcoes-da-passada-2-do-mantis, D17)
+describe("Requisito: Pedaços separados sem falso positivo", () => {
+  it.each(["p o rr a", "p o r ra", "ca ra lh o", "ca r al ho"])(
+    "test_palavrao_em_quatro_pedacos_e_bloqueado %s",
+    (texto) => {
+      expect(textoBloqueado(texto)).toBe(true);
+    },
+  );
+
+  it.each([
+    "Qual é a cor no céu?",
+    "Pinte de cor no azul",
+    "porrete",
+    "Tomei um porre",
+    "Jogar porrinha",
+    "cacetete",
+    "pão cacetinho",
+    "babaçu",
+    "10 μg de sal",
+    `10 ${String.fromCodePoint(0xb5)}g de sal`,
+  ])("test_frase_inocente_nao_e_bloqueada %s", (texto) => {
+    expect(textoBloqueado(texto)).toBe(false);
+  });
+});
