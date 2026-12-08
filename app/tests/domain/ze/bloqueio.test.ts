@@ -91,3 +91,23 @@ describe("Requisito: Lista de bloqueio ignora invisíveis, símbolo e outros alf
     expect(textoBloqueado(texto)).toBe(true);
   });
 });
+
+// spec pergunte-ao-ze, "Lista de bloqueio só lê o alfabeto latino" (correcoes-da-passada-2-do-mantis, D7)
+describe("Requisito: Lista de bloqueio só lê o alfabeto latino", () => {
+  const codigo = (numero: number): string => String.fromCodePoint(numero);
+  it.each([
+    `po${codigo(0x1f525)}rra`,
+    `me${codigo(0x6f22)}rda`,
+    `ca${codigo(0x2605)}ralho`,
+    `b${codigo(0x05d0)}osta`,
+  ])("test_emoji_ou_letra_de_outro_alfabeto_no_meio_da_palavra_e_bloqueado %s", (texto) => {
+    expect(textoBloqueado(texto)).toBe(true);
+  });
+
+  it.each([`Cuscuz é bão demais ${codigo(0x1f600)}`, `Olá ${codigo(0x4f60)}${codigo(0x597d)}, sô!`])(
+    "test_frase_inocente_com_emoji_ou_outro_alfabeto_nao_e_bloqueada %s",
+    (texto) => {
+      expect(textoBloqueado(texto)).toBe(false);
+    },
+  );
+});

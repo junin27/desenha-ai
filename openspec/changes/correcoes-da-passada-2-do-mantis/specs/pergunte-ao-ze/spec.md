@@ -59,6 +59,17 @@ Antes da comparação com a lista de bloqueio, o texto SHALL passar por NFKC, pe
 - **WHEN** o texto tem `porra` com um preenchedor Hangul (U+3164) no meio, `caralho` com alfa latino (U+0251) no lugar do `a`, ou `p` + dígito zero árabe (U+0660) + `rra`
 - **THEN** o texto é bloqueado
 
+### Requirement: Lista de bloqueio só lê o alfabeto latino
+Depois das trocas de letras parecidas e de dígitos, a comparação com a lista de bloqueio SHALL ignorar todo caractere que não seja letra latina (com acentos), dígito, pontuação ASCII ou espaço. Assim, caractere de outro alfabeto, emoji ou símbolo raro no meio de uma palavra não a separa.
+
+#### Scenario: Emoji ou letra de outro alfabeto no meio da palavra
+- **WHEN** o texto é `po` + emoji + `rra`, ou `me` + ideograma chinês + `rda`
+- **THEN** o texto é bloqueado
+
+#### Scenario: Frase inocente com emoji
+- **WHEN** o texto é `Cuscuz é bão demais` seguido de um emoji
+- **THEN** o texto não é bloqueado
+
 ### Requirement: Pergunta conferida depois da limpeza
 A lista de bloqueio SHALL conferir a pergunta já limpa dos marcadores do modelo, que é o texto que o Zé recebe, e não só a pergunta digitada.
 
