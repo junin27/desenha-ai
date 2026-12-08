@@ -2,6 +2,7 @@
 
 import ctypes
 import sys
+import zipfile
 from pathlib import Path
 
 from desenha_ml.demo.manifesto import Manifesto, manifesto_de_json, sha256_de_blocos
@@ -71,3 +72,30 @@ def memoria_livre_em_bytes() -> int:
     estado.tamanho = ctypes.sizeof(EstadoDaMemoria)
     ctypes.windll.kernel32.GlobalMemoryStatusEx(ctypes.byref(estado))  # type: ignore[attr-defined,unused-ignore]
     return int(estado.fisica_livre)
+
+
+def membro_fora_da_pasta(pacote: zipfile.ZipFile, pasta: Path) -> str | None:
+    """Nome do primeiro membro cujo caminho sai da pasta (`../`, absoluto): o zip todo é recusado (D15)."""
+    raiz = pasta.resolve()
+    for nome in pacote.namelist():
+        if not (raiz / nome).resolve().is_relative_to(raiz):
+            return nome
+    return None
+
+
+def problema_do_sha_ao_lado(gguf: Path) -> Erro | None:
+    """O notebook 3 grava `<gguf>.sha256` ao lado do GGUF; sem ele ou diferente, a cópia é recusada (D15)."""
+    arquivo_do_sha = gguf.with_name(gguf.name + ".sha256")
+    if not arquivo_do_sha.is_file():
+        return Erro(
+            "arquivo_adulterado",
+            f"falta {arquivo_do_sha.name} ao lado do GGUF; esperado o arquivo gerado pelo notebook 3",
+        )
+    esperado = arquivo_do_sha.read_text(encoding="utf8").split()[0].lower()
+    recebido = sha256_do_arquivo(gguf)
+    if recebido != esperado:
+        return Erro(
+            "arquivo_adulterado",
+            f"{gguf.name} tem SHA-256 {recebido}; esperado {esperado} ({arquivo_do_sha.name})",
+        )
+    return None

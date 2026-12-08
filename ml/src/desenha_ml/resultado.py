@@ -28,6 +28,7 @@ CodigoDeErro = Literal[
     "navegador_ausente",
     "download_incompleto",
     "arquivo_ausente",
+    "arquivo_adulterado",
 ]
 
 

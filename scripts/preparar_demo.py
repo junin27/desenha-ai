@@ -24,6 +24,8 @@ from demo_comum import (
     RAIZ_DO_PROJETO,
     DiscoReal,
     configurar_saida_em_utf8,
+    membro_fora_da_pasta,
+    problema_do_sha_ao_lado,
     sha256_do_arquivo,
 )
 from desenha_ml.demo.configuracao import (
@@ -136,6 +138,12 @@ def _problema_do_arquivo(
 
 def extrair_llama_cpp(zip_do_llama: Path, pasta_llama: Path) -> Resultado[Path]:
     with zipfile.ZipFile(zip_do_llama) as pacote:
+        fora = membro_fora_da_pasta(pacote, pasta_llama)
+        if fora is not None:
+            return Erro(
+                "arquivo_adulterado",
+                f"{zip_do_llama.name}: membro {fora!r} sai de {pasta_llama}; esperado tudo dentro da pasta",
+            )
         pacote.extractall(pasta_llama)
     servidor = next(pasta_llama.rglob("llama-server.exe"), None)
     if servidor is None:
@@ -152,6 +160,9 @@ def copiar_gguf_do_ze(origem: Path, pasta_da_demo: Path) -> Resultado[Path]:
             "arquivo_ausente",
             f"GGUF do Zé não encontrado em {origem}; esperado o arquivo do notebook 3",
         )
+    problema = problema_do_sha_ao_lado(origem)
+    if problema is not None:
+        return problema
     destino = pasta_da_demo / PASTA_DOS_MODELOS / NOME_DO_GGUF_DO_ZE_NA_DEMO
     destino.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(origem, destino)

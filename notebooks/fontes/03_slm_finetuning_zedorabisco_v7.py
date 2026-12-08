@@ -95,7 +95,7 @@ from unsloth import FastLanguageModel  # antes de trl, transformers e peft, ou p
 from unsloth.chat_templates import train_on_responses_only
 
 import dataclasses
-import json, math, shutil, time, zipfile
+import hashlib, json, math, shutil, time, zipfile
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -308,6 +308,14 @@ GGUF_Q8_DO_ZE = SAIDA / "zedorabisco-1.7b-Q8_0.gguf"
 if not MODO_ENSAIO:
     shutil.copy(q4, GGUF_DO_ZE)
     shutil.copy(q8, GGUF_Q8_DO_ZE)
+    # O preparar_demo.py só instala o GGUF que bate com este .sha256 (correcoes-da-passada-2-do-mantis, D15).
+    for gguf in (GGUF_DO_ZE, GGUF_Q8_DO_ZE):
+        resumo = hashlib.sha256()
+        with open(gguf, "rb") as arquivo:
+            for bloco in iter(lambda: arquivo.read(8 * 1024 * 1024), b""):
+                resumo.update(bloco)
+        Path(f"{gguf}.sha256").write_text(f"{resumo.hexdigest()}  {gguf.name}
+", encoding="utf8")
 metricas = {
     "ensaio": MODO_ENSAIO, "modelo_base": MODELO_BASE, "parametros": N_PARAMETROS,
     "lora": {"r": 16, "alpha": 16, "treinaveis": TREINAVEIS, "percentual": 100 * TREINAVEIS / N_PARAMETROS},
@@ -333,6 +341,7 @@ baixar_com_menu(ZIP_DOS_RESULTADOS)
 if MODO_ENSAIO:
     print("Ensaio: o GGUF não é baixado (só a rodada completa gera o Zé final).")
 else:
+    baixar_com_menu(Path(f"{GGUF_DO_ZE}.sha256"))
     baixar_com_menu(GGUF_DO_ZE)
 
 # %%
@@ -341,13 +350,14 @@ else:
 if MODO_ENSAIO:
     print("Ensaio: o GGUF não é baixado (só a rodada completa gera o Zé final).")
 else:
+    baixar_com_menu(Path(f"{GGUF_Q8_DO_ZE}.sha256"))
     baixar_com_menu(GGUF_Q8_DO_ZE)
 
 # %% [markdown]
 # ## 8. Próximos passos (fora do Colab)
 # 1. Baixe também este notebook já rodado (*Arquivo → Fazer download → .ipynb*).
 # 2. Crie uma pasta em `notebooks/resultados/` do projeto e coloque nela o `resultados_ze.zip`, o
-#    `zedorabisco-1.7b-Q4_K_M.gguf`, o `zedorabisco-1.7b-Q8_0.gguf` e o notebook rodado.
+#    `zedorabisco-1.7b-Q4_K_M.gguf`, o `zedorabisco-1.7b-Q8_0.gguf`, os dois `.sha256` e o notebook rodado.
 # 3. Só siga para a demo se o critério acima disser **APROVADO**.
 
 # %%

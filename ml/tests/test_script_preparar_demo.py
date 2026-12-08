@@ -168,7 +168,7 @@ def test_mesma_quantizacao_base_e_ze_em_q8_com_nome_neutro_para_o_ze() -> None:
     assert script.TAMANHO_DO_GGUF_BASE == 1_834_426_944
 
 
-# spec inicializacao-da-demo, "Preparação da demo confere o que instala" (correcoes-da-passada-2-do-mantis, D15)
+# spec inicializacao-da-demo, "Preparação da demo confere o que instala" (D15)
 def test_zip_com_caminho_para_fora_e_recusado_sem_extrair(tmp_path: Path) -> None:
     script = _carregar_script()
     pacote = tmp_path / "llama.zip"

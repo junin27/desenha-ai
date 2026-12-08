@@ -37,7 +37,7 @@
 
 - [x] 3.14 Teste e correção: SHA-256 das redes conferido no navegador (9º ciclo: 1e5147ca, D14)
 
-- [ ] 3.15 Teste e correção: zip do llama.cpp com caminho validado e GGUF com `.sha256` (9º ciclo: b8c82dff, D15)
+- [x] 3.15 Teste e correção: zip do llama.cpp com caminho validado e GGUF com `.sha256` (9º ciclo: b8c82dff, D15)
 
 - [ ] 3.16 Teste e correção: manifesto SHA-256 dos desenhos do Quick Draw (9º ciclo: 4baa90cf, D16)
 
