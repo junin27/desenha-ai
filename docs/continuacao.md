@@ -8,9 +8,28 @@
 - Achado novo vira tarefa 3.22 em diante na change, com teste vermelho antes da correção, como nos ciclos anteriores.
 - Se a sessão cair, refaça o ciclo do zero sobre o commit mais novo: a pasta temporária não sobrevive.
 - Andamento (08/12):
-  - Estágios 0 a 8 prontos.
+  - Estágios 0 a 10 prontos.
   - Os pesquisadores (5) acharam 18 candidatos. A deduplicação (6) deixou 16. A revisão (7) marcou 5 como falso positivo de segurança. O crítico (8) julgou os 11 restantes viáveis, 3 deles só sob condição.
-  - Em andamento: reprodução (9).
+  - Reprodução (9): 10 dos 11 reproduzidos por scripts locais (happy-dom e fakes, sem navegador). O menu do botão direito foi só confirmado na leitura do código. O estouro dos 25 s no filtro da fala ao vivo **não** se reproduziu.
+  - Cadeia (10): nenhuma cadeia vale a pena. A recomendação é corrigir os 11 achados um por um.
+  - Correção com novo ataque (11), em andamento: os rascunhos de correção existem só na cópia descartável (`git worktree`). Valem como pista. A correção de verdade segue a TDD na change.
+    - **Filtro:** bandeiras, seletor de emoji, "p()rra" e hífen invisível ficaram fechados.
+      - O apelido invisível ainda deixa passar 16 × U+FDFD (caractere largo). Pede regra de largura ou corte no CSS.
+      - Das siglas soletradas e grafias de mesmo som, "efe dê pê", "merrda" e "karalho" ficaram fechados. Duas escolhas são do usuário:
+        - "efedê pê": separar os nomes colados bloqueia "céu".
+        - "buseta" e "imbessil": a troca s/ss → c bloqueia "cassete".
+      - Leituras novas no arquivo novo `leituras-por-nome-e-som.ts`: nome de letra e som, com letra repetida reduzida e k → c.
+    - **Interface:**
+      - Menu de contexto cancelado no documento, e o botão direito não desenha.
+      - A conversa com o Zé fecha ao sair da tela inicial, e um contador de geração descarta a resposta atrasada.
+      - A câmera aceita um pedido pendente por vez, e o pedido que chega depois de desligar fecha as faixas na hora.
+      - A trava da fala ao vivo (`trava-da-fala-ao-vivo.ts`) só confere o texto aos saltos e só mostra texto já conferido. Uma resposta de 300 tokens caiu de 12 s para 1 s.
+    - **Lançador:** conferir se a porta está livre e se o processo continua vivo não basta. O atacante independente passou por três caminhos:
+      - outro programa ocupa a 8080 entre a conferência e o bind do `llama-server`;
+      - o nosso `llama-server` não consegue o bind e continua vivo;
+      - o navegador fica aberto quando o servidor cai depois.
+      - Falta conferir a identidade de quem responde (por exemplo `/props` com o caminho do modelo), pôr o navegador no Job ou encerrá-lo no `finally`, e corrigir `ocupacao_da_porta`.
+    - Os atacantes independentes do filtro e da interface ainda rodam.
 - Os 11 que passaram no crítico, ainda à espera da reprodução:
   - **Médios:**
     - Na fala ao vivo, o filtro roda de novo sobre todo o texto a cada token. O custo cresce de forma quadrática: cerca de 12 a 14 s de CPU numa resposta de 300 tokens.
@@ -30,7 +49,7 @@
   - duas falas do Zé se misturam letra a letra no balão;
   - o placar refiltra todas as partidas salvas a cada leitura;
   - a queda da 8081 encerra a 8080.
-- Próximo: estágios 9 a 15 e o `mantis-advise`. Depois, cada achado confirmado vira tarefa 3.22 em diante.
+- Próximo: fechar o 11, depois os estágios 12 a 15 e o `mantis-advise`. Depois, cada achado confirmado vira tarefa 3.22 em diante.
 
 ## Estado em 07/12/2026 (noite) — LEIA PRIMEIRO: revisão manual (não é Mantis); ciclo completo do Mantis em andamento
 
