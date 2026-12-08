@@ -27,7 +27,7 @@
 
 - [x] 3.9 Teste e correção: apelido só de preenchedores invisíveis é recusado (7º ciclo: 60e3194f)
 
-- [ ] 3.10 Teste e correção: derivados e grafias comuns dos palavrões (8º ciclo: 9b34677b, D10)
+- [x] 3.10 Teste e correção: derivados e grafias comuns dos palavrões (8º ciclo: 9b34677b, D10)
 
 - [ ] 3.11 Teste e correção: charada, narração e fala ao vivo da partida passam pela lista (8º ciclo: dcf346ee, D11)
 

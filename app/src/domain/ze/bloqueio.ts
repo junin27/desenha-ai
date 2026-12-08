@@ -21,6 +21,10 @@ const RAIZES_BLOQUEADAS = [
   "otari",
   "imbecil",
   "cacet",
+  // grafias comuns fora das raízes acima (8º ciclo do Mantis, D10)
+  "bocet",
+  "xoxot",
+  "fud",
 ] as const;
 const PALAVRAS_BLOQUEADAS = new Set(
   ["cu", "bosta", "viado", "corno", "idiota", "fdp", "pqp", "vsf", "tnc"].flatMap(formaComparavel),
@@ -158,8 +162,23 @@ function temPalavraDeAlfabetosMisturados(texto: string): boolean {
     });
 }
 
+// Sufixos de grau e derivação dos termos curtos ("cuzinho", "viadagem"; 8º ciclo do Mantis, D10). A lista é
+// fechada para não pegar palavra inocente que só começa igual ("cuscuz", "viaduto").
+const SUFIXOS_DOS_TERMOS = ["s", "inho", "inha", "zinho", "zinha", "zao", "ao", "ona", "agem", "ice"];
+const VOGAL_FINAL = /[ao]$/;
+
 function palavraBloqueada(palavra: string): boolean {
-  return PALAVRAS_BLOQUEADAS.has(palavra) || RAIZES_COMPARAVEIS.some((raiz) => palavra.startsWith(raiz));
+  return (
+    PALAVRAS_BLOQUEADAS.has(palavra) ||
+    RAIZES_COMPARAVEIS.some((raiz) => palavra.startsWith(raiz)) ||
+    [...PALAVRAS_BLOQUEADAS].some((termo) => derivadoDoTermo(palavra, termo))
+  );
+}
+
+/** "viadinho" é "viad" + "inho"; "cuzao" é "cu" + "zao": a base perde a vogal final antes do sufixo. */
+function derivadoDoTermo(palavra: string, termo: string): boolean {
+  const bases = new Set([termo, termo.replace(VOGAL_FINAL, "")]);
+  return [...bases].some((base) => SUFIXOS_DOS_TERMOS.some((sufixo) => palavra === base + sufixo));
 }
 
 /** Nas letras juntadas a palavra pode estar no meio: "Ô P-O-R-R-A" vira "oporra". */
