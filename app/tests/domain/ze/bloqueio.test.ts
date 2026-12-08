@@ -53,7 +53,7 @@ describe("Requisito: Lista de bloqueio ignora invisíveis, símbolo e outros alf
     },
   );
 
-  it.each(["comer da panela", "po.rra"])("test_separador_no_meio_da_palavra_e_risco_aceito %s", (texto) => {
+  it.each(["comer da panela"])("test_palavras_vizinhas_que_nao_formam_palavrao_passam %s", (texto) => {
     expect(textoBloqueado(texto)).toBe(false);
   });
 });

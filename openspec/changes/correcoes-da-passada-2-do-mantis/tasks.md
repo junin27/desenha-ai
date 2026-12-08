@@ -31,9 +31,9 @@
 
 - [x] 3.11 Teste e correção: charada, narração e fala ao vivo da partida passam pela lista (8º ciclo: dcf346ee, D11)
 
-- [ ] 3.12 Teste e correção: pontuação e espaço dentro da palavra, e asterisco como vogal (9º ciclo: cc0584d0, 57d744ab, D12)
+- [x] 3.12 Teste e correção: pontuação e espaço dentro da palavra, e asterisco como vogal (9º ciclo: cc0584d0, 57d744ab, D12)
 
-- [ ] 3.13 Teste e correção: "puta" sem a raiz "put" e letras ø ß æ œ lidas (9º ciclo: a8328999, a7e04453, D13)
+- [x] 3.13 Teste e correção: "puta" sem a raiz "put" e letras ø ß æ œ lidas (9º ciclo: a8328999, a7e04453, D13)
 
 - [ ] 3.14 Teste e correção: SHA-256 das redes conferido no navegador (9º ciclo: 1e5147ca, D14)
 

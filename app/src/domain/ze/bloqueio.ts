@@ -1,4 +1,5 @@
 import { formaComparavel } from "../rodada/vazamento";
+import { leiturasDosSimbolos, letrasSoltasJuntas, vizinhasFormamPalavrao } from "./leituras-do-bloqueio";
 
 /*
  * Lista de bloqueio do "Pergunte ao Zé" (D4 do design da bancada-do-ze). As palavras passam pela mesma
@@ -11,7 +12,6 @@ const RAIZES_BLOQUEADAS = [
   "caralh",
   "merd",
   "fod",
-  "put",
   "arrombad",
   "desgracad",
   "vagabund",
@@ -27,7 +27,22 @@ const RAIZES_BLOQUEADAS = [
   "fud",
 ] as const;
 const PALAVRAS_BLOQUEADAS = new Set(
-  ["cu", "bosta", "viado", "corno", "idiota", "fdp", "pqp", "vsf", "tnc"].flatMap(formaComparavel),
+  // "puta" e "puto" como termos, não a raiz "put", que pegava "Putin" e "putz" (9º ciclo do Mantis, D13)
+  [
+    "cu",
+    "bosta",
+    "viado",
+    "corno",
+    "idiota",
+    "fdp",
+    "pqp",
+    "vsf",
+    "tnc",
+    "puta",
+    "puto",
+    "putaria",
+    "puteiro",
+  ].flatMap(formaComparavel),
 );
 const RAIZES_COMPARAVEIS = RAIZES_BLOQUEADAS.flatMap(formaComparavel);
 
@@ -44,11 +59,11 @@ export function textoBloqueado(textoOriginal: string): boolean {
   if (temPalavraDeAlfabetosMisturados(textoOriginal)) return true;
   const texto = semDisfarceDeCaractere(textoOriginal);
   if (temLetraLatinaExotica(texto)) return true;
-  // "@" ora está no lugar do "a", ora no do "o" ("p@rra"): as duas leituras são conferidas.
-  const leituras = ["a", "o"].map((letraDaArroba) => formaComparavel(trocarDigitos(texto, letraDaArroba)));
+  const leituras = leiturasDosSimbolos(texto).map(formaComparavel);
   return (
     [formaComparavel(texto), ...leituras].some((palavras) => palavras.some(palavraBloqueada)) ||
-    leituras.some((palavras) => letrasSoltasJuntas(palavras).some(disfarceBloqueado))
+    leituras.some((palavras) => letrasSoltasJuntas(palavras).some(disfarceBloqueado)) ||
+    leituras.some(vizinhasFormamPalavrao)
   );
 }
 
@@ -90,6 +105,17 @@ const PREENCHEDORES_SEM_CF = [0x115f, 0x1160, 0x2800, 0x3164, 0xffa0].map((numer
   String.fromCodePoint(numero),
 );
 const INVISIVEIS = /\p{Cf}/gu;
+// Letras latinas de outras línguas lidas como as do português, antes da regra da letra exótica (9º ciclo, D13):
+// "Søren" passa e "pørra" vira "porra".
+const LEITURA_DA_LETRA_ESTRANGEIRA: Readonly<Record<string, string>> = {
+  ø: "o",
+  Ø: "O",
+  ß: "ss",
+  æ: "ae",
+  Æ: "AE",
+  œ: "oe",
+  Œ: "OE",
+};
 // O que a lista lê depois das trocas: letra latina, acento, dígito, pontuação ASCII e espaço. Qualquer outro
 // caractere (outro alfabeto, emoji, símbolo raro) sai, em vez de separar a palavra (decisão do usuário, D7).
 const LEGIVEL_PELA_LISTA = /[\p{Script=Latin}\p{M}0-9\s\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]/u;
@@ -122,7 +148,10 @@ function semDisfarceDeCaractere(texto: string): string {
     .join(""); // NFKC: letras largas e matemáticas
   return Array.from(
     semInvisiveis,
-    (letra) => LETRA_LATINA_DO_CODIGO.get(letra.codePointAt(0) ?? 0) ?? digitoEmAscii(letra),
+    (letra) =>
+      LEITURA_DA_LETRA_ESTRANGEIRA[letra] ??
+      LETRA_LATINA_DO_CODIGO.get(letra.codePointAt(0) ?? 0) ??
+      digitoEmAscii(letra),
   )
     .filter((letra) => LEGIVEL_PELA_LISTA.test(letra))
     .join("");
@@ -164,7 +193,7 @@ function temPalavraDeAlfabetosMisturados(texto: string): boolean {
 
 // Sufixos de grau e derivação dos termos curtos ("cuzinho", "viadagem"; 8º ciclo do Mantis, D10). A lista é
 // fechada para não pegar palavra inocente que só começa igual ("cuscuz", "viaduto").
-const SUFIXOS_DOS_TERMOS = ["s", "inho", "inha", "zinho", "zinha", "zao", "ao", "ona", "agem", "ice"];
+const SUFIXOS_DOS_TERMOS = ["inho", "inha", "zinho", "zinha", "zao", "ao", "ona", "agem", "ice"];
 const VOGAL_FINAL = /[ao]$/;
 
 function palavraBloqueada(palavra: string): boolean {
@@ -177,6 +206,8 @@ function palavraBloqueada(palavra: string): boolean {
 
 /** "viadinho" é "viad" + "inho"; "cuzao" é "cu" + "zao": a base perde a vogal final antes do sufixo. */
 function derivadoDoTermo(palavra: string, termo: string): boolean {
+  // O plural só vale sobre o termo inteiro: "put" + "s" daria "puts", interjeição inocente (D13).
+  if (palavra === `${termo}s`) return true;
   const bases = new Set([termo, termo.replace(VOGAL_FINAL, "")]);
   return [...bases].some((base) => SUFIXOS_DOS_TERMOS.some((sufixo) => palavra === base + sufixo));
 }
@@ -184,45 +215,4 @@ function derivadoDoTermo(palavra: string, termo: string): boolean {
 /** Nas letras juntadas a palavra pode estar no meio: "Ô P-O-R-R-A" vira "oporra". */
 function disfarceBloqueado(juntas: string): boolean {
   return [...PALAVRAS_BLOQUEADAS, ...RAIZES_COMPARAVEIS].some((termo) => juntas.includes(termo));
-}
-
-// Dígitos e símbolos usados no lugar de letras ("p0rra", "bo$ta"; D3 e D5): change correcoes-da-passada-2-do-mantis, D3. A
-// forma comparável do vazamento da palavra secreta não muda: esta leitura é só da lista de bloqueio.
-const LETRA_DO_SIMBOLO: Readonly<Record<string, string>> = {
-  0: "o",
-  1: "i",
-  2: "z",
-  3: "e",
-  4: "a",
-  5: "s",
-  6: "g",
-  7: "t",
-  8: "b",
-  9: "g",
-  $: "s",
-  "!": "i",
-  "|": "i",
-  "+": "t",
-  "#": "h",
-};
-
-function trocarDigitos(texto: string, letraDaArroba: string): string {
-  return Array.from(texto, (simbolo) =>
-    simbolo === "@" ? letraDaArroba : (LETRA_DO_SIMBOLO[simbolo] ?? simbolo),
-  ).join("");
-}
-
-/** Só as sequências de duas ou mais palavras de uma letra, juntadas ("p o r r a" → "porra"). */
-function letrasSoltasJuntas(palavras: readonly string[]): string[] {
-  const juntas: string[] = [];
-  let sequencia = "";
-  for (const palavra of [...palavras, ""]) {
-    if (palavra.length === 1) {
-      sequencia += palavra;
-      continue;
-    }
-    if (sequencia.length > 1) juntas.push(sequencia);
-    sequencia = "";
-  }
-  return juntas;
 }
