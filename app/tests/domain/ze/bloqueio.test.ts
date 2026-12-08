@@ -41,3 +41,19 @@ describe("Requisito: Lista de bloqueio resiste a disfarces simples", () => {
     },
   );
 });
+
+// spec pergunte-ao-ze, "Lista de bloqueio ignora invisíveis, símbolo e outros alfabetos" (correcoes-da-passada-2-do-mantis, D4)
+describe("Requisito: Lista de bloqueio ignora invisíveis, símbolo e outros alfabetos", () => {
+  const invisivel = String.fromCharCode(0x200b);
+  const cirilico = String.fromCharCode(0x0440) + String.fromCharCode(0x043e); // "р" e "о"
+  it.each([`po${invisivel}rra`, `m${invisivel}e${invisivel}rda`, "p@rra", `${cirilico}rra`])(
+    "test_invisivel_simbolo_ou_homoglifo_e_bloqueado %s",
+    (texto) => {
+      expect(textoBloqueado(texto)).toBe(true);
+    },
+  );
+
+  it.each(["comer da panela", "po.rra"])("test_separador_no_meio_da_palavra_e_risco_aceito %s", (texto) => {
+    expect(textoBloqueado(texto)).toBe(false);
+  });
+});

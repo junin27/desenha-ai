@@ -39,3 +39,14 @@ A comparação com a lista de bloqueio SHALL também olhar o texto com os dígit
 #### Scenario: Frase inocente com letras soltas
 - **WHEN** o texto é `O Zé e a vaca` ou `Cuscuz é bão, sô`
 - **THEN** o texto não é bloqueado
+
+### Requirement: Lista de bloqueio ignora invisíveis, símbolo e outros alfabetos
+Antes da comparação com a lista de bloqueio, o texto SHALL perder os caracteres invisíveis (categoria Unicode Cf) e SHALL ter `@` e as letras cirílicas e gregas parecidas com as latinas trocadas pelas latinas. Separar pedaços de uma palavra com pontuação SHALL continuar passando: é risco aceito pelo usuário.
+
+#### Scenario: Caractere invisível, símbolo ou letra de outro alfabeto
+- **WHEN** o texto é `po​rra`, `p@rra` ou `роrra` com `р` e `о` cirílicos
+- **THEN** o texto é bloqueado
+
+#### Scenario: Separador no meio da palavra (risco aceito)
+- **WHEN** o texto é `po.rra`
+- **THEN** o texto não é bloqueado: separar pedaços de palavra é risco aceito pelo usuário, porque bloqueá-lo trocaria frases inocentes como `comer da`
