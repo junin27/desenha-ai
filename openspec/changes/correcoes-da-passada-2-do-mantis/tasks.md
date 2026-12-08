@@ -49,7 +49,7 @@
 
 - [x] 3.20 Teste e correção: plurais, fodeu em pedaços, emoji como letra, corno inglês e fudge (11º ciclo: 3d74ad31, c9117a66, fc23b4e8, 0f68ab06, 3336705e, D18)
 
-- [ ] 3.21 Teste e correção: junção vai até o tamanho do maior palavrão (12º ciclo: d9ceb9a0)
+- [x] 3.21 Teste e correção: junção vai até o tamanho do maior palavrão (12º ciclo: d9ceb9a0)
 
 ## 4. Conferência
 

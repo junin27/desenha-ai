@@ -85,7 +85,8 @@ const PALAVROES_INTEIROS = new Set(
     .flatMap(formaComparavel)
     .flatMap((palavrao) => [palavrao, `${palavrao}s`]),
 );
-const MAXIMO_DE_PEDACOS = 6;
+// Cada pedaço tem ao menos uma letra: o maior palavrão limita quantos pedaços juntar (12º ciclo, D17).
+const MAXIMO_DE_PEDACOS = Math.max(...Array.from(PALAVROES_INTEIROS, (palavrao) => palavrao.length));
 // Palavras comuns: quando todos os pedaços são palavras de verdade ("cor no"), a junção não é disfarce (D17).
 const PALAVRAS_COMUNS = new Set(
   [
@@ -171,7 +172,7 @@ const PALAVRAS_COMUNS = new Set(
   ].flatMap(formaComparavel),
 );
 
-/** De 2 a 6 palavras vizinhas que, juntas, são um palavrão inteiro ("po rra", "p o rr a"; D12 e D17). */
+/** Palavras vizinhas (de 2 até o tamanho do maior palavrão) que juntas são um palavrão ("p o rr a"; D12, D17). */
 export function vizinhasFormamPalavrao(palavras: readonly string[]): boolean {
   return palavras.some((_, inicio) =>
     Array.from({ length: MAXIMO_DE_PEDACOS - 1 }, (_, extra) =>

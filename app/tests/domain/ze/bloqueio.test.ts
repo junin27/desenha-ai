@@ -215,7 +215,7 @@ describe("Requisito: Lista de bloqueio sem falso positivo de nome e de letra est
 // spec pergunte-ao-ze, "Pedaços separados sem falso positivo" (correcoes-da-passada-2-do-mantis, D17)
 describe("Requisito: Pedaços separados sem falso positivo", () => {
   it.each(["p o rr a", "p o r ra", "ca ra lh o", "ca r al ho", "a rr o m b a do", "a rr o m b a d o s"])(
-    "test_palavrao_em_quatro_pedacos_e_bloqueado %s",
+    "test_palavrao_em_muitos_pedacos_e_bloqueado %s",
     (texto) => {
       expect(textoBloqueado(texto)).toBe(true);
     },
