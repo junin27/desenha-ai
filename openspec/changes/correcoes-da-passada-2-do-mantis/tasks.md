@@ -14,8 +14,8 @@
 
 - [x] 3.2 Teste e correção: caracteres invisíveis, `@` e letras cirílicas/gregas parecidas (2º ciclo do Mantis: 878ec9b3, 7111ba09 e parte de 358ca0bd)
 
-- [ ] 3.3 Teste e correção: NFKC, dígitos 2/6/8/9 e símbolos `$ ! | + #` (3º ciclo: F-1, F-2, F-3)
-- [ ] 3.4 Teste e correção: pergunta conferida depois da limpeza (3º ciclo: F-4)
+- [x] 3.3 Teste e correção: NFKC, dígitos 2/6/8/9 e símbolos `$ ! | + #` (3º ciclo: F-1, F-2, F-3)
+- [x] 3.4 Teste e correção: pergunta conferida depois da limpeza (3º ciclo: F-4)
 
 ## 4. Conferência
 

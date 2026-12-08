@@ -78,7 +78,7 @@ const INVISIVEIS = /\p{Cf}/gu;
 
 /** Tira invisíveis (Cf) e troca homóglifos pela letra latina, antes de qualquer comparação. */
 function semDisfarceDeCaractere(texto: string): string {
-  const semInvisiveis = texto.replace(INVISIVEIS, "");
+  const semInvisiveis = texto.normalize("NFKC").replace(INVISIVEIS, ""); // NFKC: letras largas e matemáticas
   return Array.from(
     semInvisiveis,
     (letra) => LETRA_LATINA_DO_CODIGO.get(letra.codePointAt(0) ?? 0) ?? letra,
@@ -94,14 +94,30 @@ function disfarceBloqueado(juntas: string): boolean {
   return [...PALAVRAS_BLOQUEADAS, ...RAIZES_COMPARAVEIS].some((termo) => juntas.includes(termo));
 }
 
-// Dígitos usados no lugar de letras ("p0rra", "m3rda"): change correcoes-da-passada-2-do-mantis, D3. A
+// Dígitos e símbolos usados no lugar de letras ("p0rra", "bo$ta"; D3 e D5): change correcoes-da-passada-2-do-mantis, D3. A
 // forma comparável do vazamento da palavra secreta não muda: esta leitura é só da lista de bloqueio.
-const LETRA_DO_DIGITO: Readonly<Record<string, string>> = { 0: "o", 1: "i", 3: "e", 4: "a", 5: "s", 7: "t" };
+const LETRA_DO_SIMBOLO: Readonly<Record<string, string>> = {
+  0: "o",
+  1: "i",
+  2: "z",
+  3: "e",
+  4: "a",
+  5: "s",
+  6: "g",
+  7: "t",
+  8: "b",
+  9: "g",
+  $: "s",
+  "!": "i",
+  "|": "i",
+  "+": "t",
+  "#": "h",
+};
 
 function trocarDigitos(texto: string, letraDaArroba: string): string {
-  return texto.replace(/[013457@]/g, (simbolo) =>
-    simbolo === "@" ? letraDaArroba : (LETRA_DO_DIGITO[simbolo] ?? simbolo),
-  );
+  return Array.from(texto, (simbolo) =>
+    simbolo === "@" ? letraDaArroba : (LETRA_DO_SIMBOLO[simbolo] ?? simbolo),
+  ).join("");
 }
 
 /** Só as sequências de duas ou mais palavras de uma letra, juntadas ("p o r r a" → "porra"). */

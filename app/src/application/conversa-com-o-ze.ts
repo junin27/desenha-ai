@@ -72,7 +72,8 @@ export class ConversaComOZe {
       this.mudar({ erro: entrada.erro, resposta: undefined });
       return;
     }
-    if (textoBloqueado(pergunta)) {
+    // a limpa é a que o Zé recebe: "p<think></think>orra" vira "porra" (correcoes-da-passada-2-do-mantis, F-4)
+    if (textoBloqueado(pergunta) || textoBloqueado(entrada.valor)) {
       this.mudar({
         erro: undefined,
         resposta: { texto: this.reserva.respostaBloqueada(), origem: "reserva" },
