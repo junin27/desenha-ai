@@ -6,7 +6,7 @@
 
 ## 2. B2: placar sem apelido bloqueado gravado
 
-- [ ] 2.1 Teste e correção: o placar não mostra partida com apelido que não passa pela regra do apelido
+- [x] 2.1 Teste e correção: o placar não mostra partida com apelido que não passa pela regra do apelido
 
 ## 3. Conferência
 

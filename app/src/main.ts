@@ -4,6 +4,7 @@
  */
 // Todo o CSS, com as fontes, entra por uma folha só: a ordem da cascata fica em estilos.css (D5).
 import "./estilos.css";
+import { partidasExibiveis } from "./application/apelido";
 import { conferirParidade } from "./application/autoteste-de-paridade";
 import { ClassificadorMedido } from "./application/classificador-medido";
 import { contarFalasDaConversa, contarFalasDaPartida } from "./application/contador-de-falas";
@@ -171,7 +172,7 @@ function telaDoPlacar(
   const ensemble = metricas.metricasDasRedes?.redes.find((rede) => rede.nome === "Ensemble");
   return {
     nomesDasCategorias: classes.nomesDasCategorias,
-    lerPlacar: () => placar.ler(),
+    lerPlacar: () => partidasExibiveis(placar.ler()),
     acuraciaDoEnsemble: ensemble?.acuracia,
   };
 }

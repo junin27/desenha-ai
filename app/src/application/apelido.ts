@@ -1,6 +1,6 @@
 import { falha, type Resultado } from "../domain/resultado";
 import type { ErroDeRegra } from "../domain/rodada/erros";
-import { limparNome } from "../domain/rodada/pontuacao";
+import { limparNome, type PartidaNoPlacar } from "../domain/rodada/pontuacao";
 import { textoBloqueado } from "../domain/ze/bloqueio";
 
 /**
@@ -18,4 +18,16 @@ export function apelidoAceito(nome: string): Resultado<string, ErroDeRegra> {
     codigo: "nome_bloqueado",
     detalhe: `apelido "${limpo.valor}" com palavra da lista de bloqueio`,
   });
+}
+
+/**
+ * Só as partidas cujo nome passa pela regra do apelido (spec pontuacao-e-placar, "Placar sem apelido bloqueado
+ * gravado", change correcoes-da-passada-2-do-mantis, D2): o que foi gravado antes da lista de bloqueio, ou no
+ * placar v1 migrado, não aparece. Nada é apagado do navegador.
+ *
+ * @example
+ * partidasExibiveis([{ nome: "Ana", pontos: 1, terminadaEmMs: 1, modo: "mouse" }]).length; // 1
+ */
+export function partidasExibiveis(partidas: readonly PartidaNoPlacar[]): PartidaNoPlacar[] {
+  return partidas.filter((partida) => apelidoAceito(partida.nome).ok);
 }
