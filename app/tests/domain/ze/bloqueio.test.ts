@@ -111,3 +111,21 @@ describe("Requisito: Lista de bloqueio só lê o alfabeto latino", () => {
     },
   );
 });
+
+// spec pergunte-ao-ze, "Letra latina fora do português bloqueia o texto" (correcoes-da-passada-2-do-mantis, D8)
+describe("Requisito: Letra latina fora do português bloqueia o texto", () => {
+  const codigo = (numero: number): string => String.fromCodePoint(numero);
+  it.each([`c${codigo(0x1d1c)}`, `p${codigo(0x1d0f)}rra`, `me${codigo(0x0280)}da`])(
+    "test_versalete_no_lugar_de_letra_e_bloqueado %s",
+    (texto) => {
+      expect(textoBloqueado(texto)).toBe(true);
+    },
+  );
+
+  it.each(["Müller", "Ñandu", "ação", "Pão de queijo é bão, sô!"])(
+    "test_nome_com_acento_de_outra_lingua_nao_e_bloqueado %s",
+    (texto) => {
+      expect(textoBloqueado(texto)).toBe(false);
+    },
+  );
+});

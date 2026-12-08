@@ -70,6 +70,17 @@ Depois das trocas de letras parecidas e de dígitos, a comparação com a lista 
 - **WHEN** o texto é `Cuscuz é bão demais` seguido de um emoji
 - **THEN** o texto não é bloqueado
 
+### Requirement: Letra latina fora do português bloqueia o texto
+Depois das trocas de letras parecidas, um texto com letra do alfabeto latino que não vira `a` a `z` ao perder o acento (versaletes, letras do alfabeto fonético e semelhantes) SHALL ser tratado como bloqueado, porque essas letras só aparecem para imitar outras.
+
+#### Scenario: Versalete no lugar de letra
+- **WHEN** o texto é `c` seguido de U+1D1C (versalete U), ou `p` + U+1D0F (versalete O) + `rra`
+- **THEN** o texto é bloqueado
+
+#### Scenario: Nome com acento de outra língua
+- **WHEN** o texto é `Müller`, `Ñandu` ou `ação`
+- **THEN** o texto não é bloqueado
+
 ### Requirement: Pergunta conferida depois da limpeza
 A lista de bloqueio SHALL conferir a pergunta já limpa dos marcadores do modelo, que é o texto que o Zé recebe, e não só a pergunta digitada.
 
