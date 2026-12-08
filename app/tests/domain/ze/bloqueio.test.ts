@@ -177,3 +177,37 @@ describe("Requisito: Lista de bloqueio pega derivados e grafias comuns", () => {
     },
   );
 });
+
+// spec pergunte-ao-ze, "Lista de bloqueio junta pedaços separados" (correcoes-da-passada-2-do-mantis, D12)
+describe("Requisito: Lista de bloqueio junta pedaços separados", () => {
+  it.each(["Qual é a po.rra do jogo?", "ca.ralho", "idi-ota", "Qual é a po rra do jogo?", "p*rra", "c*"])(
+    "test_pedaco_separado_ou_asterisco_e_bloqueado %s",
+    (texto) => {
+      expect(textoBloqueado(texto)).toBe(true);
+    },
+  );
+
+  it.each(["comer da vaca", "o tarifa", "guarda-chuva", "e-mail", "Nota* de rodapé", "pau-de-arara"])(
+    "test_palavras_vizinhas_inocentes_nao_sao_bloqueadas %s",
+    (texto) => {
+      expect(textoBloqueado(texto)).toBe(false);
+    },
+  );
+});
+
+// spec pergunte-ao-ze, "Lista de bloqueio sem falso positivo de nome e de letra estrangeira" (D13)
+describe("Requisito: Lista de bloqueio sem falso positivo de nome e de letra estrangeira", () => {
+  it.each(["Putin", "putz", "puts", "Søren", "Straße", "Ærø"])(
+    "test_nome_ou_letra_estrangeira_passa %s",
+    (texto) => {
+      expect(textoBloqueado(texto)).toBe(false);
+    },
+  );
+
+  it.each(["puta", "putinha", "putaria", "puto", "puteiro", "pørra"])(
+    "test_puta_e_disfarce_estrangeiro_bloqueados %s",
+    (texto) => {
+      expect(textoBloqueado(texto)).toBe(true);
+    },
+  );
+});
