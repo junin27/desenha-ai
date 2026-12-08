@@ -1,6 +1,6 @@
-# Mantis: passadas 2 e 3 (07/12/2026)
+# Revisão manual de segurança (07/12/2026), inspirada no Mantis
 
-Código analisado: `main` em `7e6b582` (passada 2) e em `dc4c936` (passada 3, depois das correções). Mesmo método da passada 1: etapas feitas pelas skills, sem o harness Python e sem Docker. Desta vez **houve reprodução local**: um `llama-server` (b12651, `demo/modelos/zedorabisco-1.7b.gguf`) em `127.0.0.1:8099`, só para o `/tokenize`, desligado no fim.
+Código analisado: `main` em `7e6b582` (passada 2) e em `dc4c936` (passada 3, depois das correções). **Não é uma passada do Mantis:** nenhuma skill do Mantis foi rodada. Foi uma revisão manual (leitura das correções e busca por padrões de risco no código novo). Desta vez **houve reprodução local**: um `llama-server` (b12651, `demo/modelos/zedorabisco-1.7b.gguf`) em `127.0.0.1:8099`, só para o `/tokenize`, desligado no fim.
 
 ## Achados da passada 1: confirmados corrigidos
 
@@ -10,7 +10,7 @@ Código analisado: `main` em `7e6b582` (passada 2) e em `dc4c936` (passada 3, de
 | A2 | `apelidoAceito` recusa nome bloqueado na digitação. Corrigido, com o resíduo B2 abaixo. |
 | A3 | `navegador.py` abre com `--kiosk`. Corrigido. |
 
-## Achados novos da passada 2
+## Achados novos
 
 ### B1 · LOW · tags de ferramenta do Qwen3 entravam pela pergunta (validado)
 - **Onde:** `app/src/domain/ze/conversa.ts` e `ml/src/desenha_ml/conversa.py` (`MARCADORES_DO_MODELO`).
@@ -27,7 +27,7 @@ Código analisado: `main` em `7e6b582` (passada 2) e em `dc4c936` (passada 3, de
 - Código novo desde `fa5a79b` (durações, modos, rankings, limpeza): sem `innerHTML`, `eval`, URL externa ou `subprocess` novos. As preferências e o placar v2 validam o JSON lido; a duração só aceita dígitos e passa por `criarDuracao`.
 - Downloads da demo: sem mudança desde a passada 1 (tamanho e SHA-256 fixos).
 
-## Passada 3 (sobre `dc4c936`)
+## Conferência das correções (sobre `dc4c936`)
 
 **Nenhum achado aberto.**
 - **Tokens especiais:** o vocabulário do Qwen3 só tem seis tags especiais fora do formato `<|…|>`: `<think>`, `</think>`, `<tool_call>`, `</tool_call>`, `<tool_response>` e `</tool_response>`. As seis estão na lista.

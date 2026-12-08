@@ -1,11 +1,11 @@
 # Continuação do trabalho (handoff entre sessões do Claude Code)
 
-## Estado em 07/12/2026 (noite) — LEIA PRIMEIRO: passadas 2 e 3 do Mantis, achados zerados
+## Estado em 07/12/2026 (noite) — LEIA PRIMEIRO: revisão manual (não é Mantis); ciclo completo do Mantis em andamento
 
-- **Passada 2 do Mantis** sobre `7e6b582`: A1, A2 e A3 continuam corrigidos. Dois resíduos validados e corrigidos na change **`correcoes-da-passada-2-do-mantis`** (todas as tarefas feitas, **não arquivada**; arquive só quando o usuário pedir):
+- **Revisão manual** (nenhuma skill do Mantis rodou) sobre `7e6b582`: A1, A2 e A3 continuam corrigidos. Dois resíduos validados e corrigidos na change **`correcoes-da-passada-2-do-mantis`** (todas as tarefas feitas, **não arquivada**; arquive só quando o usuário pedir):
   - B1: `<tool_call>`/`<tool_response>` (e os fechamentos) viravam tokens especiais no llama-server; agora saem da pergunta (Python, TS e contrato).
   - B2: apelido gravado antes da lista de bloqueio aparecia no placar; agora `partidasExibiveis` filtra na leitura.
-- **Passada 3** sobre `dc4c936`: nenhum achado aberto. Relatório em `docs/revisao-de-codigo-2026-12-04/mantis-passada-2.md`.
+- Conferência manual sobre `dc4c936`. Relatório em `docs/revisao-de-codigo-2026-12-04/revisao-manual-2026-12-07.md`. **Falta o ciclo completo do Mantis** (summarize → reflect) sobre o código atual.
 - `contratos/regras.json` muda só na última casa decimal quando gerado no Python 3.15 desta máquina: **não** faça commit dessa diferença.
 - `app/dist` reconstruído com as duas correções e enviado.
 
