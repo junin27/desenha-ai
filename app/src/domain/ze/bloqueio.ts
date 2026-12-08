@@ -36,12 +36,53 @@ const RAIZES_COMPARAVEIS = RAIZES_BLOQUEADAS.flatMap(formaComparavel);
  * textoBloqueado("Qual é a PÓRRA do jogo?"); // true
  * textoBloqueado("Cuscuz é de Goiás?"); // false
  */
-export function textoBloqueado(texto: string): boolean {
-  const semDigitos = formaComparavel(trocarDigitos(texto));
+export function textoBloqueado(textoOriginal: string): boolean {
+  const texto = semDisfarceDeCaractere(textoOriginal);
+  // "@" ora está no lugar do "a", ora no do "o" ("p@rra"): as duas leituras são conferidas.
+  const leituras = ["a", "o"].map((letraDaArroba) => formaComparavel(trocarDigitos(texto, letraDaArroba)));
   return (
-    [...formaComparavel(texto), ...semDigitos].some(palavraBloqueada) ||
-    letrasSoltasJuntas(semDigitos).some(disfarceBloqueado)
+    [formaComparavel(texto), ...leituras].some((palavras) => palavras.some(palavraBloqueada)) ||
+    leituras.some((palavras) => letrasSoltasJuntas(palavras).some(disfarceBloqueado))
   );
+}
+
+// Letras cirílicas e gregas iguais às latinas, por código (fonte sem caractere ambíguo): D4 da change
+// correcoes-da-passada-2-do-mantis. Minúsculas e maiúsculas.
+const LETRA_LATINA_DO_CODIGO: ReadonlyMap<number, string> = new Map([
+  [0x0430, "a"],
+  [0x0410, "a"],
+  [0x0435, "e"],
+  [0x0415, "e"],
+  [0x043e, "o"],
+  [0x041e, "o"],
+  [0x0440, "p"],
+  [0x0420, "p"],
+  [0x0441, "c"],
+  [0x0421, "c"],
+  [0x0443, "y"],
+  [0x0445, "x"],
+  [0x0456, "i"],
+  [0x0406, "i"],
+  [0x0455, "s"],
+  [0x03bf, "o"],
+  [0x039f, "o"],
+  [0x03b1, "a"],
+  [0x0391, "a"],
+  [0x03c1, "p"],
+  [0x03a1, "p"],
+  [0x03b5, "e"],
+  [0x0395, "e"],
+  [0x03b9, "i"],
+]);
+const INVISIVEIS = /\p{Cf}/gu;
+
+/** Tira invisíveis (Cf) e troca homóglifos pela letra latina, antes de qualquer comparação. */
+function semDisfarceDeCaractere(texto: string): string {
+  const semInvisiveis = texto.replace(INVISIVEIS, "");
+  return Array.from(
+    semInvisiveis,
+    (letra) => LETRA_LATINA_DO_CODIGO.get(letra.codePointAt(0) ?? 0) ?? letra,
+  ).join("");
 }
 
 function palavraBloqueada(palavra: string): boolean {
@@ -57,8 +98,10 @@ function disfarceBloqueado(juntas: string): boolean {
 // forma comparável do vazamento da palavra secreta não muda: esta leitura é só da lista de bloqueio.
 const LETRA_DO_DIGITO: Readonly<Record<string, string>> = { 0: "o", 1: "i", 3: "e", 4: "a", 5: "s", 7: "t" };
 
-function trocarDigitos(texto: string): string {
-  return texto.replace(/[013457]/g, (digito) => LETRA_DO_DIGITO[digito] ?? digito);
+function trocarDigitos(texto: string, letraDaArroba: string): string {
+  return texto.replace(/[013457@]/g, (simbolo) =>
+    simbolo === "@" ? letraDaArroba : (LETRA_DO_DIGITO[simbolo] ?? simbolo),
+  );
 }
 
 /** Só as sequências de duas ou mais palavras de uma letra, juntadas ("p o r r a" → "porra"). */

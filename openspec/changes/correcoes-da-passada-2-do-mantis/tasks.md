@@ -12,7 +12,7 @@
 
 - [x] 3.1 Teste e correção: letras separadas e dígitos no lugar de letras são bloqueados
 
-- [ ] 3.2 Teste e correção: caracteres invisíveis, `@` e letras cirílicas/gregas parecidas (2º ciclo do Mantis: 878ec9b3, 7111ba09 e parte de 358ca0bd)
+- [x] 3.2 Teste e correção: caracteres invisíveis, `@` e letras cirílicas/gregas parecidas (2º ciclo do Mantis: 878ec9b3, 7111ba09 e parte de 358ca0bd)
 
 ## 4. Conferência
 
