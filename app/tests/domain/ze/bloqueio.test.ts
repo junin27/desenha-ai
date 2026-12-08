@@ -129,3 +129,24 @@ describe("Requisito: Letra latina fora do português bloqueia o texto", () => {
     },
   );
 });
+
+// spec pergunte-ao-ze, "Palavra com alfabetos misturados bloqueia o texto" (correcoes-da-passada-2-do-mantis, D9)
+describe("Requisito: Palavra com alfabetos misturados bloqueia o texto", () => {
+  const codigo = (numero: number): string => String.fromCodePoint(numero);
+  it.each([
+    `ca${codigo(0x03c4)}alho`,
+    `bos${codigo(0x0442)}a`,
+    `${codigo(0x0432)}osta`,
+    `fo${codigo(0x0501)}a`,
+  ])("test_letra_de_outro_alfabeto_no_meio_da_palavra_e_bloqueada %s", (texto) => {
+    expect(textoBloqueado(texto)).toBe(true);
+  });
+
+  const russo = [0x043f, 0x0440, 0x0438, 0x0432, 0x0435, 0x0442].map(codigo).join("");
+  it.each([`Olá ${codigo(0x4f60)}${codigo(0x597d)}`, `Olá ${russo}, sô!`])(
+    "test_palavra_inteira_de_outro_alfabeto_nao_e_bloqueada %s",
+    (texto) => {
+      expect(textoBloqueado(texto)).toBe(false);
+    },
+  );
+});

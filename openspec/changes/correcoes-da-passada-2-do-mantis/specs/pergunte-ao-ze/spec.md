@@ -81,6 +81,17 @@ Depois das trocas de letras parecidas, um texto com letra do alfabeto latino que
 - **WHEN** o texto é `Müller`, `Ñandu` ou `ação`
 - **THEN** o texto não é bloqueado
 
+### Requirement: Palavra com alfabetos misturados bloqueia o texto
+Depois das trocas de letras parecidas, um texto com uma palavra que junta letras latinas e letras de outro alfabeto SHALL ser tratado como bloqueado, porque essa mistura só aparece para imitar letras.
+
+#### Scenario: Letra grega ou cirílica sem troca no meio da palavra
+- **WHEN** o texto é `ca` + tau grega (U+03C4) + `alho`, ou `bos` + U+0442 + `a`
+- **THEN** o texto é bloqueado
+
+#### Scenario: Palavra inteira de outro alfabeto ao lado de palavra latina
+- **WHEN** o texto é `Olá` seguido de espaço e de uma palavra em chinês ou em russo
+- **THEN** o texto não é bloqueado
+
 ### Requirement: Pergunta conferida depois da limpeza
 A lista de bloqueio SHALL conferir a pergunta já limpa dos marcadores do modelo, que é o texto que o Zé recebe, e não só a pergunta digitada.
 
