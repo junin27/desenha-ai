@@ -75,3 +75,19 @@ describe("Requisito: Lista de bloqueio ignora invisíveis, símbolo e outros alf
     },
   );
 });
+
+// spec pergunte-ao-ze, "Lista de bloqueio ignora invisíveis, símbolo e outros alfabetos" (correcoes-da-passada-2-do-mantis, D6)
+describe("Requisito: Lista de bloqueio ignora invisíveis, símbolo e outros alfabetos (4º ciclo)", () => {
+  const codigo = (numero: number): string => String.fromCodePoint(numero);
+  it.each([
+    `po${codigo(0x3164)}rra`,
+    `m${codigo(0x2800)}erda`,
+    `c${codigo(0x0251)}ralho`,
+    `p${codigo(0x0585)}rra`,
+    `imbec${codigo(0x0131)}l`,
+    `p${codigo(0x0660)}rra`,
+    `b${codigo(0x0966)}sta`,
+  ])("test_preenchedor_letra_parecida_ou_digito_de_outro_alfabeto_e_bloqueado %s", (texto) => {
+    expect(textoBloqueado(texto)).toBe(true);
+  });
+});

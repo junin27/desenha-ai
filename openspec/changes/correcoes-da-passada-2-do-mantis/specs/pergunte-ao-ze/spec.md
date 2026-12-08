@@ -55,6 +55,10 @@ Antes da comparação com a lista de bloqueio, o texto SHALL passar por NFKC, pe
 - **WHEN** o texto é `porra` em letras largas (U+FF50…) (letras largas), `8ost4`, `put$` ou `c4r4lh!nh0`
 - **THEN** o texto é bloqueado
 
+#### Scenario: Preenchedor invisível, letra parecida ou dígito de outro alfabeto
+- **WHEN** o texto tem `porra` com um preenchedor Hangul (U+3164) no meio, `caralho` com alfa latino (U+0251) no lugar do `a`, ou `p` + dígito zero árabe (U+0660) + `rra`
+- **THEN** o texto é bloqueado
+
 ### Requirement: Pergunta conferida depois da limpeza
 A lista de bloqueio SHALL conferir a pergunta já limpa dos marcadores do modelo, que é o texto que o Zé recebe, e não só a pergunta digitada.
 
