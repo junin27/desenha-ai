@@ -10,4 +10,4 @@
 
 ## 3. Conferência
 
-- [ ] 3.1 Passada 3 do Mantis sobre o código corrigido, sem achados abertos
+- [x] 3.1 Passada 3 do Mantis sobre o código corrigido, sem achados abertos
