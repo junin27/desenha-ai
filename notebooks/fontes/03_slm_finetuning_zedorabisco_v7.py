@@ -314,8 +314,7 @@ if not MODO_ENSAIO:
         with open(gguf, "rb") as arquivo:
             for bloco in iter(lambda: arquivo.read(8 * 1024 * 1024), b""):
                 resumo.update(bloco)
-        Path(f"{gguf}.sha256").write_text(f"{resumo.hexdigest()}  {gguf.name}
-", encoding="utf8")
+        Path(f"{gguf}.sha256").write_text(f"{resumo.hexdigest()}  {gguf.name}\n", encoding="utf8")
 metricas = {
     "ensaio": MODO_ENSAIO, "modelo_base": MODELO_BASE, "parametros": N_PARAMETROS,
     "lora": {"r": 16, "alpha": 16, "treinaveis": TREINAVEIS, "percentual": 100 * TREINAVEIS / N_PARAMETROS},
