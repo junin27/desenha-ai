@@ -19,7 +19,17 @@ const PREFIXO_DA_CHARADA = "Charada:";
  * raciocínio nativo do Qwen3 também saem: o visitante não abre turno (spec pergunte-ao-ze, D1). Igual a
  * `MARCADORES_DO_MODELO` de `desenha_ml.conversa`, amarrado por `contratos/conversa.json`.
  */
-const MARCADORES_DO_MODELO = ["<|", "|>", "<think>", "</think>"] as const;
+// As tags de ferramenta também são tokens especiais do Qwen3 (change correcoes-da-passada-2-do-mantis, B1).
+const MARCADORES_DO_MODELO = [
+  "<|",
+  "|>",
+  "<think>",
+  "</think>",
+  "<tool_call>",
+  "</tool_call>",
+  "<tool_response>",
+  "</tool_response>",
+] as const;
 
 const FALA = new RegExp(
   `^${ESPACOS}*<pensamento>([\\s\\S]*?)</pensamento>${ESPACOS}*<resposta>([\\s\\S]*?)</resposta>${ESPACOS}*$`,

@@ -28,8 +28,18 @@ TOLERANCIA_DO_ARREDONDAMENTO = 1e-9  # 0,345 vale 0,34499... em binário (D2 do 
 TAGS = ("<pensamento>", "</pensamento>", "<resposta>", "</resposta>")
 PREFIXO_DA_CHARADA = "Charada:"
 # Sem "<|" e "|>" nenhum token especial do ChatML se forma (<|im_start|> vira o texto "im_start"); as tags de
-# raciocínio nativo do Qwen3 também saem: o visitante não abre turno (spec pergunte-ao-ze, D1).
-MARCADORES_DO_MODELO = ("<|", "|>", "<think>", "</think>")
+# raciocínio nativo do Qwen3 também saem: o visitante não abre turno (spec pergunte-ao-ze, D1). As tags de
+# ferramenta também são tokens especiais do Qwen3 (change correcoes-da-passada-2-do-mantis, B1).
+MARCADORES_DO_MODELO = (
+    "<|",
+    "|>",
+    "<think>",
+    "</think>",
+    "<tool_call>",
+    "</tool_call>",
+    "<tool_response>",
+    "</tool_response>",
+)
 
 _FALA = re.compile(
     "^"

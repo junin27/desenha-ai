@@ -1,8 +1,8 @@
 ## 1. B1: tokens especiais do Qwen3 na pergunta
 
-- [ ] 1.1 Teste e correção em Python (`entrada_pergunta`)
-- [ ] 1.2 Casos no contrato `contratos/conversa.json`
-- [ ] 1.3 Teste e correção em TypeScript (`entradaPergunta`)
+- [x] 1.1 Teste e correção em Python (`entrada_pergunta`)
+- [x] 1.2 Casos no contrato `contratos/conversa.json`
+- [x] 1.3 Teste e correção em TypeScript (`entradaPergunta`)
 
 ## 2. B2: placar sem apelido bloqueado gravado
 
