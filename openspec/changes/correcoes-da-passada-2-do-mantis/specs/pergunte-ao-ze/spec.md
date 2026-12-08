@@ -174,3 +174,23 @@ Palavras vizinhas SHALL ser juntadas de 2 até 6 pedaços ("p o rr a", "ca r al 
 #### Scenario: Unidade com micro
 - **WHEN** o texto é "10 μg de sal"
 - **THEN** o texto não é bloqueado
+
+### Requirement: Plurais, conjugações e símbolo no lugar de letra
+
+A lista SHALL bloquear o plural dos derivados ("viadinhos", "putinhas", "cornudos", "viadagens"), as formas "fodeu" e "fudeu" em pedaços ("fu deu") e o emoji ou símbolo no lugar de uma letra ("p💩rra"). "Corno inglês" (instrumento) e "fudge" (doce) SHALL ser aceitos (11º ciclo do Mantis: 3d74ad31, c9117a66, fc23b4e8, 0f68ab06, 3336705e).
+
+#### Scenario: Plural do derivado
+- **WHEN** o texto contém "viadinhos", "putinhas", "cuzudo" ou "cornudos"
+- **THEN** o texto é bloqueado
+
+#### Scenario: Conjugação em pedaços
+- **WHEN** o texto é "fu deu" ou "fo de u"
+- **THEN** o texto é bloqueado
+
+#### Scenario: Emoji no lugar da letra
+- **WHEN** o texto é "p💩rra"
+- **THEN** o texto é bloqueado
+
+#### Scenario: Instrumento e doce
+- **WHEN** o texto é "Toco corno inglês" ou "Quero um brownie de fudge"
+- **THEN** o texto não é bloqueado
