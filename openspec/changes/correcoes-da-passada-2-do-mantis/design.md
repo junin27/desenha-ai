@@ -25,3 +25,13 @@ Achados B1 e B2 da passada 2 do Mantis (`docs/revisao-de-codigo-2026-12-04/manti
 **D10. Derivados dos termos curtos (8º ciclo, 9b34677b; decisão do usuário: nenhum risco aceito).** Termo curto bloqueia também quando seguido de sufixo de grau ou derivação (-inho/-inha, -zinho/-zinha, -ão, -ona, -agem, -ice, plural), trocando a vogal final quando há ("viado" → "viad" + "inho"). A lista fechada de sufixos mantém "cuscuz" e "viaduto" aceitos. Raízes novas: "bocet", "xoxot", "fud".
 
 **D11. Fala da partida filtrada (8º ciclo, dcf346ee).** Charada e narração do veredito passam por `textoBloqueado`; bloqueada, vira reserva, como no chat. A fala ao vivo da partida usa a mesma trava do chat: bloqueou, some até a próxima fala.
+
+**D12. Separadores e asterisco (9º ciclo; decisão do usuário: nenhum risco aceito; revoga a parte de D4 sobre separadores e `*`).** Pontuação ASCII entre letras some numa leitura extra ("po.rra" → "porra"). Espaço é mais arriscado ("o tarifa" começaria com "otari"), então duas palavras vizinhas só bloqueiam quando juntas formam um palavrão inteiro de uma lista fechada ("po rra" → "porra"), nunca por raiz. `*` gera uma leitura por vogal.
+
+**D13. "puta" e letras estrangeiras (9º ciclo).** A raiz "put" sai e "puta"/"puto" entram como termos com os sufixos de D10 ("putinha", "putaria" e "puteiro" à parte). O sufixo "s" só vale sobre o termo inteiro, para "puts" seguir aceito. ø, ß, æ e œ são lidos como o, ss, ae e oe antes da regra de D8: "Søren" passa, "pørra" bloqueia.
+
+**D14. SHA-256 das redes no build (9º ciclo, decisão do usuário).** `copiar_modelos.sh` grava o SHA-256 de `cnn.onnx` e `lstm.onnx` em `app/src/infrastructure/onnx/sha256-das-redes.json`, que entra no bundle. O navegador baixa os bytes, confere com `crypto.subtle` e abre a sessão a partir dos bytes já conferidos. Retreinou: o script atualiza o arquivo.
+
+**D15. Demo confere o que instala (9º ciclo, decisão do usuário).** O zip do llama.cpp é recusado inteiro se algum membro sai da pasta. O notebook 3 grava `<gguf>.sha256`; o `preparar_demo.py` recusa o GGUF sem ele ou com SHA diferente.
+
+**D16. Manifesto do Quick Draw (9º ciclo, decisão do usuário).** O arquivo da categoria tem centenas de MB e lemos só o começo, então o SHA vale para as linhas lidas e a quantidade pedida. O manifesto fica em `ml/src/desenha_ml/dados/manifesto_quickdraw.json` e é gerado uma vez com rede (`scripts/gerar_manifesto_quickdraw.py`).

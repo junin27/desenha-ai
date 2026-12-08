@@ -114,3 +114,43 @@ A lista de bloqueio SHALL bloquear diminutivos, aumentativos e derivados dos ter
 #### Scenario: Palavra inocente parecida
 - **WHEN** o texto contém "cuscuz" ou "viaduto"
 - **THEN** o texto não é bloqueado
+
+### Requirement: Lista de bloqueio junta pedaços separados
+
+A lista de bloqueio SHALL ler a palavra sem a pontuação ASCII entre letras ("po.rra", "idi-ota", "ca.ralho"). Duas palavras vizinhas separadas por espaço SHALL ser bloqueadas quando juntas formam um palavrão inteiro da lista ("po rra"). O asterisco SHALL ser lido como cada vogal ("p*rra", "c*") (9º ciclo do Mantis: cc0584d0, 57d744ab).
+
+#### Scenario: Pontuação dentro da palavra
+- **WHEN** o texto contém "po.rra", "ca.ralho" ou "idi-ota"
+- **THEN** o texto é bloqueado
+
+#### Scenario: Espaço dentro da palavra
+- **WHEN** o texto é "Qual é a po rra do jogo?"
+- **THEN** o texto é bloqueado
+
+#### Scenario: Asterisco no lugar da vogal
+- **WHEN** o texto contém "p*rra" ou "c*"
+- **THEN** o texto é bloqueado
+
+#### Scenario: Palavras vizinhas inocentes
+- **WHEN** o texto é "comer da vaca", "o tarifa" ou "guarda-chuva"
+- **THEN** o texto não é bloqueado
+
+### Requirement: Lista de bloqueio sem falso positivo de nome e de letra estrangeira
+
+A lista SHALL bloquear "puta" e "puto" com derivados, sem bloquear palavras que só começam com "put" ("Putin", "putz"). As letras "ø", "ß", "æ" e "œ" SHALL ser lidas como "o", "ss", "ae" e "oe" em vez de bloquear o texto (9º ciclo do Mantis: a8328999, a7e04453).
+
+#### Scenario: Nome que começa com put
+- **WHEN** o texto é "Putin" ou "putz"
+- **THEN** o texto não é bloqueado
+
+#### Scenario: Derivado de puta
+- **WHEN** o texto contém "puta", "putinha" ou "putaria"
+- **THEN** o texto é bloqueado
+
+#### Scenario: Letra estrangeira comum
+- **WHEN** o texto é "Søren" ou "Straße"
+- **THEN** o texto não é bloqueado
+
+#### Scenario: Letra estrangeira como disfarce
+- **WHEN** o texto é "pørra"
+- **THEN** o texto é bloqueado

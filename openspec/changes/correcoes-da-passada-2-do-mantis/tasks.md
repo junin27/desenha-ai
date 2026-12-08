@@ -31,6 +31,16 @@
 
 - [x] 3.11 Teste e correção: charada, narração e fala ao vivo da partida passam pela lista (8º ciclo: dcf346ee, D11)
 
+- [ ] 3.12 Teste e correção: pontuação e espaço dentro da palavra, e asterisco como vogal (9º ciclo: cc0584d0, 57d744ab, D12)
+
+- [ ] 3.13 Teste e correção: "puta" sem a raiz "put" e letras ø ß æ œ lidas (9º ciclo: a8328999, a7e04453, D13)
+
+- [ ] 3.14 Teste e correção: SHA-256 das redes conferido no navegador (9º ciclo: 1e5147ca, D14)
+
+- [ ] 3.15 Teste e correção: zip do llama.cpp com caminho validado e GGUF com `.sha256` (9º ciclo: b8c82dff, D15)
+
+- [ ] 3.16 Teste e correção: manifesto SHA-256 dos desenhos do Quick Draw (9º ciclo: 4baa90cf, D16)
+
 ## 4. Conferência
 
 - [ ] 4.1 Ciclo completo do Mantis (todas as skills) sobre o código corrigido, sem achados abertos
