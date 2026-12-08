@@ -17,7 +17,7 @@
 - [x] 3.3 Teste e correção: NFKC, dígitos 2/6/8/9 e símbolos `$ ! | + #` (3º ciclo: F-1, F-2, F-3)
 - [x] 3.4 Teste e correção: pergunta conferida depois da limpeza (3º ciclo: F-4)
 
-- [ ] 3.5 Teste e correção: preenchedores invisíveis fora de Cf, letras latinas parecidas e dígitos de outros alfabetos (4º ciclo: 2a15c7fb, 7ba69574, 0cb50d50)
+- [x] 3.5 Teste e correção: preenchedores invisíveis fora de Cf, letras latinas parecidas e dígitos de outros alfabetos (4º ciclo: 2a15c7fb, 7ba69574, 0cb50d50)
 
 ## 4. Conferência
 

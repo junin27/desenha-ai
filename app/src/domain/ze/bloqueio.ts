@@ -73,15 +73,42 @@ const LETRA_LATINA_DO_CODIGO: ReadonlyMap<number, string> = new Map([
   [0x03b5, "e"],
   [0x0395, "e"],
   [0x03b9, "i"],
+  // latinas e armênia parecidas, fora do NFKC: ı, ɑ, ᴘ, օ (4º ciclo do Mantis, D6)
+  [0x0131, "i"],
+  [0x0251, "a"],
+  [0x1d18, "p"],
+  [0x0585, "o"],
 ]);
+// Preenchedores de largura zero que não são Cf (Hangul e Braille em branco) cortariam a palavra (D6).
+const PREENCHEDORES_SEM_CF = [0x115f, 0x1160, 0x2800, 0x3164, 0xffa0].map((numero) =>
+  String.fromCodePoint(numero),
+);
 const INVISIVEIS = /\p{Cf}/gu;
+// Zero de cada bloco de dez dígitos decimais fora do ASCII (árabe, persa, devanágari, bengali…): a troca por
+// letra só lê 0-9 ASCII, então o dígito de outro alfabeto passava (D6).
+const ZEROS_DOS_DIGITOS_DECIMAIS = [
+  0x0660, 0x06f0, 0x07c0, 0x0966, 0x09e6, 0x0a66, 0x0ae6, 0x0b66, 0x0be6, 0x0c66, 0x0ce6, 0x0d66, 0x0e50,
+  0x0ed0, 0x0f20, 0x1040,
+];
+const DIGITOS_POR_BLOCO = 10;
 
-/** Tira invisíveis (Cf) e troca homóglifos pela letra latina, antes de qualquer comparação. */
+/** Dígito decimal de outro alfabeto vira o ASCII de mesmo valor; o resto fica como está. */
+function digitoEmAscii(letra: string): string {
+  const numero = letra.codePointAt(0) ?? 0;
+  const zero = ZEROS_DOS_DIGITOS_DECIMAIS.find(
+    (inicio) => numero >= inicio && numero < inicio + DIGITOS_POR_BLOCO,
+  );
+  return zero === undefined ? letra : String(numero - zero);
+}
+
+/** Tira invisíveis (Cf e preenchedores), troca homóglifos e dígitos de outros alfabetos, antes de comparar. */
 function semDisfarceDeCaractere(texto: string): string {
-  const semInvisiveis = texto.normalize("NFKC").replace(INVISIVEIS, ""); // NFKC: letras largas e matemáticas
+  const semInvisiveis = Array.from(texto.normalize("NFKC").replace(INVISIVEIS, ""))
+    .filter((letra) => !PREENCHEDORES_SEM_CF.includes(letra))
+    .join(""); // NFKC: letras largas e matemáticas
   return Array.from(
     semInvisiveis,
-    (letra) => LETRA_LATINA_DO_CODIGO.get(letra.codePointAt(0) ?? 0) ?? letra,
+    (letra) => LETRA_LATINA_DO_CODIGO.get(letra.codePointAt(0) ?? 0) ?? digitoEmAscii(letra),
   ).join("");
 }
 
