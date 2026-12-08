@@ -39,7 +39,7 @@
 
 - [x] 3.15 Teste e correção: zip do llama.cpp com caminho validado e GGUF com `.sha256` (9º ciclo: b8c82dff, D15)
 
-- [ ] 3.16 Teste e correção: manifesto SHA-256 dos desenhos do Quick Draw (9º ciclo: 4baa90cf, D16)
+- [x] 3.16 Teste e correção: manifesto SHA-256 dos desenhos do Quick Draw (9º ciclo: 4baa90cf, D16)
 
 ## 4. Conferência
 
