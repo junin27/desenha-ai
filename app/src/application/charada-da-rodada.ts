@@ -1,3 +1,4 @@
+import { textoBloqueado } from "../domain/ze/bloqueio";
 import { vaza } from "../domain/rodada/vazamento";
 import { entradaCharada, lerCharada, lerFala, NIVEIS, type Nivel } from "../domain/ze/conversa";
 import type { CharadaDaRodada } from "./estado-da-partida";
@@ -39,6 +40,7 @@ async function charadaDoZe(
   if (!resposta.ok) return undefined;
   const fala = lerFala(resposta.valor.texto);
   const charada = fala.ok ? lerCharada(fala.valor.resposta) : fala;
-  if (!charada.ok || vaza(categoria, charada.valor)) return undefined;
+  // palavrão na charada também cai na reserva (8º ciclo do Mantis, D11)
+  if (!charada.ok || vaza(categoria, charada.valor) || textoBloqueado(charada.valor)) return undefined;
   return { texto: charada.valor, modelo: resposta.valor.modelo };
 }

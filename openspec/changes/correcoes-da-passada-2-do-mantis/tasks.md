@@ -29,7 +29,7 @@
 
 - [x] 3.10 Teste e correção: derivados e grafias comuns dos palavrões (8º ciclo: 9b34677b, D10)
 
-- [ ] 3.11 Teste e correção: charada, narração e fala ao vivo da partida passam pela lista (8º ciclo: dcf346ee, D11)
+- [x] 3.11 Teste e correção: charada, narração e fala ao vivo da partida passam pela lista (8º ciclo: dcf346ee, D11)
 
 ## 4. Conferência
 

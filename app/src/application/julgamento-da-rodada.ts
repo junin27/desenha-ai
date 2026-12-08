@@ -1,3 +1,4 @@
+import { textoBloqueado } from "../domain/ze/bloqueio";
 import { topK } from "../domain/rodada/ensemble";
 import { pontosDaRodada } from "../domain/rodada/pontuacao";
 import { veredito as vereditoDaRegra, type Veredito } from "../domain/rodada/veredito";
@@ -77,6 +78,8 @@ async function narracaoDoZe(
   if (!doZe.ok) return narracaoDeReserva(reserva, rodada, veredito, false);
   const [vereditoDoZe, texto] = doZe.valor;
   if (vereditoDoZe !== veredito) return narracaoDeReserva(reserva, rodada, veredito, true);
+  // a narração vai para a tela e para a voz: palavrão cai na reserva, como no chat (D11)
+  if (textoBloqueado(texto)) return narracaoDeReserva(reserva, rodada, veredito, false);
   const modelo = resposta.ok ? resposta.valor.modelo : undefined;
   return { texto, origem: "ze", discordanciaDoZe: false, modelo };
 }
