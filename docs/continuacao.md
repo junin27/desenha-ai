@@ -8,12 +8,29 @@
 - Achado novo vira tarefa 3.22 em diante na change, com teste vermelho antes da correção, como nos ciclos anteriores.
 - Se a sessão cair, refaça o ciclo do zero sobre o commit mais novo: a pasta temporária não sobrevive.
 - Andamento (08/12):
-  - Estágios 0 a 4 prontos: 33 aprendizados do histórico, índice de 399 arquivos, 38 resumos, arquitetura, 10 ameaças e plano com 23 investigações em seis grupos.
-  - Estágio 5: o grupo G5 terminou. Os grupos G1 a G4 e G6 pararam no limite de uso e foram retomados.
-- Candidatos do G5, ainda não confirmados pelos estágios 6 a 9:
-  - **Porta ocupada (média):** `iniciar_demo.py` abre o quiosque em qualquer programa que responda `/health` na 8080, mesmo com o `llama-server` dele já morto. O navegador fica aberto depois da saída com erro.
-  - **Queda da 8081 derruba o jogo (baixa):** a queda do servidor opcional da 8081 encerra o servidor da 8080, que serve o jogo.
-- Próximo: estágios 6 a 15 e o `mantis-advise`. Depois, cada achado confirmado vira tarefa 3.22 em diante.
+  - Estágios 0 a 8 prontos.
+  - Os pesquisadores (5) acharam 18 candidatos. A deduplicação (6) deixou 16. A revisão (7) marcou 5 como falso positivo de segurança. O crítico (8) julgou os 11 restantes viáveis, 3 deles só sob condição.
+  - Em andamento: reprodução (9).
+- Os 11 que passaram no crítico, ainda à espera da reprodução:
+  - **Médios:**
+    - Na fala ao vivo, o filtro roda de novo sobre todo o texto a cada token. O custo cresce de forma quadrática: cerca de 12 a 14 s de CPU numa resposta de 300 tokens.
+    - O menu do botão direito não é suprimido na página do quiosque.
+    - Siglas soletradas ("efe dê pê") e grafias de mesmo som ("merrda", "karalho") passam no filtro.
+    - Bandeiras de emoji aparecem como letras ("🇨🇺" mostra CU) e passam no filtro.
+    - U+FE0F e o keycap U+20E3 quebram as leituras da D18 e da D12 ("p❤️rra").
+    - O lançador confia em qualquer programa que responda `/health` na 8080 (condicional).
+  - **Baixos:**
+    - O "Pergunte ao Zé" nunca fecha: a pergunta e a resposta ficam na tela para o próximo visitante.
+    - "p()rra" e "<aralho" passam: dois sinais ASCII no lugar de uma letra são apagados em vez de lidos como letra.
+    - A regra de alfabetos misturados (D9) roda antes de remover os caracteres invisíveis. Com um hífen invisível de cada lado, "pµta" passa; no apelido, o U+2800 faz o mesmo papel.
+    - Apelido feito só de marcas invisíveis é aceito (condicional).
+    - A webcam fica ligada quando o modo Mão alterna enquanto a câmera ainda abre (condicional).
+- Defeitos que não são de segurança, a corrigir à parte:
+  - os vídeos da vitrine não voltam a tocar quando a história recomeça;
+  - duas falas do Zé se misturam letra a letra no balão;
+  - o placar refiltra todas as partidas salvas a cada leitura;
+  - a queda da 8081 encerra a 8080.
+- Próximo: estágios 9 a 15 e o `mantis-advise`. Depois, cada achado confirmado vira tarefa 3.22 em diante.
 
 ## Estado em 07/12/2026 (noite) — LEIA PRIMEIRO: revisão manual (não é Mantis); ciclo completo do Mantis em andamento
 
