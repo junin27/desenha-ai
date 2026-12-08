@@ -3,6 +3,7 @@
 import hashlib
 import importlib.util
 import threading
+import zipfile
 from collections.abc import Iterator
 from contextlib import contextmanager
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -165,3 +166,59 @@ def test_mesma_quantizacao_base_e_ze_em_q8_com_nome_neutro_para_o_ze() -> None:
     assert script.NOME_DO_GGUF_BASE_NA_DEMO == "qwen3-1.7b-base-Q8_0.gguf"
     assert script.NOME_DO_GGUF_DO_ZE_NA_DEMO == "zedorabisco-1.7b.gguf"
     assert script.TAMANHO_DO_GGUF_BASE == 1_834_426_944
+
+
+# spec inicializacao-da-demo, "Preparação da demo confere o que instala" (correcoes-da-passada-2-do-mantis, D15)
+def test_zip_com_caminho_para_fora_e_recusado_sem_extrair(tmp_path: Path) -> None:
+    script = _carregar_script()
+    pacote = tmp_path / "llama.zip"
+    with zipfile.ZipFile(pacote, "w") as arquivo_zip:
+        arquivo_zip.writestr("llama-server.exe", b"exe")
+        arquivo_zip.writestr("../fora.txt", b"fora")
+    destino = tmp_path / "demo" / "llama"
+
+    resultado = script.extrair_llama_cpp(pacote, destino)
+
+    assert isinstance(resultado, Erro)
+    assert resultado.codigo == "arquivo_adulterado"
+    assert "../fora.txt" in resultado.detalhe
+    assert not destino.exists()
+    assert not (tmp_path / "demo" / "fora.txt").exists()
+
+
+def test_gguf_sem_sha256_ao_lado_e_recusado(tmp_path: Path) -> None:
+    script = _carregar_script()
+    gguf = tmp_path / "ze.gguf"
+    gguf.write_bytes(CONTEUDO)
+
+    resultado = script.copiar_gguf_do_ze(gguf, tmp_path / "demo")
+
+    assert isinstance(resultado, Erro)
+    assert resultado.codigo == "arquivo_adulterado"
+    assert "ze.gguf.sha256" in resultado.detalhe
+
+
+def test_gguf_com_sha256_diferente_e_recusado_com_os_dois_sha(tmp_path: Path) -> None:
+    script = _carregar_script()
+    gguf = tmp_path / "ze.gguf"
+    gguf.write_bytes(CONTEUDO)
+    esperado = "0" * 64
+    (tmp_path / "ze.gguf.sha256").write_text(f"{esperado}  ze.gguf\n", encoding="utf8")
+
+    resultado = script.copiar_gguf_do_ze(gguf, tmp_path / "demo")
+
+    assert isinstance(resultado, Erro)
+    assert esperado in resultado.detalhe
+    assert hashlib.sha256(CONTEUDO).hexdigest() in resultado.detalhe
+
+
+def test_gguf_com_sha256_certo_e_copiado(tmp_path: Path) -> None:
+    script = _carregar_script()
+    gguf = tmp_path / "ze.gguf"
+    gguf.write_bytes(CONTEUDO)
+    (tmp_path / "ze.gguf.sha256").write_text(hashlib.sha256(CONTEUDO).hexdigest() + "\n", encoding="utf8")
+
+    resultado = script.copiar_gguf_do_ze(gguf, tmp_path / "demo")
+
+    assert isinstance(resultado, Ok)
+    assert resultado.valor.read_bytes() == CONTEUDO
