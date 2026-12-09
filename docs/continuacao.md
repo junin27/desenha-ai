@@ -139,7 +139,14 @@
 - Estágio 14 (relatório), pronto: `docs/revisao-de-codigo-2026-12-04/mantis-ciclo-13-relatorio.md`.
   - 10 achados incluídos: 5 de prioridade alta, 3 média e 2 baixa (no apêndice). Os 5 FALSE_POSITIVE ficaram de fora.
   - O menu (1ba239fc) não entrou porque foi só confirmado por leitura de código, mas continua na lista de correções.
-- Próximo: estágio 15 (síntese e arquivo, rodando) e o `mantis-advise`. Depois, cada achado confirmado vira tarefa 3.22 em diante.
+- Estágio 15 (síntese e arquivo), pronto.
+  - A KB foi atualizada, os achados foram arquivados em `workspace/archive/findings_pass_1/` e o estado passou para a passada 2.
+  - Ressalva para a D20: no re-ataque do lançador v2, um ocupante local que responde `/props` com o caminho do GGUF passou. É preciso confirmar o escopo antes de aceitar o risco.
+- Próximo: o `mantis-advise` (rodando) gera o dossiê de remediação. Depois começa a implementação de verdade, com TDD, na change `correcoes-da-passada-2-do-mantis`:
+  - tarefas 3.22 em diante;
+  - D19 e D20 no `design.md`;
+  - teste vermelho antes de cada correção.
+  - Depois, rodar o Mantis de novo para fechar a 4.1. Depois, cada achado confirmado vira tarefa 3.22 em diante.
 
 ## Estado em 07/12/2026 (noite) — LEIA PRIMEIRO: revisão manual (não é Mantis); ciclo completo do Mantis em andamento
 
