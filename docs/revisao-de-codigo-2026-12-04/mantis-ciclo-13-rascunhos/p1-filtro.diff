@@ -1,0 +1,381 @@
+--- a/app/src/domain/ze/bloqueio.ts
++++ b/app/src/domain/ze/bloqueio.ts
+@@ -1,5 +1,8 @@
+ import { formaComparavel } from "../rodada/vazamento";
+ import { leiturasDosSimbolos, letrasSoltasJuntas, vizinhasFormamPalavrao } from "./leituras-do-bloqueio";
++import { leiturasDeNomeEDeSom } from "./leituras-por-nome-e-som";
++import { letraDeBloco } from "./letras-de-bloco";
++import { juntarLetrasDeOutroAlfabeto } from "./juncao-de-alfabetos";
+ 
+ /*
+  * Lista de bloqueio do "Pergunte ao Zé" (D4 do design da bancada-do-ze). As palavras passam pela mesma
+@@ -57,10 +60,11 @@
+  */
+ export function textoBloqueado(textoOriginal: string): boolean {
+   const semMicro = textoOriginal.replace(MICRO_ANTES_DE_UNIDADE, "u").replace(CORNO_INGLES, "");
+-  if (temPalavraDeAlfabetosMisturados(semMicro)) return true;
++  // Cf e preenchedores saem antes: senão separam a palavra e a letra de outro alfabeto escapa (D9, e1433eb3).
++  if (temPalavraDeAlfabetosMisturados(juntarLetrasDeOutroAlfabeto(semInvisiveis(semMicro)))) return true;
+   const texto = semDisfarceDeCaractere(semMicro);
+   if (temLetraLatinaExotica(texto)) return true;
+-  const leituras = leiturasDosSimbolos(texto).map(formaComparavel);
++  const leituras = [...leiturasDosSimbolos(texto), ...leiturasDeNomeEDeSom(texto)].map(formaComparavel);
+   return (
+     [formaComparavel(texto), ...leituras].some((palavras) => palavras.some(palavraBloqueada)) ||
+     leituras.some((palavras) => letrasSoltasJuntas(palavras).some(disfarceBloqueado)) ||
+@@ -110,6 +114,9 @@
+ // O instrumento "corno inglês" sai antes da lista (D18).
+ const CORNO_INGLES = /(?<!\p{L})cornos? ingl[eê]s(?:es)?(?!\p{L})/giu;
+ const INVISIVEIS = /\p{Cf}/gu;
++// Marcas (acento solto, seletor de variação U+FE0F, marca de tecla U+20E3) saem antes do símbolo entre letras:
++// senão "p<coracao>+U+FE0F+rra" tem a marca colada no emoji e o símbolo não é lido como vogal (e140d00c).
++const MARCAS = /\p{M}/gu;
+ // Letras latinas de outras línguas lidas como as do português, antes da regra da letra exótica (9º ciclo, D13):
+ // "Søren" passa e "pørra" vira "porra".
+ const LEITURA_DA_LETRA_ESTRANGEIRA: Readonly<Record<string, string>> = {
+@@ -121,9 +128,9 @@
+   œ: "oe",
+   Œ: "OE",
+ };
+-// O que a lista lê depois das trocas: letra latina, acento, dígito, pontuação ASCII e espaço. Qualquer outro
++// O que a lista lê depois das trocas: letra latina (acento já é letra latina), dígito, pontuação ASCII e espaço. Qualquer outro
+ // caractere (outro alfabeto, emoji, símbolo raro) sai, em vez de separar a palavra (decisão do usuário, D7).
+-const LEGIVEL_PELA_LISTA = /[\p{Script=Latin}\p{M}0-9\s\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]/u;
++const LEGIVEL_PELA_LISTA = /[\p{Script=Latin}0-9\s\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]/u;
+ // Zero de cada bloco de dez dígitos decimais fora do ASCII (árabe, persa, devanágari, bengali…): a troca por
+ // letra só lê 0-9 ASCII, então o dígito de outro alfabeto passava (D6).
+ const ZEROS_DOS_DIGITOS_DECIMAIS = [
+@@ -132,9 +139,16 @@
+ ];
+ const DIGITOS_POR_BLOCO = 10;
+ 
+-/** Verdadeiro se sobra algum caractere fora de espaço e preenchedor invisível (apelido em branco, 7º ciclo). */
++// Marca combinante (sem base: U+0301, U+030D) e invisível de nascença (seletor de variação, Hangul/Khmer/Mongol em
++// branco) não contam como caractere visível: um apelido só dessas aparece em branco no placar (7º ciclo; 54fcd906).
++const INVISIVEL_DE_NASCENCA = /^[\p{Default_Ignorable_Code_Point}\p{M}\p{Cc}]$/u;
++
++/** Verdadeiro se sobra algum caractere fora de espaço, preenchedor e invisível (apelido em branco, 7º ciclo). */
+ export function temCaractereVisivel(texto: string): boolean {
+-  return Array.from(texto).some((letra) => letra.trim() !== "" && !PREENCHEDORES_SEM_CF.includes(letra));
++  return Array.from(texto).some(
++    (letra) =>
++      letra.trim() !== "" && !PREENCHEDORES_SEM_CF.includes(letra) && !INVISIVEL_DE_NASCENCA.test(letra),
++  );
+ }
+ 
+ /** Dígito decimal de outro alfabeto vira o ASCII de mesmo valor; o resto fica como está. */
+@@ -147,19 +161,25 @@
+ }
+ 
+ // Emoji ou símbolo entre duas letras ocupa o lugar de uma letra ("p💩rra"): vira "*", lido como cada vogal (D18).
+-const SIMBOLO_ENTRE_LETRAS = /(?<=\p{L})[^\p{L}\p{M}\p{N}\s\x21-\x7e]+(?=\p{L})/gu;
+-
+-/** Tira invisíveis (Cf e preenchedores), troca homóglifos e dígitos de outros alfabetos, antes de comparar. */
++// Um espaço de cada lado também conta: "p ❤ rra" é o mesmo desenho de "p❤rra" (e140d00c).
++const SIMBOLO_ENTRE_LETRAS = /(?<=\p{L} ?)[^\p{L}\p{M}\p{N}\s\x21-\x7e]+(?= ?\p{L})/gu;
++
++/** Tira Cf e preenchedores sem trocar nada; a regra de alfabetos misturados precisa da palavra inteira (D9). */
++function semInvisiveis(texto: string): string {
++  return Array.from(texto.normalize("NFKC").replace(INVISIVEIS, "")) // NFKC: letras largas e matemáticas
++    .filter((letra) => !PREENCHEDORES_SEM_CF.includes(letra))
++    .join("");
++}
++
++/** Tira invisíveis e marcas, troca homóglifos e dígitos de outros alfabetos, antes de comparar. */
+ function semDisfarceDeCaractere(texto: string): string {
+-  const semInvisiveis = Array.from(texto.normalize("NFKC").replace(INVISIVEIS, ""))
+-    .filter((letra) => !PREENCHEDORES_SEM_CF.includes(letra))
+-    .join(""); // NFKC: letras largas e matemáticas
++  const semMarcas = semInvisiveis(texto).replace(MARCAS, "");
+   const trocado = Array.from(
+-    semInvisiveis,
++    semMarcas,
+     (letra) =>
+       LEITURA_DA_LETRA_ESTRANGEIRA[letra] ??
+       LETRA_LATINA_DO_CODIGO.get(letra.codePointAt(0) ?? 0) ??
+-      digitoEmAscii(letra),
++      letraDeBloco(digitoEmAscii(letra)),
+   )
+     .join("")
+     .replace(SIMBOLO_ENTRE_LETRAS, "*");
+--- /dev/null
++++ b/app/src/domain/ze/letras-de-bloco.ts
+@@ -0,0 +1,23 @@
++/*
++ * Letras que o NFKC não troca por a..z: bandeiras (letras regionais) e os blocos de letras circundadas e quadradas do
++ * Suplemento Alfanumérico. Cada bloco tem 26 códigos na ordem do alfabeto, então um só intervalo basta (5dee570f).
++ */
++
++const INICIO_DOS_BLOCOS_DE_LETRA: readonly number[] = [
++  0x1f1e6, // letras regionais (bandeiras)
++  0x1f130, // quadradas, 🄰 a 🅉
++  0x1f150, // círculo negativo, 🅐 a 🅩
++  0x1f170, // quadradas negativas, 🅰 a 🆉
++];
++const TAMANHO_DO_ALFABETO = 26;
++const CODIGO_DO_A = 0x61;
++
++/** Letra de um desses blocos vira a letra a..z de mesma posição; o resto fica como está. */
++export function letraDeBloco(letra: string): string {
++  const numero = letra.codePointAt(0) ?? 0;
++  const inicio = INICIO_DOS_BLOCOS_DE_LETRA.find(
++    (base) => numero >= base && numero < base + TAMANHO_DO_ALFABETO,
++  );
++  if (inicio === undefined) return letra;
++  return String.fromCodePoint(numero - inicio + CODIGO_DO_A);
++}
+--- /dev/null
++++ b/app/src/domain/ze/juncao-de-alfabetos.ts
+@@ -0,0 +1,33 @@
++/*
++ * Letra de outro alfabeto solta entre letras latinas ("m e r ԁ a", "p-υ-ta", "p\u00a0µ\u00a0ta") é a mesma palavra
++ * para a regra de alfabetos misturados (D9, e1433eb3). Separado de `bloqueio.ts` para ficar abaixo de 300 linhas.
++ */
++
++// Separadores que contam como espaço para o leitor: espaço, ponto, hífen, espaço sem quebra (\xa0) e NEL (\x85).
++const SEPARADOR_CAPTURADO = /([\s.\-\x85]+)/;
++const LETRA_SOLTA = /^\p{L}$/u;
++const LETRA_LATINA = /^\p{Script=Latin}$/u;
++
++function eLetraDeOutroAlfabetoSolta(pedaco: string): boolean {
++  return LETRA_SOLTA.test(pedaco) && !LETRA_LATINA.test(pedaco);
++}
++
++/**
++ * Junta as palavras vizinhas de uma letra de outro alfabeto solta, tirando o separador entre elas. Os outros
++ * separadores ficam, então o texto continua legível para a regra de palavras.
++ *
++ * @example
++ * juntarLetrasDeOutroAlfabeto("mer.ԁ.a"); // "merԁa"
++ */
++export function juntarLetrasDeOutroAlfabeto(texto: string): string {
++  const partes = texto.split(SEPARADOR_CAPTURADO);
++  let saida = partes[0] ?? "";
++  for (let indice = 1; indice < partes.length; indice += 2) {
++    const separador = partes[indice] ?? "";
++    const antes = partes[indice - 1] ?? "";
++    const depois = partes[indice + 1] ?? "";
++    const cola = eLetraDeOutroAlfabetoSolta(antes) || eLetraDeOutroAlfabetoSolta(depois);
++    saida += (cola ? "" : separador) + depois;
++  }
++  return saida;
++}
+--- a/app/src/domain/ze/leituras-do-bloqueio.ts
++++ b/app/src/domain/ze/leituras-do-bloqueio.ts
+@@ -40,13 +40,46 @@
+ const VOGAIS = ["a", "e", "i", "o", "u", ""];
+ const PONTUACAO_ENTRE_LETRAS = /(?<=\p{L})[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]+(?=\p{L})/gu;
+ 
++// Desenhos de teclas que fazem uma letra, com as letras que o desenho pode ser (o "|)" é b ou d). Os mais longos vêm
++// antes ("/\/\/\" é m, não a + a). Só geram leituras: o texto original continua na lista (95957555, D5).
++const DESENHOS_DE_LETRA: readonly (readonly [RegExp, readonly string[]])[] = [
++  [/\/\\\/\\\/\\|\/\\\/\\|\\\/\\\/\\/g, ["m"]],
++  [/\\\/\\\//g, ["w"]],
++  [/\/\\/g, ["a"]],
++  [/\(_\)|\\_\//g, ["u"]],
++  [/\|\)/g, ["b", "d"]],
++  [/(?<!\p{L})\|=(?=\p{L})/gu, ["f"]],
++  [/\(\)|\[\]|\{\}|<>/g, ["o"]],
++  [/[<({[](?=\p{L})/gu, ["c"]],
++];
++const ESCOLHAS_DE_LETRA = 2;
++
++/** Uma forma do texto por escolha de letra: o desenho "|)" vira b na primeira e d na segunda. */
++function formasComDesenhos(texto: string): string[] {
++  const formas = Array.from({ length: ESCOLHAS_DE_LETRA }, (_, escolha) =>
++    DESENHOS_DE_LETRA.reduce(
++      (atual, [padrao, letras]) => atual.replace(padrao, letras[Math.min(escolha, letras.length - 1)] ?? ""),
++      texto,
++    ),
++  );
++  return [...new Set(formas)];
++}
++
++/** Símbolos lidos como letra da forma mais comum (\"@\" vira a, \"*\" some): base da leitura pelo som. */
++export function letrasDosSimbolos(texto: string): string {
++  return trocarDigitos(texto, "a", "");
++}
++
+ /** Cada leitura dos símbolos, com e sem a pontuação entre letras ("po.rra" → "porra"; D12). */
+ export function leiturasDosSimbolos(texto: string): string[] {
+-  return LETRAS_DA_ARROBA.flatMap((arroba) =>
+-    VOGAIS.flatMap((vogal) => {
+-      const lida = trocarDigitos(texto, arroba, vogal);
+-      return [lida, lida.replace(PONTUACAO_ENTRE_LETRAS, "")];
+-    }),
++  const formas = [...new Set([texto, ...formasComDesenhos(texto)])];
++  return formas.flatMap((forma) =>
++    LETRAS_DA_ARROBA.flatMap((arroba) =>
++      VOGAIS.flatMap((vogal) => {
++        const lida = trocarDigitos(forma, arroba, vogal);
++        return [lida, lida.replace(PONTUACAO_ENTRE_LETRAS, "")];
++      }),
++    ),
+   );
+ }
+ 
+--- /dev/null
++++ b/app/src/domain/ze/leituras-por-nome-e-som.ts
+@@ -0,0 +1,120 @@
++/*
++ * Leituras da lista de bloqueio pelo nome das letras e pelo som (23472ae7, D19). Um palavrão soletrado ("efe dê pê")
++ * ou escrito como se fala ("merrda", "karalho") passa pela lista de palavras, mas é lido igual em voz alta. Separado
++ * de `leituras-do-bloqueio.ts` para os dois arquivos ficarem abaixo de 300 linhas.
++ */
++import { letrasDosSimbolos } from "./leituras-do-bloqueio";
++
++const LETRA_QUE_DOBRA = /^[rs]$/;
++
++// Nome português de cada letra, sem acento. "ca" (cá, k) fica de fora: é a palavra "cá"; o k lê-se pelo som.
++const LETRA_DO_NOME: ReadonlyMap<string, string> = new Map([
++  ["a", "a"],
++  ["be", "b"],
++  ["ce", "c"],
++  ["de", "d"],
++  ["e", "e"],
++  ["efe", "f"],
++  ["ge", "g"],
++  ["aga", "h"],
++  ["i", "i"],
++  ["jota", "j"],
++  ["ele", "l"],
++  ["eme", "m"],
++  ["ene", "n"],
++  ["o", "o"],
++  ["pe", "p"],
++  ["que", "q"],
++  ["erre", "r"],
++  ["esse", "s"],
++  ["te", "t"],
++  ["u", "u"],
++  ["ve", "v"],
++  ["dablio", "w"],
++  ["xis", "x"],
++  ["ipsilon", "y"],
++  ["ze", "z"],
++]);
++// Nomes mais longos primeiro: "ipsilon" antes de "i", "efe" antes de "e".
++const NOMES_DE_LETRA = [...LETRA_DO_NOME.keys()].sort((primeiro, segundo) => segundo.length - primeiro.length);
++// "efedepe" só conta como soletrado com ao menos três nomes: "céu" é "ce" + "u" e é palavra inocente.
++const MINIMO_DE_NOMES_JUNTOS = 3;
++const MARCAS = /\p{M}/gu;
++const PEDACO_LATINO = /[a-z]+/g;
++// "merrda" lê-se "merda": letra repetida conta uma vez só (23472ae7).
++const LETRA_REPETIDA = /([a-z])\1+/g;
++const K_QUE_SOA_C = /k/g;
++
++/** Minúsculas e sem acento, como a forma comparável; "ç" vira "c" e "é" vira "e". */
++function semAcentoEmMinusculas(texto: string): string {
++  return texto.normalize("NFD").replace(MARCAS, "").toLowerCase();
++}
++
++/** Letras de um pedaço que é soma inteira de nomes de letra ("efedepe" → "fdp"); undefined se não é. */
++function letrasDosNomesJuntos(pedaco: string): string | undefined {
++  const restos: (string | undefined)[] = Array.from({ length: pedaco.length + 1 }, () => undefined);
++  restos[pedaco.length] = "";
++  for (let inicio = pedaco.length - 1; inicio >= 0; inicio--) {
++    for (const nome of NOMES_DE_LETRA) {
++      const resto = restos[inicio + nome.length];
++      if (resto !== undefined && pedaco.startsWith(nome, inicio)) {
++        restos[inicio] = (LETRA_DO_NOME.get(nome) ?? "") + resto;
++        break;
++      }
++    }
++  }
++  return restos[0];
++}
++
++function lerPedaco(pedaco: string): string {
++  const letra = LETRA_DO_NOME.get(pedaco);
++  if (letra !== undefined) return letra;
++  const juntas = letrasDosNomesJuntos(pedaco);
++  return juntas !== undefined && juntas.length >= MINIMO_DE_NOMES_JUNTOS ? juntas : pedaco;
++}
++
++/** Letras soltas seguidas ("e f e d e") são um pedaço só: "efede" pode ser soletrado. Outros pedaços ficam como estão. */
++function agruparLetrasSoltas(pedacos: readonly string[]): string[] {
++  const agrupados: string[] = [];
++  let sequencia = "";
++  for (const pedaco of [...pedacos, ""]) {
++    if (pedaco.length === 1) {
++      sequencia += pedaco;
++      continue;
++    }
++    if (sequencia !== "") agrupados.push(sequencia);
++    sequencia = "";
++    if (pedaco !== "") agrupados.push(pedaco);
++  }
++  return agrupados;
++}
++
++/** O texto com cada nome de letra trocado pela letra ("efe dê pê" → "f d p"), para juntar as letras depois. */
++function leituraDosNomesDeLetra(texto: string): string {
++  const pedacos = semAcentoEmMinusculas(texto).match(PEDACO_LATINO) ?? [];
++  return agruparLetrasSoltas(pedacos).map(lerPedaco).join(" ");
++}
++
++/** Como se lê em voz alta, com cada letra repetida contada uma vez: "merrda" → "merda", "karalho" → "caralho". */
++function leituraDoSomSimples(texto: string): string {
++  return semAcentoEmMinusculas(texto).replace(LETRA_REPETIDA, "$1").replace(K_QUE_SOA_C, "c");
++}
++
++/** Mesma leitura, mas "rr" e "ss" ficam dobrados: "poorra" vira "porra", e "pora" não vira palavrão. */
++function leituraDoSomComDobras(texto: string): string {
++  return semAcentoEmMinusculas(texto)
++    .replace(LETRA_REPETIDA, (_, letra: string) => (LETRA_QUE_DOBRA.test(letra) ? letra + letra : letra))
++    .replace(K_QUE_SOA_C, "c");
++}
++
++/** Leituras extras da lista de bloqueio: pelo nome das letras e pelo som. Cada uma passa pela forma comparável. */
++export function leiturasDeNomeEDeSom(texto: string): string[] {
++  const simbolos = letrasDosSimbolos(texto);
++  return [
++    leituraDosNomesDeLetra(texto),
++    leituraDoSomSimples(texto),
++    leituraDoSomComDobras(texto),
++    leituraDoSomSimples(simbolos),
++    leituraDoSomComDobras(simbolos),
++  ];
++}
+--- a/app/src/application/apelido.ts
++++ b/app/src/application/apelido.ts
+@@ -2,6 +2,20 @@
+ import type { ErroDeRegra } from "../domain/rodada/erros";
+ import { limparNome, type PartidaNoPlacar } from "../domain/rodada/pontuacao";
+ import { temCaractereVisivel, textoBloqueado } from "../domain/ze/bloqueio";
++
++// Mais de duas marcas combinantes seguidas (zalgo) se sobrepõem no pódio: não é nome (54fcd906).
++const TRES_MARCAS_SEGUIDAS = /\p{M}{3}/u;
++// Controle (C0/C1) não aparece no placar e a ligadura árabe de U+FDFA a U+FDFD ocupa a largura de dezenas de letras.
++const CONTROLE = /\p{Cc}/u;
++const LIGADURA_LARGA_INICIO = 0xfdfa;
++const LIGADURA_LARGA_FIM = 0xfdfd;
++
++function temCaractereProibido(texto: string): boolean {
++  return Array.from(texto).some((letra) => {
++    const numero = letra.codePointAt(0) ?? 0;
++    return CONTROLE.test(letra) || (numero >= LIGADURA_LARGA_INICIO && numero <= LIGADURA_LARGA_FIM);
++  });
++}
+ 
+ /**
+  * Nome limpo pela regra do placar e sem palavra da lista de bloqueio do Pergunte ao Zé (spec pontuacao-e-placar,
+@@ -18,6 +32,18 @@
+     return falha({
+       codigo: "nome_invalido",
+       detalhe: "apelido sem caractere visível; esperado ao menos uma letra",
++    });
++  }
++  if (limpo.ok && temCaractereProibido(limpo.valor)) {
++    return falha({
++      codigo: "nome_invalido",
++      detalhe: "apelido com caractere de controle ou ligadura larga; use letras comuns",
++    });
++  }
++  if (limpo.ok && TRES_MARCAS_SEGUIDAS.test(limpo.valor)) {
++    return falha({
++      codigo: "nome_invalido",
++      detalhe: "apelido com marcas empilhadas; no máximo duas seguidas",
+     });
+   }
+   if (!limpo.ok || !textoBloqueado(limpo.valor)) return limpo;

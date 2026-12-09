@@ -29,7 +29,24 @@
       - o nosso `llama-server` não consegue o bind e continua vivo;
       - o navegador fica aberto quando o servidor cai depois.
       - Falta conferir a identidade de quem responde (por exemplo `/props` com o caminho do modelo), pôr o navegador no Job ou encerrá-lo no `finally`, e corrigir `ocupacao_da_porta`.
-    - Os atacantes independentes do filtro e da interface ainda rodam.
+    - **Lançador, versão 2:**
+      - Conferências novas:
+        - `/props` tem de informar o mesmo `model_path` do `-m`;
+        - a porta tem de estar livre antes do spawn;
+        - o processo tem de continuar vivo;
+        - o navegador é encerrado no `finally`;
+        - `ocupacao_da_porta` passa a conferir a identidade.
+      - O atacante independente ainda passou, mas só com duas premissas não verificadas:
+        - um processo do mesmo usuário adivinha o caminho do GGUF;
+        - o `llama-server` não sai quando o bind falha, ou o loopback do Windows é sequestrado.
+      - Decisão proposta: aceitar esse resíduo numa decisão nova (D20), porque um processo do mesmo usuário já controla o notebook. A alternativa seria conferir o PID dono da porta.
+      - Antes do evento, conferir no binário do estande que o `/props` informa `model_path`. Se não informar, o quiosque não abre.
+    - **Filtro, rodada 3 da correção:**
+      - Furos derrubados: blocos de letras desenhadas (U+1F130, U+1F150, U+1F170), emoji entre espaços, a tabela geral de formas ASCII, a letra estrangeira unida por espaço, ponto, hífen, NBSP ou NEL, os controles C0/C1 e as ligaduras U+FDFA a U+FDFD no apelido, e vogais repetidas.
+      - A bateria de ataque caiu de 61 furos para 5. Os que sobram são homófonos e gírias fora da lista.
+      - Bloqueios indevidos ("cornice", "porrada"...): os mesmos da base `031b3d2`, nenhum novo.
+      - Rodada 2 do atacante independente: rodando.
+    - O atacante independente da interface ainda roda.
 - Os 11 que passaram no crítico, ainda à espera da reprodução:
   - **Médios:**
     - Na fala ao vivo, o filtro roda de novo sobre todo o texto a cada token. O custo cresce de forma quadrática: cerca de 12 a 14 s de CPU numa resposta de 300 tokens.
@@ -49,6 +66,7 @@
   - duas falas do Zé se misturam letra a letra no balão;
   - o placar refiltra todas as partidas salvas a cada leitura;
   - a queda da 8081 encerra a 8080.
+- Os rascunhos de correção estão copiados em `docs/revisao-de-codigo-2026-12-04/mantis-ciclo-13-rascunhos/`, como diffs sobre `031b3d2`. Servem só de pista: a correção de verdade entra com TDD (teste vermelho antes).
 - Próximo: fechar o 11, depois os estágios 12 a 15 e o `mantis-advise`. Depois, cada achado confirmado vira tarefa 3.22 em diante.
 
 ## Estado em 07/12/2026 (noite) — LEIA PRIMEIRO: revisão manual (não é Mantis); ciclo completo do Mantis em andamento

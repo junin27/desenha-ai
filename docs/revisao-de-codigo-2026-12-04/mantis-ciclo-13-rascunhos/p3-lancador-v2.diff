@@ -1,0 +1,751 @@
+--- a/scripts/iniciar_demo.py
++++ b/scripts/iniciar_demo.py
+@@ -6,11 +6,13 @@
+ """
+ 
+ import os
++import socket
+ import subprocess
+ import sys
+ import time
+ import urllib.error
+ import urllib.request
++from collections.abc import Callable, Sequence
+ from pathlib import Path
+ 
+ sys.path.insert(0, str(Path(__file__).parent))
+@@ -38,9 +40,14 @@
+     ServidorEsperado,
+     esperar_servidores,
+     interpretar_health,
++    modelo_do_props_confere,
+ )
+-from desenha_ml.demo.servidores import EntradasDoPlano, planejar_servidores
+-from desenha_ml.resultado import Erro
++from desenha_ml.demo.servidores import (
++    EntradasDoPlano,
++    ServidorPlanejado,
++    planejar_servidores,
++)
++from desenha_ml.resultado import Erro, Ok, Resultado
+ from job_do_windows import JobDoWindows, criar_job_que_encerra_os_filhos, iniciar_no_job
+ 
+ NOME_DO_GGUF_BASE = CAMINHO_DO_GGUF_BASE
+@@ -65,6 +72,35 @@
+         return interpretar_health(None, "")
+ 
+ 
++def modelo_confere(porta: int, modelo_esperado: str | None) -> bool:
++    """GET /props: o servidor que responde carrega o GGUF que esta demo pediu.
++
++    /health sozinho não identifica o dono da porta: outro programa pode responder {"status":"ok"}.
++    Sem modelo esperado não há como confirmar, então a resposta conta como de outro programa.
++    """
++    if modelo_esperado is None:
++        return False
++    try:
++        with urllib.request.urlopen(
++            f"http://{HOST_LOCAL}:{porta}/props", timeout=SEGUNDOS_DA_SONDA
++        ) as resposta:
++            return modelo_do_props_confere(
++                resposta.read().decode("utf8", "replace"), modelo_esperado
++            )
++    except OSError:
++        return False
++
++
++def porta_livre(porta: int) -> bool:
++    """Um bind de teste: se outro programa já escuta a porta, o bind falha e nenhum servidor novo sobe."""
++    try:
++        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as teste:
++            teste.bind((HOST_LOCAL, porta))
++    except OSError:
++        return False
++    return True
++
++
+ def ler_registro(caminho: str) -> str:
+     arquivo = Path(caminho)
+     return (
+@@ -115,51 +151,99 @@
+     )
+ 
+ 
+-def _abrir_o_jogo() -> str | None:
++def _abrir_o_jogo() -> Resultado["subprocess.Popen[bytes]"]:
+     navegador = localizar_navegador(
+         lambda caminho: Path(caminho).is_file(), _pastas_do_windows()
+     )
+     if isinstance(navegador, Erro):
+-        return navegador.detalhe
++        return navegador
+     url = f"http://{HOST_LOCAL}:{PORTA_DO_DESTILADO}/"
+     argumentos = argumentos_do_navegador(url, str(PASTA_DA_DEMO / "perfil"))
+-    subprocess.Popen([navegador.valor[1], *argumentos])
+-    return None
++    return Ok(subprocess.Popen([navegador.valor[1], *argumentos]))
++
++
++def _modelo_da_linha(linha: Sequence[str]) -> str:
++    return linha[linha.index("-m") + 1]
++
++
++def _quem_encerrou(processo: "subprocess.Popen[bytes]") -> Callable[[], bool]:
++    return lambda: processo.poll() is not None
++
++
++def esperado_para(
++    servidor: ServidorPlanejado, registro: str, processo: "subprocess.Popen[bytes]"
++) -> ServidorEsperado:
++    """Pronto = /health ok, /props com o nosso GGUF e o processo ainda vivo."""
++    modelo = _modelo_da_linha(servidor.linha)
++    return ServidorEsperado(
++        servidor.nome,
++        servidor.porta,
++        registro,
++        _quem_encerrou(processo),
++        lambda: modelo_confere(servidor.porta, modelo),
++    )
+ 
+ 
+ def _subir(
+-    manifesto: Manifesto, job: JobDoWindows
++    servidores: Sequence[ServidorPlanejado], job: JobDoWindows
+ ) -> tuple[list["subprocess.Popen[bytes]"], list[ServidorEsperado]]:
+-    plano = planejar_servidores(_entradas(manifesto))
+-    for aviso in plano.avisos:
+-        print(f"AVISO: {aviso}")
+     processos, esperados = [], []
+-    for servidor in plano.servidores:
++    for servidor in servidores:
+         registro = PASTA_DA_DEMO / "registros" / f"{servidor.porta}.log"
+         print(f"Subindo {servidor.nome} na porta {servidor.porta}...")
+-        processos.append(iniciar_no_job(job, list(servidor.linha), registro))
+-        esperados.append(ServidorEsperado(servidor.nome, servidor.porta, str(registro)))
++        processo = iniciar_no_job(job, list(servidor.linha), registro)
++        processos.append(processo)
++        esperados.append(esperado_para(servidor, str(registro), processo))
+     return processos, esperados
+ 
+ 
++def _primeira_porta_ocupada(servidores: Sequence[ServidorPlanejado]) -> int | None:
++    return next(
++        (servidor.porta for servidor in servidores if not porta_livre(servidor.porta)),
++        None,
++    )
++
++
++def _esperar_e_abrir(
++    processos: Sequence["subprocess.Popen[bytes]"], esperados: Sequence[ServidorEsperado]
++) -> Resultado["subprocess.Popen[bytes]"]:
++    espera = esperar_servidores(
++        esperados, sondar_health, time.monotonic, time.sleep, ler_registro
++    )
++    if isinstance(espera, Erro):
++        return espera
++    if any(processo.poll() is not None for processo in processos):
++        return Erro(
++            "servidor_sem_resposta",
++            "um servidor encerrou antes de abrir o jogo; o navegador não foi aberto.",
++        )
++    return _abrir_o_jogo()
++
++
+ def main() -> int:
+     configurar_saida_em_utf8()
+     manifesto = ler_manifesto()
+     if isinstance(manifesto, Erro):
+         print(f"ERRO: {manifesto.detalhe}", file=sys.stderr)
+         return 1
++    plano = planejar_servidores(_entradas(manifesto.valor))
++    for aviso in plano.avisos:
++        print(f"AVISO: {aviso}")
++    if (ocupada := _primeira_porta_ocupada(plano.servidores)) is not None:
++        print(
++            f"ERRO: a porta {ocupada} já está em uso por outro programa; feche-o e rode de novo.",
++            file=sys.stderr,
++        )
++        return 1
+     job = criar_job_que_encerra_os_filhos()
+-    processos, esperados = _subir(manifesto.valor, job)
++    processos, esperados = _subir(plano.servidores, job)
++    navegador: subprocess.Popen[bytes] | None = None
+     try:
+-        espera = esperar_servidores(
+-            esperados, sondar_health, time.monotonic, time.sleep, ler_registro
+-        )
+-        if isinstance(espera, Erro):
+-            print(f"ERRO: {espera.detalhe}", file=sys.stderr)
+-            return 1
+-        if (problema := _abrir_o_jogo()) is not None:
+-            print(f"ERRO: {problema}", file=sys.stderr)
++        abertura = _esperar_e_abrir(processos, esperados)
++        if isinstance(abertura, Erro):
++            print(f"ERRO: {abertura.detalhe}", file=sys.stderr)
+             return 1
++        navegador = abertura.valor
+         print("Demo no ar. Ctrl+C (ou fechar esta janela) encerra os servidores.")
+         while all(processo.poll() is None for processo in processos):
+             time.sleep(SEGUNDOS_ENTRE_CONFERENCIAS)
+@@ -171,7 +255,10 @@
+         print("Encerrando...")
+         return 0
+     finally:
++        # o navegador sai em toda saída: sem servidor, a página de quiosque não tem o que mostrar
+         encerrar(processos, SEGUNDOS_PARA_ENCERRAR)
++        if navegador is not None:
++            encerrar([navegador], SEGUNDOS_PARA_ENCERRAR)
+         job.fechar()
+ 
+ 
+--- a/scripts/conferir_demo.py
++++ b/scripts/conferir_demo.py
+@@ -46,7 +46,7 @@
+ )
+ from desenha_ml.demo.configuracao import TEMPERATURA as TEMPERATURA_DA_CHARADA
+ from desenha_ml.demo.manifesto import Manifesto, comparar_com_o_disco
+-from desenha_ml.demo.saude import ServidorEsperado, esperar_servidores
++from desenha_ml.demo.saude import esperar_servidores
+ from desenha_ml.demo.servidores import planejar_servidores
+ from desenha_ml.prompt_qwen import PARADA, prompt_de_inferencia
+ from desenha_ml.resultado import Erro
+@@ -54,7 +54,9 @@
+     SEGUNDOS_PARA_ENCERRAR,
+     _entradas,
+     encerrar,
++    esperado_para,
+     ler_registro,
++    modelo_confere,
+     sondar_health,
+ )
+ from job_do_windows import criar_job_que_encerra_os_filhos, iniciar_no_job
+@@ -150,13 +152,16 @@
+     )
+ 
+ 
+-def ocupacao_da_porta(porta: int) -> OcupacaoDaPorta:
++def ocupacao_da_porta(porta: int, modelo_esperado: str | None = None) -> OcupacaoDaPorta:
++    """Livre; "da_demo" só se a porta responde /health e /props com o GGUF da demo; senão é outro programa."""
+     try:
+         with socket.create_connection((HOST_LOCAL, porta), timeout=SEGUNDOS_DA_CONEXAO):
+             pass
+     except OSError:
+         return "livre"
+-    return "outro" if sondar_health(porta) == "fora" else "da_demo"
++    if sondar_health(porta) == "pronto" and modelo_confere(porta, modelo_esperado):
++        return "da_demo"
++    return "outro"
+ 
+ 
+ def _fala_do_ze(manifesto: Manifesto, demo_no_ar: bool) -> ItemDoChecklist:
+@@ -174,10 +179,10 @@
+     try:
+         espera = esperar_servidores(
+             [
+-                ServidorEsperado(
+-                    destilado.nome,
+-                    destilado.porta,
++                esperado_para(
++                    destilado,
+                     str(PASTA_DA_DEMO / "registros" / "conferencia.log"),
++                    processo,
+                 )
+             ],
+             sondar_health,
+@@ -210,11 +215,16 @@
+             )
+         ]
+     divergencias = comparar_com_o_disco(manifesto.valor, DiscoReal(PASTA_DA_DEMO))
++    entradas = _entradas(manifesto.valor)
++    modelos = {
++        PORTA_DO_DESTILADO: entradas.gguf_do_ze or entradas.gguf_base,
++        PORTA_DO_BASE: entradas.gguf_base,
++    }
+     ocupacao = {
+-        porta: ocupacao_da_porta(porta) for porta in (PORTA_DO_DESTILADO, PORTA_DO_BASE)
++        porta: ocupacao_da_porta(porta, modelos[porta])
++        for porta in (PORTA_DO_DESTILADO, PORTA_DO_BASE)
+     }
+     demo_no_ar = ocupacao[PORTA_DO_DESTILADO] == "da_demo"
+-    entradas = _entradas(manifesto.valor)
+     tamanho_da_vaga = (
+         entradas.tamanho_do_gguf_base
+         if manifesto.valor.modo_ensaio
+--- a/ml/src/desenha_ml/demo/saude.py
++++ b/ml/src/desenha_ml/demo/saude.py
+@@ -12,6 +12,7 @@
+ import json
+ from collections.abc import Callable, Sequence
+ from dataclasses import dataclass
++from pathlib import PureWindowsPath
+ from typing import Literal
+ 
+ from desenha_ml.resultado import Erro, Ok, Resultado
+@@ -29,6 +30,8 @@
+     nome: str
+     porta: int
+     registro: str  # caminho do arquivo de saída do servidor
++    encerrou: Callable[[], bool] | None = None  # o processo já saiu? None = não sabemos
++    confirmar: Callable[[], bool] | None = None  # a porta responde com o nosso modelo? None = não conferimos
+ 
+ 
+ def interpretar_health(status_http: int | None, corpo: str) -> EstadoDoServidor:
+@@ -53,6 +56,21 @@
+     return "\n".join(linhas[-quantidade:])
+ 
+ 
++def modelo_do_props_confere(corpo: str, modelo_esperado: str) -> bool:
++    """O `/props` do llama-server traz `model_path`: só vale se for o GGUF que a demo pediu.
++
++    Comparação de caminho do Windows (sem diferença de maiúsculas nem de separador).
++    """
++    try:
++        achado = json.loads(corpo)
++    except ValueError:
++        return False
++    if not isinstance(achado, dict):
++        return False
++    caminho = achado.get("model_path")
++    return isinstance(caminho, str) and PureWindowsPath(caminho) == PureWindowsPath(modelo_esperado)
++
++
+ def esperar_servidores(
+     servidores: Sequence[ServidorEsperado],
+     sondar: Callable[[int], EstadoDoServidor],
+@@ -60,19 +78,39 @@
+     dormir: Callable[[float], None],
+     ler_registro: Callable[[str], str],
+ ) -> Resultado[None]:
+-    """Um prazo só para todos: eles carregam em paralelo. Falha cita o primeiro que não respondeu."""
++    """Um prazo só para todos: eles carregam em paralelo. Falha cita o primeiro que não respondeu.
++
++    Servidor cujo processo já saiu falha logo, e resposta de outro programa que tomou a porta não conta.
++    """
+     limite = agora() + PRAZO_EM_SEGUNDOS
+     pendentes = list(servidores)
+     while pendentes and agora() < limite:
+-        pendentes = [servidor for servidor in pendentes if sondar(servidor.porta) != "pronto"]
++        morto = next((servidor for servidor in pendentes if _saiu(servidor)), None)
++        if morto is not None:
++            titulo = f"{morto.nome} encerrou antes de ficar pronto na porta {morto.porta}"
++            return Erro("servidor_sem_resposta", _mensagem_da_falha(morto, ler_registro, titulo))
++        pendentes = [servidor for servidor in pendentes if not _pronto(servidor, sondar)]
+         if pendentes:
+             dormir(INTERVALO_ENTRE_SONDAS_EM_SEGUNDOS)
+     if not pendentes:
+         return Ok(None)
+-    return Erro("servidor_sem_resposta", _mensagem_da_falha(pendentes[0], ler_registro))
++    titulo = f"{pendentes[0].nome} não respondeu na porta {pendentes[0].porta} em {PRAZO_EM_SEGUNDOS} s"
++    return Erro("servidor_sem_resposta", _mensagem_da_falha(pendentes[0], ler_registro, titulo))
++
++
++def _saiu(servidor: ServidorEsperado) -> bool:
++    return servidor.encerrou is not None and servidor.encerrou()
++
++
++def _confirmado(servidor: ServidorEsperado) -> bool:
++    return servidor.confirmar is None or servidor.confirmar()
++
++
++def _pronto(servidor: ServidorEsperado, sondar: Callable[[int], EstadoDoServidor]) -> bool:
++    """Pronto = /health ok, modelo confere e processo vivo depois da resposta."""
++    return sondar(servidor.porta) == "pronto" and _confirmado(servidor) and not _saiu(servidor)
+ 
+ 
+-def _mensagem_da_falha(servidor: ServidorEsperado, ler_registro: Callable[[str], str]) -> str:
++def _mensagem_da_falha(servidor: ServidorEsperado, ler_registro: Callable[[str], str], titulo: str) -> str:
+     registro = ultimas_linhas(ler_registro(servidor.registro), LINHAS_DO_REGISTRO_NO_ERRO)
+-    titulo = f"{servidor.nome} não respondeu na porta {servidor.porta} em {PRAZO_EM_SEGUNDOS} s"
+     return f"{titulo}. Últimas linhas do registro ({servidor.registro}):\n{registro}"
+--- a/ml/tests/test_demo_saude.py
++++ b/ml/tests/test_demo_saude.py
+@@ -1,89 +1,126 @@
+-"""Requisito "Espera por saúde antes do navegador" (spec inicializacao-da-demo)."""
+-
+-from collections.abc import Callable
+-
+-from desenha_ml.demo.saude import (
+-    LINHAS_DO_REGISTRO_NO_ERRO,
+-    PRAZO_EM_SEGUNDOS,
+-    EstadoDoServidor,
+-    ServidorEsperado,
+-    esperar_servidores,
+-    interpretar_health,
+-    ultimas_linhas,
+-)
+-from desenha_ml.resultado import Erro, Ok
+-
+-DESTILADO = ServidorEsperado(nome="Zé destilado", porta=8080, registro="demo/registros/destilado.log")
+-BASE = ServidorEsperado(nome="Qwen3 base", porta=8081, registro="demo/registros/base.log")
+-
+-
+-class RelogioFalso:
+-    """Tempo simulado: dormir avança o relógio, então o teste de 90 s roda instantâneo."""
+-
+-    def __init__(self) -> None:
+-        self.agora_em_segundos = 0.0
+-
+-    def agora(self) -> float:
+-        return self.agora_em_segundos
+-
+-    def dormir(self, segundos: float) -> None:
+-        self.agora_em_segundos += segundos
+-
+-
+-def _registro_de(linhas: int) -> Callable[[str], str]:
+-    texto = "\n".join(f"linha {numero}" for numero in range(1, linhas + 1))
+-    return lambda _caminho: texto
+-
+-
+-def test_health_200_com_status_ok_e_pronto() -> None:
+-    assert interpretar_health(200, '{"status":"ok"}') == "pronto"
+-
+-
+-def test_health_503_e_modelo_ainda_carregando() -> None:
+-    assert interpretar_health(503, '{"error":{"message":"Loading model"}}') == "carregando"
+-
+-
+-def test_health_sem_conexao_ou_resposta_estranha_e_fora() -> None:
+-    assert interpretar_health(None, "") == "fora"
+-    assert interpretar_health(500, "erro") == "fora"
+-    assert interpretar_health(200, "<html>outra coisa na porta</html>") == "fora"
+-
+-
+-def test_servidores_que_ficam_prontos_liberam_o_navegador() -> None:
+-    relogio = RelogioFalso()
+-    tentativas: dict[int, int] = {8080: 0, 8081: 0}
+-
+-    def sondar(porta: int) -> EstadoDoServidor:
+-        tentativas[porta] += 1
+-        return "pronto" if tentativas[porta] >= 3 else "carregando"
+-
+-    resultado = esperar_servidores([DESTILADO, BASE], sondar, relogio.agora, relogio.dormir, _registro_de(0))
+-
+-    assert resultado == Ok(None)
+-
+-
+-def test_servidor_que_nao_sobe_mostra_o_nome_a_porta_e_as_ultimas_20_linhas() -> None:
+-    relogio = RelogioFalso()
+-
+-    def sondar(porta: int) -> EstadoDoServidor:
+-        return "pronto" if porta == 8081 else "fora"
+-
+-    resultado = esperar_servidores([DESTILADO, BASE], sondar, relogio.agora, relogio.dormir, _registro_de(30))
+-
+-    assert isinstance(resultado, Erro)
+-    assert resultado.codigo == "servidor_sem_resposta"
+-    assert "Zé destilado não respondeu na porta 8080" in resultado.detalhe
+-    assert "Qwen3 base" not in resultado.detalhe
+-    assert "linha 30" in resultado.detalhe and "linha 11" in resultado.detalhe
+-    assert "linha 10\n" not in resultado.detalhe + "\n"
+-    assert relogio.agora_em_segundos >= PRAZO_EM_SEGUNDOS
+-
+-
+-def test_o_prazo_e_de_90_segundos() -> None:
+-    assert PRAZO_EM_SEGUNDOS == 90
+-    assert LINHAS_DO_REGISTRO_NO_ERRO == 20
+-
+-
+-def test_ultimas_linhas_ignora_linhas_vazias_do_fim() -> None:
+-    assert ultimas_linhas("a\nb\nc\n\n", 2) == "b\nc"
+-    assert ultimas_linhas("", 20) == ""
++"""Requisito "Espera por saúde antes do navegador" (spec inicializacao-da-demo)."""
++
++from collections.abc import Callable
++
++from desenha_ml.demo.saude import (
++    LINHAS_DO_REGISTRO_NO_ERRO,
++    PRAZO_EM_SEGUNDOS,
++    EstadoDoServidor,
++    ServidorEsperado,
++    esperar_servidores,
++    interpretar_health,
++    modelo_do_props_confere,
++    ultimas_linhas,
++)
++from desenha_ml.resultado import Erro, Ok
++
++DESTILADO = ServidorEsperado(nome="Zé destilado", porta=8080, registro="demo/registros/destilado.log")
++BASE = ServidorEsperado(nome="Qwen3 base", porta=8081, registro="demo/registros/base.log")
++
++
++class RelogioFalso:
++    """Tempo simulado: dormir avança o relógio, então o teste de 90 s roda instantâneo."""
++
++    def __init__(self) -> None:
++        self.agora_em_segundos = 0.0
++
++    def agora(self) -> float:
++        return self.agora_em_segundos
++
++    def dormir(self, segundos: float) -> None:
++        self.agora_em_segundos += segundos
++
++
++def _registro_de(linhas: int) -> Callable[[str], str]:
++    texto = "\n".join(f"linha {numero}" for numero in range(1, linhas + 1))
++    return lambda _caminho: texto
++
++
++def test_health_200_com_status_ok_e_pronto() -> None:
++    assert interpretar_health(200, '{"status":"ok"}') == "pronto"
++
++
++def test_health_503_e_modelo_ainda_carregando() -> None:
++    assert interpretar_health(503, '{"error":{"message":"Loading model"}}') == "carregando"
++
++
++def test_health_sem_conexao_ou_resposta_estranha_e_fora() -> None:
++    assert interpretar_health(None, "") == "fora"
++    assert interpretar_health(500, "erro") == "fora"
++    assert interpretar_health(200, "<html>outra coisa na porta</html>") == "fora"
++
++
++def test_servidores_que_ficam_prontos_liberam_o_navegador() -> None:
++    relogio = RelogioFalso()
++    tentativas: dict[int, int] = {8080: 0, 8081: 0}
++
++    def sondar(porta: int) -> EstadoDoServidor:
++        tentativas[porta] += 1
++        return "pronto" if tentativas[porta] >= 3 else "carregando"
++
++    resultado = esperar_servidores([DESTILADO, BASE], sondar, relogio.agora, relogio.dormir, _registro_de(0))
++
++    assert resultado == Ok(None)
++
++
++def test_servidor_que_nao_sobe_mostra_o_nome_a_porta_e_as_ultimas_20_linhas() -> None:
++    relogio = RelogioFalso()
++
++    def sondar(porta: int) -> EstadoDoServidor:
++        return "pronto" if porta == 8081 else "fora"
++
++    resultado = esperar_servidores([DESTILADO, BASE], sondar, relogio.agora, relogio.dormir, _registro_de(30))
++
++    assert isinstance(resultado, Erro)
++    assert resultado.codigo == "servidor_sem_resposta"
++    assert "Zé destilado não respondeu na porta 8080" in resultado.detalhe
++    assert "Qwen3 base" not in resultado.detalhe
++    assert "linha 30" in resultado.detalhe and "linha 11" in resultado.detalhe
++    assert "linha 10\n" not in resultado.detalhe + "\n"
++    assert relogio.agora_em_segundos >= PRAZO_EM_SEGUNDOS
++
++
++def test_o_prazo_e_de_90_segundos() -> None:
++    assert PRAZO_EM_SEGUNDOS == 90
++    assert LINHAS_DO_REGISTRO_NO_ERRO == 20
++
++
++def test_ultimas_linhas_ignora_linhas_vazias_do_fim() -> None:
++    assert ultimas_linhas("a\nb\nc\n\n", 2) == "b\nc"
++    assert ultimas_linhas("", 20) == ""
++
++
++def _servidor_com_confirmar(confirmar: Callable[[], bool]) -> ServidorEsperado:
++    return ServidorEsperado(
++        nome="Zé destilado", porta=8080, registro="demo/registros/destilado.log", confirmar=confirmar
++    )
++
++
++def test_servidor_que_responde_health_sem_o_nosso_modelo_nao_fica_pronto() -> None:
++    """Requisito "Servidor que não sobe": um /health de outro programa não identifica o Zé."""
++    relogio = RelogioFalso()
++
++    resultado = esperar_servidores(
++        [_servidor_com_confirmar(lambda: False)],
++        lambda _porta: "pronto",
++        relogio.agora,
++        relogio.dormir,
++        _registro_de(0),
++    )
++
++    assert isinstance(resultado, Erro)
++    assert "Zé destilado não respondeu na porta 8080" in resultado.detalhe
++    assert relogio.agora_em_segundos >= PRAZO_EM_SEGUNDOS
++
++
++def test_props_com_o_nosso_gguf_confere_mesmo_com_outra_caixa_e_separador() -> None:
++    corpo = '{"model_path": "C:\\\\Demo\\\\ze.gguf", "status": "ok"}'
++
++    assert modelo_do_props_confere(corpo, "c:/demo/ZE.gguf") is True
++
++
++def test_props_sem_model_path_ou_com_outro_gguf_nao_confere() -> None:
++    assert modelo_do_props_confere('{"status":"ok"}', "C:/demo/ze.gguf") is False
++    assert modelo_do_props_confere('{"model_path": "D:/outro.gguf"}', "C:/demo/ze.gguf") is False
++    assert modelo_do_props_confere("<html>outra coisa</html>", "C:/demo/ze.gguf") is False
++
+--- a/ml/tests/test_script_iniciar_demo.py
++++ b/ml/tests/test_script_iniciar_demo.py
+@@ -1,75 +1,96 @@
+-"""Requisito "Encerrar" (spec inicializacao-da-demo): o Job Object mata os filhos sem deixar órfãos."""
+-
+-import importlib.util
+-import subprocess
+-import sys
+-import time
+-from pathlib import Path
+-from types import ModuleType
+-
+-import pytest
+-
+-PASTA_DOS_SCRIPTS = Path(__file__).parents[2] / "scripts"
+-PRAZO_PARA_TERMINAR_EM_SEGUNDOS = 5
+-PROCESSO_DE_LONGA_DURACAO = "import time; time.sleep(120)"
+-
+-pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="Job Object é do Windows")
+-
+-
+-def _carregar_script(nome: str = "iniciar_demo") -> ModuleType:
+-    especificacao = importlib.util.spec_from_file_location(nome, PASTA_DOS_SCRIPTS / f"{nome}.py")
+-    assert especificacao is not None and especificacao.loader is not None
+-    modulo = importlib.util.module_from_spec(especificacao)
+-    especificacao.loader.exec_module(modulo)
+-    return modulo
+-
+-
+-def _esperar_terminar(processo: subprocess.Popen[bytes]) -> bool:
+-    limite = time.monotonic() + PRAZO_PARA_TERMINAR_EM_SEGUNDOS
+-    while time.monotonic() < limite:
+-        if processo.poll() is not None:
+-            return True
+-        time.sleep(0.05)
+-    return False
+-
+-
+-def test_ctrl_c_fechar_o_job_encerra_o_processo_filho_em_ate_5_segundos() -> None:
+-    job_do_windows = _carregar_script("job_do_windows")
+-    job = job_do_windows.criar_job_que_encerra_os_filhos()
+-    filho = job_do_windows.iniciar_no_job(job, [sys.executable, "-c", PROCESSO_DE_LONGA_DURACAO], None)
+-    try:
+-        assert filho.poll() is None  # está rodando de verdade
+-
+-        job.fechar()  # o que o Windows faz sozinho se o Python morrer (janela fechada)
+-
+-        assert _esperar_terminar(filho)
+-    finally:
+-        if filho.poll() is None:
+-            filho.kill()
+-
+-
+-def test_encerrar_chama_terminate_e_o_filho_sai_limpo() -> None:
+-    script = _carregar_script()
+-    job_do_windows = _carregar_script("job_do_windows")
+-    job = job_do_windows.criar_job_que_encerra_os_filhos()
+-    filho = job_do_windows.iniciar_no_job(job, [sys.executable, "-c", PROCESSO_DE_LONGA_DURACAO], None)
+-    try:
+-        script.encerrar([filho], PRAZO_PARA_TERMINAR_EM_SEGUNDOS)
+-
+-        assert filho.poll() is not None
+-    finally:
+-        job.fechar()
+-        if filho.poll() is None:
+-            filho.kill()
+-
+-
+-def test_sonda_de_health_sem_servidor_devolve_fora() -> None:
+-    script = _carregar_script()
+-
+-    assert script.sondar_health(1) == "fora"  # porta 1: ninguém escuta
+-
+-
+-def test_registro_ausente_vira_texto_vazio(tmp_path: Path) -> None:
+-    script = _carregar_script()
+-
+-    assert script.ler_registro(str(tmp_path / "nao_existe.log")) == ""
++"""Requisito "Encerrar" (spec inicializacao-da-demo): o Job Object mata os filhos sem deixar órfãos."""
++
++import importlib.util
++import socket
++import subprocess
++import sys
++import time
++from pathlib import Path
++from types import ModuleType
++
++import pytest
++
++PASTA_DOS_SCRIPTS = Path(__file__).parents[2] / "scripts"
++PRAZO_PARA_TERMINAR_EM_SEGUNDOS = 5
++PROCESSO_DE_LONGA_DURACAO = "import time; time.sleep(120)"
++
++pytestmark = pytest.mark.skipif(sys.platform != "win32", reason="Job Object é do Windows")
++
++
++def _carregar_script(nome: str = "iniciar_demo") -> ModuleType:
++    especificacao = importlib.util.spec_from_file_location(nome, PASTA_DOS_SCRIPTS / f"{nome}.py")
++    assert especificacao is not None and especificacao.loader is not None
++    modulo = importlib.util.module_from_spec(especificacao)
++    especificacao.loader.exec_module(modulo)
++    return modulo
++
++
++def _esperar_terminar(processo: subprocess.Popen[bytes]) -> bool:
++    limite = time.monotonic() + PRAZO_PARA_TERMINAR_EM_SEGUNDOS
++    while time.monotonic() < limite:
++        if processo.poll() is not None:
++            return True
++        time.sleep(0.05)
++    return False
++
++
++def test_ctrl_c_fechar_o_job_encerra_o_processo_filho_em_ate_5_segundos() -> None:
++    job_do_windows = _carregar_script("job_do_windows")
++    job = job_do_windows.criar_job_que_encerra_os_filhos()
++    filho = job_do_windows.iniciar_no_job(job, [sys.executable, "-c", PROCESSO_DE_LONGA_DURACAO], None)
++    try:
++        assert filho.poll() is None  # está rodando de verdade
++
++        job.fechar()  # o que o Windows faz sozinho se o Python morrer (janela fechada)
++
++        assert _esperar_terminar(filho)
++    finally:
++        if filho.poll() is None:
++            filho.kill()
++
++
++def test_encerrar_chama_terminate_e_o_filho_sai_limpo() -> None:
++    script = _carregar_script()
++    job_do_windows = _carregar_script("job_do_windows")
++    job = job_do_windows.criar_job_que_encerra_os_filhos()
++    filho = job_do_windows.iniciar_no_job(job, [sys.executable, "-c", PROCESSO_DE_LONGA_DURACAO], None)
++    try:
++        script.encerrar([filho], PRAZO_PARA_TERMINAR_EM_SEGUNDOS)
++
++        assert filho.poll() is not None
++    finally:
++        job.fechar()
++        if filho.poll() is None:
++            filho.kill()
++
++
++def test_sonda_de_health_sem_servidor_devolve_fora() -> None:
++    script = _carregar_script()
++
++    assert script.sondar_health(1) == "fora"  # porta 1: ninguém escuta
++
++
++def test_registro_ausente_vira_texto_vazio(tmp_path: Path) -> None:
++    script = _carregar_script()
++
++    assert script.ler_registro(str(tmp_path / "nao_existe.log")) == ""
++
++
++def test_porta_ocupada_por_outro_programa_nao_esta_livre() -> None:
++    """Requisito "Servidor que não sobe": com a porta tomada o lançador não pode subir o Zé."""
++    script = _carregar_script()
++    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as ocupante:
++        ocupante.bind(("127.0.0.1", 0))
++        ocupante.listen(1)
++        porta_ocupada = ocupante.getsockname()[1]
++
++        assert script.porta_livre(porta_ocupada) is False
++
++
++def test_porta_sem_ninguem_e_livre() -> None:
++    script = _carregar_script()
++    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as temporaria:
++        temporaria.bind(("127.0.0.1", 0))
++        porta_livre_agora = temporaria.getsockname()[1]
++
++    assert script.porta_livre(porta_livre_agora) is True

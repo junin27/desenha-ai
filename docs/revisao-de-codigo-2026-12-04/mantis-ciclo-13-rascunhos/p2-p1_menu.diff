@@ -1,0 +1,62 @@
+--- a/app/src/presentation/captura-do-desenho.ts
++++ b/app/src/presentation/captura-do-desenho.ts
+@@ -27,6 +27,9 @@
+ 
+ export const ESTILO_PADRAO: EstiloDoTraco = { cor: "#2b1a0a", espessura: 8 };
+ 
++/** `PointerEvent.button` do botão esquerdo do mouse (e do toque e da caneta ao encostar). */
++const BOTAO_PRINCIPAL = 0;
++
+ /**
+  * Captura o desenho no canvas com Pointer Events: mouse, toque e caneta pelo mesmo caminho (spec
+  * `interface-do-jogo`). Os mesmos passos (`comecarEm`, `continuarEm`, `terminar`) servem à mão pela câmera
+@@ -54,7 +57,8 @@
+     this.contexto = canvas.getContext("2d");
+     canvas.style.touchAction = "none";
+     canvas.addEventListener("pointerdown", (evento) => {
+-      if (!this.ligada) return;
++      // só o botão principal desenha: o direito abre o menu de contexto e não pode começar um traço
++      if (!this.ligada || evento.button !== BOTAO_PRINCIPAL) return;
+       evento.preventDefault();
+       canvas.setPointerCapture(evento.pointerId);
+       this.comecarEm(this.pontoDo(evento));
+--- a/app/src/main.ts
++++ b/app/src/main.ts
+@@ -37,6 +37,7 @@
+ import { SorteadorAleatorio } from "./infrastructure/sorteador-aleatorio";
+ import { criarVozDoNavegador } from "./infrastructure/voz-do-navegador";
+ import { instalarAtalhoDeZerarPlacar } from "./presentation/atalho-de-zerar";
++import { instalarBloqueioDoMenuDeContexto } from "./presentation/bloqueio-do-menu-de-contexto";
+ import { criarBotaoDaVoz } from "./presentation/botao-da-voz";
+ import { criar } from "./presentation/dom";
+ import { mostrarErroDeCarregamento } from "./presentation/erro-de-carregamento";
+@@ -92,6 +93,8 @@
+   const tela = ligarTela(raiz, partida, conversa, telaDoPlacar(classes, placar, metricas), vitrine);
+   montarBarraDoEstande(leitor, medicoes, narrador, metricas);
+   void conferirRedesAoAbrir(redes.valor, tela, medicoes);
++  // o kiosk não desliga o menu de contexto: sem isso, o botão direito abre Inspecionar e Salvar imagem
++  instalarBloqueioDoMenuDeContexto(document);
+   instalarAtalhoDeZerarPlacar(document, {
+     podeZerar: () => partida.estado.etapa === "inicio",
+     confirmar: (pergunta) => window.confirm(pergunta),
+--- /dev/null
++++ b/app/src/presentation/bloqueio-do-menu-de-contexto.ts
+@@ -0,0 +1,18 @@
++/**
++ * Cancela o menu de contexto da página inteira (botão direito, tecla Menu, Shift+F10). O menu nativo do
++ * navegador oferece Inspecionar, Salvar imagem e Imprimir, que levam ao DevTools e ao diálogo de arquivos
++ * do notebook do estande; o modo `--kiosk` não desliga esse menu sozinho. A captura na fase de captura
++ * vale para qualquer elemento, inclusive o quadro de desenho.
++ *
++ * @example
++ * instalarBloqueioDoMenuDeContexto(document);
++ */
++export function instalarBloqueioDoMenuDeContexto(alvo: Document): void {
++  alvo.addEventListener(
++    "contextmenu",
++    (evento) => {
++      evento.preventDefault();
++    },
++    { capture: true },
++  );
++}
