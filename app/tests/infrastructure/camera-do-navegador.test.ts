@@ -59,3 +59,103 @@ describe("Requisito: Câmera só no modo Mão", () => {
     expect(camera.video.srcObject).toBeNull();
   });
 });
+
+/** Pedido de câmera que só termina quando o teste manda: o prompt de permissão do navegador demora. */
+class PedidoAdiado {
+  readonly trilha = new TrilhaFalsa();
+  private resolver: ((fluxo: MediaStream) => void) | undefined;
+  private rejeitador: ((erro: unknown) => void) | undefined;
+  readonly resposta: Promise<MediaStream>;
+
+  constructor() {
+    this.resposta = new Promise((resolver, rejeitar) => {
+      this.resolver = resolver;
+      this.rejeitador = rejeitar;
+    });
+  }
+
+  entregar(): void {
+    const fluxo = new MediaStream();
+    fluxo.getTracks = () => [this.trilha as unknown as MediaStreamTrack];
+    this.resolver?.(fluxo);
+  }
+
+  negar(): void {
+    this.rejeitador?.(new DOMException("negado", "NotAllowedError"));
+  }
+}
+
+class DispositivosAdiados implements DispositivosDeMidia {
+  readonly pedidos: PedidoAdiado[] = [];
+
+  getUserMedia(): Promise<MediaStream> {
+    const pedido = new PedidoAdiado();
+    this.pedidos.push(pedido);
+    return pedido.resposta;
+  }
+}
+
+const esperarTick = (): Promise<void> => new Promise((resolver) => setTimeout(resolver, 0));
+
+describe("Requisito: câmera não fica ligada ao alternar o modo (achado a9042073, 13º ciclo)", () => {
+  it("test_ligar_com_pedido_pendente_pede_a_camera_uma_vez_so", async () => {
+    const dispositivos = new DispositivosAdiados();
+    const camera = new CameraDoNavegador(dispositivos);
+    const primeiro = camera.ligar();
+    const segundo = camera.ligar();
+    dispositivos.pedidos[0]?.entregar();
+    await Promise.all([primeiro, segundo]);
+    expect(dispositivos.pedidos).toHaveLength(1);
+  });
+
+  it("test_pedido_que_chega_depois_de_desligar_para_as_faixas_na_hora", async () => {
+    const dispositivos = new DispositivosAdiados();
+    const camera = new CameraDoNavegador(dispositivos);
+    const ligando = camera.ligar();
+    camera.desligar();
+    dispositivos.pedidos[0]?.entregar();
+    const resultado = await ligando;
+    expect(resultado.ok).toBe(false);
+    expect(dispositivos.pedidos[0]?.trilha.parada).toBe(true);
+    expect(camera.video.srcObject).toBeNull();
+  });
+
+  it("test_liga_desliga_liga_com_pedido_pendente_deixa_viva_so_a_faixa_do_ultimo_pedido", async () => {
+    const dispositivos = new DispositivosAdiados();
+    const camera = new CameraDoNavegador(dispositivos);
+    void camera.ligar();
+    camera.desligar();
+    const ultimo = camera.ligar();
+    dispositivos.pedidos[0]?.entregar();
+    await esperarTick();
+    dispositivos.pedidos[1]?.entregar();
+    expect((await ultimo).ok).toBe(true);
+    expect(dispositivos.pedidos[0]?.trilha.parada).toBe(true);
+    expect(dispositivos.pedidos[1]?.trilha.parada).toBe(false);
+  });
+
+  it("test_falha_nao_fica_em_cache_e_a_proxima_ligacao_pede_de_novo", async () => {
+    const dispositivos = new DispositivosAdiados();
+    const camera = new CameraDoNavegador(dispositivos);
+    const negada = camera.ligar();
+    dispositivos.pedidos[0]?.negar();
+    expect((await negada).ok).toBe(false);
+    const nova = camera.ligar();
+    dispositivos.pedidos[1]?.entregar();
+    expect((await nova).ok).toBe(true);
+    expect(dispositivos.pedidos).toHaveLength(2);
+  });
+
+  it("test_negacao_tardia_nao_apaga_o_pedido_da_ligacao_nova", async () => {
+    const dispositivos = new DispositivosAdiados();
+    const camera = new CameraDoNavegador(dispositivos);
+    const primeira = camera.ligar();
+    camera.desligar();
+    const segunda = camera.ligar();
+    dispositivos.pedidos[0]?.negar();
+    await primeira;
+    dispositivos.pedidos[1]?.entregar();
+    expect((await segunda).ok).toBe(true);
+    expect(camera.video.srcObject).not.toBeNull();
+  });
+});
