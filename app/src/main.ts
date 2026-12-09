@@ -37,6 +37,7 @@ import {
 import { SorteadorAleatorio } from "./infrastructure/sorteador-aleatorio";
 import { criarVozDoNavegador } from "./infrastructure/voz-do-navegador";
 import { instalarAtalhoDeZerarPlacar } from "./presentation/atalho-de-zerar";
+import { instalarBloqueioDoMenuDeContexto } from "./presentation/bloqueio-do-menu-de-contexto";
 import { criarBotaoDaVoz } from "./presentation/botao-da-voz";
 import { criar } from "./presentation/dom";
 import { mostrarErroDeCarregamento } from "./presentation/erro-de-carregamento";
@@ -260,6 +261,9 @@ async function lerConteudoDaVitrine(
   };
 }
 
+// Antes de qualquer tela (carregamento, erro e a própria partida): o kiosk não desliga o menu de contexto,
+// e o botão direito abriria Inspecionar e Salvar imagem. Fica fora do async de iniciar(), que é tarde demais.
+instalarBloqueioDoMenuDeContexto(document);
 const raiz = document.querySelector<HTMLElement>("#jogo");
 if (raiz === null) throw new Error('index.html sem o elemento <main id="jogo">');
 void iniciar(raiz);
