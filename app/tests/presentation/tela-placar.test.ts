@@ -176,3 +176,37 @@ describe("Requisito: Dois rankings na tela do placar", () => {
     expect(tela.raiz.querySelector<HTMLElement>(".rankings")?.dataset["primeiro"]).toBe("mao");
   });
 });
+
+// Achado 6b811910 (13º ciclo): a busca não relê o armazenamento (e o filtro da lista de bloqueio) a cada tecla.
+describe("Requisito: placar lido sem refazer o filtro a cada tecla (achado 6b811910, 13º ciclo)", () => {
+  it("test_busca_no_placar_nao_le_o_armazenamento_a_cada_tecla", () => {
+    placar = [partida("Ana", 10, 1), partida("Bia", 20, 2), partida("Caio", 30, 3)];
+    let leituras = 0;
+    const telaComBusca = new TelaPlacar(
+      comandos,
+      {
+        nomesDasCategorias: CATEGORIAS,
+        lerPlacar: () => {
+          leituras += 1;
+          return placar;
+        },
+      },
+      () => undefined,
+    );
+    telaComBusca.atualizar(fim());
+    const depoisDeAbrir = leituras;
+    for (const texto of ["a", "an", "ana"]) {
+      const campo = telaComBusca.raiz.querySelector<HTMLInputElement>("[data-campo=busca]");
+      if (campo !== null) {
+        campo.value = texto;
+        campo.dispatchEvent(new Event("input"));
+      }
+    }
+    expect(leituras).toBe(depoisDeAbrir);
+    const nomes = [...telaComBusca.raiz.querySelectorAll("[data-lista=placar] li")].map(
+      (li) => li.textContent ?? "",
+    );
+    expect(nomes.some((nome) => nome.includes("Ana"))).toBe(true);
+    expect(nomes.some((nome) => nome.includes("Bia"))).toBe(false);
+  });
+});
