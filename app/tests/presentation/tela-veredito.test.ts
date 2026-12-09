@@ -168,10 +168,9 @@ describe("fala da narração não apaga a fala nova (achado fedb7ec0, 13º ciclo
         rodada: 1,
       }),
     );
-    for (let rodadas = 0; rodadas < 100; rodadas += 1) {
-      for (const liberar of pendentes.splice(0)) liberar();
-      await falasTerminadas();
-    }
-    expect(telaComEspera.raiz.querySelector("[data-texto='fala-do-ze']")?.textContent).toBe("Quase lá, sô");
+    // libera só a narração antiga: ela termina, mas a nova ainda está no começo e não pode ser apagada
+    pendentes.splice(0, 1)[0]?.();
+    await falasTerminadas();
+    expect(telaComEspera.raiz.querySelector("[data-texto='fala-do-ze']")?.textContent).toBe("Q");
   });
 });

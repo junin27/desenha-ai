@@ -128,8 +128,12 @@ describe("sair da tela inicial fecha a conversa (achado 0bba419b, 13º ciclo)", 
     telaComFala.mostrar(ESTADO_INICIAL);
     telaComFala.mostrarConversa({ ...ABERTA, resposta: { texto: "A CNN olha a imagem.", origem: "ze" } });
     await new Promise((resolver) => setTimeout(resolver, 0));
-    expect(raiz.querySelector("[data-texto='fala-do-ze']")?.textContent).toBe("A CNN olha a imagem.");
+    expect(raiz.querySelector("[data-parte=pergunte-ao-ze] [data-texto='fala-do-ze']")?.textContent).toBe(
+      "A CNN olha a imagem.",
+    );
     telaComFala.mostrarConversa(FECHADA);
-    expect(raiz.querySelector("[data-texto='fala-do-ze']")?.textContent).toBe(SAUDACAO);
+    expect(raiz.querySelector("[data-parte=pergunte-ao-ze] [data-texto='fala-do-ze']")?.textContent).toBe(
+      SAUDACAO,
+    );
   });
 });

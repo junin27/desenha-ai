@@ -41,7 +41,9 @@ export class PersonagemDoZe {
   private readonly balao = criar("p", { classe: "balao", dados: { texto: "fala-do-ze" } });
   private readonly esperar: (ms: number) => Promise<void>;
   private humorDeBase: Humor = "neutro";
-  private falasEmAndamento = 0;
+  private falando = false;
+  /** Cada fala, pensamento ou texto novo sobe a geração: o laço de digitação antigo para na próxima letra. */
+  private geracaoDoBalao = 0;
   private entediado = false;
 
   constructor(opcoes: OpcoesDoPersonagem = {}) {
@@ -53,7 +55,7 @@ export class PersonagemDoZe {
 
   get humor(): Humor {
     if (this.entediado) return "entediado";
-    return this.falasEmAndamento > 0 ? "falando" : this.humorDeBase;
+    return this.falando ? "falando" : this.humorDeBase;
   }
 
   mudarHumor(humor: Humor): void {
@@ -63,29 +65,50 @@ export class PersonagemDoZe {
 
   /** "Pensando…" no balão, sem nada do que o SLM está gerando (spec `interface-do-jogo`). */
   pensar(): void {
+    this.interromperFala();
     this.balao.textContent = TEXTO_PENSANDO;
     this.mudarHumor("pensando");
   }
 
-  /** Digita a fala letra a letra com a boca mexendo; ao terminar volta ao humor de base. */
-  async falar(texto: string): Promise<void> {
-    this.falasEmAndamento += 1;
+  /**
+   * Digita a fala letra a letra com a boca mexendo; ao terminar volta ao humor de base. Uma fala nova, um
+   * `calar()` ou um `mostrarTexto()` que chegue antes interrompe esta: o laço antigo não escreve mais nada.
+   * Resolve `true` se a fala terminou e `false` se foi interrompida (quem espera depois não age sobre o balão novo).
+   */
+  async falar(texto: string): Promise<boolean> {
+    const geracao = this.interromperFala();
+    this.falando = true;
     this.aplicar();
     this.balao.textContent = "";
-    try {
-      for (const letra of texto) {
-        this.balao.textContent += letra;
-        await this.esperar(MS_POR_LETRA);
-      }
-    } finally {
-      this.falasEmAndamento -= 1;
-      this.aplicar();
+    for (const letra of texto) {
+      if (geracao !== this.geracaoDoBalao) return false;
+      this.balao.textContent += letra;
+      await this.esperar(MS_POR_LETRA);
     }
+    if (geracao !== this.geracaoDoBalao) return false;
+    this.falando = false;
+    this.aplicar();
+    return true;
   }
 
-  /** Mostra o texto de uma vez, sem animação de fala. */
+  /** Para a fala em andamento e devolve o balão ao texto dado (a saudação ao fechar a conversa; vazio por padrão). */
+  calar(textoDoBalao = ""): void {
+    this.interromperFala();
+    this.balao.textContent = textoDoBalao;
+  }
+
+  /** Mostra o texto de uma vez, sem animação de fala; interrompe a fala em andamento. */
   mostrarTexto(texto: string): void {
+    this.interromperFala();
     this.balao.textContent = texto;
+  }
+
+  /** Cancela o laço de digitação e devolve a nova geração, que é a da fala que começa agora. */
+  private interromperFala(): number {
+    this.geracaoDoBalao += 1;
+    this.falando = false;
+    this.aplicar();
+    return this.geracaoDoBalao;
   }
 
   entediar(): void {

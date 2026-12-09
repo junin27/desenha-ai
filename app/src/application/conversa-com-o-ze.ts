@@ -41,6 +41,8 @@ export class ConversaComOZe {
   private readonly ouvintes = new Set<OuvinteDaConversa>();
   /** Liga quando a fala ao vivo da pergunta atual teve palavra bloqueada (D2 da correcoes-da-revisao-de-codigo). */
   private falaAoVivoBloqueada = false;
+  /** Sobe a cada abrir/voltar: a resposta de uma conversa já fechada que chega depois não entra na atual. */
+  private geracao = 0;
 
   constructor(
     private readonly narrador: NarradorDoJogo,
@@ -58,11 +60,12 @@ export class ConversaComOZe {
   }
 
   abrir(): void {
-    if (this.podeAbrir()) this.mudar({ ...CONVERSA_FECHADA, aberta: true });
+    if (this.podeAbrir()) this.recomecar({ ...CONVERSA_FECHADA, aberta: true });
   }
 
+  /** Fechar descarta a pergunta e a resposta em andamento: o que chegar depois é de outra conversa. */
   voltar(): void {
-    this.mudar(CONVERSA_FECHADA);
+    this.recomecar(CONVERSA_FECHADA);
   }
 
   async perguntar(pergunta: string): Promise<void> {
@@ -81,14 +84,16 @@ export class ConversaComOZe {
       return;
     }
     this.falaAoVivoBloqueada = false;
+    const geracaoDaPergunta = this.geracao;
     this.mudar({ respondendo: true, erro: undefined, resposta: undefined });
-    const resposta = await this.respostaDoZe(entrada.valor);
+    const resposta = await this.respostaDoZe(entrada.valor, geracaoDaPergunta);
+    if (geracaoDaPergunta !== this.geracao) return; // o visitante saiu da conversa antes da resposta
     this.mudar({ respondendo: false, falaAoVivo: undefined, resposta });
   }
 
-  private async respostaDoZe(entrada: string): Promise<RespostaDoZe> {
+  private async respostaDoZe(entrada: string, geracaoDaPergunta: number): Promise<RespostaDoZe> {
     const fala = await this.narrador.falar(entrada, (falaAoVivo) => {
-      this.mostrarAoVivo(falaAoVivo);
+      if (geracaoDaPergunta === this.geracao) this.mostrarAoVivo(falaAoVivo);
     });
     const lida = fala.ok ? lerFala(fala.valor.texto) : fala;
     const texto = lida.ok ? aparar(lida.valor.resposta) : "";
@@ -103,6 +108,12 @@ export class ConversaComOZe {
     if (this.falaAoVivoBloqueada) return;
     this.falaAoVivoBloqueada = textoBloqueado(`${falaAoVivo.pensamento} ${falaAoVivo.resposta}`);
     this.mudar({ falaAoVivo: this.falaAoVivoBloqueada ? undefined : falaAoVivo });
+  }
+
+  private recomecar(estado: EstadoDaConversa): void {
+    this.geracao += 1;
+    this.falaAoVivoBloqueada = false;
+    this.mudar(estado);
   }
 
   private mudar(alteracao: Partial<EstadoDaConversa>): void {
