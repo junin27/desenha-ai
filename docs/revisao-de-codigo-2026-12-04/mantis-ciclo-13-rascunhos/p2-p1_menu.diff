@@ -30,15 +30,27 @@
  import { criarBotaoDaVoz } from "./presentation/botao-da-voz";
  import { criar } from "./presentation/dom";
  import { mostrarErroDeCarregamento } from "./presentation/erro-de-carregamento";
-@@ -92,6 +93,8 @@
-   const tela = ligarTela(raiz, partida, conversa, telaDoPlacar(classes, placar, metricas), vitrine);
-   montarBarraDoEstande(leitor, medicoes, narrador, metricas);
-   void conferirRedesAoAbrir(redes.valor, tela, medicoes);
-+  // o kiosk não desliga o menu de contexto: sem isso, o botão direito abre Inspecionar e Salvar imagem
-+  instalarBloqueioDoMenuDeContexto(document);
-   instalarAtalhoDeZerarPlacar(document, {
-     podeZerar: () => partida.estado.etapa === "inicio",
-     confirmar: (pergunta) => window.confirm(pergunta),
+@@ -260,6 +261,9 @@
+   };
+ }
+ 
++// Antes de qualquer tela (carregamento, erro e a própria partida): o kiosk não desliga o menu de contexto,
++// e o botão direito abriria Inspecionar e Salvar imagem. Fica no topo do módulo, fora do async de iniciar().
++instalarBloqueioDoMenuDeContexto(document);
+ const raiz = document.querySelector<HTMLElement>("#jogo");
+ if (raiz === null) throw new Error('index.html sem o elemento <main id="jogo">');
+ void iniciar(raiz);
+--- a/app/index.html
++++ b/app/index.html
+@@ -4,6 +4,8 @@
+     <meta charset="UTF-8" />
+     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+     <title>Desenha Aí, Sô!</title>
++    <!-- clássico e sem módulo: o menu de contexto já está cancelado antes de qualquer tela aparecer -->
++    <script src="./bloqueio-do-menu.js"></script>
+   </head>
+   <body>
+     <main id="jogo"><p class="carregando">Carregando as redes…</p></main>
 --- /dev/null
 +++ b/app/src/presentation/bloqueio-do-menu-de-contexto.ts
 @@ -0,0 +1,18 @@
@@ -60,3 +72,57 @@
 +    { capture: true },
 +  );
 +}
+--- /dev/null
++++ b/app/public/bloqueio-do-menu.js
+@@ -0,0 +1,16 @@
++/*
++ * Cancela o menu de contexto da página inteira (botão direito, tecla Menu, Shift+F10): o menu nativo oferece
++ * Inspecionar, Salvar imagem e Imprimir, que levam ao DevTools e ao diálogo de arquivos do notebook do estande.
++ * O modo `--kiosk` não desliga esse menu sozinho.
++ *
++ * Script clássico, sem import e fora do módulo: roda enquanto o index.html ainda mostra "Carregando as
++ * redes…", antes de o módulo do jogo carregar (e mesmo que ele não carregue). A mesma regra fica em
++ * presentation/bloqueio-do-menu-de-contexto.ts, instalada pelo main.ts; as duas são idempotentes.
++ */
++document.addEventListener(
++  "contextmenu",
++  function (evento) {
++    evento.preventDefault();
++  },
++  true
++);
+--- /dev/null
++++ b/app/tests/presentation/bloqueio-do-menu-classico.test.ts
+@@ -0,0 +1,32 @@
++// @vitest-environment happy-dom
++import { readFileSync } from "node:fs";
++import { join, resolve } from "node:path";
++import { runInThisContext } from "node:vm";
++import { describe, expect, it } from "vitest";
++
++// O script clássico que o index.html carrega no <head>, antes do módulo: roda enquanto a tela ainda é o
++// "Carregando as redes…" e cancela o menu de contexto de qualquer elemento.
++const FONTE = readFileSync(join(resolve(import.meta.dirname, "..", ".."), "public", "bloqueio-do-menu.js"), "utf8");
++
++function botaoDireito(alvo: Element): boolean {
++  const evento = new MouseEvent("contextmenu", { bubbles: true, cancelable: true, button: 2 });
++  alvo.dispatchEvent(evento);
++  return evento.defaultPrevented;
++}
++
++describe("Requisito: menu de contexto cancelado já no carregamento (bloqueio-do-menu.js)", () => {
++  it("test_botao_direito_no_carregamento_e_cancelado_antes_do_modulo", () => {
++    document.body.innerHTML = '<main id="jogo"><p class="carregando">Carregando as redes…</p></main>';
++    runInThisContext(FONTE);
++    const carregando = document.querySelector(".carregando");
++    expect(carregando).not.toBeNull();
++    expect(carregando !== null && botaoDireito(carregando)).toBe(true);
++  });
++
++  it("test_botao_direito_em_qualquer_elemento_depois_e_cancelado", () => {
++    document.body.innerHTML = '<main id="jogo"><canvas class="quadro"></canvas></main>';
++    runInThisContext(FONTE);
++    const quadro = document.querySelector(".quadro");
++    expect(quadro !== null && botaoDireito(quadro)).toBe(true);
++  });
++});

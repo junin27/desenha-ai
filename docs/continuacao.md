@@ -46,7 +46,21 @@
       - A bateria de ataque caiu de 61 furos para 5. Os que sobram são homófonos e gírias fora da lista.
       - Bloqueios indevidos ("cornice", "porrada"...): os mesmos da base `031b3d2`, nenhum novo.
       - Rodada 2 do atacante independente: rodando.
-    - O atacante independente da interface ainda roda.
+    - **Interface, depois de duas rodadas do atacante independente:**
+      - Seguros: o painel do Zé, com a fala cancelável e o balão que volta à saudação ao fechar (isso também corrige as duas falas misturadas), e a câmera.
+      - Filtro ao vivo: o furo de segurança está fechado, mas o custo ainda cresce mais que o linear.
+      - Menu: o bloqueio agora também vem do script clássico `app/public/bloqueio-do-menu.js`, carregado no `<head>` antes do módulo (a CSP proíbe script inline). A rodada 3 do atacante está rodando.
+    - **Filtro, rodada 2 do atacante:**
+      - Bandeiras e letras de bloco ficaram seguras.
+      - Furos novos: emoji seguido de pontuação, formas ASCII fora da tabela ("car^lho", "m&rda"), qualquer outro separador em volta da letra estrangeira, U+FFFC no apelido e "err" no lugar de "erre".
+      - A rodada 3 da correção passou a bloquear matemática com grego ("Ω m", "Δ x"), o que é ruim.
+      - A rodada 4 da correção está rodando, com regras genéricas:
+        - um curinga de uma letra para qualquer grupo de símbolos dentro de uma palavra;
+        - a letra estrangeira só é juntada quando parece uma latina;
+        - "err" lido como r;
+        - U+FFFC recusado no apelido.
+      - Se ainda sobrar furo depois disso, a proposta é registrar o resíduo numa D19 e parar.
+    - A bandeira de Cuba passa a ser bloqueada de propósito, porque o Windows a mostra como "CU".
 - Os 11 que passaram no crítico, ainda à espera da reprodução:
   - **Médios:**
     - Na fala ao vivo, o filtro roda de novo sobre todo o texto a cada token. O custo cresce de forma quadrática: cerca de 12 a 14 s de CPU numa resposta de 300 tokens.

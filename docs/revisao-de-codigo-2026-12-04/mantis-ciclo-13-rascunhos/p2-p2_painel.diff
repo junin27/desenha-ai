@@ -90,3 +90,138 @@
    }
  
    private mudar(alteracao: Partial<EstadoDaConversa>): void {
+--- a/app/src/presentation/ze/personagem.ts
++++ b/app/src/presentation/ze/personagem.ts
+@@ -41,7 +41,9 @@
+   private readonly balao = criar("p", { classe: "balao", dados: { texto: "fala-do-ze" } });
+   private readonly esperar: (ms: number) => Promise<void>;
+   private humorDeBase: Humor = "neutro";
+-  private falasEmAndamento = 0;
++  private falando = false;
++  /** Cada fala, pensamento ou texto novo sobe a geração: o laço de digitação antigo para na próxima letra. */
++  private geracaoDoBalao = 0;
+   private entediado = false;
+ 
+   constructor(opcoes: OpcoesDoPersonagem = {}) {
+@@ -53,7 +55,7 @@
+ 
+   get humor(): Humor {
+     if (this.entediado) return "entediado";
+-    return this.falasEmAndamento > 0 ? "falando" : this.humorDeBase;
++    return this.falando ? "falando" : this.humorDeBase;
+   }
+ 
+   mudarHumor(humor: Humor): void {
+@@ -63,31 +65,52 @@
+ 
+   /** "Pensando…" no balão, sem nada do que o SLM está gerando (spec `interface-do-jogo`). */
+   pensar(): void {
++    this.interromperFala();
+     this.balao.textContent = TEXTO_PENSANDO;
+     this.mudarHumor("pensando");
+   }
+ 
+-  /** Digita a fala letra a letra com a boca mexendo; ao terminar volta ao humor de base. */
+-  async falar(texto: string): Promise<void> {
+-    this.falasEmAndamento += 1;
++  /**
++   * Digita a fala letra a letra com a boca mexendo; ao terminar volta ao humor de base. Uma fala nova, um
++   * `calar()` ou um `mostrarTexto()` que chegue antes interrompe esta: o laço antigo não escreve mais nada.
++   * Resolve `true` se a fala terminou e `false` se foi interrompida (quem espera depois não age sobre o balão novo).
++   */
++  async falar(texto: string): Promise<boolean> {
++    const geracao = this.interromperFala();
++    this.falando = true;
+     this.aplicar();
+     this.balao.textContent = "";
+-    try {
+-      for (const letra of texto) {
+-        this.balao.textContent += letra;
+-        await this.esperar(MS_POR_LETRA);
+-      }
+-    } finally {
+-      this.falasEmAndamento -= 1;
+-      this.aplicar();
++    for (const letra of texto) {
++      if (geracao !== this.geracaoDoBalao) return false;
++      this.balao.textContent += letra;
++      await this.esperar(MS_POR_LETRA);
+     }
++    if (geracao !== this.geracaoDoBalao) return false;
++    this.falando = false;
++    this.aplicar();
++    return true;
++  }
++
++  /** Para a fala em andamento e apaga o balão (ao fechar a conversa, a resposta de quem saiu não fica). */
++  calar(): void {
++    this.interromperFala();
++    this.balao.textContent = "";
+   }
+ 
+-  /** Mostra o texto de uma vez, sem animação de fala. */
++  /** Mostra o texto de uma vez, sem animação de fala; interrompe a fala em andamento. */
+   mostrarTexto(texto: string): void {
++    this.interromperFala();
+     this.balao.textContent = texto;
+   }
+ 
++  /** Cancela o laço de digitação e devolve a nova geração, que é a da fala que começa agora. */
++  private interromperFala(): number {
++    this.geracaoDoBalao += 1;
++    this.falando = false;
++    this.aplicar();
++    return this.geracaoDoBalao;
++  }
++
+   entediar(): void {
+     this.entediado = true;
+     this.aplicar();
+--- a/app/src/presentation/telas/tela-pergunta.ts
++++ b/app/src/presentation/telas/tela-pergunta.ts
+@@ -7,6 +7,7 @@
+ 
+ const TAMANHO_MAXIMO_DA_PERGUNTA = 200;
+ const MENSAGEM_DE_PERGUNTA_INVALIDA = "Escreva uma pergunta de 1 a 200 letras, sô!";
++const SAUDACAO_DO_ZE = "Ô de casa! Pergunta o que quiser sobre como eu e as redes funcionamos.";
+ /** Perguntas prontas: o visitante toca e o Zé responde (spec `tela-de-abertura`). */
+ export const PERGUNTAS_PRONTAS = ["Como as redes adivinham?", "Você usa internet?", "Quem te ensinou?"];
+ 
+@@ -32,7 +33,7 @@
+   ) {
+     this.ze = new PersonagemDoZe(opcoesDoZe);
+     this.resposta.hidden = true;
+-    this.ze.mostrarTexto("Ô de casa! Pergunta o que quiser sobre como eu e as redes funcionamos.");
++    this.ze.mostrarTexto(SAUDACAO_DO_ZE);
+     this.campo.maxLength = TAMANHO_MAXIMO_DA_PERGUNTA;
+     this.campo.rows = 1;
+     this.campo.placeholder = "Pergunte qualquer coisa ao Zé…";
+@@ -80,7 +81,13 @@
+     this.erro.textContent = estado.erro === undefined ? "" : MENSAGEM_DE_PERGUNTA_INVALIDA;
+     if (estado.respondendo) this.ze.mudarHumor("pensando");
+     else this.ze.mudarHumor("neutro");
+-    if (!estado.aberta) this.campo.value = "";
++    if (!estado.aberta) this.fechar();
++  }
++
++  /** Ao fechar, o balão volta à saudação e a digitação da resposta anterior para (nada de quem saiu fica). */
++  private fechar(): void {
++    this.campo.value = "";
++    this.ze.mostrarTexto(SAUDACAO_DO_ZE);
+   }
+ 
+   /** A resposta nova sai no balão do Zé, falando; o parágrafo guarda o texto para a voz e os testes. */
+--- a/app/src/presentation/telas/tela-veredito.ts
++++ b/app/src/presentation/telas/tela-veredito.ts
+@@ -130,8 +130,9 @@
+   private reagir(estado: EstadoDaPartida, ultimo: ResultadoDaRodada): void {
+     this.ze.mostrarTexto("");
+     this.ze.mudarHumor(humorDaPartida(estado, { semTracos: this.tracos.length === 0 }));
+-    void this.ze.falar(ultimo.narracao).then(() => {
+-      this.ze.mostrarTexto("");
++    // só limpa se a narração terminou: uma fala nova que a interrompeu continua no balão
++    void this.ze.falar(ultimo.narracao).then((terminou) => {
++      if (terminou) this.ze.mostrarTexto("");
+     });
+     if (ultimo.veredito === "ACERTOU") this.comemorar();
+   }
