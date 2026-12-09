@@ -102,3 +102,34 @@ describe("Pergunte ao Zé na tela", () => {
     expect(elemento("[data-texto=erro-pergunta]")?.textContent).toContain("200");
   });
 });
+
+// Achado 0bba419b (13º ciclo): a conversa fecha ao sair da tela inicial e o balão volta à saudação.
+const SAUDACAO = "Ô de casa! Pergunta o que quiser sobre como eu e as redes funcionamos.";
+const semEsperaDoZe = (): Promise<void> => Promise.resolve();
+
+describe("sair da tela inicial fecha a conversa (achado 0bba419b, 13º ciclo)", () => {
+  it("test_sair_da_tela_inicial_fecha_a_conversa_com_voltar", () => {
+    raiz.querySelector<HTMLButtonElement>("[data-acao=jogar-agora]")?.click();
+    tela.mostrarConversa(ABERTA);
+    conversa.chamadas.length = 0;
+    tela.mostrar({ ...ESTADO_INICIAL, etapa: "charada", nome: "Ana", categorias: [0, 1, 2] });
+    expect(conversa.chamadas).toEqual(["voltar"]);
+  });
+
+  it("test_balao_do_ze_volta_a_saudacao_ao_fechar_a_conversa", async () => {
+    const conversaEspia = new ConversaEspia();
+    const telaComFala = new InterfaceDoJogo(
+      raiz,
+      new ComandosEspioes(),
+      { nomesDasCategorias: CATEGORIAS, lerPlacar: () => [] },
+      conversaEspia,
+      { esperar: semEsperaDoZe },
+    );
+    telaComFala.mostrar(ESTADO_INICIAL);
+    telaComFala.mostrarConversa({ ...ABERTA, resposta: { texto: "A CNN olha a imagem.", origem: "ze" } });
+    await new Promise((resolver) => setTimeout(resolver, 0));
+    expect(raiz.querySelector("[data-texto='fala-do-ze']")?.textContent).toBe("A CNN olha a imagem.");
+    telaComFala.mostrarConversa(FECHADA);
+    expect(raiz.querySelector("[data-texto='fala-do-ze']")?.textContent).toBe(SAUDACAO);
+  });
+});
