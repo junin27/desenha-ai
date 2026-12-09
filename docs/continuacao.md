@@ -142,7 +142,20 @@
 - Estágio 15 (síntese e arquivo), pronto.
   - A KB foi atualizada, os achados foram arquivados em `workspace/archive/findings_pass_1/` e o estado passou para a passada 2.
   - Ressalva para a D20: no re-ataque do lançador v2, um ocupante local que responde `/props` com o caminho do GGUF passou. É preciso confirmar o escopo antes de aceitar o risco.
-- Próximo: o `mantis-advise` (rodando) gera o dossiê de remediação. Depois começa a implementação de verdade, com TDD, na change `correcoes-da-passada-2-do-mantis`:
+- O `mantis-advise` também está pronto, e com ele **o 13º ciclo terminou**, todas as skills. O dossiê de remediação está em `docs/revisao-de-codigo-2026-12-04/mantis-ciclo-13-remediacao.md`, com a ordem recomendada:
+  1. Registrar a D19 e a D20 e criar a fixture de frases benignas.
+  2. O painel do Zé.
+  3. O apelido invisível.
+  4. A câmera.
+  5. O custo do filtro ao vivo.
+  6. A regra D9.
+  7. O U+FE0F e o keycap.
+  8. As formas ASCII.
+  9. As bandeiras e os blocos.
+  10. Os nomes de letra.
+  11. O menu.
+  12. O lançador.
+- **Esperando o usuário:** aceitar a D19, com a lista de resíduos, e a D20, com a ressalva de que um ocupante que imita `/props` passa. Também falta decidir a letra cherokee U+13A2. Depois começa a implementação de verdade, com TDD, na change `correcoes-da-passada-2-do-mantis`:
   - tarefas 3.22 em diante;
   - D19 e D20 no `design.md`;
   - teste vermelho antes de cada correção.
