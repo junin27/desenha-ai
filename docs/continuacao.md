@@ -49,7 +49,7 @@
     - **Interface, depois de duas rodadas do atacante independente:**
       - Seguros: o painel do Zé, com a fala cancelável e o balão que volta à saudação ao fechar (isso também corrige as duas falas misturadas), e a câmera.
       - Filtro ao vivo: o furo de segurança está fechado, mas o custo ainda cresce mais que o linear.
-      - Menu: o bloqueio agora também vem do script clássico `app/public/bloqueio-do-menu.js`, carregado no `<head>` antes do módulo (a CSP proíbe script inline). A rodada 3 do atacante está rodando.
+      - Menu: o bloqueio agora também vem do script clássico `app/public/bloqueio-do-menu.js`, carregado no `<head>` antes do módulo (a CSP proíbe script inline).
     - **Filtro, rodada 2 do atacante:**
       - Bandeiras e letras de bloco ficaram seguras.
       - Furos novos: emoji seguido de pontuação, formas ASCII fora da tabela ("car^lho", "m&rda"), qualquer outro separador em volta da letra estrangeira, U+FFFC no apelido e "err" no lugar de "erre".
@@ -60,6 +60,15 @@
         - "err" lido como r;
         - U+FFFC recusado no apelido.
       - Se ainda sobrar furo depois disso, a proposta é registrar o resíduo numa D19 e parar.
+      - **Rodada 4 da correção, pronta:**
+        - `curingas.ts`: um grupo de 1 a 3 símbolos dentro de uma palavra conta como uma letra qualquer.
+        - `homoglifos.ts`: letras parecidas com latinas viram latinas, e as outras são descartadas. O `juncao-de-alfabetos.ts` foi removido.
+        - "err", "erre", "er" e "ere" são lidos como r.
+        - U+FFF9 a U+FFFD são recusados no apelido.
+        - Resultados: a bateria do atacante zerou nas classes (estrangeira 11.655→0, leet 31→0, emoji 4→0, pedaços 59→0). Nenhum bloqueio indevido novo além da bandeira de Cuba, e matemática com grego voltou a passar. Custo: 16 ms para 200 caracteres e 198 ms para 1500, menor que na base.
+        - Resíduo: "ceu", "cêu" e "sêu" (soletram "cu") são a mesma grafia de "céu". Proposta: aceitar o resíduo.
+        - Rodada 3 do atacante independente: rodando.
+    - **Menu:** a rodada 3 do atacante independente não achou furo em 13 variantes. Fora do alcance do código ficam os milissegundos antes do script do `<head>` e a interface do navegador; isso vai para o checklist do estande.
     - A bandeira de Cuba passa a ser bloqueada de propósito, porque o Windows a mostra como "CU".
 - Os 11 que passaram no crítico, ainda à espera da reprodução:
   - **Médios:**

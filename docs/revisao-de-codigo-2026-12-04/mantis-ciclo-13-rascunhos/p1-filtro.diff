@@ -1,29 +1,81 @@
 --- a/app/src/domain/ze/bloqueio.ts
 +++ b/app/src/domain/ze/bloqueio.ts
-@@ -1,5 +1,8 @@
+@@ -1,5 +1,9 @@
  import { formaComparavel } from "../rodada/vazamento";
- import { leiturasDosSimbolos, letrasSoltasJuntas, vizinhasFormamPalavrao } from "./leituras-do-bloqueio";
+-import { leiturasDosSimbolos, letrasSoltasJuntas, vizinhasFormamPalavrao } from "./leituras-do-bloqueio";
++import { juntasDosPedacos, leiturasDosSimbolos, letrasSoltasJuntas, vizinhasFormamPalavrao } from "./leituras-do-bloqueio";
 +import { leiturasDeNomeEDeSom } from "./leituras-por-nome-e-som";
 +import { letraDeBloco } from "./letras-de-bloco";
-+import { juntarLetrasDeOutroAlfabeto } from "./juncao-de-alfabetos";
++import { curingaBloqueia } from "./curingas";
++import { LETRA_LATINA_ALTERNATIVA, LETRA_LATINA_DO_CODIGO } from "./homoglifos";
  
  /*
   * Lista de bloqueio do "Pergunte ao Zé" (D4 do design da bancada-do-ze). As palavras passam pela mesma
-@@ -57,10 +60,11 @@
+@@ -57,50 +61,27 @@
   */
  export function textoBloqueado(textoOriginal: string): boolean {
    const semMicro = textoOriginal.replace(MICRO_ANTES_DE_UNIDADE, "u").replace(CORNO_INGLES, "");
 -  if (temPalavraDeAlfabetosMisturados(semMicro)) return true;
+-  const texto = semDisfarceDeCaractere(semMicro);
 +  // Cf e preenchedores saem antes: senão separam a palavra e a letra de outro alfabeto escapa (D9, e1433eb3).
-+  if (temPalavraDeAlfabetosMisturados(juntarLetrasDeOutroAlfabeto(semInvisiveis(semMicro)))) return true;
-   const texto = semDisfarceDeCaractere(semMicro);
++  if (temPalavraDeAlfabetosMisturados(semInvisiveis(semMicro))) return true;
++  // Homógrafo com mais de uma letra possível (ν: v ou n; ш: u ou w): a troca principal e a alternativa, se diferirem.
++  const principal = trocarCaracteres(semMicro, false);
++  const alternativa = trocarCaracteres(semMicro, true);
++  return bloqueiaTrocado(principal) || (alternativa !== principal && bloqueiaTrocado(alternativa));
++}
++
++function bloqueiaTrocado(trocado: string): boolean {
++  if (curingaBloqueia(trocado, MODELOS_DA_LISTA)) return true;
++  const texto = soLegivel(trocado);
    if (temLetraLatinaExotica(texto)) return true;
 -  const leituras = leiturasDosSimbolos(texto).map(formaComparavel);
 +  const leituras = [...leiturasDosSimbolos(texto), ...leiturasDeNomeEDeSom(texto)].map(formaComparavel);
    return (
      [formaComparavel(texto), ...leituras].some((palavras) => palavras.some(palavraBloqueada)) ||
      leituras.some((palavras) => letrasSoltasJuntas(palavras).some(disfarceBloqueado)) ||
-@@ -110,6 +114,9 @@
++    leituras.some((palavras) => juntasDosPedacos(palavras).some(palavraBloqueada)) ||
+     leituras.some(vizinhasFormamPalavrao)
+   );
+ }
+ 
+-// Letras cirílicas e gregas iguais às latinas, por código (fonte sem caractere ambíguo): D4 da change
+-// correcoes-da-passada-2-do-mantis. Minúsculas e maiúsculas.
+-const LETRA_LATINA_DO_CODIGO: ReadonlyMap<number, string> = new Map([
+-  [0x0430, "a"],
+-  [0x0410, "a"],
+-  [0x0435, "e"],
+-  [0x0415, "e"],
+-  [0x043e, "o"],
+-  [0x041e, "o"],
+-  [0x0440, "p"],
+-  [0x0420, "p"],
+-  [0x0441, "c"],
+-  [0x0421, "c"],
+-  [0x0443, "y"],
+-  [0x0445, "x"],
+-  [0x0456, "i"],
+-  [0x0406, "i"],
+-  [0x0455, "s"],
+-  [0x03bf, "o"],
+-  [0x039f, "o"],
+-  [0x03b1, "a"],
+-  [0x0391, "a"],
+-  [0x03c1, "p"],
+-  [0x03a1, "p"],
+-  [0x03b5, "e"],
+-  [0x0395, "e"],
+-  [0x03b9, "i"],
+-  // latinas e armênia parecidas, fora do NFKC: ı, ɑ, ᴘ, օ (4º ciclo do Mantis, D6)
+-  [0x0131, "i"],
+-  [0x0251, "a"],
+-  [0x1d18, "p"],
+-  [0x0585, "o"],
+-]);
+ // Preenchedores de largura zero que não são Cf (Hangul e Braille em branco) cortariam a palavra (D6).
+ const PREENCHEDORES_SEM_CF = [0x115f, 0x1160, 0x2800, 0x3164, 0xffa0].map((numero) =>
+   String.fromCodePoint(numero),
+@@ -110,6 +91,9 @@
  // O instrumento "corno inglês" sai antes da lista (D18).
  const CORNO_INGLES = /(?<!\p{L})cornos? ingl[eê]s(?:es)?(?!\p{L})/giu;
  const INVISIVEIS = /\p{Cf}/gu;
@@ -33,7 +85,12 @@
  // Letras latinas de outras línguas lidas como as do português, antes da regra da letra exótica (9º ciclo, D13):
  // "Søren" passa e "pørra" vira "porra".
  const LEITURA_DA_LETRA_ESTRANGEIRA: Readonly<Record<string, string>> = {
-@@ -121,9 +128,9 @@
+@@ -117,13 +101,14 @@
+   Ø: "O",
+   ß: "ss",
+   æ: "ae",
++  "©": "c",
+   Æ: "AE",
    œ: "oe",
    Œ: "OE",
  };
@@ -45,7 +102,7 @@
  // Zero de cada bloco de dez dígitos decimais fora do ASCII (árabe, persa, devanágari, bengali…): a troca por
  // letra só lê 0-9 ASCII, então o dígito de outro alfabeto passava (D6).
  const ZEROS_DOS_DIGITOS_DECIMAIS = [
-@@ -132,9 +139,16 @@
+@@ -132,9 +117,16 @@
  ];
  const DIGITOS_POR_BLOCO = 10;
  
@@ -64,40 +121,94 @@
  }
  
  /** Dígito decimal de outro alfabeto vira o ASCII de mesmo valor; o resto fica como está. */
-@@ -147,19 +161,25 @@
+@@ -147,22 +139,38 @@
  }
  
  // Emoji ou símbolo entre duas letras ocupa o lugar de uma letra ("p💩rra"): vira "*", lido como cada vogal (D18).
 -const SIMBOLO_ENTRE_LETRAS = /(?<=\p{L})[^\p{L}\p{M}\p{N}\s\x21-\x7e]+(?=\p{L})/gu;
 -
 -/** Tira invisíveis (Cf e preenchedores), troca homóglifos e dígitos de outros alfabetos, antes de comparar. */
+-function semDisfarceDeCaractere(texto: string): string {
+-  const semInvisiveis = Array.from(texto.normalize("NFKC").replace(INVISIVEIS, ""))
 +// Um espaço de cada lado também conta: "p ❤ rra" é o mesmo desenho de "p❤rra" (e140d00c).
-+const SIMBOLO_ENTRE_LETRAS = /(?<=\p{L} ?)[^\p{L}\p{M}\p{N}\s\x21-\x7e]+(?= ?\p{L})/gu;
++const SIMBOLO_ENTRE_LETRAS = /(?<=\p{L}\s?)[^\p{L}\p{M}\p{N}\s\x21-\x7e]+(?=\s?\p{L})/gu;
 +
 +/** Tira Cf e preenchedores sem trocar nada; a regra de alfabetos misturados precisa da palavra inteira (D9). */
 +function semInvisiveis(texto: string): string {
 +  return Array.from(texto.normalize("NFKC").replace(INVISIVEIS, "")) // NFKC: letras largas e matemáticas
-+    .filter((letra) => !PREENCHEDORES_SEM_CF.includes(letra))
+     .filter((letra) => !PREENCHEDORES_SEM_CF.includes(letra))
+-    .join(""); // NFKC: letras largas e matemáticas
+-  const trocado = Array.from(
+-    semInvisiveis,
 +    .join("");
 +}
 +
-+/** Tira invisíveis e marcas, troca homóglifos e dígitos de outros alfabetos, antes de comparar. */
- function semDisfarceDeCaractere(texto: string): string {
--  const semInvisiveis = Array.from(texto.normalize("NFKC").replace(INVISIVEIS, ""))
--    .filter((letra) => !PREENCHEDORES_SEM_CF.includes(letra))
--    .join(""); // NFKC: letras largas e matemáticas
++/** Tira invisíveis e marcas, troca homóglifos e dígitos de outros alfabetos, e o símbolo entre letras vira "*". */
++function trocarCaracteres(texto: string, alternativa: boolean): string {
 +  const semMarcas = semInvisiveis(texto).replace(MARCAS, "");
-   const trocado = Array.from(
--    semInvisiveis,
++  return Array.from(
 +    semMarcas,
      (letra) =>
        LEITURA_DA_LETRA_ESTRANGEIRA[letra] ??
-       LETRA_LATINA_DO_CODIGO.get(letra.codePointAt(0) ?? 0) ??
+-      LETRA_LATINA_DO_CODIGO.get(letra.codePointAt(0) ?? 0) ??
 -      digitoEmAscii(letra),
++      latinaDaLetra(letra, alternativa) ??
 +      letraDeBloco(digitoEmAscii(letra)),
    )
      .join("")
      .replace(SIMBOLO_ENTRE_LETRAS, "*");
++}
++
++/** Latina do homógrafo: a principal, ou a alternativa quando a troca é a alternativa. */
++function latinaDaLetra(letra: string, alternativa: boolean): string | undefined {
++  const codigo = letra.codePointAt(0) ?? 0;
++  return (alternativa ? LETRA_LATINA_ALTERNATIVA.get(codigo) : undefined) ?? LETRA_LATINA_DO_CODIGO.get(codigo);
++}
++
++/** O que a lista lê depois da troca: sai o que não é letra latina, dígito, pontuação ASCII ou espaço. */
++function soLegivel(trocado: string): string {
+   return Array.from(trocado)
+     .filter((letra) => LEGIVEL_PELA_LISTA.test(letra))
+     .join("");
+@@ -245,21 +253,26 @@
+ function palavraBloqueada(palavra: string): boolean {
+   if (PALAVRAS_INOCENTES.has(palavra)) return false;
+   return (
+-    PALAVRAS_BLOQUEADAS.has(palavra) ||
+-    RAIZES_COMPARAVEIS.some((raiz) => palavra.startsWith(raiz)) ||
+-    [...PALAVRAS_BLOQUEADAS].some((termo) => derivadoDoTermo(palavra, termo))
+-  );
+-}
+-
+-/** "viadinho" é "viad" + "inho"; "cuzao" é "cu" + "zao": a base perde a vogal final antes do sufixo. */
+-function derivadoDoTermo(palavra: string, termo: string): boolean {
+-  // O plural só vale sobre o termo inteiro: "put" + "s" daria "puts", interjeição inocente (D13).
+-  if (palavra === `${termo}s`) return true;
+-  const bases = new Set([termo, termo.replace(VOGAL_FINAL, "")]);
+-  return [...bases].some((base) => SUFIXOS_DOS_TERMOS.some((sufixo) => palavra === base + sufixo));
++    FORMAS_BLOQUEADAS.has(palavra) || RAIZES_COMPARAVEIS.some((raiz) => palavra.startsWith(raiz))
++  );
+ }
+ 
+ /** Nas letras juntadas a palavra pode estar no meio: "Ô P-O-R-R-A" vira "oporra". */
+ function disfarceBloqueado(juntas: string): boolean {
+   return [...PALAVRAS_BLOQUEADAS, ...RAIZES_COMPARAVEIS].some((termo) => juntas.includes(termo));
+ }
++
++// Modelos para a curinga (símbolo no lugar de uma letra): as mesmas palavras e derivadas que palavraBloqueada aceita.
++const MODELOS_DA_LISTA = {
++  exatos: [...PALAVRAS_BLOQUEADAS].flatMap((termo) => [
++    termo,
++    `${termo}s`,
++    ...[termo, termo.replace(VOGAL_FINAL, "")].flatMap((base) =>
++      SUFIXOS_DOS_TERMOS.map((sufixo) => base + sufixo),
++    ),
++  ]),
++  prefixos: RAIZES_COMPARAVEIS,
++};
++// Palavras que bloqueiam por igualdade: termo, plural do termo ("puts" não entra, só "puta"+"s") e derivados de sufixo
++// ("viadinho" é "viad" + "inho"; "cuzao" é "cu" + "zao": a base perde a vogal final). Conjunto, para ser rápido nas juntas.
++const FORMAS_BLOQUEADAS: ReadonlySet<string> = new Set(MODELOS_DA_LISTA.exatos);
 --- /dev/null
 +++ b/app/src/domain/ze/letras-de-bloco.ts
 @@ -0,0 +1,23 @@
@@ -125,44 +236,169 @@
 +  return String.fromCodePoint(numero - inicio + CODIGO_DO_A);
 +}
 --- /dev/null
-+++ b/app/src/domain/ze/juncao-de-alfabetos.ts
-@@ -0,0 +1,33 @@
++++ b/app/src/domain/ze/homoglifos.ts
+@@ -0,0 +1,95 @@
 +/*
-+ * Letra de outro alfabeto solta entre letras latinas ("m e r ԁ a", "p-υ-ta", "p\u00a0µ\u00a0ta") é a mesma palavra
-+ * para a regra de alfabetos misturados (D9, e1433eb3). Separado de `bloqueio.ts` para ficar abaixo de 300 linhas.
++ * Letras de outro alfabeto que parecem latinas (homóglifos). Antes da leitura, cada uma vira a latina de mesmo desenho:
++ * "m e r ԁ a" e "p_ө_r_r_a" passam a ser "merda" e "porra" pela mesma regra das letras soltas (D8, D9; round 4, B).
++ * Quem não parece latina (Ω, π, Δ, я) fica de fora e não separa a palavra. Cada par é o código e a latina; a maiúscula
++ * entra junto, pelo maiúsculo da própria letra.
++ */
++const PARES_DE_HOMOGLIFO: readonly (readonly [number, string])[] = [
++  // grego, cirílico e armênio já da passada 2 (D4, D8)
++  [0x0430, "a"],
++  [0x0435, "e"],
++  [0x043e, "o"],
++  [0x0440, "p"],
++  [0x0441, "c"],
++  [0x0443, "y"],
++  [0x0445, "x"],
++  [0x0456, "i"],
++  [0x0455, "s"],
++  [0x03bf, "o"],
++  [0x03b1, "a"],
++  [0x03c1, "p"],
++  [0x03b5, "e"],
++  [0x03b9, "i"],
++  [0x0131, "i"],
++  [0x0251, "a"],
++  [0x1d18, "p"],
++  [0x0585, "o"],
++  // round 4: outras parecidas (cirílico, grego, armênio, cherokee, fonético), uma por letra da lista de ataque
++  // micro (µ) e o μ grego que o NFKC devolve no lugar dela
++  [0x00b5, "u"],
++  [0x03bc, "u"],
++  [0x0250, "a"],
++  [0x0561, "a"],
++  [0x042c, "b"],
++  [0x044c, "b"],
++  [0x13f8, "b"],
++  [0x03f2, "c"],
++  [0x0501, "d"],
++  [0x056a, "d"],
++  [0x04bd, "e"],
++  [0x0454, "e"],
++  [0x0493, "f"],
++  [0x0261, "g"],
++  [0x0581, "g"],
++  [0x04bb, "h"],
++  [0x0570, "h"],
++  [0x0457, "i"],
++  [0x0458, "j"],
++  [0x029d, "j"],
++  [0x043a, "k"],
++  [0x03ba, "k"],
++  [0x04cf, "l"],
++  [0x043c, "m"],
++  [0x1d0d, "m"],
++  [0x043f, "n"],
++  [0x03b7, "n"],
++  [0x0578, "n"],
++  [0x03bd, "v"],
++  [0x0475, "v"],
++  [0x04e9, "o"],
++  [0x0433, "r"],
++  [0x1d26, "r"],
++  [0x0442, "t"],
++  [0x03c4, "t"],
++  [0x03c5, "u"],
++  [0x057d, "u"],
++  [0x0446, "u"],
++  [0x0448, "u"],
++  [0x051d, "w"],
++  [0x03c7, "x"],
++  // lunate sigma (U+03F2) vira final sigma (U+03C2) no NFKC: as duas são o "c" da lista de ataque
++  [0x03c2, "c"],
++  [0x04af, "y"],
++  [0x03b3, "y"],
++  [0xa645, "s"],
++  [0x1d22, "z"],
++  [0x0290, "z"],
++];
++
++/** Homógrafos com uma segunda latina possível (ν parece v e n; ш parece u e w): a leitura alternativa usa esta. */
++export const LETRA_LATINA_ALTERNATIVA: ReadonlyMap<number, string> = new Map([
++  [0x03bd, "n"],
++  [0x0448, "w"],
++]);
++
++/** Código da letra estrangeira que parece latina, com a latina correspondente (minúscula e maiúscula). */
++export const LETRA_LATINA_DO_CODIGO: ReadonlyMap<number, string> = new Map(
++  PARES_DE_HOMOGLIFO.flatMap(([codigo, latina]) => {
++    const maiuscula = String.fromCodePoint(codigo).toUpperCase();
++    const pares: [number, string][] = [[codigo, latina]];
++    if (maiuscula.length === 1 && maiuscula.codePointAt(0) !== codigo) {
++      pares.push([maiuscula.codePointAt(0) ?? codigo, latina.toUpperCase()]);
++    }
++    return pares;
++  }),
++);
+--- /dev/null
++++ b/app/src/domain/ze/curingas.ts
+@@ -0,0 +1,60 @@
++/*
++ * Símbolo no lugar de uma letra dentro da palavra ("car^lho", "|3uceta", "m & r d a", "p💩.rra"): vira uma curinga, que
++ * pode ser qualquer letra a..z, sem enumerar as letras (round 4, A; 95957555 e e140d00c). A curinga é um caractere só,
++ * então "c. u" não vira "cu": o texto sem símbolo segue a leitura normal. Separado de `bloqueio.ts` para o arquivo
++ * ficar abaixo de 300 linhas.
 + */
 +
-+// Separadores que contam como espaço para o leitor: espaço, ponto, hífen, espaço sem quebra (\xa0) e NEL (\x85).
-+const SEPARADOR_CAPTURADO = /([\s.\-\x85]+)/;
-+const LETRA_SOLTA = /^\p{L}$/u;
-+const LETRA_LATINA = /^\p{Script=Latin}$/u;
++// De um a três caracteres que não são letra nem espaço. Dentro da palavra, letra colada dos dois lados ("car^lho");
++// sozinho entre espaços ou no começo da palavra, ("m & r d a", "|3uceta"). "C# é" fica de fora: o # é colado no C.
++const SIMBOLO_NO_MEIO = /(?<=\p{L})[^\p{L}\s\p{Ps}\p{Pe}]{1,3}(?=\p{L})|(?<=^|\s)[^\p{L}\s\p{Ps}\p{Pe}]{1,3}(?=\s?\p{L})/gu;
++// Caractere de uso privado: não aparece em texto real, então nunca confunde com letra da lista.
++const CURINGA = String.fromCodePoint(0xe000);
++const PEDACOS_NA_JANELA = 6;
++const TAMANHO_DA_JANELA = 16;
 +
-+function eLetraDeOutroAlfabetoSolta(pedaco: string): boolean {
-+  return LETRA_SOLTA.test(pedaco) && !LETRA_LATINA.test(pedaco);
++export interface ModelosDaLista {
++  /** Palavras que bloqueiam por igualdade (com as derivadas já geradas). */
++  readonly exatos: readonly string[];
++  /** Raízes que bloqueiam o começo da palavra. */
++  readonly prefixos: readonly string[];
++}
++
++/** Só letra a..z e a curinga, em minúsculas e sem acento. */
++function normalizar(pedaco: string): string {
++  return Array.from(pedaco.toLowerCase().normalize("NFD").replace(/\p{M}/gu, ""))
++    .filter((letra) => (letra >= "a" && letra <= "z") || letra === CURINGA)
++    .join("");
++}
++
++/** A janela casa com o modelo: a curinga da janela vale qualquer letra; por prefixo, a janela pode ser mais longa. */
++function casa(janela: string, modelo: string, prefixo: boolean): boolean {
++  if (janela.length < modelo.length) return false;
++  if (!prefixo && janela.length !== modelo.length) return false;
++  return Array.from(modelo).every((letra, indice) => janela[indice] === CURINGA || janela[indice] === letra);
 +}
 +
 +/**
-+ * Junta as palavras vizinhas de uma letra de outro alfabeto solta, tirando o separador entre elas. Os outros
-+ * separadores ficam, então o texto continua legível para a regra de palavras.
++ * Verdadeiro se, juntando até seis pedaços vizinhos (com espaço ou sem), a janela tem curinga e casa com a lista.
++ * O texto vem já com os homóglifos trocados, mas ainda com símbolos e espaços.
 + *
 + * @example
-+ * juntarLetrasDeOutroAlfabeto("mer.ԁ.a"); // "merԁa"
++ * curingaBloqueia("car^lho", modelos); // true (o ^ vale a)
++ * curingaBloqueia("Ver (opções) aqui", modelos); // false
 + */
-+export function juntarLetrasDeOutroAlfabeto(texto: string): string {
-+  const partes = texto.split(SEPARADOR_CAPTURADO);
-+  let saida = partes[0] ?? "";
-+  for (let indice = 1; indice < partes.length; indice += 2) {
-+    const separador = partes[indice] ?? "";
-+    const antes = partes[indice - 1] ?? "";
-+    const depois = partes[indice + 1] ?? "";
-+    const cola = eLetraDeOutroAlfabetoSolta(antes) || eLetraDeOutroAlfabetoSolta(depois);
-+    saida += (cola ? "" : separador) + depois;
-+  }
-+  return saida;
++export function curingaBloqueia(trocado: string, modelos: ModelosDaLista): boolean {
++  // Número sozinho ("10 u") não é símbolo de letra: os dígitos dentro da palavra já têm leitura própria.
++  const marcado = trocado.replace(SIMBOLO_NO_MEIO, (simbolo) => (/^\p{N}+$/u.test(simbolo) ? simbolo : CURINGA));
++  const pedacos = marcado.split(/\s+/).map(normalizar);
++  return pedacos.some((_, inicio) => {
++    let janela = "";
++    for (let fim = inicio; fim < Math.min(pedacos.length, inicio + PEDACOS_NA_JANELA); fim++) {
++      janela += pedacos[fim] ?? "";
++      if (janela.length > TAMANHO_DA_JANELA) break;
++      if (!janela.includes(CURINGA)) continue;
++      if (modelos.exatos.some((modelo) => casa(janela, modelo, false))) return true;
++      if (modelos.prefixos.some((raiz) => casa(janela, raiz, true))) return true;
++    }
++    return false;
++  });
 +}
 --- a/app/src/domain/ze/leituras-do-bloqueio.ts
 +++ b/app/src/domain/ze/leituras-do-bloqueio.ts
-@@ -40,13 +40,46 @@
+@@ -40,13 +40,54 @@
  const VOGAIS = ["a", "e", "i", "o", "u", ""];
  const PONTUACAO_ENTRE_LETRAS = /(?<=\p{L})[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]+(?=\p{L})/gu;
  
@@ -176,6 +412,12 @@
 +  [/\|\)/g, ["b", "d"]],
 +  [/(?<!\p{L})\|=(?=\p{L})/gu, ["f"]],
 +  [/\(\)|\[\]|\{\}|<>/g, ["o"]],
++  [/\|V\|/g, ["m"]],
++  [/\]V\[/g, ["m"]],
++  [/\|\\\/\|/g, ["m"]],
++  [/12|\|2|\/2/g, ["r"]],
++  [/13|\|3/g, ["b"]],
++  [/(?<=\p{L} ?)[<({[\u00a9]/gu, ["c"]],
 +  [/[<({[](?=\p{L})/gu, ["c"]],
 +];
 +const ESCOLHAS_DE_LETRA = 2;
@@ -203,7 +445,9 @@
 -      const lida = trocarDigitos(texto, arroba, vogal);
 -      return [lida, lida.replace(PONTUACAO_ENTRE_LETRAS, "")];
 -    }),
-+  const formas = [...new Set([texto, ...formasComDesenhos(texto)])];
++  const base = [...new Set([texto, ...formasComDesenhos(texto)])];
++  // "v" no lugar de "u" ("bvceta"): leitura a mais, sem trocar o "v" das outras (5-leet, round 4).
++  const formas = [...new Set([...base, ...base.map((forma) => forma.replace(/v/g, "u"))])];
 +  return formas.flatMap((forma) =>
 +    LETRAS_DA_ARROBA.flatMap((arroba) =>
 +      VOGAIS.flatMap((vogal) => {
@@ -214,9 +458,39 @@
    );
  }
  
+@@ -165,7 +206,6 @@
+     "mão",
+     "até",
+     "sob",
+-    "rã",
+     "ré",
+     "ri",
+     "fé",
+@@ -198,3 +238,21 @@
+   }
+   return juntas;
+ }
++
++/**
++ * Pedaços vizinhos juntados ("b" e "ucetinha" viram "bucetinha"), até o tamanho do maior palavrão. Junção que tem
++ * palavra comum não conta ("o tarifa" não é "otari"). A lista de bloqueio confere cada junção.
++ */
++export function juntasDosPedacos(palavras: readonly string[]): string[] {
++  const juntas: string[] = [];
++  palavras.forEach((_, inicio) => {
++    let junta = "";
++    for (let fim = inicio; fim < palavras.length; fim++) {
++      junta += palavras[fim] ?? "";
++      if (junta.length > MAXIMO_DE_PEDACOS) break;
++      const pedacos = palavras.slice(inicio, fim + 1);
++      if (pedacos.length > 1 && !pedacos.some((pedaco) => PALAVRAS_COMUNS.has(pedaco))) juntas.push(junta);
++    }
++  });
++  return juntas;
++}
 --- /dev/null
 +++ b/app/src/domain/ze/leituras-por-nome-e-som.ts
-@@ -0,0 +1,120 @@
+@@ -0,0 +1,134 @@
 +/*
 + * Leituras da lista de bloqueio pelo nome das letras e pelo som (23472ae7, D19). Um palavrão soletrado ("efe dê pê")
 + * ou escrito como se fala ("merrda", "karalho") passa pela lista de palavras, mas é lido igual em voz alta. Separado
@@ -231,6 +505,7 @@
 +  ["a", "a"],
 +  ["be", "b"],
 +  ["ce", "c"],
++  ["se", "c"],
 +  ["de", "d"],
 +  ["e", "e"],
 +  ["efe", "f"],
@@ -240,12 +515,15 @@
 +  ["jota", "j"],
 +  ["ele", "l"],
 +  ["eme", "m"],
++  ["emi", "m"],
 +  ["ene", "n"],
 +  ["o", "o"],
 +  ["pe", "p"],
++  ["po", "po"],
 +  ["que", "q"],
 +  ["erre", "r"],
 +  ["esse", "s"],
++  ["es", "s"],
 +  ["te", "t"],
 +  ["u", "u"],
 +  ["ve", "v"],
@@ -255,7 +533,12 @@
 +  ["ze", "z"],
 +]);
 +// Nomes mais longos primeiro: "ipsilon" antes de "i", "efe" antes de "e".
-+const NOMES_DE_LETRA = [...LETRA_DO_NOME.keys()].sort((primeiro, segundo) => segundo.length - primeiro.length);
++// "erre", "err", "er" e "ere" soletrados podem ser um R ("co erre no") ou um RR ("pô err a" é porra): as duas leituras
++// entram (round 4, C). Também valem colados ("peoerrerra"), por isso entram na soma de nomes.
++const NOMES_DE_RR = new Set(["erre", "err", "er", "ere"]);
++const NOMES_DE_LETRA = [...LETRA_DO_NOME.keys(), ...NOMES_DE_RR].sort(
++  (primeiro, segundo) => segundo.length - primeiro.length,
++);
 +// "efedepe" só conta como soletrado com ao menos três nomes: "céu" é "ce" + "u" e é palavra inocente.
 +const MINIMO_DE_NOMES_JUNTOS = 3;
 +const MARCAS = /\p{M}/gu;
@@ -270,14 +553,15 @@
 +}
 +
 +/** Letras de um pedaço que é soma inteira de nomes de letra ("efedepe" → "fdp"); undefined se não é. */
-+function letrasDosNomesJuntos(pedaco: string): string | undefined {
++function letrasDosNomesJuntos(pedaco: string, dobrarRr: boolean): string | undefined {
 +  const restos: (string | undefined)[] = Array.from({ length: pedaco.length + 1 }, () => undefined);
 +  restos[pedaco.length] = "";
 +  for (let inicio = pedaco.length - 1; inicio >= 0; inicio--) {
 +    for (const nome of NOMES_DE_LETRA) {
 +      const resto = restos[inicio + nome.length];
 +      if (resto !== undefined && pedaco.startsWith(nome, inicio)) {
-+        restos[inicio] = (LETRA_DO_NOME.get(nome) ?? "") + resto;
++        const letras = NOMES_DE_RR.has(nome) ? (dobrarRr ? "rr" : "r") : (LETRA_DO_NOME.get(nome) ?? "");
++        restos[inicio] = letras + resto;
 +        break;
 +      }
 +    }
@@ -285,10 +569,11 @@
 +  return restos[0];
 +}
 +
-+function lerPedaco(pedaco: string): string {
++function lerPedaco(pedaco: string, dobrarRr: boolean): string {
++  if (NOMES_DE_RR.has(pedaco)) return dobrarRr ? "rr" : "r";
 +  const letra = LETRA_DO_NOME.get(pedaco);
 +  if (letra !== undefined) return letra;
-+  const juntas = letrasDosNomesJuntos(pedaco);
++  const juntas = letrasDosNomesJuntos(pedaco, dobrarRr);
 +  return juntas !== undefined && juntas.length >= MINIMO_DE_NOMES_JUNTOS ? juntas : pedaco;
 +}
 +
@@ -309,9 +594,11 @@
 +}
 +
 +/** O texto com cada nome de letra trocado pela letra ("efe dê pê" → "f d p"), para juntar as letras depois. */
-+function leituraDosNomesDeLetra(texto: string): string {
++function leituraDosNomesDeLetra(texto: string, dobrarRr: boolean): string {
 +  const pedacos = semAcentoEmMinusculas(texto).match(PEDACO_LATINO) ?? [];
-+  return agruparLetrasSoltas(pedacos).map(lerPedaco).join(" ");
++  return agruparLetrasSoltas(pedacos)
++    .map((pedaco) => lerPedaco(pedaco, dobrarRr))
++    .join(" ");
 +}
 +
 +/** Como se lê em voz alta, com cada letra repetida contada uma vez: "merrda" → "merda", "karalho" → "caralho". */
@@ -330,7 +617,8 @@
 +export function leiturasDeNomeEDeSom(texto: string): string[] {
 +  const simbolos = letrasDosSimbolos(texto);
 +  return [
-+    leituraDosNomesDeLetra(texto),
++    leituraDosNomesDeLetra(texto, false),
++    leituraDosNomesDeLetra(texto, true),
 +    leituraDoSomSimples(texto),
 +    leituraDoSomComDobras(texto),
 +    leituraDoSomSimples(simbolos),
@@ -339,7 +627,7 @@
 +}
 --- a/app/src/application/apelido.ts
 +++ b/app/src/application/apelido.ts
-@@ -2,6 +2,20 @@
+@@ -2,6 +2,24 @@
  import type { ErroDeRegra } from "../domain/rodada/erros";
  import { limparNome, type PartidaNoPlacar } from "../domain/rodada/pontuacao";
  import { temCaractereVisivel, textoBloqueado } from "../domain/ze/bloqueio";
@@ -348,19 +636,23 @@
 +const TRES_MARCAS_SEGUIDAS = /\p{M}{3}/u;
 +// Controle (C0/C1) não aparece no placar e a ligadura árabe de U+FDFA a U+FDFD ocupa a largura de dezenas de letras.
 +const CONTROLE = /\p{Cc}/u;
-+const LIGADURA_LARGA_INICIO = 0xfdfa;
-+const LIGADURA_LARGA_FIM = 0xfdfd;
++// Faixas de código recusadas em nome: ligaduras árabes largas (FDFA a FDFD) e marcadores de objeto/substituição
++// (FFF9 a FFFD, round 4, D): ocupam largura de dezenas de letras ou aparecem como quadradinho no placar.
++const FAIXAS_PROIBIDAS: readonly (readonly [number, number])[] = [
++  [0xfdfa, 0xfdfd],
++  [0xfff9, 0xfffd],
++];
 +
 +function temCaractereProibido(texto: string): boolean {
 +  return Array.from(texto).some((letra) => {
 +    const numero = letra.codePointAt(0) ?? 0;
-+    return CONTROLE.test(letra) || (numero >= LIGADURA_LARGA_INICIO && numero <= LIGADURA_LARGA_FIM);
++    return CONTROLE.test(letra) || FAIXAS_PROIBIDAS.some(([inicio, fim]) => numero >= inicio && numero <= fim);
 +  });
 +}
  
  /**
   * Nome limpo pela regra do placar e sem palavra da lista de bloqueio do Pergunte ao Zé (spec pontuacao-e-placar,
-@@ -18,6 +32,18 @@
+@@ -18,6 +36,18 @@
      return falha({
        codigo: "nome_invalido",
        detalhe: "apelido sem caractere visível; esperado ao menos uma letra",
