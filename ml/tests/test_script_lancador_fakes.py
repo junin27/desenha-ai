@@ -1,0 +1,178 @@
+"""Requisitos do lançador: só abre o quiosque no próprio servidor; servidor opcional não derruba.
+
+Tudo com dublês: processos, navegador, tabela TCP, relógio e sondas. Nada de llama ou navegador real.
+"""
+
+import importlib.util
+import struct
+import types
+from collections.abc import Callable
+from pathlib import Path
+from types import ModuleType
+
+import pytest
+
+from desenha_ml.demo.dono_da_porta import ESTADO_ESCUTANDO
+from desenha_ml.demo.manifesto import ArquivoDaDemo, Manifesto
+from desenha_ml.demo.servidores import GIB, EntradasDoPlano
+from desenha_ml.resultado import Ok
+
+PASTA_DOS_SCRIPTS = Path(__file__).parents[2] / "scripts"
+LIMITE_DE_SONOS = 1000  # o laço real encerra antes; passar disto é laço sem fim
+PID_DO_DESTILADO = 555
+PID_DO_BASE = 556
+PID_DO_OCUPANTE = 777
+ARQUIVO_DO_MANIFESTO = ArquivoDaDemo("modelos/qwen3-1.7b-base-Q8_0.gguf", 1, "0")
+
+
+def _carregar_script(nome: str) -> ModuleType:
+    especificacao = importlib.util.spec_from_file_location(nome, PASTA_DOS_SCRIPTS / f"{nome}.py")
+    assert especificacao is not None and especificacao.loader is not None
+    modulo = importlib.util.module_from_spec(especificacao)
+    especificacao.loader.exec_module(modulo)
+    return modulo
+
+
+class ProcessoFalso:
+    """Um llama-server simulado: tem PID, responde poll e encerra com terminate."""
+
+    def __init__(self, pid: int, porta: int) -> None:
+        self.pid = pid
+        self.porta = porta
+        self.vivo = True
+        self.terminado = False
+
+    def poll(self) -> int | None:
+        return None if self.vivo else 1
+
+    def terminate(self) -> None:
+        self.terminado = True
+        self.vivo = False
+
+    def kill(self) -> None:
+        self.vivo = False
+
+    def wait(self, timeout: float | None = None) -> int:
+        return 0
+
+
+class CenarioDoLancador:
+    """Mundo simulado: relógio que avança com o sono, servidores que sobem e uma tabela TCP fixa."""
+
+    def __init__(self, tabela: bytes | None, portas_livres: bool = True) -> None:
+        self.tabela = tabela
+        self.portas_livres = portas_livres
+        self.agora = 0.0
+        self.processos: list[ProcessoFalso] = []
+        self.navegadores: list[ProcessoFalso] = []
+        self.dormidas = 0
+        self.aos_dormir: Callable[[CenarioDoLancador], None] = lambda _cenario: None
+
+    def dormir(self, segundos: float) -> None:
+        self.agora += segundos
+        self.dormidas += 1
+        if self.dormidas > LIMITE_DE_SONOS:
+            raise RuntimeError("laço de supervisão sem fim nos dublês")
+        self.aos_dormir(self)
+
+    def processo_da_porta(self, porta: int) -> ProcessoFalso:
+        return next(processo for processo in self.processos if processo.porta == porta)
+
+
+def _tabela_com_donos(donos: dict[int, int]) -> bytes:
+    """Tabela MIB_TCPTABLE_OWNER_PID com um listener em 127.0.0.1 por porta, no layout do Windows."""
+    enderecos = int.from_bytes(bytes([127, 0, 0, 1]), "little")
+    linhas = b"".join(
+        struct.pack("<6I", ESTADO_ESCUTANDO, enderecos, ((porta & 0xFF) << 8) | (porta >> 8), 0, 0, pid)
+        for porta, pid in donos.items()
+    )
+    return struct.pack("<I", len(donos)) + linhas
+
+
+def _preparar(script: ModuleType, cenario: CenarioDoLancador) -> None:
+    def spawn(_job: object, linha: list[str], _registro: object) -> ProcessoFalso:
+        porta = int(linha[linha.index("--port") + 1])
+        pid = PID_DO_DESTILADO if porta == 8080 else PID_DO_BASE
+        processo = ProcessoFalso(pid, porta)
+        cenario.processos.append(processo)
+        return processo
+
+    def popen(_argumentos: list[str]) -> ProcessoFalso:
+        navegador = ProcessoFalso(999, 0)
+        cenario.navegadores.append(navegador)
+        return navegador
+
+    script.ler_manifesto = lambda: Ok(Manifesto("b12651", "x", False, (ARQUIVO_DO_MANIFESTO,)))
+    script.criar_job_que_encerra_os_filhos = lambda: types.SimpleNamespace(fechar=lambda: None)
+    script._entradas = lambda _manifesto: EntradasDoPlano(
+        "llama-server.exe", "ze.gguf", 1, "base.gguf", 1, "jogo", 16 * GIB
+    )
+    script.iniciar_no_job = spawn
+    script.porta_livre = lambda _porta: cenario.portas_livres
+    script.sondar_health = lambda _porta: "pronto"
+    script.modelo_confere = lambda _porta, _modelo: True
+    script.tabela_tcp_do_windows = lambda: cenario.tabela
+    script.localizar_navegador = lambda _existe, _pastas: Ok(("Chrome", "chrome.exe"))
+    script.subprocess = types.SimpleNamespace(Popen=popen, TimeoutExpired=TimeoutError)
+    script.time = types.SimpleNamespace(monotonic=lambda: cenario.agora, sleep=cenario.dormir)
+
+
+def _destilado_morre_depois_de(sondas: int) -> Callable[[CenarioDoLancador], None]:
+    def aos_dormir(cenario: CenarioDoLancador) -> None:
+        if cenario.dormidas == sondas:
+            cenario.processo_da_porta(8080).vivo = False
+
+    return aos_dormir
+
+
+def test_lancador_recusa_porta_ocupada_sem_subir_nenhum_servidor(capsys: pytest.CaptureFixture[str]) -> None:
+    """Requisito "Lançador só abre o quiosque no próprio servidor": porta ocupada não sobe servidor."""
+    script = _carregar_script("iniciar_demo")
+    cenario = CenarioDoLancador(tabela=None, portas_livres=False)
+    _preparar(script, cenario)
+
+    assert script.main() == 1
+    assert cenario.processos == []
+    assert "já está em uso" in capsys.readouterr().err
+
+
+def test_outro_programa_que_imita_props_nao_abre_o_navegador() -> None:
+    """Requisito a1bd5767: o PID dono da porta é do ocupante, não do llama que o lançador subiu."""
+    script = _carregar_script("iniciar_demo")
+    cenario = CenarioDoLancador(tabela=_tabela_com_donos({8080: PID_DO_OCUPANTE, 8081: PID_DO_BASE}))
+    _preparar(script, cenario)
+
+    assert script.main() == 1
+    assert cenario.navegadores == []
+
+
+def test_navegador_so_abre_com_o_dono_confirmado_e_e_encerrado_ao_sair() -> None:
+    """Requisito "Lançador só abre o quiosque no próprio servidor": navegador fecha em qualquer saída."""
+    script = _carregar_script("iniciar_demo")
+    cenario = CenarioDoLancador(tabela=_tabela_com_donos({8080: PID_DO_DESTILADO, 8081: PID_DO_BASE}))
+    cenario.aos_dormir = _destilado_morre_depois_de(sondas=8)
+    _preparar(script, cenario)
+
+    assert script.main() == 1
+    assert len(cenario.navegadores) == 1
+    assert cenario.navegadores[0].terminado is True
+
+
+def test_servidor_base_que_cai_nao_derruba_o_jogo(capsys: pytest.CaptureFixture[str]) -> None:
+    """Requisito "Servidor opcional não derruba o jogo": a 8081 cai e a 8080 segue até o fim."""
+    script = _carregar_script("iniciar_demo")
+    cenario = CenarioDoLancador(tabela=_tabela_com_donos({8080: PID_DO_DESTILADO, 8081: PID_DO_BASE}))
+
+    def base_cai_e_destilado_morre(mundo: CenarioDoLancador) -> None:
+        if mundo.dormidas == 3:
+            mundo.processo_da_porta(8081).vivo = False
+        if mundo.dormidas == 10:
+            mundo.processo_da_porta(8080).vivo = False
+
+    cenario.aos_dormir = base_cai_e_destilado_morre
+    _preparar(script, cenario)
+
+    assert script.main() == 1
+    assert cenario.processo_da_porta(8080).terminado is True
+    assert cenario.dormidas >= 10
+    assert "8081" in capsys.readouterr().out
