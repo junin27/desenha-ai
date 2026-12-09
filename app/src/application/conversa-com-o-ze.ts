@@ -3,6 +3,7 @@ import { aparar } from "../domain/texto";
 import { entradaPergunta, lerFala, type ErroDeConversa, type LeituraParcial } from "../domain/ze/conversa";
 import type { OrigemDaFala } from "./estado-da-partida";
 import type { Cancelamento, ModeloDoZe, NarradorDoJogo, ReservaDoZe } from "./portas";
+import { TravaDaFalaAoVivo } from "./trava-da-fala-ao-vivo";
 
 export interface RespostaDoZe {
   readonly texto: string;
@@ -39,8 +40,8 @@ const CONVERSA_FECHADA: EstadoDaConversa = {
 export class ConversaComOZe {
   private atual: EstadoDaConversa = CONVERSA_FECHADA;
   private readonly ouvintes = new Set<OuvinteDaConversa>();
-  /** Liga quando a fala ao vivo da pergunta atual teve palavra bloqueada (D2 da correcoes-da-revisao-de-codigo). */
-  private falaAoVivoBloqueada = false;
+  /** Trava da fala ao vivo da pergunta atual: cala ao achar palavra bloqueada (D2 da correcoes-da-revisao-de-codigo). */
+  private readonly travaDaFala = new TravaDaFalaAoVivo();
   /** Sobe a cada abrir/voltar: a resposta de uma conversa já fechada que chega depois não entra na atual. */
   private geracao = 0;
 
@@ -83,7 +84,7 @@ export class ConversaComOZe {
       });
       return;
     }
-    this.falaAoVivoBloqueada = false;
+    this.travaDaFala.reiniciar();
     const geracaoDaPergunta = this.geracao;
     this.mudar({ respondendo: true, erro: undefined, resposta: undefined });
     const resposta = await this.respostaDoZe(entrada.valor, geracaoDaPergunta);
@@ -105,14 +106,13 @@ export class ConversaComOZe {
 
   /** Fala ao vivo com palavra bloqueada some e não volta: o resto do streaming é ignorado. */
   private mostrarAoVivo(falaAoVivo: LeituraParcial): void {
-    if (this.falaAoVivoBloqueada) return;
-    this.falaAoVivoBloqueada = textoBloqueado(`${falaAoVivo.pensamento} ${falaAoVivo.resposta}`);
-    this.mudar({ falaAoVivo: this.falaAoVivoBloqueada ? undefined : falaAoVivo });
+    const visivel = this.travaDaFala.receber(falaAoVivo);
+    if (visivel !== this.atual.falaAoVivo) this.mudar({ falaAoVivo: visivel });
   }
 
   private recomecar(estado: EstadoDaConversa): void {
     this.geracao += 1;
-    this.falaAoVivoBloqueada = false;
+    this.travaDaFala.reiniciar();
     this.mudar(estado);
   }
 
