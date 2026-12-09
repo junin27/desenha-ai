@@ -23,6 +23,10 @@ const QUADROS_POR_SEGUNDO_DA_CAMERA = 30;
 export class CameraDoNavegador implements CameraDoEstande {
   readonly video: HTMLVideoElement;
   private fluxo: MediaStream | undefined;
+  /** O pedido de câmera em andamento (o prompt de permissão pode demorar): um só por ligação. */
+  private pedido: Promise<Resultado<void, ErroDaCamera>> | undefined;
+  /** Sobe a cada desligar: um pedido que termina depois de desligado não fica com a câmera aberta. */
+  private geracao = 0;
 
   constructor(private readonly dispositivos: DispositivosDeMidia | undefined) {
     this.video = document.createElement("video");
@@ -38,29 +42,54 @@ export class CameraDoNavegador implements CameraDoEstande {
         detalhe: "o navegador não oferece câmera (mediaDevices ausente)",
       });
     }
-    try {
-      this.fluxo = await this.dispositivos.getUserMedia({
-        video: {
-          width: LARGURA_DO_VIDEO,
-          height: ALTURA_DO_VIDEO,
-          facingMode: "user",
-          frameRate: { ideal: QUADROS_POR_SEGUNDO_DA_CAMERA },
-        },
-        audio: false,
-      });
-    } catch (erro) {
-      return falha(erroDaCamera(erro));
-    }
-    this.video.srcObject = this.fluxo;
-    await this.video.play().catch(() => undefined); // alguns navegadores só tocam depois de visível
-    return ok(undefined);
+    const pedido = (this.pedido ??= this.abrirCamera(this.dispositivos, this.geracao));
+    const resultado = await pedido;
+    if (!resultado.ok && this.pedido === pedido) this.pedido = undefined; // a próxima ligação tenta de novo
+    return resultado;
   }
 
   desligar(): void {
+    this.geracao += 1;
+    this.pedido = undefined;
     for (const trilha of this.fluxo?.getTracks() ?? []) trilha.stop();
     this.fluxo = undefined;
     this.video.srcObject = null;
   }
+
+  private async abrirCamera(
+    dispositivos: DispositivosDeMidia,
+    geracao: number,
+  ): Promise<Resultado<void, ErroDaCamera>> {
+    let fluxo: MediaStream;
+    try {
+      fluxo = await dispositivos.getUserMedia(RESTRICOES_DA_CAMERA);
+    } catch (erro) {
+      return falha(erroDaCamera(erro));
+    }
+    if (geracao !== this.geracao) {
+      // desligaram enquanto o navegador perguntava: o fluxo chega sem ninguém para pará-lo
+      pararTrilhas(fluxo);
+      return falha({ codigo: "sem_camera", detalhe: "a câmera foi desligada antes de abrir" });
+    }
+    this.fluxo = fluxo;
+    this.video.srcObject = fluxo;
+    await this.video.play().catch(() => undefined); // alguns navegadores só tocam depois de visível
+    return ok(undefined);
+  }
+}
+
+const RESTRICOES_DA_CAMERA: MediaStreamConstraints = {
+  video: {
+    width: LARGURA_DO_VIDEO,
+    height: ALTURA_DO_VIDEO,
+    facingMode: "user",
+    frameRate: { ideal: QUADROS_POR_SEGUNDO_DA_CAMERA },
+  },
+  audio: false,
+};
+
+function pararTrilhas(fluxo: MediaStream): void {
+  for (const trilha of fluxo.getTracks()) trilha.stop();
 }
 
 function erroDaCamera(erro: unknown): ErroDaCamera {
