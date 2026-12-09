@@ -120,7 +120,23 @@
   - o placar refiltra todas as partidas salvas a cada leitura;
   - a queda da 8081 encerra a 8080.
 - Os rascunhos de correção estão copiados em `docs/revisao-de-codigo-2026-12-04/mantis-ciclo-13-rascunhos/`, como diffs sobre `031b3d2`. Servem só de pista: a correção de verdade entra com TDD (teste vermelho antes).
-- Próximo: estágios 12 (calibrar, rodando) a 15 e o `mantis-advise`. Depois, cada achado confirmado vira tarefa 3.22 em diante.
+- Estágio 12 (calibrar), pronto. Prioridades medidas no código original:
+  - **Alta (7,0):** o painel do Zé persistente, as siglas soletradas, as bandeiras como letras, "p()rra" e o U+FE0F.
+  - **Média:**
+    - menu (4,8);
+    - hífen invisível (4,0);
+    - custo do filtro ao vivo (3,8);
+    - apelido invisível (3,5).
+  - **Baixa:**
+    - webcam (2,8);
+    - porta 8080 (1,6, vira a D20).
+  - A regra de acesso físico temporário não foi aplicada: no quiosque, o visitante é o atacante principal.
+- Estágio 13 (refletir), pronto. Foram 16 lições sobre o processo, gravadas no `learnings.jsonl` da pasta temporária. As principais:
+  - persistir o resultado parcial por causa do limite de gasto;
+  - usar sempre caminhos absolutos e longos (o 8.3 `GILBER~1.JUN` quebra scripts);
+  - gerar scripts com a ferramenta de escrita, não com heredoc;
+  - só o atacante independente marca VERIFIED_SECURE.
+- Próximo: estágio 14 (relatório, rodando), estágio 15 e o `mantis-advise`. Depois, cada achado confirmado vira tarefa 3.22 em diante.
 
 ## Estado em 07/12/2026 (noite) — LEIA PRIMEIRO: revisão manual (não é Mantis); ciclo completo do Mantis em andamento
 
