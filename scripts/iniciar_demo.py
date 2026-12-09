@@ -6,11 +6,13 @@ Ctrl+C ou fechar a janela encerra os servidores.
 """
 
 import os
+import socket
 import subprocess
 import sys
 import time
 import urllib.error
 import urllib.request
+from collections.abc import Callable, Sequence
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
@@ -27,6 +29,7 @@ from desenha_ml.demo.configuracao import (
     HOST_LOCAL,
     PORTA_DO_DESTILADO,
 )
+from desenha_ml.demo.dono_da_porta import porta_e_nossa
 from desenha_ml.demo.manifesto import Manifesto
 from desenha_ml.demo.navegador import (
     PastasDoWindows,
@@ -38,10 +41,17 @@ from desenha_ml.demo.saude import (
     ServidorEsperado,
     esperar_servidores,
     interpretar_health,
+    modelo_do_props_confere,
 )
-from desenha_ml.demo.servidores import EntradasDoPlano, planejar_servidores
-from desenha_ml.resultado import Erro
+from desenha_ml.demo.servidores import (
+    EntradasDoPlano,
+    ServidorPlanejado,
+    planejar_servidores,
+)
+from desenha_ml.demo.supervisao import supervisar
+from desenha_ml.resultado import Erro, Ok, Resultado
 from job_do_windows import JobDoWindows, criar_job_que_encerra_os_filhos, iniciar_no_job
+from tabela_tcp import tabela_tcp_do_windows
 
 NOME_DO_GGUF_BASE = CAMINHO_DO_GGUF_BASE
 NOME_DO_GGUF_DO_ZE = CAMINHO_DO_GGUF_DO_ZE
@@ -63,6 +73,35 @@ def sondar_health(porta: int) -> EstadoDoServidor:
         return interpretar_health(erro.code, erro.read().decode("utf8", "replace"))
     except OSError:
         return interpretar_health(None, "")
+
+
+def modelo_confere(porta: int, modelo_esperado: str | None) -> bool:
+    """GET /props: o servidor que responde carrega o GGUF que esta demo pediu.
+
+    /health sozinho não identifica o dono da porta: outro programa pode responder {"status":"ok"}.
+    Sem modelo esperado não há como confirmar, então a resposta conta como de outro programa.
+    """
+    if modelo_esperado is None:
+        return False
+    try:
+        with urllib.request.urlopen(
+            f"http://{HOST_LOCAL}:{porta}/props", timeout=SEGUNDOS_DA_SONDA
+        ) as resposta:
+            return modelo_do_props_confere(
+                resposta.read().decode("utf8", "replace"), modelo_esperado
+            )
+    except OSError:
+        return False
+
+
+def porta_livre(porta: int) -> bool:
+    """Um bind de teste: se outro programa já escuta a porta, o bind falha e nenhum servidor novo sobe."""
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as teste:
+            teste.bind((HOST_LOCAL, porta))
+    except OSError:
+        return False
+    return True
 
 
 def ler_registro(caminho: str) -> str:
@@ -115,31 +154,106 @@ def _pastas_do_windows() -> PastasDoWindows:
     )
 
 
-def _abrir_o_jogo() -> str | None:
+def _abrir_o_jogo() -> Resultado["subprocess.Popen[bytes]"]:
     navegador = localizar_navegador(
         lambda caminho: Path(caminho).is_file(), _pastas_do_windows()
     )
     if isinstance(navegador, Erro):
-        return navegador.detalhe
+        return navegador
     url = f"http://{HOST_LOCAL}:{PORTA_DO_DESTILADO}/"
     argumentos = argumentos_do_navegador(url, str(PASTA_DA_DEMO / "perfil"))
-    subprocess.Popen([navegador.valor[1], *argumentos])
-    return None
+    return Ok(subprocess.Popen([navegador.valor[1], *argumentos]))
+
+
+def _modelo_da_linha(linha: Sequence[str]) -> str:
+    return linha[linha.index("-m") + 1]
+
+
+def _quem_encerrou(processo: "subprocess.Popen[bytes]") -> Callable[[], bool]:
+    return lambda: processo.poll() is not None
+
+
+def esperado_para(
+    servidor: ServidorPlanejado, registro: str, processo: "subprocess.Popen[bytes]"
+) -> ServidorEsperado:
+    """Pronto = /health ok, /props com o nosso GGUF, dono da porta é o nosso PID e o processo ainda vive."""
+    modelo = _modelo_da_linha(servidor.linha)
+    return ServidorEsperado(
+        servidor.nome,
+        servidor.porta,
+        registro,
+        encerrou=_quem_encerrou(processo),
+        confirmar=lambda: (
+            modelo_confere(servidor.porta, modelo)
+            and porta_e_nossa(
+                tabela_tcp_do_windows(), HOST_LOCAL, servidor.porta, processo.pid
+            )
+        ),
+    )
 
 
 def _subir(
-    manifesto: Manifesto, job: JobDoWindows
+    servidores: Sequence[ServidorPlanejado], job: JobDoWindows
 ) -> tuple[list["subprocess.Popen[bytes]"], list[ServidorEsperado]]:
-    plano = planejar_servidores(_entradas(manifesto))
-    for aviso in plano.avisos:
-        print(f"AVISO: {aviso}")
     processos, esperados = [], []
-    for servidor in plano.servidores:
+    for servidor in servidores:
         registro = PASTA_DA_DEMO / "registros" / f"{servidor.porta}.log"
         print(f"Subindo {servidor.nome} na porta {servidor.porta}...")
-        processos.append(iniciar_no_job(job, list(servidor.linha), registro))
-        esperados.append(ServidorEsperado(servidor.nome, servidor.porta, str(registro)))
+        processo = iniciar_no_job(job, list(servidor.linha), registro)
+        processos.append(processo)
+        esperados.append(esperado_para(servidor, str(registro), processo))
     return processos, esperados
+
+
+def _primeira_porta_ocupada(servidores: Sequence[ServidorPlanejado]) -> int | None:
+    return next(
+        (servidor.porta for servidor in servidores if not porta_livre(servidor.porta)),
+        None,
+    )
+
+
+def _esperar_e_abrir(
+    processos: Sequence["subprocess.Popen[bytes]"],
+    esperados: Sequence[ServidorEsperado],
+) -> Resultado["subprocess.Popen[bytes]"]:
+    espera = esperar_servidores(
+        esperados, sondar_health, time.monotonic, time.sleep, ler_registro
+    )
+    if isinstance(espera, Erro):
+        return espera
+    if any(processo.poll() is not None for processo in processos):
+        return Erro(
+            "servidor_sem_resposta",
+            "um servidor encerrou antes de abrir o jogo; o navegador não foi aberto.",
+        )
+    return _abrir_o_jogo()
+
+
+def _supervisionar(processos_por_porta: dict[int, "subprocess.Popen[bytes]"]) -> int:
+    """Só a queda do destilado encerra a demo; a do base avisa uma vez e o jogo segue (0d49cd42)."""
+    avisados: set[int] = set()
+    while True:
+        supervisao = supervisar(
+            {
+                porta: processo.poll() is None
+                for porta, processo in processos_por_porta.items()
+            },
+            PORTA_DO_DESTILADO,
+        )
+        for porta in supervisao.opcionais_caidos:
+            if porta not in avisados:
+                avisados.add(porta)
+                print(
+                    f"AVISO: o servidor opcional da porta {porta} caiu; "
+                    "as respostas livres ficam indisponíveis, o jogo segue."
+                )
+        if supervisao.encerrar_a_demo:
+            print(
+                "ERRO: o servidor do Zé terminou sozinho; veja demo/registros/.",
+                file=sys.stderr,
+            )
+            return 1
+        time.sleep(SEGUNDOS_ENTRE_CONFERENCIAS)
 
 
 def main() -> int:
@@ -148,30 +262,35 @@ def main() -> int:
     if isinstance(manifesto, Erro):
         print(f"ERRO: {manifesto.detalhe}", file=sys.stderr)
         return 1
-    job = criar_job_que_encerra_os_filhos()
-    processos, esperados = _subir(manifesto.valor, job)
-    try:
-        espera = esperar_servidores(
-            esperados, sondar_health, time.monotonic, time.sleep, ler_registro
-        )
-        if isinstance(espera, Erro):
-            print(f"ERRO: {espera.detalhe}", file=sys.stderr)
-            return 1
-        if (problema := _abrir_o_jogo()) is not None:
-            print(f"ERRO: {problema}", file=sys.stderr)
-            return 1
-        print("Demo no ar. Ctrl+C (ou fechar esta janela) encerra os servidores.")
-        while all(processo.poll() is None for processo in processos):
-            time.sleep(SEGUNDOS_ENTRE_CONFERENCIAS)
+    plano = planejar_servidores(_entradas(manifesto.valor))
+    for aviso in plano.avisos:
+        print(f"AVISO: {aviso}")
+    if (ocupada := _primeira_porta_ocupada(plano.servidores)) is not None:
         print(
-            "ERRO: um servidor terminou sozinho; veja demo/registros/.", file=sys.stderr
+            f"ERRO: a porta {ocupada} já está em uso por outro programa; feche-o e rode de novo.",
+            file=sys.stderr,
         )
         return 1
+    job = criar_job_que_encerra_os_filhos()
+    processos, esperados = _subir(plano.servidores, job)
+    navegador: subprocess.Popen[bytes] | None = None
+    try:
+        abertura = _esperar_e_abrir(processos, esperados)
+        if isinstance(abertura, Erro):
+            print(f"ERRO: {abertura.detalhe}", file=sys.stderr)
+            return 1
+        navegador = abertura.valor
+        print("Demo no ar. Ctrl+C (ou fechar esta janela) encerra os servidores.")
+        portas = [servidor.porta for servidor in plano.servidores]
+        return _supervisionar(dict(zip(portas, processos)))
     except KeyboardInterrupt:
         print("Encerrando...")
         return 0
     finally:
+        # o navegador sai em toda saída: sem servidor, a página de quiosque não tem o que mostrar
         encerrar(processos, SEGUNDOS_PARA_ENCERRAR)
+        if navegador is not None:
+            encerrar([navegador], SEGUNDOS_PARA_ENCERRAR)
         job.fechar()
 
 

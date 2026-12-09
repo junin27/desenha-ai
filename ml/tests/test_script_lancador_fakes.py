@@ -8,7 +8,7 @@ import struct
 import types
 from collections.abc import Callable
 from pathlib import Path
-from types import ModuleType
+from typing import Any
 
 import pytest
 
@@ -25,7 +25,7 @@ PID_DO_OCUPANTE = 777
 ARQUIVO_DO_MANIFESTO = ArquivoDaDemo("modelos/qwen3-1.7b-base-Q8_0.gguf", 1, "0")
 
 
-def _carregar_script(nome: str) -> ModuleType:
+def _carregar_script(nome: str) -> Any:  # módulo carregado do scripts/: os dublês entram como atributos
     especificacao = importlib.util.spec_from_file_location(nome, PASTA_DOS_SCRIPTS / f"{nome}.py")
     assert especificacao is not None and especificacao.loader is not None
     modulo = importlib.util.module_from_spec(especificacao)
@@ -89,7 +89,7 @@ def _tabela_com_donos(donos: dict[int, int]) -> bytes:
     return struct.pack("<I", len(donos)) + linhas
 
 
-def _preparar(script: ModuleType, cenario: CenarioDoLancador) -> None:
+def _preparar(script: Any, cenario: CenarioDoLancador) -> None:
     def spawn(_job: object, linha: list[str], _registro: object) -> ProcessoFalso:
         porta = int(linha[linha.index("--port") + 1])
         pid = PID_DO_DESTILADO if porta == 8080 else PID_DO_BASE
@@ -173,6 +173,7 @@ def test_servidor_base_que_cai_nao_derruba_o_jogo(capsys: pytest.CaptureFixture[
     _preparar(script, cenario)
 
     assert script.main() == 1
-    assert cenario.processo_da_porta(8080).terminado is True
+    # o lançador não encerrou o 8080: ele só saiu quando o próprio destilado morreu (sonho 10 sondas depois)
+    assert cenario.processo_da_porta(8080).terminado is False
     assert cenario.dormidas >= 10
     assert "8081" in capsys.readouterr().out
