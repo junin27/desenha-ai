@@ -84,7 +84,20 @@
           - "por rada", "me rdinha", "ca ralhada", "pó rrada", "pô erre", "pô rr", "carálio", "caráio" e "me erre dê";
           - palavras fora da lista ("chochota", "caraio") e "buseta"/"imbessil";
           - "efedê pê" e o curinga no fim da palavra.
-        - Rodada final do atacante independente: rodando.
+        - Rodada final do atacante independente:
+          - Regressões: zero. Foram 17.035 variantes de disfarce, além das bandeiras.
+          - Furos restantes, todos estreitos e quase todos também presentes na base:
+            - nomes de letra com "é", "rê" e "qu";
+            - formas ASCII com espaço ("p ( ) rra");
+            - siglas com barra ("fd|p");
+            - keycap seguido de espaço ("p0️⃣ rrada");
+            - a letra cherokee U+13A2 com espaços.
+          - Bloqueios indevidos criados pela correção, a corrigir na implementação:
+            - emoji entre palavras junta as vizinhas ("Fudge 🍫 de chocolate", "Cacetinho 🥖 de milho");
+            - "p - o - r - t - o";
+            - "c*u*b*a";
+            - a bandeira de Cuba dentro de frases sobre Cuba.
+          - Estágio 11 encerrado aqui, como combinado. O que sobra vai para a D19 (filtro) e a D20 (lançador).
     - **Menu:** a rodada 3 do atacante independente não achou furo em 13 variantes. Fora do alcance do código ficam os milissegundos antes do script do `<head>` e a interface do navegador; isso vai para o checklist do estande.
     - A bandeira de Cuba passa a ser bloqueada de propósito, porque o Windows a mostra como "CU".
 - Os 11 que passaram no crítico, ainda à espera da reprodução:
@@ -107,7 +120,7 @@
   - o placar refiltra todas as partidas salvas a cada leitura;
   - a queda da 8081 encerra a 8080.
 - Os rascunhos de correção estão copiados em `docs/revisao-de-codigo-2026-12-04/mantis-ciclo-13-rascunhos/`, como diffs sobre `031b3d2`. Servem só de pista: a correção de verdade entra com TDD (teste vermelho antes).
-- Próximo: fechar o 11, depois os estágios 12 a 15 e o `mantis-advise`. Depois, cada achado confirmado vira tarefa 3.22 em diante.
+- Próximo: estágios 12 (calibrar, rodando) a 15 e o `mantis-advise`. Depois, cada achado confirmado vira tarefa 3.22 em diante.
 
 ## Estado em 07/12/2026 (noite) — LEIA PRIMEIRO: revisão manual (não é Mantis); ciclo completo do Mantis em andamento
 
