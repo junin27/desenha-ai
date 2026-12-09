@@ -136,7 +136,10 @@
   - usar sempre caminhos absolutos e longos (o 8.3 `GILBER~1.JUN` quebra scripts);
   - gerar scripts com a ferramenta de escrita, não com heredoc;
   - só o atacante independente marca VERIFIED_SECURE.
-- Próximo: estágio 14 (relatório, rodando), estágio 15 e o `mantis-advise`. Depois, cada achado confirmado vira tarefa 3.22 em diante.
+- Estágio 14 (relatório), pronto: `docs/revisao-de-codigo-2026-12-04/mantis-ciclo-13-relatorio.md`.
+  - 10 achados incluídos: 5 de prioridade alta, 3 média e 2 baixa (no apêndice). Os 5 FALSE_POSITIVE ficaram de fora.
+  - O menu (1ba239fc) não entrou porque foi só confirmado por leitura de código, mas continua na lista de correções.
+- Próximo: estágio 15 (síntese e arquivo, rodando) e o `mantis-advise`. Depois, cada achado confirmado vira tarefa 3.22 em diante.
 
 ## Estado em 07/12/2026 (noite) — LEIA PRIMEIRO: revisão manual (não é Mantis); ciclo completo do Mantis em andamento
 
