@@ -124,9 +124,14 @@ export class TelaVitrine {
     this.montagem ??= this.montar();
     void this.montagem.then(() => {
       if (!this.visivel) return;
-      if (this.animado) for (const video of this.videos) void video.play().catch(() => undefined);
+      if (this.animado) this.tocarVideos();
       this.agendar();
     });
+  }
+
+  /** Os vídeos de fundo tocam sempre que aparecem, inclusive os recriados ao recomeçar a história (6bb245d8). */
+  private tocarVideos(): void {
+    for (const video of this.videos) void video.play().catch(() => undefined);
   }
 
   esconder(): void {
@@ -202,6 +207,7 @@ export class TelaVitrine {
     if (!this.visivel) return;
     this.montagem = this.montar();
     await this.montagem;
+    if (this.visivel && this.animado) this.tocarVideos();
   }
 
   private construir(dados: DadosDasCenas, daAbertura: readonly DesenhoRotulado[]): void {
