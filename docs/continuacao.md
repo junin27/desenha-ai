@@ -67,7 +67,24 @@
         - U+FFF9 a U+FFFD são recusados no apelido.
         - Resultados: a bateria do atacante zerou nas classes (estrangeira 11.655→0, leet 31→0, emoji 4→0, pedaços 59→0). Nenhum bloqueio indevido novo além da bandeira de Cuba, e matemática com grego voltou a passar. Custo: 16 ms para 200 caracteres e 198 ms para 1500, menor que na base.
         - Resíduo: "ceu", "cêu" e "sêu" (soletram "cu") são a mesma grafia de "céu". Proposta: aceitar o resíduo.
-        - Rodada 3 do atacante independente: rodando.
+        - Rodada 3 do atacante independente:
+          - Dois problemas causados pela correção: bandeira no meio da palavra ("p🇧🇷rra") passou a escapar, e a leitura de nome de letra passou a bloquear "cacetinho de pão".
+          - Furos que a base já tinha: colchetes, quatro ou mais símbolos, letras parecidas fora da tabela, "por rada".
+      - **Rodada 5 da correção, a última, pronta:**
+        - Corrigidos os dois problemas: o texto agora tem um modo "bandeira", e o nome de letra não entra mais na junção de pedaços.
+        - Colchetes com 1 a 6 símbolos e sequências de até 6 símbolos contam como curinga.
+        - NFD antes da tabela de homóglifos, mais 5 letras cherokee e armênias na tabela.
+        - Resultados: nenhum furo que a base bloqueava, nenhum bloqueio indevido novo (só a bandeira de Cuba e "efe de pe", de propósito), 523 testes passando e custo dentro da meta.
+        - Resíduo proposto para a D19, todos os casos passando também na base:
+          - "m,ԁ,a";
+          - no apelido, U+D7B0 e U+1D15D;
+          - "ceu", "cêu" e "sêu";
+          - fragmentos incompletos;
+          - cerca de 130 letras parecidas fora da tabela;
+          - "por rada", "me rdinha", "ca ralhada", "pó rrada", "pô erre", "pô rr", "carálio", "caráio" e "me erre dê";
+          - palavras fora da lista ("chochota", "caraio") e "buseta"/"imbessil";
+          - "efedê pê" e o curinga no fim da palavra.
+        - Rodada final do atacante independente: rodando.
     - **Menu:** a rodada 3 do atacante independente não achou furo em 13 variantes. Fora do alcance do código ficam os milissegundos antes do script do `<head>` e a interface do navegador; isso vai para o checklist do estande.
     - A bandeira de Cuba passa a ser bloqueada de propósito, porque o Windows a mostra como "CU".
 - Os 11 que passaram no crítico, ainda à espera da reprodução:
