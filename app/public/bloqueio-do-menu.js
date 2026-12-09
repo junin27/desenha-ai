@@ -7,6 +7,7 @@
  * redes…", antes de o módulo do jogo carregar (e mesmo que ele não carregue). A mesma regra fica em
  * presentation/bloqueio-do-menu-de-contexto.ts, instalada pelo main.ts; as duas são idempotentes.
  */
+/* global document */
 document.addEventListener(
   "contextmenu",
   function (evento) {

@@ -204,7 +204,7 @@ describe("Requisito: placar lido sem refazer o filtro a cada tecla (achado 6b811
     }
     expect(leituras).toBe(depoisDeAbrir);
     const nomes = [...telaComBusca.raiz.querySelectorAll("[data-lista=placar] li")].map(
-      (li) => li.textContent ?? "",
+      (li) => li.textContent,
     );
     expect(nomes.some((nome) => nome.includes("Ana"))).toBe(true);
     expect(nomes.some((nome) => nome.includes("Bia"))).toBe(false);

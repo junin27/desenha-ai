@@ -16,6 +16,6 @@ export default tseslint.config(
     },
   },
   { files: ["tests/**"], rules: { "max-lines-per-function": "off" } },
-  { files: ["eslint.config.js"], ...tseslint.configs.disableTypeChecked },
+  { files: ["eslint.config.js", "public/*.js"], ...tseslint.configs.disableTypeChecked },
   prettier,
 );
