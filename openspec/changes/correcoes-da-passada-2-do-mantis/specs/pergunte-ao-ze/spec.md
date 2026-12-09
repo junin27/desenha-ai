@@ -194,3 +194,47 @@ A lista SHALL bloquear o plural dos derivados ("viadinhos", "putinhas", "cornudo
 #### Scenario: Instrumento e doce
 - **WHEN** o texto é "Toco corno inglês" ou "Quero um brownie de fudge"
 - **THEN** o texto não é bloqueado
+
+### Requirement: Conversa com o Zé não passa para o próximo visitante
+Ao sair da tela inicial, a conversa com o Zé SHALL fechar: a caixa da pergunta, a resposta e o balão do Zé SHALL voltar ao estado inicial, e uma resposta que chegar depois SHALL ser descartada sem aparecer nem ser falada (13º ciclo do Mantis, 0bba419b).
+
+#### Scenario: Visitante seguinte
+- **WHEN** o visitante pergunta, recebe a resposta, volta à história e outro visitante aperta "Jogar agora"
+- **THEN** nem a pergunta nem a resposta anterior aparecem ou são faladas
+
+#### Scenario: Resposta atrasada
+- **WHEN** o visitante sai da tela inicial com a resposta ainda pendente
+- **THEN** a resposta que chega depois não aparece nem é falada
+
+### Requirement: Letras desenhadas e símbolos no lugar de letra
+A lista SHALL ler como letras latinas os indicadores regionais (bandeiras) e as letras em quadrado ou círculo (U+1F130 a U+1F189), e SHALL ler um grupo de até seis símbolos, emoji ou pontuação dentro da palavra, inclusive entre parênteses, colchetes ou chaves, também como uma letra qualquer (13º ciclo do Mantis: 5dee570f, e140d00c, 95957555).
+
+#### Scenario: Disfarces com símbolo
+- **WHEN** o texto é "🇨🇺zão", "p❤️rra", "p💩.rra", "p()rra", "car^lho", "fd|p" ou "p ( ) rra"
+- **THEN** o texto é bloqueado
+
+#### Scenario: Símbolos comuns
+- **WHEN** o texto é "Fudge 🍫 de chocolate", "Brasil 🇧🇷", "C++", "a<b", "f(x) = 2x", "R$ 10,00" ou "Ver (opções) aqui"
+- **THEN** o texto não é bloqueado
+
+### Requirement: Letra de outro alfabeto separada dentro da palavra
+Uma letra de outro alfabeto entre letras latinas da mesma palavra, mesmo separada por espaço ou pontuação, SHALL contar como uma letra qualquer na leitura da lista; palavra inteira de outro alfabeto e símbolo matemático isolado continuam aceitos (13º ciclo do Mantis, e1433eb3).
+
+#### Scenario: Letra estrangeira separada
+- **WHEN** o texto é "m e r ԁ a", "p_υ_ta", "p ό rra" ou "b o s Ꭲ a"
+- **THEN** o texto é bloqueado
+
+#### Scenario: Matemática e grego
+- **WHEN** o texto é "Ω m", "área de π r²", "10 μ g" ou "Δ x"
+- **THEN** o texto não é bloqueado
+
+### Requirement: Nomes de letras, grafias de som e vocabulário
+A lista SHALL ler a soletração por nomes de letras, letras repetidas, k e s/ss como c antes de e/i quando a leitura dá palavrão, e SHALL incluir as variantes de vocabulário achadas, sem bloquear "céu", "cassete" e "cacetinho de pão" (13º ciclo do Mantis, 23472ae7).
+
+#### Scenario: Soletração, som e vocabulário
+- **WHEN** o texto é "efe dê pê", "pê qu pê", "poorra", "karalho", "buseta", "chochota", "caraio", "cêu" ou "por rada"
+- **THEN** o texto é bloqueado
+
+#### Scenario: Palavras parecidas
+- **WHEN** o texto é "céu", "ao céu", "cassete", "cacetinho de pão", "porta-voz" ou "Porto"
+- **THEN** o texto não é bloqueado

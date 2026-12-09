@@ -35,3 +35,28 @@ As fontes dos notebooks SHALL compilar como Python. Um `.sha256` vazio ou só co
 #### Scenario: .sha256 vazio
 - **WHEN** o `.sha256` ao lado do GGUF está vazio
 - **THEN** a cópia é recusada com `arquivo_adulterado`
+
+### Requirement: Menu de contexto bloqueado no quiosque
+A página SHALL cancelar o menu de contexto desde antes de carregar os módulos, num script clássico do head permitido pela CSP, e o botão direito SHALL não desenhar (13º ciclo do Mantis, 1ba239fc).
+
+#### Scenario: Botão direito na tela de carregamento
+- **WHEN** o visitante clica com o botão direito em "Carregando as redes"
+- **THEN** o menu de contexto não abre
+
+### Requirement: Lançador só abre o quiosque no próprio servidor
+O lançador SHALL recusar porta já ocupada, SHALL conferir que o processo dono da porta é o `llama-server` que ele iniciou e que `/props` informa o GGUF pedido, e SHALL encerrar o navegador em qualquer saída com erro (13º ciclo do Mantis, a1bd5767).
+
+#### Scenario: Outro programa na porta
+- **WHEN** outro processo responde `/health` e `/props` na porta 8080
+- **THEN** o navegador não abre e o lançador sai com erro
+
+#### Scenario: Servidor cai depois
+- **WHEN** o servidor cai com o quiosque aberto
+- **THEN** o lançador encerra o navegador
+
+### Requirement: Servidor opcional não derruba o jogo
+A queda do servidor base da porta 8081 SHALL só desligar as respostas livres, sem encerrar o servidor do jogo na porta 8080 (0d49cd42).
+
+#### Scenario: Servidor base cai
+- **WHEN** o servidor da porta 8081 sai
+- **THEN** o servidor da porta 8080 continua servindo o jogo

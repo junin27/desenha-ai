@@ -39,3 +39,16 @@ Achados B1 e B2 da passada 2 do Mantis (`docs/revisao-de-codigo-2026-12-04/manti
 **D17. Pedaços separados com dicionário curto (10º ciclo).** Juntar palavras vizinhas pegou "cor no" (→ "corno") e não pegou quatro pedaços. A junção vai de 2 pedaços até o tamanho do maior palavrão (cada pedaço tem ao menos uma letra; o teto fixo de 6 caiu no 12º ciclo), mas é ignorada quando todos os pedaços são palavras comuns do português (lista curta). Limite honesto: um palavrão escrito só com palavras comuns ("cor no") passa, porque é indistinguível da frase inocente. Palavras inocentes que começam com raiz da lista ("porrete", "cacetete", "babaçu") ficam numa lista de exceções. O "μ" de micro antes de unidade é lido como "u", em vez de contar como alfabeto misturado.
 
 **D18. Plurais, emoji e exceções (11º ciclo).** Todo sufixo de D10 aceita plural, e entram "-udo/-uda". "fodeu", "fudeu", "fode" e "foder" entram nos palavrões inteiros da junção de pedaços. Símbolo que não é letra (emoji) entre duas letras vira `*`, que já é lido como cada vogal ou como nada. "Corno inglês" sai antes da lista e "fudge" entra nas exceções. Opinião franca registrada: cada ciclo acha mais variações; a lista nunca será completa, e a garantia real no estande é a pessoa que acompanha o jogo.
+
+**D19. 13º ciclo: nenhum resíduo aceito (decisão do usuário, 09/12).** O usuário recusou aceitar como risco os restos do filtro e do lançador: "aceite nada, corrija tudo até zerar". Por isso, em vez de mapear forma por forma, valem estas regras gerais:
+- letras de bloco e bandeiras lidas como letras;
+- grupo de até seis símbolos dentro da palavra lido como uma letra qualquer, ao lado da leitura antiga;
+- letra não latina entre letras latinas lida como curinga;
+- nomes de letras e grafias de som;
+- variantes de vocabulário na lista.
+
+"Zerar" quer dizer: a bateria acumulada dos atacantes do Mantis (ciclos 1 a 13) não deixa passar nenhum texto, e um atacante independente novo não acha furo. Opinião franca registrada: uma lista nunca é completa, e um ciclo futuro pode achar outra grafia. "céu" com acento continua aceito; "cêu" e "sêu" bloqueiam.
+
+**D20. Dono da porta (13º ciclo, decisão do usuário).** `/props` com o GGUF certo não basta, porque um processo local pode imitar a resposta. O lançador confere também o PID dono da porta na tabela TCP do Windows (`GetExtendedTcpTable` via `ctypes`), que tem de ser o PID do `llama-server` que ele iniciou. O navegador fica num `finally` que o encerra.
+
+**D21. Fala ao vivo aos saltos (13º ciclo).** A lista roda a cada 8 caracteres novos, dobrando até 100, e a tela só mostra o texto já conferido. A conferência completa no fim continua igual.
