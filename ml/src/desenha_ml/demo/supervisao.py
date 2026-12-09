@@ -21,9 +21,7 @@ class Supervisao:
 def supervisar(vivos_por_porta: Mapping[int, bool], porta_essencial: int) -> Supervisao:
     """Portas opcionais caídas são devolvidas em ordem para o aviso; a essencial, se não vive, encerra."""
     caidos = tuple(
-        porta
-        for porta, vivo in sorted(vivos_por_porta.items())
-        if not vivo and porta != porta_essencial
+        porta for porta, vivo in sorted(vivos_por_porta.items()) if not vivo and porta != porta_essencial
     )
     return Supervisao(
         encerrar_a_demo=not vivos_por_porta.get(porta_essencial, False),
