@@ -1,4 +1,5 @@
 import { formaComparavel } from "../rodada/vazamento";
+import { pertenceComCuringa } from "./casa-com-curinga";
 
 /*
  * Leituras do texto que a lista de bloqueio compara: símbolos no lugar de letras, pontuação entre letras e
@@ -26,6 +27,11 @@ const LETRA_DO_SIMBOLO: Readonly<Record<string, string>> = {
   "#": "h",
 };
 
+/** Dígito vira a letra que ele imita ("8" → "b"); o resto fica como está. Também usado pela leitura com curinga. */
+export function letraDoDigito(caractere: string): string {
+  return /^[0-9]$/.test(caractere) ? (LETRA_DO_SIMBOLO[caractere] ?? caractere) : caractere;
+}
+
 function trocarDigitos(texto: string, letraDaArroba: string, letraDoAsterisco: string): string {
   return Array.from(texto, (simbolo) => {
     if (simbolo === "@") return letraDaArroba;
@@ -42,12 +48,14 @@ const PONTUACAO_ENTRE_LETRAS = /(?<=\p{L})[\x21-\x2f\x3a-\x40\x5b-\x60\x7b-\x7e]
 
 /** Cada leitura dos símbolos, com e sem a pontuação entre letras ("po.rra" → "porra"; D12). */
 export function leiturasDosSimbolos(texto: string): string[] {
-  return LETRAS_DA_ARROBA.flatMap((arroba) =>
+  const lidas = LETRAS_DA_ARROBA.flatMap((arroba) =>
     VOGAIS.flatMap((vogal) => {
       const lida = trocarDigitos(texto, arroba, vogal);
       return [lida, lida.replace(PONTUACAO_ENTRE_LETRAS, "")];
     }),
   );
+  // Pontuação que também é dígito de leet ("|" vira "i" acima): sem ela, "fd|p" nunca vira "fdp" (95957555).
+  return [...lidas, trocarDigitos(texto.replace(PONTUACAO_ENTRE_LETRAS, ""), "a", "")];
 }
 
 // Palavrões inteiros para juntar palavras vizinhas ("po rra"). Só igualdade exata: por raiz, "o tarifa"
@@ -179,7 +187,7 @@ export function vizinhasFormamPalavrao(palavras: readonly string[]): boolean {
       palavras.slice(inicio, inicio + extra + 2),
     ).some(
       (pedacos) =>
-        PALAVROES_INTEIROS.has(pedacos.join("")) && !pedacos.every((pedaco) => PALAVRAS_COMUNS.has(pedaco)),
+        pertenceComCuringa(pedacos.join(""), PALAVROES_INTEIROS) &&!pedacos.every((pedaco) => PALAVRAS_COMUNS.has(pedaco)),
     ),
   );
 }
