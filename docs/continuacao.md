@@ -155,7 +155,19 @@
   10. Os nomes de letra.
   11. O menu.
   12. O lançador.
-- **Esperando o usuário:** aceitar a D19, com a lista de resíduos, e a D20, com a ressalva de que um ocupante que imita `/props` passa. Também falta decidir a letra cherokee U+13A2. Depois começa a implementação de verdade, com TDD, na change `correcoes-da-passada-2-do-mantis`:
+- **Decisão do usuário (09/12): "aceite nada, corrija tudo até zerar".** Ficou registrada assim:
+  - D19: nenhum resíduo, só regras gerais;
+  - D20: o PID dono da porta precisa conferir, além do `/props`;
+  - D21: a fala ao vivo é conferida aos saltos.
+  - Requisitos e tarefas 3.22 a 3.31 estão na change (`e7e5243`).
+- Implementação em andamento, com três agentes em paralelo. Cada um trabalha num worktree e num branch, sem push. O orquestrador junta na `main` depois do `verificar.sh`.
+  - `wt13/ui` (`mantis13-ui`): 3.22, 3.24, 3.25, 3.26, mais os vídeos da vitrine e o custo do placar (3.31).
+  - `wt13/filtro` (`mantis13-filtro`): 3.23, 3.27, 3.28 e 3.29. Critério: zerar a bateria acumulada dos atacantes sem falso positivo novo.
+  - `wt13/lancador` (`mantis13-lancador`): 3.30 e a parte 8081 da 3.31.
+  - Os worktrees ficam em `C:/Users/gilberto.junior/Downloads/n3sandro/wt13/` e têm uma junção para `app/node_modules`. Para remover: primeiro `cmd /c rmdir` da junção, depois `git worktree remove`.
+  - Brief comum dos agentes: `BRIEF_IMPLEMENTACAO_13.md`, na pasta temporária da sessão.
+  - Se a sessão cair, os branches ficam no repositório local: confira com `git log mantis13-*`.
+- Depois da junção: rodar o Mantis de novo até zero achado (4.1). Depois começa a implementação de verdade, com TDD, na change `correcoes-da-passada-2-do-mantis`:
   - tarefas 3.22 em diante;
   - D19 e D20 no `design.md`;
   - teste vermelho antes de cada correção.
