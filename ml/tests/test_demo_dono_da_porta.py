@@ -1,7 +1,7 @@
 """Requisito "Lançador só abre o quiosque no próprio servidor" (spec inicializacao-da-demo, D20 do 13º ciclo).
 
-A tabela TCP chega como bytes da API GetExtendedTcpTable (TCP_TABLE_OWNER_PID_LISTENER); o teste monta esses bytes
-na mão, no layout do Windows, para provar a leitura sem tocar no sistema.
+A tabela TCP chega como bytes da API GetExtendedTcpTable (TCP_TABLE_OWNER_PID_LISTENER); o teste
+monta esses bytes na mão, no layout do Windows, para provar a leitura sem tocar no sistema.
 """
 
 import ipaddress
@@ -101,7 +101,7 @@ def test_dono_desconhecido_nao_confere_mesmo_com_o_pid_do_llama() -> None:
 
 
 def test_ocupante_que_imita_props_e_recusado_pelo_pid() -> None:
-    """Requisito a1bd5767: um programa que copia /props continua sendo outro programa, pelo PID dono da porta."""
+    """Requisito a1bd5767: quem copia /props continua sendo outro programa, pelo PID dono da porta."""
     dados = _tabela([(ESTADO_ESCUTANDO, LOCAL, PORTA, 777)])
 
     assert porta_e_nossa(dados, LOCAL, PORTA, pid_do_llama=555) is False
