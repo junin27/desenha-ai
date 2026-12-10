@@ -29,9 +29,10 @@ function montar(inicial?: DuracaoDaRodada): void {
     duracao,
   );
   document.body.replaceChildren(tela.raiz);
-  digitar("[data-campo=apelido]", "Ana");
+  tela.raiz.querySelector<HTMLButtonElement>("[data-acao=apelido-da-lista]")?.click();
 }
 
+/** A duração livre continua sendo campo de número; só o apelido virou botão. */
 function digitar(seletor: string, texto: string): void {
   const campo = tela.raiz.querySelector<HTMLInputElement>(seletor);
   if (campo === null) throw new Error(`sem ${seletor}`);

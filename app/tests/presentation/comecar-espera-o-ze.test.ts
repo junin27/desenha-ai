@@ -24,10 +24,7 @@ function frase(): HTMLElement | null {
 beforeEach(() => {
   tela = new TelaInicio(new ComandosEspioes(), semConversa, () => undefined);
   document.body.replaceChildren(tela.raiz);
-  const campo = tela.raiz.querySelector<HTMLInputElement>("[data-campo=apelido]");
-  if (campo === null) throw new Error("sem o campo do apelido");
-  campo.value = "Ana";
-  campo.dispatchEvent(new Event("input"));
+  tela.raiz.querySelector<HTMLButtonElement>("[data-acao=apelido-da-lista]")?.click();
 });
 
 describe("Requisito: Começar partida espera o Zé responder (spec interface-do-jogo)", () => {
@@ -45,12 +42,8 @@ describe("Requisito: Começar partida espera o Zé responder (spec interface-do-
     expect(frase()?.hidden).toBe(true);
   });
 
-  it("test_sem_apelido_e_ze_parado_a_frase_volta_a_pedir_o_apelido", () => {
-    const campo = tela.raiz.querySelector<HTMLInputElement>("[data-campo=apelido]");
-    if (campo === null) throw new Error("sem o campo do apelido");
-    tela.mostrarConversa(conversa(true));
-    campo.value = "";
-    campo.dispatchEvent(new Event("input"));
+  it("test_sem_apelido_escolhido_e_ze_parado_a_frase_pede_o_apelido", () => {
+    tela.raiz.querySelector<HTMLButtonElement>("[data-acao=outros-apelidos]")?.click();
     tela.mostrarConversa(conversa(false));
     expect(frase()?.textContent).toBe("Escolha um apelido para começar");
   });

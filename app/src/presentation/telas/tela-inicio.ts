@@ -2,7 +2,7 @@ import type { EstadoDaConversa } from "../../application/conversa-com-o-ze";
 import { botaoComIcone, comIcone } from "../icones";
 import type { EstadoDaPartida } from "../../application/estado-da-partida";
 import type { ErroDeRegra } from "../../domain/rodada/erros";
-import { limparNome } from "../../domain/rodada/pontuacao";
+import { sortearApelidos } from "../../domain/rodada/apelidos-da-lista";
 import { botao, criar } from "../dom";
 import type { OpcoesDoPersonagem } from "../ze/personagem";
 import type { PersonagemDoZe } from "../ze/personagem";
@@ -11,7 +11,8 @@ import { type OpcoesDaDuracao, SeletorDeDuracao } from "./seletor-de-duracao";
 import { TelaPergunta } from "./tela-pergunta";
 import type { ComandosDaConversa, ComandosDoJogo, Tela } from "./tela";
 
-const TAMANHO_MAXIMO_DO_APELIDO = 16;
+/** Quantas opções de apelido aparecem de cada vez; "Outros" sorteia outras (D22 do 13º ciclo). */
+const QUANTIDADE_DE_OPCOES_DE_APELIDO = 4;
 const FRASE_SEM_APELIDO = "Escolha um apelido para começar";
 /** O llama-server atende um pedido por vez: a charada esperaria a resposta e cairia na reserva (D1). */
 const FRASE_ZE_RESPONDENDO = "Espere o Zé terminar de responder.";
@@ -20,14 +21,19 @@ const MENSAGENS_DO_APELIDO: Partial<Record<ErroDeRegra["codigo"], string>> = {
   // apelido com palavra da lista de bloqueio (change correcoes-da-revisao-de-codigo)
   nome_bloqueado: "Esse apelido não vale, sô! Escolha outro.",
 };
-/** Sugestões que preenchem o apelido com um toque (spec `tela-de-abertura`). */
-export const SUGESTOES_DE_APELIDO = ["Peão Veloz", "Rabisco de Ouro", "Lápis Ligeiro", "Traço Fino"];
-
-/** Apelido: campo, sugestões, "Começar partida", "Ver placar" e, ao lado, o Pergunte ao Zé. */
+/**
+ * Apelido: opções sorteadas da lista fechada, "Outros", "Começar partida", "Ver placar" e, ao lado, o Pergunte ao
+ * Zé. Sem campo de texto (D22 do 13º ciclo): o visitante escolhe um botão e nada digitado chega à tela ou à voz.
+ */
 export class TelaInicio implements Tela {
   readonly raiz: HTMLElement;
-  private readonly campo = criar("input", { classe: "campo", dados: { campo: "apelido" } });
-  /** Título visível que também nomeia o campo para o leitor de tela (achado 04 da auditoria, WCAG 4.1.2). */
+  /** Apelido tocado; sem escolha, "Começar partida" fica desabilitado. */
+  private escolhido: string | undefined;
+  private readonly grupoDoApelido = criar("div", {
+    classe: "sugestoes opcoes-de-apelido",
+    dados: { grupo: "apelido" },
+  });
+  /** Título visível que também nomeia o grupo de opções para o leitor de tela (achado 04 da auditoria, WCAG 4.1.2). */
   private readonly tituloDoApelido = criar("h2", { texto: "Qual é o seu apelido?" });
   private readonly erro = criar("p", { classe: "erro", dados: { texto: "erro" } });
   private readonly comecar: HTMLButtonElement;
@@ -59,7 +65,7 @@ export class TelaInicio implements Tela {
     this.duracao = new SeletorDeDuracao(opcoesDaDuracao, () => {
       this.liberarComecar();
     });
-    this.prepararCampo();
+    this.prepararGrupo();
     this.aviso.hidden = true;
     this.comecar = botaoComIcone("jogar", "Começar partida", "jogar", () => {
       this.jogar();
@@ -71,8 +77,7 @@ export class TelaInicio implements Tela {
     verPlacar.classList.add("secundario");
     const apelido = criar("div", { classe: "cartao apelido" }, [
       comIcone("chapeu", this.tituloDoApelido),
-      this.campo,
-      this.criarSugestoes(),
+      this.grupoDoApelido,
       criar("div", { classe: "linha escolha-do-modo" }, [
         criar("span", { classe: "dica", texto: "Desenhar com:" }),
         new SeletorDeModo(modo).raiz,
@@ -92,21 +97,13 @@ export class TelaInicio implements Tela {
       apelido,
       this.pergunta.raiz,
     ]);
-    this.liberarComecar();
+    this.sortearOpcoes();
   }
 
-  private prepararCampo(): void {
-    this.campo.maxLength = TAMANHO_MAXIMO_DO_APELIDO;
-    this.campo.placeholder = "Ex.: Peão Veloz";
+  private prepararGrupo(): void {
     this.tituloDoApelido.id = "titulo-do-apelido";
-    this.campo.setAttribute("aria-labelledby", this.tituloDoApelido.id);
-    this.campo.autocomplete = "off";
-    this.campo.addEventListener("input", () => {
-      this.liberarComecar();
-    });
-    this.campo.addEventListener("keydown", (evento) => {
-      if (evento.key === "Enter" && !this.comecar.disabled) this.jogar();
-    });
+    this.grupoDoApelido.setAttribute("role", "group");
+    this.grupoDoApelido.setAttribute("aria-labelledby", this.tituloDoApelido.id);
   }
 
   /** O Zé do Pergunte ao Zé, para o vigia do tédio. */
@@ -116,7 +113,7 @@ export class TelaInicio implements Tela {
 
   atualizar(estado: EstadoDaPartida): void {
     this.erro.textContent = estado.erro === undefined ? "" : (MENSAGENS_DO_APELIDO[estado.erro.codigo] ?? "");
-    if (estado.nome === "" && estado.erro === undefined) this.campo.value = "";
+    if (estado.nome === "" && estado.erro === undefined) this.desfazerEscolha();
     this.liberarComecar();
   }
 
@@ -126,32 +123,61 @@ export class TelaInicio implements Tela {
     this.liberarComecar();
   }
 
+  /** Foco na primeira opção: é o que o teclado alcança primeiro na tela do apelido. */
   focar(): void {
-    this.campo.focus();
+    this.opcoes()[0]?.focus();
   }
 
   avisarRedesDivergentes(): void {
     this.aviso.hidden = false;
   }
 
-  private criarSugestoes(): HTMLElement {
-    return criar(
-      "div",
-      { classe: "sugestoes" },
-      SUGESTOES_DE_APELIDO.map((sugestao) => {
-        const chip = botao(sugestao, "sugestao-de-apelido", () => {
-          this.campo.value = sugestao;
-          this.liberarComecar();
-        });
-        chip.classList.add("chip");
-        return chip;
+  /** Monta os botões com quatro apelidos sorteados da lista; o sorteio real fica só na apresentação. */
+  private sortearOpcoes(): void {
+    const apelidos = sortearApelidos(QUANTIDADE_DE_OPCOES_DE_APELIDO, () => Math.random());
+    this.grupoDoApelido.replaceChildren(
+      ...apelidos.map((apelido) => this.botaoDeApelido(apelido)),
+      botao("Outros", "outros-apelidos", () => {
+        this.desfazerEscolha();
+        this.sortearOpcoes();
       }),
     );
+    this.liberarComecar();
   }
 
-  /** "Começar partida" só com nome válido pela regra de `pontuacao-e-placar` e com o Zé livre. */
+  private botaoDeApelido(apelido: string): HTMLButtonElement {
+    const opcao = botao(apelido, "apelido-da-lista", () => {
+      this.escolhido = apelido;
+      this.marcarEscolhido();
+      this.liberarComecar();
+    });
+    opcao.classList.add("chip");
+    opcao.dataset["apelido"] = apelido;
+    opcao.setAttribute("aria-pressed", "false");
+    return opcao;
+  }
+
+  /** Marca a opção escolhida com aria-pressed, para o leitor de tela e para o visual. */
+  private marcarEscolhido(): void {
+    for (const opcao of this.opcoes()) {
+      const marcada = opcao.dataset["apelido"] === this.escolhido;
+      opcao.setAttribute("aria-pressed", String(marcada));
+      opcao.classList.toggle("escolhido", marcada);
+    }
+  }
+
+  private desfazerEscolha(): void {
+    this.escolhido = undefined;
+    this.marcarEscolhido();
+  }
+
+  private opcoes(): HTMLButtonElement[] {
+    return [...this.grupoDoApelido.querySelectorAll<HTMLButtonElement>("[data-acao=apelido-da-lista]")];
+  }
+
+  /** "Começar partida" só com um apelido escolhido da lista e com o Zé livre. */
   private liberarComecar(): void {
-    const semApelido = !limparNome(this.campo.value).ok;
+    const semApelido = this.escolhido === undefined;
     this.comecar.disabled = semApelido || this.zeRespondendo || this.duracao.valor === undefined;
     // o Zé respondendo vem primeiro: é o único motivo que o visitante não resolve digitando
     this.faltaApelido.textContent = this.zeRespondendo ? FRASE_ZE_RESPONDENDO : FRASE_SEM_APELIDO;
@@ -160,9 +186,9 @@ export class TelaInicio implements Tela {
 
   private jogar(): void {
     const duracao = this.duracao.valor;
-    if (duracao === undefined) return;
+    if (duracao === undefined || this.escolhido === undefined) return;
     this.duracao.lembrar();
-    void this.comandos.comecar(this.campo.value, { modo: this.modo.valor, duracao });
+    void this.comandos.comecar(this.escolhido, { modo: this.modo.valor, duracao });
   }
 }
 

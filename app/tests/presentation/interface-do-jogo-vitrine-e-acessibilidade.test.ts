@@ -19,11 +19,11 @@ describe("vitrine (spec vitrine-da-abertura)", () => {
     expect(vitrine?.querySelector("[data-campo=apelido]")).toBeNull();
   });
 
-  it("test_pular_a_historia_jogar_agora_abre_o_apelido_com_foco_no_campo", () => {
+  it("test_pular_a_historia_jogar_agora_abre_o_apelido_com_foco_na_primeira_opcao", () => {
     espiada.tela.mostrar(ESTADO_INICIAL);
     espiada.clicar("[data-acao=jogar-agora]");
     expect(espiada.visivel()).toEqual(["inicio"]);
-    expect(document.activeElement?.getAttribute("data-campo")).toBe("apelido");
+    expect(document.activeElement?.getAttribute("data-acao")).toBe("apelido-da-lista");
   });
 
   it("test_jogar_pelo_convite_abre_o_apelido", async () => {
@@ -78,14 +78,21 @@ describe("Requisito: Campos com nome acessível (spec interface-do-jogo)", () =>
     return campo?.getAttribute("aria-label") ?? "";
   };
 
-  it("test_campo_do_apelido_tem_o_nome_do_titulo", () => {
+  it("test_grupo_das_opcoes_de_apelido_tem_o_nome_do_titulo", () => {
     espiada.tela.mostrar(estado({ etapa: "inicio", nome: "" }));
-    expect(nomeAcessivel(espiada.raiz.querySelector("[data-campo=apelido]"))).toBe("Qual é o seu apelido?");
+    expect(nomeAcessivel(espiada.raiz.querySelector("[data-grupo=apelido]"))).toBe("Qual é o seu apelido?");
   });
 
-  it("test_campos_da_conversa_e_do_placar_tem_nome", () => {
+  it("test_cada_opcao_de_apelido_e_um_botao_com_nome", () => {
     espiada.tela.mostrar(estado({ etapa: "inicio", nome: "" }));
-    expect(nomeAcessivel(espiada.raiz.querySelector("[data-campo=pergunta]"))).not.toBe("");
+    const opcoes = [...espiada.raiz.querySelectorAll("[data-acao=apelido-da-lista]")];
+    expect(opcoes.length).toBeGreaterThan(0);
+    for (const opcao of opcoes) expect(opcao.textContent.trim()).not.toBe("");
+  });
+
+  it("test_campo_de_busca_do_placar_tem_nome", () => {
+    espiada.tela.mostrar(estado({ etapa: "inicio", nome: "" }));
+    espiada.clicar("[data-acao=ver-placar]");
     expect(nomeAcessivel(espiada.raiz.querySelector("[data-campo=busca]"))).not.toBe("");
   });
 });
@@ -93,9 +100,6 @@ describe("Requisito: Campos com nome acessível (spec interface-do-jogo)", () =>
 describe("Requisito: Começar partida explica o que falta (spec interface-do-jogo)", () => {
   const dica = (): HTMLElement | null =>
     espiada.raiz.querySelector<HTMLElement>("[data-texto=falta-apelido]");
-  const campoDoApelido = (): HTMLInputElement | null =>
-    espiada.raiz.querySelector<HTMLInputElement>("[data-campo=apelido]");
-
   it("test_apelido_vazio_mostra_a_frase_ligada_ao_botao", () => {
     espiada.tela.mostrar(estado({ etapa: "inicio", nome: "" }));
     expect(dica()?.textContent).toBe("Escolha um apelido para começar");
@@ -104,11 +108,9 @@ describe("Requisito: Começar partida explica o que falta (spec interface-do-jog
     expect(comecar?.getAttribute("aria-describedby")).toBe(dica()?.id);
   });
 
-  it("test_apelido_preenchido_a_frase_some", () => {
+  it("test_apelido_escolhido_a_frase_some", () => {
     espiada.tela.mostrar(estado({ etapa: "inicio", nome: "" }));
-    const campo = campoDoApelido();
-    if (campo !== null) campo.value = "Zé";
-    campo?.dispatchEvent(new Event("input"));
+    espiada.clicar("[data-acao=apelido-da-lista]");
     expect(dica()?.hidden).toBe(true);
   });
 });

@@ -264,6 +264,12 @@ button.chip:nth-child(3n) {
   background: var(--verde-claro);
 }
 
+/* a opção tocada fica marcada também pela borda, não só pela cor (WCAG 1.4.1) */
+button.chip.escolhido {
+  outline: 3px solid var(--tinta);
+  outline-offset: 2px;
+}
+
 .sugestoes {
   display: flex;
   flex-wrap: wrap;

@@ -45,12 +45,12 @@ describe("tela de apelido", () => {
     espiada.clicar("[data-acao=jogar-agora]");
   });
 
-  it("botão Começar partida começa a partida com o apelido digitado", () => {
-    const campo = espiada.raiz.querySelector<HTMLInputElement>("[data-campo=apelido]");
-    if (campo !== null) campo.value = "Zé";
-    campo?.dispatchEvent(new Event("input"));
+  it("botão Começar partida começa a partida com o apelido escolhido da lista", () => {
+    const opcao = espiada.raiz.querySelector<HTMLButtonElement>("[data-acao=apelido-da-lista]");
+    const escolhido = opcao?.dataset["apelido"] ?? "";
+    opcao?.click();
     espiada.clicar("[data-acao=jogar]");
-    expect(espiada.comandos.chamadas).toEqual(["comecar:Zé"]);
+    expect(espiada.comandos.chamadas).toEqual([`comecar:${escolhido}`]);
   });
 
   it("mostra o erro de nome inválido", () => {
@@ -68,10 +68,22 @@ describe("tela de apelido", () => {
     expect(espiada.raiz.querySelector<HTMLButtonElement>("[data-acao=jogar]")?.disabled).toBe(true);
   });
 
-  it("sugestão de apelido preenche o campo e libera Começar partida", () => {
-    espiada.clicar("[data-acao=sugestao-de-apelido]");
-    expect(espiada.raiz.querySelector<HTMLInputElement>("[data-campo=apelido]")?.value).toBe("Peão Veloz");
+  it("escolher uma opção de apelido marca a opção e libera Começar partida", () => {
+    espiada.clicar("[data-acao=apelido-da-lista]");
+    expect(espiada.raiz.querySelector("[data-acao=apelido-da-lista][aria-pressed=true]")).not.toBeNull();
     expect(espiada.raiz.querySelector<HTMLButtonElement>("[data-acao=jogar]")?.disabled).toBe(false);
+  });
+
+  it("Outros sorteia novas opções da lista e desfaz a escolha", () => {
+    espiada.clicar("[data-acao=apelido-da-lista]");
+    espiada.clicar("[data-acao=outros-apelidos]");
+    expect(espiada.raiz.querySelectorAll("[data-acao=apelido-da-lista]")).toHaveLength(4);
+    expect(espiada.raiz.querySelector("[data-acao=apelido-da-lista][aria-pressed=true]")).toBeNull();
+    expect(espiada.raiz.querySelector<HTMLButtonElement>("[data-acao=jogar]")?.disabled).toBe(true);
+  });
+
+  it("não há campo de texto para o apelido", () => {
+    expect(espiada.raiz.querySelector("input[data-campo=apelido]")).toBeNull();
   });
 
   it("Ver placar mostra o placar ordenado (mais pontos primeiro)", () => {

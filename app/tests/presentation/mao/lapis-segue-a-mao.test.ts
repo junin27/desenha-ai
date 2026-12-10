@@ -141,11 +141,7 @@ describe("Requisito: Modo de desenho na tela de apelido (spec desenho-com-a-mao)
     };
     const tela = new TelaInicio(comandos, semConversa, () => undefined, {}, modo);
     tela.raiz.querySelector<HTMLButtonElement>("[data-modo=mao]")?.click();
-    const campo = tela.raiz.querySelector<HTMLInputElement>("[data-campo=apelido]");
-    if (campo !== null) {
-      campo.value = "Ana";
-      campo.dispatchEvent(new Event("input"));
-    }
+    tela.raiz.querySelector<HTMLButtonElement>("[data-acao=apelido-da-lista]")?.click();
     tela.raiz.querySelector<HTMLButtonElement>("[data-acao=jogar]")?.click();
     expect(comandos.escolhas[0]?.modo).toBe("mao");
   });

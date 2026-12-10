@@ -2,6 +2,7 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { CATEGORIAS } from "../application/montagem";
 import type { EstadoDaConversa } from "../../src/application/conversa-com-o-ze";
+import { PERGUNTAS_PRONTAS } from "../../src/domain/ze/perguntas-prontas";
 import { ESTADO_INICIAL } from "../../src/application/estado-da-partida";
 import { InterfaceDoJogo, type ComandosDaConversa } from "../../src/presentation/interface-do-jogo";
 import { ComandosEspioes } from "./comandos-espioes";
@@ -70,25 +71,34 @@ describe("Pergunte ao Zé na tela", () => {
     raiz.querySelector<HTMLButtonElement>("[data-acao=jogar-agora]")?.click();
     tela.mostrarConversa(ABERTA);
     raiz.querySelector<HTMLButtonElement>("[data-acao=pergunta-pronta]")?.click();
-    expect(conversa.chamadas).toEqual(["abrir", "perguntar:Como as redes adivinham?"]);
+    expect(conversa.chamadas).toEqual(["abrir", `perguntar:${PERGUNTAS_PRONTAS[0]}`]);
     expect(visivel()).toEqual(["inicio"]);
   });
 
-  it("Perguntar envia o texto digitado", () => {
+  // Spec pergunte-ao-ze, "Perguntas prontas para o Zé" (13º ciclo do Mantis, D22)
+  it("test_painel_so_tem_botoes_de_perguntas_prontas_sem_campo_de_texto", () => {
     tela.mostrarConversa(ABERTA);
-    const campo = raiz.querySelector<HTMLTextAreaElement>("[data-campo=pergunta]");
-    if (campo !== null) campo.value = "O que é CNN?";
-    raiz.querySelector<HTMLButtonElement>("[data-acao=perguntar]")?.click();
-    expect(conversa.chamadas).toEqual(["perguntar:O que é CNN?"]);
+    expect(raiz.querySelector("[data-parte=pergunte-ao-ze] textarea")).toBeNull();
+    expect(raiz.querySelector("[data-parte=pergunte-ao-ze] input")).toBeNull();
+    const botoes = raiz.querySelectorAll("[data-parte=pergunte-ao-ze] [data-acao=pergunta-pronta]");
+    expect(botoes).toHaveLength(PERGUNTAS_PRONTAS.length);
   });
 
-  it("enquanto o Zé responde, Perguntar fica desativado e o raciocínio aparece ao vivo", () => {
+  it("test_tocar_em_cada_pergunta_pronta_manda_aquela_pergunta", () => {
+    tela.mostrarConversa(ABERTA);
+    const botoes = [...raiz.querySelectorAll<HTMLButtonElement>("[data-acao=pergunta-pronta]")];
+    for (const botao of botoes) botao.click();
+    expect(conversa.chamadas).toEqual(PERGUNTAS_PRONTAS.map((pergunta) => `perguntar:${pergunta}`));
+  });
+
+  it("enquanto o Zé responde, as perguntas ficam desativadas e o raciocínio aparece ao vivo", () => {
     tela.mostrarConversa({
       ...ABERTA,
       respondendo: true,
       falaAoVivo: { etapa: "pensando", pensamento: "Hum, CNN", resposta: "" },
     });
-    expect(raiz.querySelector<HTMLButtonElement>("[data-acao=perguntar]")?.disabled).toBe(true);
+    const primeira = raiz.querySelector<HTMLButtonElement>("[data-acao=pergunta-pronta]");
+    expect(primeira?.disabled).toBe(true);
     expect(elemento("[data-texto=ze-pergunta-ao-vivo]")?.textContent).toContain("Hum, CNN");
   });
 
