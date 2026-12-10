@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   CameraDoNavegador,
   type DispositivosDeMidia,
@@ -157,5 +157,41 @@ describe("Requisito: câmera não fica ligada ao alternar o modo (achado a904207
     dispositivos.pedidos[1]?.entregar();
     expect((await segunda).ok).toBe(true);
     expect(camera.video.srcObject).not.toBeNull();
+  });
+});
+
+// Re-ataque do 14º ciclo (D25): o pedido da câmera tem tempo limite, e a câmera que chega depois é desligada.
+const ESPERA_DO_TESTE_MS = 15_000;
+
+describe("Requisito: câmera com tempo limite para ligar (re-ataque do 14º ciclo, D25)", () => {
+  it("test_pedido_da_camera_sem_resposta_vira_erro_no_tempo_limite", async () => {
+    vi.useFakeTimers();
+    try {
+      const dispositivos = new DispositivosAdiados();
+      const pendente = new CameraDoNavegador(dispositivos).ligar();
+      await vi.advanceTimersByTimeAsync(ESPERA_DO_TESTE_MS);
+      const resultado = await pendente;
+      expect(resultado.ok).toBe(false);
+      if (!resultado.ok) expect(resultado.erro.codigo).toBe("sem_camera");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("test_camera_que_chega_depois_do_tempo_limite_tem_as_faixas_paradas_na_hora", async () => {
+    vi.useFakeTimers();
+    try {
+      const dispositivos = new DispositivosAdiados();
+      const camera = new CameraDoNavegador(dispositivos);
+      const pendente = camera.ligar();
+      await vi.advanceTimersByTimeAsync(ESPERA_DO_TESTE_MS);
+      await pendente;
+      dispositivos.pedidos[0]?.entregar();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(dispositivos.pedidos[0]?.trilha.parada).toBe(true);
+      expect(camera.video.srcObject).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });
