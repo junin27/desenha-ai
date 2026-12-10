@@ -34,7 +34,9 @@ def test_destilado_ausente_do_mapa_encerra_a_demo_por_seguranca() -> None:
 
 def test_navegador_fechado_durante_a_demo_encerra_a_demo() -> None:
     """Requisito "Navegador do quiosque encerrado com o lançador" (14º ciclo, 8daad04f): navegador que sai encerra."""
-    supervisao = supervisar({PORTA_DO_DESTILADO: True, PORTA_DO_BASE: True}, PORTA_DO_DESTILADO, navegador_vivo=False)
+    supervisao = supervisar(
+        {PORTA_DO_DESTILADO: True, PORTA_DO_BASE: True}, PORTA_DO_DESTILADO, navegador_vivo=False
+    )
 
     assert supervisao.encerrar_a_demo is True
     assert supervisao.navegador_fechou is True

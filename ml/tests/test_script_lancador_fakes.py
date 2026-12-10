@@ -141,7 +141,7 @@ def _destilado_morre_depois_de(sondas: int) -> Callable[[CenarioDoLancador], Non
 
 
 def _navegador_fecha_depois_de(conferencias: int) -> Callable[[CenarioDoLancador], None]:
-    """Conta as esperas a partir da primeira depois de abrir o navegador (a de 2 s), não as da subida dos servidores."""
+    """Conta as esperas a partir da primeira depois de abrir o navegador (a de 2 s), não as da subida."""
     inicio: list[int] = []
 
     def aos_dormir(cenario: CenarioDoLancador) -> None:
@@ -158,7 +158,7 @@ def _navegador_fecha_depois_de(conferencias: int) -> Callable[[CenarioDoLancador
 def test_navegador_fechado_durante_a_demo_encerra_os_servidores_e_sai_com_zero(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Requisito "Navegador do quiosque encerrado com o lançador" (14º ciclo, 8daad04f): fechar o navegador encerra a demo."""
+    """Requisito "Navegador do quiosque encerrado com o lançador" (14º ciclo, 8daad04f): fechar encerra a demo."""
     script = _carregar_script("iniciar_demo")
     cenario = CenarioDoLancador(tabela=_tabela_com_donos({8080: PID_DO_DESTILADO, 8081: PID_DO_BASE}))
     cenario.aos_dormir = _navegador_fecha_depois_de(conferencias=3)

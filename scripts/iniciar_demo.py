@@ -245,8 +245,15 @@ def _esperar_e_abrir(
     return _abrir_o_jogo(job)
 
 
-def _supervisionar(processos_por_porta: dict[int, "subprocess.Popen[bytes]"]) -> int:
-    """Só a queda do destilado encerra a demo; a do base avisa uma vez e o jogo segue (0d49cd42)."""
+def _supervisionar(
+    processos_por_porta: dict[int, "subprocess.Popen[bytes]"],
+    navegador: "subprocess.Popen[bytes]",
+) -> int:
+    """Só a queda do destilado encerra a demo com erro; a do base avisa uma vez e o jogo segue (0d49cd42).
+
+    O navegador fechado pelo operador (pelo X, por exemplo) é o fim normal da demo: sai com 0. Se o servidor
+    do Zé cai no mesmo instante, o erro vence, porque ele é a causa que o operador precisa ver.
+    """
     avisados: set[int] = set()
     while True:
         supervisao = supervisar(
@@ -255,6 +262,7 @@ def _supervisionar(processos_por_porta: dict[int, "subprocess.Popen[bytes]"]) ->
                 for porta, processo in processos_por_porta.items()
             },
             PORTA_DO_DESTILADO,
+            navegador_vivo=navegador.poll() is None,
         )
         for porta in supervisao.opcionais_caidos:
             if porta not in avisados:
@@ -263,12 +271,15 @@ def _supervisionar(processos_por_porta: dict[int, "subprocess.Popen[bytes]"]) ->
                     f"AVISO: o servidor opcional da porta {porta} caiu; "
                     "as respostas livres ficam indisponíveis, o jogo segue."
                 )
-        if supervisao.encerrar_a_demo:
+        if supervisao.servidor_essencial_caiu:
             print(
                 "ERRO: o servidor do Zé terminou sozinho; veja demo/registros/.",
                 file=sys.stderr,
             )
             return 1
+        if supervisao.navegador_fechou:
+            print("O navegador foi fechado; a demo encerra os servidores.")
+            return 0
         time.sleep(SEGUNDOS_ENTRE_CONFERENCIAS)
 
 
@@ -298,7 +309,7 @@ def main() -> int:
         navegador = abertura.valor
         print("Demo no ar. Ctrl+C (ou fechar esta janela) encerra os servidores.")
         portas = [servidor.porta for servidor in plano.servidores]
-        return _supervisionar(dict(zip(portas, processos)))
+        return _supervisionar(dict(zip(portas, processos)), navegador)
     except KeyboardInterrupt:
         print("Encerrando...")
         return 0
