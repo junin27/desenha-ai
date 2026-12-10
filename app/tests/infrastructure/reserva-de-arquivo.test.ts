@@ -27,6 +27,26 @@ describe("charadas de reserva", () => {
     expect(reserva().charada("trator").length).toBeGreaterThan(0);
   });
 
+  // Achado a8e358e8 (14º ciclo do Mantis, D23): a reserva também passa pela lista de bloqueio e pelo vazamento.
+  it("test_charada_de_reserva_que_vaza_e_trocada_pela_proxima", () => {
+    const comVazamento = { vaca: ["A vaca malhada dá leite, quem é?", "Pasta no curral, quem é?"] };
+    const texto = new ReservaDeArquivo(comVazamento, new SorteadorFixo()).charada("vaca");
+    expect(texto).toBe("Pasta no curral, quem é?");
+  });
+
+  it("test_charada_de_reserva_com_palavrao_e_trocada_pela_proxima", () => {
+    const comPalavrao = { vaca: ["Que merda de bicho, quem é?", "Pasta no curral, quem é?"] };
+    const texto = new ReservaDeArquivo(comPalavrao, new SorteadorFixo()).charada("vaca");
+    expect(texto).toBe("Pasta no curral, quem é?");
+  });
+
+  it("test_sem_charada_de_reserva_limpa_a_frase_generica_sem_o_nome_da_categoria", () => {
+    const soVaza = { vaca: ["A vaca malhada dá leite, quem é?"] };
+    const texto = new ReservaDeArquivo(soVaza, new SorteadorFixo()).charada("vaca");
+    expect(texto).not.toContain("Desenhe");
+    expect(texto).not.toContain("vaca");
+  });
+
   it("le o charadas_reserva.json no formato categoria → lista de charadas", () => {
     expect(lerCharadasDeReserva(CHARADAS)).toEqual({ ok: true, valor: CHARADAS });
   });

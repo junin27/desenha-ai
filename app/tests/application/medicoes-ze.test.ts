@@ -1,3 +1,4 @@
+import { APELIDO_DE_TESTE } from "./apelido-de-teste";
 import { describe, expect, it } from "vitest";
 import { falaDoZe, NarradorFalso, probabilidadesCom, RelogioFalso, TOTAL_DE_CATEGORIAS } from "./dubles";
 import { montarPartida } from "./montagem";
@@ -86,7 +87,7 @@ describe("contagem das falas da partida por modelo", () => {
     };
     narradorFalso.programarFala(falaDoZe("Hum", "Charada: Dá leite. Quem é?"));
     pedir();
-    await partida.comecar("Ana");
+    await partida.comecar(APELIDO_DE_TESTE);
     partida.desenhar();
     const terceiro = Array.from({ length: TOTAL_DE_CATEGORIAS }, (_, i) => [0.2, 0.4, 0.3][i] ?? 0.1 / 27);
     classificador.programar(terceiro);
@@ -106,7 +107,7 @@ describe("contagem das falas da partida por modelo", () => {
     const medicoes = new MedicoesDaSessao();
     contarFalasDaPartida(partida, medicoes);
     medicoes.registrarPedido("destilado");
-    await partida.comecar("Ana"); // charada: o NarradorFalso sem programação falha → reserva contada
+    await partida.comecar(APELIDO_DE_TESTE); // charada: o NarradorFalso sem programação falha → reserva contada
     partida.desenhar();
     relogio.avancar(20_000);
     await partida.aguardar();
@@ -117,7 +118,7 @@ describe("contagem das falas da partida por modelo", () => {
     const { partida, narrador, classificador } = montarPartida();
     const medicoes = new MedicoesDaSessao();
     contarFalasDaPartida(partida, medicoes);
-    await partida.comecar("Ana");
+    await partida.comecar(APELIDO_DE_TESTE);
     partida.desenhar();
     classificador.programar(probabilidadesCom(0, 0.5));
     await partida.registrarTraco(DESENHO);

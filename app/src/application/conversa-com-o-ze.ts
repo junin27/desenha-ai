@@ -44,6 +44,8 @@ export class ConversaComOZe {
   private readonly travaDaFala = new TravaDaFalaAoVivo();
   /** Sobe a cada abrir/voltar: a resposta de uma conversa já fechada que chega depois não entra na atual. */
   private geracao = 0;
+  /** Pedido ao Zé da pergunta em andamento: sair da conversa o cancela, para a fila do servidor não ficar presa. */
+  private pedidoEmAndamento: AbortController | undefined;
 
   constructor(
     private readonly narrador: NarradorDoJogo,
@@ -87,15 +89,25 @@ export class ConversaComOZe {
     this.travaDaFala.reiniciar();
     const geracaoDaPergunta = this.geracao;
     this.mudar({ respondendo: true, erro: undefined, resposta: undefined });
-    const resposta = await this.respostaDoZe(entrada.valor, geracaoDaPergunta);
+    const pedido = new AbortController();
+    this.pedidoEmAndamento = pedido;
+    const resposta = await this.respostaDoZe(entrada.valor, geracaoDaPergunta, pedido.signal);
     if (geracaoDaPergunta !== this.geracao) return; // o visitante saiu da conversa antes da resposta
     this.mudar({ respondendo: false, falaAoVivo: undefined, resposta });
   }
 
-  private async respostaDoZe(entrada: string, geracaoDaPergunta: number): Promise<RespostaDoZe> {
-    const fala = await this.narrador.falar(entrada, (falaAoVivo) => {
-      if (geracaoDaPergunta === this.geracao) this.mostrarAoVivo(falaAoVivo);
-    });
+  private async respostaDoZe(
+    entrada: string,
+    geracaoDaPergunta: number,
+    sinal: AbortSignal,
+  ): Promise<RespostaDoZe> {
+    const fala = await this.narrador.falar(
+      entrada,
+      (falaAoVivo) => {
+        if (geracaoDaPergunta === this.geracao) this.mostrarAoVivo(falaAoVivo);
+      },
+      sinal,
+    );
     const lida = fala.ok ? lerFala(fala.valor.texto) : fala;
     const texto = lida.ok ? aparar(lida.valor.resposta) : "";
     if (!fala.ok || texto === "") return { texto: this.reserva.resposta(), origem: "reserva" };
@@ -112,6 +124,8 @@ export class ConversaComOZe {
 
   private recomecar(estado: EstadoDaConversa): void {
     this.geracao += 1;
+    this.pedidoEmAndamento?.abort();
+    this.pedidoEmAndamento = undefined;
     this.travaDaFala.reiniciar();
     this.mudar(estado);
   }

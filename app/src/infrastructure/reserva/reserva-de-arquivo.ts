@@ -1,6 +1,8 @@
 import type { ReservaDoZe, Sorteador } from "../../application/portas";
 import { falha, ok, type Resultado } from "../../domain/resultado";
+import { vaza } from "../../domain/rodada/vazamento";
 import type { Veredito } from "../../domain/rodada/veredito";
+import { textoBloqueado } from "../../domain/ze/bloqueio";
 import { NARRACOES_MODELO, RESPOSTA_BLOQUEADA, RESPOSTAS_MODELO } from "./narracoes";
 
 /** Conteúdo de `charadas_reserva.json` (change dataset-do-ze): categoria em português → charadas. */
@@ -11,8 +13,9 @@ export interface ErroDeReserva {
   readonly detalhe: string;
 }
 
-// Último recurso, se o arquivo não tiver a categoria: entrega a palavra, mas a rodada não para.
-const CHARADA_SEM_RESERVA = "O Zé ficou sem charada! Desenhe: {categoria}.";
+// Último recurso, se nenhuma charada da categoria passar na conferência: a frase não tem o nome da categoria,
+// porque "Desenhe: <categoria>" entregaria a palavra secreta na tela (achado d39a88e6, 14º ciclo do Mantis).
+const CHARADA_SEM_RESERVA = "O Zé ficou sem charada, sô! Desenha o que vier na cabeça.";
 
 /**
  * Reserva do Zé lida do arquivo de charadas do dataset e das narrações-modelo (D6).
@@ -26,9 +29,11 @@ export class ReservaDeArquivo implements ReservaDoZe {
     private readonly sorteador: Sorteador,
   ) {}
 
+  /** A primeira charada sorteada que não é bloqueada nem vaza a palavra; sem nenhuma, a frase genérica. */
   charada(categoria: string): string {
-    const sorteada = this.sorteador.embaralhar(this.charadas[categoria] ?? [])[0];
-    return sorteada ?? CHARADA_SEM_RESERVA.replace("{categoria}", categoria);
+    const candidatas = this.sorteador.embaralhar(this.charadas[categoria] ?? []);
+    const limpa = candidatas.find((charada) => !textoBloqueado(charada) && !vaza(categoria, charada));
+    return limpa ?? CHARADA_SEM_RESERVA;
   }
 
   narracao(veredito: Veredito, desafio: string, primeiroPalpite: string): string {

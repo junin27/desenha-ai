@@ -69,7 +69,19 @@ describe("Requisito: Pesquisa por apelido e posição oficial", () => {
     tela.atualizar(fim());
     pesquisar("xyz");
     expect(linhas()).toEqual([]);
-    expect(tela.raiz.textContent).toContain('Ninguém com "xyz" neste modo.');
+    expect(tela.raiz.textContent).toContain("Nenhum apelido com essa busca neste modo.");
+  });
+
+  it("test_aviso_de_busca_sem_resultado_nao_repete_o_texto_digitado", () => {
+    placar = [partida("Ana", 165, 2)];
+    tela.atualizar(fim());
+    pesquisar("xyz");
+    expect(tela.raiz.textContent).not.toContain("xyz");
+  });
+
+  it("test_busca_do_placar_aceita_no_maximo_16_caracteres", () => {
+    const campo = tela.raiz.querySelector<HTMLInputElement>("[data-campo=busca]");
+    expect(campo?.getAttribute("maxlength")).toBe("16");
   });
 });
 

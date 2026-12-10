@@ -6,6 +6,7 @@ import { botaoComIcone, comIcone } from "../icones";
 import { NOME_DO_MODO, RankingDoPlacar } from "./ranking-do-placar";
 import type { ComandosDoJogo, InformacoesDoJogo, Tela } from "./tela";
 
+const LIMITE_DA_BUSCA = 16;
 const ORDENS: readonly { readonly ordem: OrdemDaLista; readonly texto: string }[] = [
   { ordem: "pontos", texto: "Pontos" },
   { ordem: "nome", texto: "A–Z" },
@@ -84,6 +85,8 @@ export class TelaPlacar implements Tela {
 
   private prepararBusca(): void {
     this.busca.placeholder = "Pesquisar apelido";
+    // o limite cobre o maior apelido da lista (D23 do 14º ciclo): busca longa não vira eco nem tela cheia
+    this.busca.maxLength = LIMITE_DA_BUSCA;
     // o exemplo some ao digitar: o nome acessível fica (achado 04 da auditoria, WCAG 4.1.2)
     this.busca.setAttribute("aria-label", "Pesquisar apelido no placar");
     this.busca.autocomplete = "off";

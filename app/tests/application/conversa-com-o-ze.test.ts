@@ -34,9 +34,16 @@ describe("abrir e voltar", () => {
 class NarradorAdiado implements NarradorDoJogo {
   private resolver: ((resposta: Resultado<FalaFinal, ErroDoNarrador>) => void) | undefined;
   private ouvinte: OuvinteDaFala | undefined;
+  /** O sinal de cancelamento do último pedido: o teste confere se o voltar() o abortou. */
+  sinal: AbortSignal | undefined;
 
-  falar(_entrada: string, aoLer: OuvinteDaFala): Promise<Resultado<FalaFinal, ErroDoNarrador>> {
+  falar(
+    _entrada: string,
+    aoLer: OuvinteDaFala,
+    sinal?: AbortSignal,
+  ): Promise<Resultado<FalaFinal, ErroDoNarrador>> {
     this.ouvinte = aoLer;
+    this.sinal = sinal;
     return new Promise((resolver) => {
       this.resolver = resolver;
     });
@@ -59,6 +66,17 @@ describe("visitante seguinte e resposta atrasada (achado 0bba419b, 13º ciclo)",
     conversa.voltar();
     conversa.abrir();
     expect(conversa.estado).toMatchObject({ aberta: true, resposta: undefined, falaAoVivo: undefined });
+  });
+
+  it("test_voltar_cancela_o_pedido_ao_ze_em_andamento", async () => {
+    const narrador = new NarradorAdiado();
+    const conversa = new ConversaComOZe(narrador, new ReservaFalsa(), () => true);
+    conversa.abrir();
+    const pergunta = conversa.perguntar("O que é CNN?");
+    conversa.voltar();
+    expect(narrador.sinal?.aborted).toBe(true);
+    narrador.terminar(falaDoZe("Hum", "Resposta atrasada."));
+    await pergunta;
   });
 
   it("test_resposta_atrasada_depois_de_sair_e_descartada", async () => {

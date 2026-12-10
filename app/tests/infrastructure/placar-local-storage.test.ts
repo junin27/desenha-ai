@@ -70,6 +70,21 @@ describe("persistência no navegador", () => {
     expect(new PlacarLocalStorage(armazenamento).ler()).toEqual([partida("Ana", 30)]);
   });
 
+  // Achado a58a62f2 (14º ciclo do Mantis): uma partida inválida não pode apagar as válidas do placar.
+  it("test_placar_lido_mesmo_com_partida_invalida_gravada", () => {
+    const armazenamento = new ArmazenamentoEmMemoria();
+    const gravado = [
+      partida("Tatu Ligeiro", 30),
+      { ...partida("Ana", 20), modo: "xadrez" },
+      partida("Bode Curioso", 10),
+    ];
+    armazenamento.setItem(CHAVE_DO_PLACAR, JSON.stringify(gravado));
+    const placar = new PlacarLocalStorage(armazenamento);
+    expect(placar.ler()).toEqual([partida("Tatu Ligeiro", 30), partida("Bode Curioso", 10)]);
+    placar.gravar(partida("Pequi Curioso", 5));
+    expect(new PlacarLocalStorage(armazenamento).ler()).toHaveLength(3);
+  });
+
   it("navegador sem espaço continua com o placar em memória", () => {
     const placar = new PlacarLocalStorage(new ArmazenamentoCheio());
     placar.gravar(partida("Ana", 30));

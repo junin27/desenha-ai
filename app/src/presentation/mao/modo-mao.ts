@@ -69,8 +69,12 @@ export class ModoMao {
     this.miniatura.raiz.hidden = true;
   }
 
+  /** Só o carregamento que deu certo fica guardado: uma falha é esquecida, e ligar de novo tenta outra vez. */
   private carregarDetector(): Promise<Resultado<DetectorDeMao, ErroDaCamera>> {
-    this.detector ??= this.dependencias.criarDetector();
+    this.detector ??= this.dependencias.criarDetector().then((resultado) => {
+      if (!resultado.ok) this.detector = undefined;
+      return resultado;
+    });
     return this.detector;
   }
 

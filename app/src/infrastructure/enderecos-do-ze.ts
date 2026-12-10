@@ -6,6 +6,11 @@ const ENDERECOS_PADRAO: Readonly<Record<ModeloDoZe, string>> = {
   base: "http://127.0.0.1:8081",
 };
 const PARAMETRO_DO_MODELO: Readonly<Record<ModeloDoZe, string>> = { destilado: "ze", base: "zebase" };
+/**
+ * Só o próprio computador: a URL do jogo não pode mandar a pergunta do visitante para outro host (achado e383a77f).
+ * A porta tem de ser numérica e o endereço não pode ter caminho; o que não casa cai no padrão.
+ */
+const ENDERECO_LOCAL = /^http:\/\/(127\.0\.0\.1|localhost):\d{1,5}$/;
 
 /**
  * Endereços dos dois Zés, trocáveis pela URL do jogo sem rebuild (`?ze=` e `?zebase=`).
@@ -15,7 +20,9 @@ const PARAMETRO_DO_MODELO: Readonly<Record<ModeloDoZe, string>> = { destilado: "
  */
 export function enderecosDoZe(busca: string): Readonly<Record<ModeloDoZe, string>> {
   const parametros = new URLSearchParams(busca);
-  const endereco = (modelo: ModeloDoZe): string =>
-    (parametros.get(PARAMETRO_DO_MODELO[modelo]) ?? ENDERECOS_PADRAO[modelo]).replace(/\/+$/, "");
+  const endereco = (modelo: ModeloDoZe): string => {
+    const pedido = (parametros.get(PARAMETRO_DO_MODELO[modelo]) ?? "").replace(/\/+$/, "");
+    return ENDERECO_LOCAL.test(pedido) ? pedido : ENDERECOS_PADRAO[modelo];
+  };
   return { destilado: endereco("destilado"), base: endereco("base") };
 }
