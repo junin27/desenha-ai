@@ -7,7 +7,7 @@ import { PersonagemDoZe, type OpcoesDoPersonagem } from "../ze/personagem";
 import type { ComandosDaConversa } from "./tela";
 
 const MENSAGEM_DE_PERGUNTA_INVALIDA = "Pergunta de 1 a 200 letras, sô! Escolha outra da lista.";
-const SAUDACAO_DO_ZE = "Ô de casa! Pergunta o que quiser sobre como eu e as redes funcionamos.";
+const SAUDACAO_DO_ZE = "Ô de casa! Escolhe uma pergunta sobre como eu e as redes funcionamos.";
 
 /**
  * "Pergunte ao Zé" como painel da tela de apelido: perguntas prontas em botões, raciocínio ao vivo e resposta,
