@@ -132,3 +132,16 @@ describe("respostas de reserva do Pergunte ao Zé", () => {
     expect(reserva(5).respostaBloqueada()).toBe(RESPOSTA_BLOQUEADA);
   });
 });
+
+// Requisito "Charada só com palavras do dicionário" também na reserva (D28): a charada de reserva com erro de escrita sai.
+describe("reserva com o dicionário", () => {
+  it("test_charada_de_reserva_com_palavra_fora_do_dicionario_e_trocada_pela_proxima", () => {
+    const consultaFalsa = {
+      existe: (palavra: string) => !palavra.includes("vaaca"),
+      raizesDa: () => new Set<string>(),
+    };
+    const comErro = { vaca: ["Quem é a vaaca do pasto?", "Pasta no curral, quem é?"] };
+    const texto = new ReservaDeArquivo(comErro, new SorteadorFixo(), consultaFalsa).charada("vaca");
+    expect(texto).toBe("Pasta no curral, quem é?");
+  });
+});

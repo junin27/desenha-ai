@@ -10,6 +10,9 @@ Exemplo:
 import re
 import unicodedata
 
+from desenha_ml.dicionario import Dicionario
+from desenha_ml.vazamento_do_dicionario import vaza_pelo_dicionario
+
 TAMANHO_MINIMO_DA_PALAVRA = 3
 LETRAS_SOLTAS_MINIMAS = 3
 # Pedaço de até duas letras conta para a junção de soletração (D24 do 14º ciclo): "va", "c", "a", "ca".
@@ -109,10 +112,14 @@ def forma_comparavel(texto: str) -> list[str]:
     return [_forma(palavra) for palavra in _palavras(texto)]
 
 
-def vaza(palavra_secreta: str, texto: str) -> bool:
+def vaza(palavra_secreta: str, texto: str, dicionario: Dicionario | None = None) -> bool:
     # caractere fora do alfabeto do português já é disfarce: a charada vaza sem olhar as palavras
     # (D27, como no TS)
     if not _alfabeto_do_portugues(texto):
+        return True
+    # com o dicionário, a charada tem de ter só palavras que existem e nenhuma da família da secreta (D28);
+    # sem ele, vale a regra antiga, que os testes antigos cobrem
+    if dicionario is not None and vaza_pelo_dicionario(palavra_secreta, texto, dicionario):
         return True
     formas = forma_comparavel(texto)
     # palavras seguidas que se juntam na secreta ("gir afa") vazam; a igualdade exata deixa "nova casa" passar

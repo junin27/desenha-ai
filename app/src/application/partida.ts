@@ -6,7 +6,7 @@ import { pontosDaPartida, RODADAS_POR_PARTIDA } from "../domain/rodada/pontuacao
 import { apelidoDaPartida } from "./apelido";
 import { deveEncerrarAntes } from "../domain/rodada/veredito";
 import type { LeituraParcial } from "../domain/ze/conversa";
-import { nivelDaRodada, obterCharada } from "./charada-da-rodada";
+import { type DicionarioPendente, nivelDaRodada, obterCharada } from "./charada-da-rodada";
 import {
   esperaEsgotada,
   fracaoDoTempo,
@@ -38,6 +38,7 @@ export interface DependenciasDaPartida {
   readonly relogio: Relogio;
   readonly sorteador: Sorteador;
   readonly reserva: ReservaDoZe;
+  readonly dicionario: DicionarioPendente;
 }
 
 export interface ConfiguracaoDaPartida {
@@ -181,10 +182,17 @@ export class Partida {
 
   private async iniciarRodada(rodada: number): Promise<void> {
     this.mudar({ etapa: "charada", rodada, charada: undefined });
-    const { narrador, reserva } = this.dependencias;
+    const { narrador, reserva, dicionario } = this.dependencias;
     const categoria = this.nomeDaCategoria(rodada);
     this.travaDaFala.reiniciar();
-    const charada = await obterCharada(narrador, reserva, categoria, nivelDaRodada(rodada), this.mostrarFala);
+    const charada = await obterCharada(
+      narrador,
+      reserva,
+      categoria,
+      nivelDaRodada(rodada),
+      this.mostrarFala,
+      dicionario,
+    );
     this.mudar({ charada, falaAoVivo: undefined });
   }
 

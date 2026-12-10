@@ -1,0 +1,13 @@
+Dicionário pt_BR (VERO, ortografia do português do Brasil)
+
+Origem: VERO pt_BR do projeto BrOffice (verortografico), autor Raimundo Santos Moura
+e colaboradores. Créditos: http://www.broffice.org.br/creditos
+Cópia distribuída com o Adobe Acrobat (pasta Linguistics\Providers\...\AdobeHunspellPlugin\Dictionaries\pt_BR).
+
+Licença: GNU Lesser General Public License, versão 2.1 (LGPL 2.1).
+Pendência: o texto integral da LGPL 2.1 deve acompanhar esta cópia. Ainda não está incluído;
+depende de autorização do responsável pelo projeto para baixá-lo. Até lá, ficam este aviso e os créditos.
+
+Conversão: os arquivos foram gravados em UTF-8 com fim de linha LF. No .aff, "SET ISO8859-1" virou
+"SET UTF-8"; o conteúdo, sem acento ou com acento, não foi alterado.
+O arquivo hyph_pt_BR.dic da Adobe é proprietário e não faz parte desta cópia.

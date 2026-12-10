@@ -1,3 +1,4 @@
+import { CONSULTA_QUE_ACEITA_TUDO } from "./dubles";
 import { APELIDO_DE_TESTE } from "./apelido-de-teste";
 import { describe, expect, it } from "vitest";
 import {
@@ -49,6 +50,7 @@ function partidaCom(narrador: NarradorDoJogo): Partida {
       relogio: new RelogioFalso(),
       sorteador: new SorteadorFixo([0, 1, 2]),
       reserva: new ReservaFalsa(),
+      dicionario: Promise.resolve(ok(CONSULTA_QUE_ACEITA_TUDO)),
     },
     { categorias: CATEGORIAS, pesoDaCnn: PESO_DA_CNN },
   );

@@ -68,6 +68,9 @@ export const TEXTOS_DE_TERCEIROS_PERMITIDOS: ReadonlySet<string> = new Set([
   "https://gsap.com",
   "http://www.w3.org/1999/xhtml",
   "http://www.w3.org/2000/svg",
+  // Créditos do dicionário VERO (LGPL 2.1): citados no .aff e no LEIAME.txt do dicionário, nunca carregados.
+  "http://www.openoffice.org.br/?q=creditos",
+  "http://www.broffice.org.br/creditos",
 ]);
 
 /**
