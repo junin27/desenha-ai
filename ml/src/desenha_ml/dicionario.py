@@ -23,6 +23,15 @@ PADRAO_DO_APOSTROFO = re.compile("['’]")
 
 
 @dataclass(frozen=True)
+class Dicionario:
+    """O que a consulta precisa: regras de afixo, raízes e a lista regional, já lidos dos arquivos."""
+
+    afixos: "Afixos"
+    raizes: Raizes
+    regionais: frozenset[str]
+
+
+@dataclass(frozen=True)
 class CabecalhoDeRegras:
     tipo: str
     bandeira: str

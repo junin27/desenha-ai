@@ -1,7 +1,7 @@
 """Requisitos "Charada só com palavras do dicionário" e "Flexão da palavra secreta vaza" (D28).
 
-A regra do dicionário entra em `vaza` como parâmetro opcional: com o dicionário, toda palavra da charada tem de
-existir e nenhuma pode ter raiz em comum com a palavra secreta. Sem ele, vale o comportamento antigo.
+A regra do dicionário entra em `vaza` como parâmetro opcional: com o dicionário, toda palavra da charada
+tem de existir e nenhuma pode ter raiz em comum com a palavra secreta. Sem ele, vale o comportamento antigo.
 """
 
 from pathlib import Path
