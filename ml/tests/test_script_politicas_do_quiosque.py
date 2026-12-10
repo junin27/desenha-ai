@@ -8,8 +8,9 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
-from desenha_ml.demo.politicas import aplicar_politicas, politicas_faltando
 from registro_falso import RegistroEmMemoria
+
+from desenha_ml.demo.politicas import aplicar_politicas, politicas_faltando
 
 CAMINHO_DO_SCRIPT = Path(__file__).parents[2] / "scripts" / "politicas_do_quiosque.py"
 

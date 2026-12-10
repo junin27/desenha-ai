@@ -47,6 +47,11 @@ target-version = "py311"
 select = ["E", "F", "I", "B", "UP", "N", "SIM", "RUF", "PL"]
 ignore = ["RUF001", "RUF002", "RUF003", "PLR2004"]
 
+[tool.ruff.lint.isort]
+# o pacote do projeto é sempre "first-party": sem isto, a ordem dos imports muda quando o repositório está num
+# worktree (o ruff deduz pelo pacote instalado no venv, que aponta para a cópia principal)
+known-first-party = ["desenha_ml"]
+
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["PLR2004"]
 # Arquivos de texto em prosa enviado ao Teacher: quebrar frases para caber em 110 colunas muda o prompt.

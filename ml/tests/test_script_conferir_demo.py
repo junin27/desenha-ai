@@ -10,11 +10,11 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
-from desenha_ml.demo.politicas import aplicar_politicas
 from registro_falso import RegistroEmMemoria
 
 from desenha_ml.demo.checklist import VozInstalada, item_de_voz
 from desenha_ml.demo.dono_da_porta import ESTADO_ESCUTANDO
+from desenha_ml.demo.politicas import aplicar_politicas
 
 CAMINHO_DO_SCRIPT = Path(__file__).parents[2] / "scripts" / "conferir_demo.py"
 CHAVE_ONECORE = r"SOFTWARE\Microsoft\Speech_OneCore\Voices\Tokens"
