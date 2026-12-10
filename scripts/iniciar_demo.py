@@ -162,7 +162,11 @@ def _abrir_o_jogo() -> Resultado["subprocess.Popen[bytes]"]:
         return navegador
     url = f"http://{HOST_LOCAL}:{PORTA_DO_DESTILADO}/"
     argumentos = argumentos_do_navegador(url, str(PASTA_DA_DEMO / "perfil"))
-    return Ok(subprocess.Popen([navegador.valor[1], *argumentos]))
+    try:
+        return Ok(subprocess.Popen([navegador.valor[1], *argumentos]))
+    except OSError as erro:
+        # navegador apagado ou sem permissão entre a busca e o Popen: erro como valor, o finally encerra tudo
+        return Erro("navegador_ausente", f"o navegador não abriu: {erro}")
 
 
 def _modelo_da_linha(linha: Sequence[str]) -> str:
