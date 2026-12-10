@@ -316,7 +316,14 @@ Os três agentes foram parados. Cada branch está no GitHub (`origin/mantis13-*`
      - 3.58 juntada na `main`, com o `verificar.sh` verde.
        - Alfabeto fechado depois do NFC; dígito separado de letra; barra entre letras ou entre espaços (separador de verso). Nenhuma das 166 charadas de reserva vaza.
        - Incidente: o commit `0ad21b3` subiu com o `openspec validate` reprovando, porque um `echo exit=$?` mascarava a falha no encadeamento. A correção é o `1a7811e`. Desde então, encadeio o `verificar.sh` direto com `&&`.
-     - Próximo: atualizar o `alvo14` para a `main` atual, fazer a rodada 6 do re-ataque, depois os estágios 12 a 15 e o advise, e então o 15º ciclo.
+     - Rodada 6 do re-ataque (`alvo14` em `1e71e73`): 12 dos 13 achados estão corrigidos.
+       - O 2d632162 ainda escapa dentro do alfabeto fechado com "vaaca", "acav", "v(ca", "v 4 c 4" e "riavaca". É ortografia, e nenhuma regra de caracteres fecha isso.
+       - Medição: um vocabulário fechado montado só com as palavras do dataset rejeitaria 27 das 28 charadas de validação e teste. Ele só funcionaria com um dicionário completo do português, o que exige download.
+     - AGUARDANDO DECISÃO DO USUÁRIO (D28) sobre o 2d632162, entre três caminhos:
+       1. dicionário do português (precisa baixar uma lista de palavras);
+       2. no evento, a charada sai só da lista revisada;
+       3. aceitar o resíduo.
+     - Depois da decisão: implementar, fazer a rodada 7, depois os estágios 12 a 15 e o advise, e então o 15º ciclo.
 2. Revisar o diff de cada branch, rodar o `verificar.sh` em cada worktree e rodar os atacantes contra cada cópia.
 3. Juntar os três branches na `main` (merge sem force). Rebuildar o `app/dist` (`git add -u app/dist` e `git add -f` nos assets novos), rodar o `verificar.sh`, marcar `[x]` nas tarefas 3.22 a 3.31 e fazer o push.
 4. Remover os worktrees `wt13/*` (primeiro `cmd /c rmdir` nas junções `app/node_modules`), apagar os branches `mantis13-*` locais e remotos, e remover também o worktree `alvo` do Mantis (junções em `alvo/app/node_modules` e `workspace/g6_shadow`).
