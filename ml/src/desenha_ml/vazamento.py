@@ -12,10 +12,13 @@ import unicodedata
 
 TAMANHO_MINIMO_DA_PALAVRA = 3
 LETRAS_SOLTAS_MINIMAS = 3
+# Pedaço de até duas letras conta para a junção de soletração (D24 do 14º ciclo): "va", "c", "a", "ca".
+TAMANHO_MAXIMO_DO_PEDACO = 2
 PREPOSICOES_IGNORADAS = frozenset({"de", "da", "do"})
 # Plurais irregulares do português que não começam pela raiz do singular (aviões, sóis).
 _TERMINACOES = (("oes", "ao"), ("aes", "ao"), ("aos", "ao"), ("ois", "ol"))
 _PALAVRA = re.compile("[a-z0-9]+")
+_LETRAS = re.compile("[a-z]+")
 
 
 def forma_comparavel(texto: str) -> list[str]:
@@ -26,11 +29,12 @@ def forma_comparavel(texto: str) -> list[str]:
 def vaza(palavra_secreta: str, texto: str) -> bool:
     # a soletração ("v a c a") também conta: as letras soltas juntadas entram como mais palavras do texto
     palavras_do_texto = [*forma_comparavel(texto), *_juntadas_de_letras_soltas(texto)]
+    juntadas = _juntadas_de_pedacos_curtos(texto)
     return any(
         palavra == secreta or palavra.startswith(_raiz(secreta))
         for secreta in _palavras_relevantes(palavra_secreta)
         for palavra in palavras_do_texto
-    )
+    ) or any(secreta in juntada for secreta in _palavras_relevantes(palavra_secreta) for juntada in juntadas)
 
 
 def _palavras_relevantes(palavra_secreta: str) -> list[str]:
@@ -41,11 +45,12 @@ def _palavras_relevantes(palavra_secreta: str) -> list[str]:
     ]
 
 
+def _sem_acento(texto: str) -> str:
+    return "".join(c for c in unicodedata.normalize("NFD", texto.lower()) if unicodedata.category(c) != "Mn")
+
+
 def _palavras(texto: str) -> list[str]:
-    sem_acento = "".join(
-        c for c in unicodedata.normalize("NFD", texto.lower()) if unicodedata.category(c) != "Mn"
-    )
-    return _PALAVRA.findall(sem_acento)
+    return _PALAVRA.findall(_sem_acento(texto))
 
 
 def _forma(palavra: str) -> str:
@@ -67,6 +72,25 @@ def _juntadas_de_letras_soltas(texto: str) -> list[str]:
             juntadas.append("".join(corrida))
         corrida = []
     return [_forma(juntada) for juntada in juntadas]
+
+
+def _juntadas_de_pedacos_curtos(texto: str) -> list[str]:
+    """Corridas de palavras de até duas letras seguidas viram uma palavra só (14º ciclo, 2d632162, D24).
+
+    Qualquer não-letra separa os pedaços ("v_a_c_a", "V.A.C.A"); uma palavra longa encerra a corrida.
+    """
+    juntadas: list[str] = []
+    corrida: list[str] = []
+    for pedaco in _LETRAS.findall(_sem_acento(texto)):
+        if len(pedaco) <= TAMANHO_MAXIMO_DO_PEDACO:
+            corrida.append(pedaco)
+            continue
+        if corrida:
+            juntadas.append(_forma("".join(corrida)))
+        corrida = []
+    if corrida:
+        juntadas.append(_forma("".join(corrida)))
+    return juntadas
 
 
 def _raiz(palavra: str) -> str:

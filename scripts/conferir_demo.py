@@ -12,7 +12,6 @@ import time
 import urllib.request
 from collections.abc import Mapping, Sequence
 from pathlib import Path
-from typing import Protocol
 
 sys.path.insert(0, str(Path(__file__).parent))
 
@@ -27,7 +26,6 @@ from desenha_ml.conversa import entrada_charada
 from desenha_ml.demo.checklist import (
     ItemDoChecklist,
     OcupacaoDaPorta,
-    VozInstalada,
     formatar_item,
     item_de_arquivos,
     item_de_memoria,
@@ -46,7 +44,7 @@ from desenha_ml.demo.configuracao import (
     PORTA_DO_DESTILADO,
 )
 from desenha_ml.demo.configuracao import TEMPERATURA as TEMPERATURA_DA_CHARADA
-from desenha_ml.demo.dono_da_porta import dono_e_llama_server, pid_dono_da_porta
+from desenha_ml.demo.dono_da_porta import dono_e_o_llama_da_demo, pid_dono_da_porta
 from desenha_ml.demo.manifesto import Manifesto, comparar_com_o_disco
 from desenha_ml.demo.politicas import RegistroDePoliticas, politicas_faltando
 from desenha_ml.demo.saude import esperar_servidores
@@ -58,65 +56,17 @@ from iniciar_demo import (
     _entradas,
     encerrar,
     esperado_para,
-    ler_registro,
-    modelo_confere,
-    sondar_health,
 )
 from job_do_windows import criar_job_que_encerra_os_filhos, iniciar_no_job
 from politicas_do_quiosque import RegistroDoUsuario
 from processo_do_windows import caminho_do_executavel
+from sondas_da_demo import ler_registro, modelo_confere, sondar_health
 from tabela_tcp import tabela_tcp_do_windows
+from vozes_do_windows import RegistroDoWindows, vozes_do_registro
 
-CHAVES_DE_VOZES = (
-    r"SOFTWARE\Microsoft\Speech_OneCore\Voices\Tokens",
-    r"SOFTWARE\Microsoft\Speech\Voices\Tokens",
-)
 ACAO_REFAZER = "rode a preparação de novo"
 SEGUNDOS_MAXIMOS_DO_PEDIDO = 60
 SEGUNDOS_DA_CONEXAO = 0.5
-
-
-class Registro(Protocol):
-    def subchaves(self, chave: str) -> list[str]: ...
-
-    def valor(self, chave: str, nome: str) -> str | None: ...
-
-
-class RegistroDoWindows:
-    """HKLM só para leitura: nada é gravado."""
-
-    def subchaves(self, chave: str) -> list[str]:
-        import winreg
-
-        try:
-            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, chave) as aberta:
-                quantidade = winreg.QueryInfoKey(aberta)[0]
-                return [winreg.EnumKey(aberta, indice) for indice in range(quantidade)]
-        except OSError:
-            return []
-
-    def valor(self, chave: str, nome: str) -> str | None:
-        import winreg
-
-        try:
-            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, chave) as aberta:
-                return str(winreg.QueryValueEx(aberta, nome)[0])
-        except OSError:
-            return None
-
-
-def vozes_do_registro(registro: Registro) -> list[VozInstalada]:
-    """As vozes locais que o Chrome e o Edge enxergam: SAPI e OneCore, com nome e idioma."""
-    vozes = []
-    for chave in CHAVES_DE_VOZES:
-        for token in registro.subchaves(chave):
-            atributos = f"{chave}\\{token}\\Attributes"
-            idioma = registro.valor(atributos, "Language")
-            if idioma is not None:
-                vozes.append(
-                    VozInstalada(registro.valor(atributos, "Name") or token, idioma)
-                )
-    return vozes
 
 
 def corpo_do_pedido_da_charada() -> str:
@@ -158,7 +108,9 @@ def pedir_charada(porta: int) -> tuple[str, float, int] | None:
     )
 
 
-def ocupacao_da_porta(porta: int, modelo_esperado: str | None) -> OcupacaoDaPorta:
+def ocupacao_da_porta(
+    porta: int, modelo_esperado: str | None, executavel_da_demo: str
+) -> OcupacaoDaPorta:
     """Livre; "da_demo" só se a porta responde /health e /props com o GGUF da demo; senão é outro programa.
 
     /health sozinho não identifica o dono: quem responde {"status":"ok"} pode ser qualquer programa.
@@ -171,16 +123,18 @@ def ocupacao_da_porta(porta: int, modelo_esperado: str | None) -> OcupacaoDaPort
     if (
         sondar_health(porta) == "pronto"
         and modelo_confere(porta, modelo_esperado)
-        and _dono_da_porta_e_llama_server(porta)
+        and _dono_da_porta_e_o_llama(porta, executavel_da_demo)
     ):
         return "da_demo"
     return "outro"
 
 
-def _dono_da_porta_e_llama_server(porta: int) -> bool:
-    """/props e /health podem ser copiados por outro programa; o dono em LISTEN tem de ser um llama-server."""
+def _dono_da_porta_e_o_llama(porta: int, executavel_da_demo: str) -> bool:
+    """/props e /health podem ser copiados por outro programa; o dono em LISTEN tem de ser o llama da pasta da demo."""
     pid = pid_dono_da_porta(tabela_tcp_do_windows(), HOST_LOCAL, porta)
-    return pid is not None and dono_e_llama_server(caminho_do_executavel(pid))
+    return pid is not None and dono_e_o_llama_da_demo(
+        caminho_do_executavel(pid), executavel_da_demo
+    )
 
 
 def item_das_politicas(registro: RegistroDePoliticas) -> ItemDoChecklist:
@@ -245,7 +199,7 @@ def conferir() -> list[ItemDoChecklist]:
         PORTA_DO_BASE: entradas.gguf_base,
     }
     ocupacao = {
-        porta: ocupacao_da_porta(porta, modelos[porta])
+        porta: ocupacao_da_porta(porta, modelos[porta], entradas.executavel)
         for porta in (PORTA_DO_DESTILADO, PORTA_DO_BASE)
     }
     demo_no_ar = ocupacao[PORTA_DO_DESTILADO] == "da_demo"

@@ -10,7 +10,7 @@ import struct
 from desenha_ml.demo.dono_da_porta import (
     ESTADO_ESCUTANDO,
     dono_confere,
-    dono_e_llama_server,
+    dono_e_o_llama_da_demo,
     ler_tabela_tcp,
     pid_dono_da_porta,
     porta_e_nossa,
@@ -121,13 +121,24 @@ def test_nosso_llama_dono_da_porta_e_aceito() -> None:
     assert porta_e_nossa(dados, LOCAL, PORTA, pid_do_llama=555) is True
 
 
-def test_dono_da_porta_so_e_da_demo_se_o_executavel_for_llama_server() -> None:
-    """Requisito "Conferência da demo confere o dono da porta" (14º ciclo, 58459efb)."""
-    assert dono_e_llama_server(r"C:\demo\llama\llama-server.exe") is True
-    assert dono_e_llama_server(r"C:\demo\llama\LLAMA-SERVER.EXE") is True
-    assert dono_e_llama_server(r"C:\Python\python.exe") is False
+DEMO_LLAMA = r"C:\demo\llama\llama-server.exe"
 
 
-def test_executavel_desconhecido_nao_e_llama_server() -> None:
+def test_llama_server_de_outra_pasta_nao_e_o_da_demo() -> None:
+    """Requisito "Conferência da demo confere o dono da porta" (14º ciclo, 58459efb): caminho inteiro."""
+    assert dono_e_o_llama_da_demo(r"C:\Users\visitante\Downloads\llama-server.exe", DEMO_LLAMA) is False
+    assert dono_e_o_llama_da_demo(r"C:\Python\python.exe", DEMO_LLAMA) is False
+
+
+def test_llama_server_da_pasta_da_demo_e_aceito() -> None:
+    assert dono_e_o_llama_da_demo(DEMO_LLAMA, DEMO_LLAMA) is True
+
+
+def test_caminho_da_demo_confere_sem_diferenca_de_maiusculas() -> None:
+    """Requisito "Conferência da demo confere o dono da porta": o Windows não diferencia maiúsculas."""
+    assert dono_e_o_llama_da_demo(r"C:\DEMO\LLAMA\LLAMA-SERVER.EXE", DEMO_LLAMA) is True
+
+
+def test_executavel_desconhecido_nao_e_o_llama_da_demo() -> None:
     """Falha fechada: sem o caminho do processo (API indisponível), não confere."""
-    assert dono_e_llama_server(None) is False
+    assert dono_e_o_llama_da_demo(None, DEMO_LLAMA) is False

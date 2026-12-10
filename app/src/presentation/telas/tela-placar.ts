@@ -1,12 +1,11 @@
 import type { EstadoDaPartida } from "../../application/estado-da-partida";
-import type { OrdemDaLista } from "../../domain/rodada/listagem-do-placar";
+import { apelidosDoPlacar, type OrdemDaLista } from "../../domain/rodada/listagem-do-placar";
 import type { PartidaNoPlacar } from "../../domain/rodada/pontuacao";
 import { botao, criar } from "../dom";
 import { botaoComIcone, comIcone } from "../icones";
 import { NOME_DO_MODO, RankingDoPlacar } from "./ranking-do-placar";
 import type { ComandosDoJogo, InformacoesDoJogo, Tela } from "./tela";
 
-const LIMITE_DA_BUSCA = 16;
 const ORDENS: readonly { readonly ordem: OrdemDaLista; readonly texto: string }[] = [
   { ordem: "pontos", texto: "Pontos" },
   { ordem: "nome", texto: "A–Z" },
@@ -14,7 +13,7 @@ const ORDENS: readonly { readonly ordem: OrdemDaLista; readonly texto: string }[
 ];
 
 /**
- * Placar: no topo, o resumo da partida, a pesquisa e a ordem; embaixo, os rankings "Mouse" e "Mão", cada um com
+ * Placar: no topo, o resumo da partida, a escolha do apelido e a ordem; embaixo, os rankings "Mouse" e "Mão", cada um com
  * pódio e lista (change duracao-modo-e-rankings, D9; spec `placar-com-busca`). No fim da partida destaca a linha
  * de quem acabou de jogar, no ranking do seu modo.
  */
@@ -23,7 +22,8 @@ export class TelaPlacar implements Tela {
   private readonly resumo = criar("div", { classe: "resumo-da-partida" });
   private readonly total = criar("p", { classe: "total", dados: { texto: "total" } });
   private readonly posicao = criar("p", { classe: "posicao", dados: { texto: "posicao" } });
-  private readonly busca = criar("input", { classe: "campo", dados: { campo: "busca" } });
+  /** Escolha entre "Todos" e os apelidos do placar: o placar não tem campo de texto (spec pontuacao-e-placar). */
+  private readonly busca = criar("select", { classe: "campo", dados: { campo: "busca" } });
   private readonly rankings = { mouse: new RankingDoPlacar("mouse"), mao: new RankingDoPlacar("mao") };
   private readonly colunas = criar("div", { classe: "rankings" }, [
     this.rankings.mouse.raiz,
@@ -62,7 +62,7 @@ export class TelaPlacar implements Tela {
     ]);
   }
 
-  /** Ao sair do placar a busca volta vazia (D22 do 13º ciclo): a lista inteira volta a aparecer da próxima vez. */
+  /** Ao sair do placar a escolha volta para Todos (D22 do 13º ciclo): a lista inteira volta a aparecer da próxima vez. */
   sair(): void {
     this.busca.value = "";
     this.listar();
@@ -71,6 +71,7 @@ export class TelaPlacar implements Tela {
   atualizar(estado: EstadoDaPartida): void {
     const partidas = this.informacoes.lerPlacar();
     this.partidas = partidas;
+    this.preencherApelidos(partidas);
     const noFim = estado.etapa === "fim";
     this.recemJogada = noFim ? partidaRecemJogada(partidas, estado) : undefined;
     this.resumo.hidden = !noFim;
@@ -84,15 +85,17 @@ export class TelaPlacar implements Tela {
   }
 
   private prepararBusca(): void {
-    this.busca.placeholder = "Pesquisar apelido";
-    // o limite cobre o maior apelido da lista (D23 do 14º ciclo): busca longa não vira eco nem tela cheia
-    this.busca.maxLength = LIMITE_DA_BUSCA;
-    // o exemplo some ao digitar: o nome acessível fica (achado 04 da auditoria, WCAG 4.1.2)
-    this.busca.setAttribute("aria-label", "Pesquisar apelido no placar");
-    this.busca.autocomplete = "off";
-    this.busca.addEventListener("input", () => {
+    // o nome acessível diz o que o seletor faz (achado 04 da auditoria, WCAG 4.1.2)
+    this.busca.setAttribute("aria-label", "Ver partidas de");
+    this.busca.addEventListener("change", () => {
       this.listar();
     });
+  }
+
+  /** Uma opção por apelido do placar, depois de "Todos" (valor vazio); refeita a cada atualização. */
+  private preencherApelidos(partidas: readonly PartidaNoPlacar[]): void {
+    const apelidos = apelidosDoPlacar(partidas).map((apelido) => opcao(apelido, apelido));
+    this.busca.replaceChildren(opcao("Todos", ""), ...apelidos);
   }
 
   private botaoDeOrdem(ordem: OrdemDaLista, texto: string): HTMLButtonElement {
@@ -125,6 +128,12 @@ export class TelaPlacar implements Tela {
       elemento.setAttribute("aria-pressed", String(elemento.dataset["ordem"] === this.ordem));
     }
   }
+}
+
+function opcao(texto: string, valor: string): HTMLOptionElement {
+  const elemento = criar("option", { texto });
+  elemento.value = valor;
+  return elemento;
 }
 
 /** A partida que acabou de terminar: mesmo nome, total e modo, a de término mais recente. */

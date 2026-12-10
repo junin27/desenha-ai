@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { listarPlacar, partidasDoModo } from "../../../src/domain/rodada/listagem-do-placar";
+import {
+  apelidosDoPlacar,
+  listarPlacar,
+  partidasDoModo,
+} from "../../../src/domain/rodada/listagem-do-placar";
 import type { PartidaNoPlacar } from "../../../src/domain/rodada/pontuacao";
 
 const partida = (nome: string, pontos: number, minuto: number): PartidaNoPlacar => ({
@@ -31,11 +35,28 @@ describe("Requisito: Ordem do placar e listagem (specs pontuacao-e-placar e plac
 
   it("test_busca_ignora_acento_e_caixa", () => {
     const placar = [partida("Peão Veloz", 100, 1), partida("Bia", 50, 2)];
-    expect(listarPlacar(placar, { busca: "PEAO" }).map((l) => l.partida.nome)).toEqual(["Peão Veloz"]);
+    expect(listarPlacar(placar, { busca: "PEAO VELOZ" }).map((l) => l.partida.nome)).toEqual(["Peão Veloz"]);
   });
 
   it("test_busca_sem_resultado_devolve_lista_vazia", () => {
     expect(listarPlacar(DOZE, { busca: "xyz" })).toEqual([]);
+  });
+
+  // Spec pontuacao-e-placar, "Busca do placar por escolha do apelido" (14º ciclo, d48d4e70, D24)
+  it("test_busca_por_escolha_e_o_apelido_inteiro_e_nao_um_trecho", () => {
+    const placar = [partida("Peão Veloz", 100, 1), partida("Peão Ligeiro", 50, 2)];
+    expect(listarPlacar(placar, { busca: "peao" })).toEqual([]);
+    expect(listarPlacar(placar, { busca: "Peão Veloz" }).map((l) => l.partida.nome)).toEqual(["Peão Veloz"]);
+  });
+
+  it("test_apelidos_do_placar_sao_unicos_e_em_ordem_alfabetica", () => {
+    const placar = [
+      partida("Vaca Brava", 1, 1),
+      partida("Peão Veloz", 2, 2),
+      { ...partida("Peão Veloz", 3, 3), modo: "mao" as const },
+      partida("Ana", 4, 4),
+    ];
+    expect(apelidosDoPlacar(placar)).toEqual(["Ana", "Peão Veloz", "Vaca Brava"]);
   });
 
   it("test_ordem_recentes_poe_quem_terminou_por_ultimo_primeiro", () => {

@@ -11,9 +11,11 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from registro_falso import RegistroEmMemoria
 
 from desenha_ml.demo.dono_da_porta import ESTADO_ESCUTANDO
 from desenha_ml.demo.manifesto import ArquivoDaDemo, Manifesto
+from desenha_ml.demo.politicas import aplicar_politicas
 from desenha_ml.demo.servidores import GIB, EntradasDoPlano
 from desenha_ml.resultado import Ok
 
@@ -62,6 +64,10 @@ class CenarioDoLancador:
     def __init__(self, tabela: bytes | None, portas_livres: bool = True) -> None:
         self.tabela = tabela
         self.portas_livres = portas_livres
+        # por padrão as políticas do quiosque já estão gravadas: só os testes de política mexem nisto
+        self.registro = RegistroEmMemoria()
+        aplicar_politicas(self.registro)
+        self.navegador_localizado: tuple[str, str] = ("Chrome", "chrome.exe")
         self.agora = 0.0
         self.processos: list[ProcessoFalso] = []
         self.navegadores: list[ProcessoFalso] = []
@@ -127,7 +133,8 @@ def _preparar(script: Any, cenario: CenarioDoLancador) -> None:
     script.sondar_health = lambda _porta: "pronto"
     script.modelo_confere = lambda _porta, _modelo: True
     script.tabela_tcp_do_windows = lambda: cenario.tabela
-    script.localizar_navegador = lambda _existe, _pastas: Ok(("Chrome", "chrome.exe"))
+    script.localizar_navegador = lambda _existe, _pastas: Ok(cenario.navegador_localizado)
+    script.RegistroDoUsuario = lambda: cenario.registro
     script.subprocess = types.SimpleNamespace(Popen=popen_direto, TimeoutExpired=TimeoutError)
     script.time = types.SimpleNamespace(monotonic=lambda: cenario.agora, sleep=cenario.dormir)
 
@@ -138,6 +145,35 @@ def _destilado_morre_depois_de(sondas: int) -> Callable[[CenarioDoLancador], Non
             cenario.processo_da_porta(8080).vivo = False
 
     return aos_dormir
+
+
+def _navegador_fecha_depois_de(conferencias: int) -> Callable[[CenarioDoLancador], None]:
+    """Conta as esperas a partir da primeira depois de abrir o navegador (a de 2 s), não as da subida."""
+    inicio: list[int] = []
+
+    def aos_dormir(cenario: CenarioDoLancador) -> None:
+        if not cenario.navegadores:
+            return
+        if not inicio:
+            inicio.append(cenario.dormidas)
+        if cenario.dormidas - inicio[0] >= conferencias:
+            cenario.navegadores[0].vivo = False
+
+    return aos_dormir
+
+
+def test_navegador_fechado_durante_a_demo_encerra_os_servidores_e_sai_com_zero(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Requisito "Navegador do quiosque encerrado com o lançador" (14º ciclo, 8daad04f): encerra a demo."""
+    script = _carregar_script("iniciar_demo")
+    cenario = CenarioDoLancador(tabela=_tabela_com_donos({8080: PID_DO_DESTILADO, 8081: PID_DO_BASE}))
+    cenario.aos_dormir = _navegador_fecha_depois_de(conferencias=3)
+    _preparar(script, cenario)
+
+    assert script.main() == 0
+    assert all(processo.terminado for processo in cenario.processos)
+    assert "navegador" in capsys.readouterr().out
 
 
 def test_lancador_recusa_porta_ocupada_sem_subir_nenhum_servidor(capsys: pytest.CaptureFixture[str]) -> None:
@@ -230,3 +266,48 @@ def test_navegador_que_encerra_logo_depois_de_aberto_e_erro_e_encerra_os_servido
     assert script.main() == 1
     assert "navegador" in capsys.readouterr().err
     assert all(processo.terminado for processo in cenario.processos)
+
+
+def test_lancador_sem_politicas_do_quiosque_nao_sobe_nada_e_diz_qual_script_rodar(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Requisito "Políticas do navegador do quiosque" (14º ciclo, 0cebfcf8): sem elas, não abre."""
+    script = _carregar_script("iniciar_demo")
+    cenario = CenarioDoLancador(tabela=_tabela_com_donos({8080: PID_DO_DESTILADO, 8081: PID_DO_BASE}))
+    cenario.registro = RegistroEmMemoria()
+    _preparar(script, cenario)
+
+    assert script.main() == 1
+    assert cenario.processos == []
+    assert cenario.navegadores == []
+    assert "politicas_do_quiosque.py" in capsys.readouterr().err
+
+
+def test_lancador_confere_so_as_politicas_do_navegador_que_vai_abrir(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Requisito "Políticas do navegador do quiosque": o Edge com políticas não libera o Chrome."""
+    script = _carregar_script("iniciar_demo")
+    cenario = CenarioDoLancador(tabela=_tabela_com_donos({8080: PID_DO_DESTILADO, 8081: PID_DO_BASE}))
+    cenario.registro = RegistroEmMemoria()
+    aplicar_politicas(cenario.registro)
+    cenario.registro.apagar(r"Software\Policies\Google\Chrome", "PrintingEnabled")
+    _preparar(script, cenario)
+
+    assert script.main() == 1
+    assert cenario.processos == []
+    assert "politicas_do_quiosque.py" in capsys.readouterr().err
+
+
+def test_lancador_com_politicas_do_navegador_localizado_segue_e_abre_o_quiosque() -> None:
+    """Requisito "Políticas do navegador do quiosque": com as políticas gravadas, o quiosque abre."""
+    script = _carregar_script("iniciar_demo")
+    cenario = CenarioDoLancador(tabela=_tabela_com_donos({8080: PID_DO_DESTILADO, 8081: PID_DO_BASE}))
+    cenario.navegador_localizado = ("Edge", "msedge.exe")
+    cenario.registro = RegistroEmMemoria()
+    aplicar_politicas(cenario.registro)
+    cenario.aos_dormir = _destilado_morre_depois_de(sondas=8)
+    _preparar(script, cenario)
+
+    assert script.main() == 1
+    assert len(cenario.navegadores) == 1

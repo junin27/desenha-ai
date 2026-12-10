@@ -1,11 +1,11 @@
 // @vitest-environment happy-dom
-import { beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CameraDoEstande, DetectorDeMao, ErroDaCamera } from "../../../src/application/portas";
 import { ESTADO_INICIAL, type EstadoDaPartida } from "../../../src/application/estado-da-partida";
 import { falha, ok, type Resultado } from "../../../src/domain/resultado";
 import type { GeradorDeSom } from "../../../src/presentation/lapis/som-do-desenho";
 import type { QuadroParaAMao } from "../../../src/presentation/mao/controle-da-mao";
-import { ModoMao } from "../../../src/presentation/mao/modo-mao";
+import { ModoMao, TEMPO_LIMITE_DA_CARGA_DO_DETECTOR_MS } from "../../../src/presentation/mao/modo-mao";
 import { ModoDeDesenhoAtual, SeletorDeModo } from "../../../src/presentation/mao/seletor-de-modo";
 import { TelaDesenho } from "../../../src/presentation/telas/tela-desenho";
 import { CATEGORIAS } from "../../application/montagem";
@@ -147,7 +147,69 @@ describe("Requisito: Detector da mão tenta de novo depois de falhar (spec desen
     expect(tentativas).toBe(2);
     expect(mao.miniatura.raiz.hidden).toBe(false);
   });
+
+  // Spec desenho-com-a-mao, "Detector da mão tenta de novo depois de falhar" (14º ciclo, 402528b2, D24)
+  it("test_criacao_que_lanca_erro_informa_falha_e_ligar_de_novo_tenta_outra_vez", async () => {
+    let tentativas = 0;
+    const criarDetector = (): Promise<Resultado<DetectorDeMao, ErroDaCamera>> => {
+      tentativas += 1;
+      return tentativas === 1 ? Promise.reject(new Error("wasm falhou")) : Promise.resolve(ok(semMao));
+    };
+    const camera = new CameraFalsa();
+    const avisos: ErroDaCamera[] = [];
+    const mao = new ModoMao(
+      quadroParado(),
+      { camera, video: document.createElement("video"), criarDetector },
+      () => undefined,
+      (erro) => avisos.push(erro),
+    );
+    await mao.ligar();
+    expect(avisos.map((erro) => erro.codigo)).toEqual(["modelo_indisponivel"]);
+    expect(mao.miniatura.raiz.hidden).toBe(true);
+    await mao.ligar();
+    expect(camera.ligacoes).toBe(2);
+    expect(tentativas).toBe(2);
+    expect(mao.miniatura.raiz.hidden).toBe(false);
+  });
+
+  it("test_carga_que_passa_do_tempo_limite_informa_falha_e_ligar_de_novo_tenta_outra_vez", async () => {
+    vi.useFakeTimers();
+    let tentativas = 0;
+    const criarDetector = (): Promise<Resultado<DetectorDeMao, ErroDaCamera>> => {
+      tentativas += 1;
+      return tentativas === 1 ? new Promise(() => undefined) : Promise.resolve(ok(semMao));
+    };
+    const avisos: ErroDaCamera[] = [];
+    const mao = new ModoMao(
+      quadroParado(),
+      { camera: new CameraFalsa(), video: document.createElement("video"), criarDetector },
+      () => undefined,
+      (erro) => avisos.push(erro),
+    );
+    const ligando = mao.ligar();
+    await vi.advanceTimersByTimeAsync(TEMPO_LIMITE_DA_CARGA_DO_DETECTOR_MS);
+    await ligando;
+    expect(avisos.map((erro) => erro.codigo)).toEqual(["modelo_indisponivel"]);
+    expect(mao.miniatura.raiz.hidden).toBe(true);
+    await mao.ligar();
+    expect(tentativas).toBe(2);
+    expect(mao.miniatura.raiz.hidden).toBe(false);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
 });
+
+function quadroParado(): QuadroParaAMao {
+  return {
+    usar: () => undefined,
+    comecarEm: () => undefined,
+    continuarEm: () => undefined,
+    terminar: () => undefined,
+    apontar: () => undefined,
+  };
+}
 
 // Change duracao-modo-e-rankings (D5): quem perdeu a câmera termina a partida no ranking do mouse.
 describe("Requisito: Fim da partida e placar (modo rebaixado pela câmera)", () => {

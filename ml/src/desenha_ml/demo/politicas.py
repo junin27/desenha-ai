@@ -118,11 +118,15 @@ def _e_subchave_de_lista(gravacao: Gravacao) -> bool:
     return gravacao.nome != gravacao.politica
 
 
-def politicas_faltando(registro: RegistroDePoliticas) -> list[str]:
-    """Uma linha "navegador: política" por política com algum valor ausente ou diferente do esperado."""
+def politicas_faltando(registro: RegistroDePoliticas, navegador: str | None = None) -> list[str]:
+    """Uma linha "navegador: política" por política com algum valor ausente ou diferente do esperado.
+
+    Com `navegador` ("Chrome" ou "Edge"), confere só as políticas dele: o lançador abre um navegador só.
+    """
     faltando = {
         f"{gravacao.navegador}: {gravacao.politica}"
         for gravacao in gravacoes_do_quiosque()
-        if registro.ler(gravacao.chave, gravacao.nome) != gravacao.valor
+        if (navegador is None or gravacao.navegador == navegador)
+        and registro.ler(gravacao.chave, gravacao.nome) != gravacao.valor
     }
     return sorted(faltando)

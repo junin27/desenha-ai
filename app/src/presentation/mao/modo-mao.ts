@@ -1,5 +1,5 @@
 import type { CameraDoEstande, DetectorDeMao, ErroDaCamera } from "../../application/portas";
-import type { Resultado } from "../../domain/resultado";
+import { falha, type Resultado } from "../../domain/resultado";
 import { ControleDaMao, type QuadroParaAMao } from "./controle-da-mao";
 import { MiniaturaDaCamera } from "./miniatura-da-camera";
 
@@ -14,6 +14,11 @@ export interface DependenciasDaMao {
 
 /** No máximo uma detecção a cada 50 ms (~20 por segundo), para sobrar CPU para as redes e o Zé (D8). */
 const INTERVALO_ENTRE_DETECCOES_MS = 50;
+/**
+ * Tempo máximo para o modelo da mão carregar (14º ciclo, 402528b2, D24). Passou disso, a carga conta como falha e a
+ * próxima ligação tenta de novo, em vez de deixar o visitante esperando uma tela que não responde.
+ */
+export const TEMPO_LIMITE_DA_CARGA_DO_DETECTOR_MS = 30_000;
 
 /**
  * Liga e desliga o desenho com a mão: câmera, modelo, laço de quadros e miniatura. Qualquer falha vira
@@ -71,11 +76,32 @@ export class ModoMao {
 
   /** Só o carregamento que deu certo fica guardado: uma falha é esquecida, e ligar de novo tenta outra vez. */
   private carregarDetector(): Promise<Resultado<DetectorDeMao, ErroDaCamera>> {
-    this.detector ??= this.dependencias.criarDetector().then((resultado) => {
+    this.detector ??= this.carregarComTempoLimite().then((resultado) => {
       if (!resultado.ok) this.detector = undefined;
       return resultado;
     });
     return this.detector;
+  }
+
+  /** Erro lançado pela criação ou carga que passa do tempo limite viram falha, sem exceção vazando para a ligação. */
+  private carregarComTempoLimite(): Promise<Resultado<DetectorDeMao, ErroDaCamera>> {
+    let temporizador: ReturnType<typeof setTimeout> | undefined;
+    const tempoEsgotado = new Promise<Resultado<DetectorDeMao, ErroDaCamera>>((resolver) => {
+      temporizador = setTimeout(() => {
+        const segundos = String(TEMPO_LIMITE_DA_CARGA_DO_DETECTOR_MS / 1000);
+        resolver(falha(this.erroDeCarga(`o modelo não carregou em ${segundos} s`)));
+      }, TEMPO_LIMITE_DA_CARGA_DO_DETECTOR_MS);
+    });
+    const criacao = Promise.resolve()
+      .then(() => this.dependencias.criarDetector())
+      .catch((erro: unknown) => falha(this.erroDeCarga(String(erro))));
+    return Promise.race([criacao, tempoEsgotado]).finally(() => {
+      clearTimeout(temporizador);
+    });
+  }
+
+  private erroDeCarga(detalhe: string): ErroDaCamera {
+    return { codigo: "modelo_indisponivel", detalhe };
   }
 
   private agendar(): void {
