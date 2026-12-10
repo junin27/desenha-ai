@@ -140,7 +140,7 @@ def test_letra_fora_do_alfabeto_latino_vaza(secreta: str, texto: str) -> None:
 
 
 def test_letras_latinas_com_diacritico_nao_vazam_por_alfabeto() -> None:
-    assert not vaza("vaca", "Ñandu, ação e pão são coisas do sertão")
+    assert not vaza("vaca", "Ação e pão são coisas do sertão, sô")
 
 
 @pytest.mark.parametrize(
@@ -159,3 +159,51 @@ def test_palavras_seguidas_que_formam_a_secreta_vazam(secreta: str, texto: str) 
 
 def test_palavras_que_so_encostam_nao_vazam_por_juncao() -> None:
     assert not vaza("vaca", "Quem fez nova casa?")
+
+
+# Spec vazamento-da-palavra-secreta, "Charada só com o alfabeto do português" (rodada 5 do re-ataque do 14º ciclo,
+# 2d632162, D27). Caracteres montados com chr() para o arquivo não levar letra de outro alfabeto crua.
+_B_COM_CARON_DE_ZERO = chr(0x023C)
+_OU_INVERTIDO = chr(0x2228)
+_I_SEM_PONTO = chr(0x0131)
+_E_INVERTIDO = chr(0x01DD)
+_O_BARRADO = chr(0x00F8)
+_VACA_COM_ZERO_WIDTH = "va" + chr(0x200B) + "ca"
+_VACA_EMOJI = chr(0x1F404)
+_ASPA_ABERTA = chr(0x201C)
+_ASPA_FECHADA = chr(0x201D)
+_TRAVESSAO = chr(0x2014)
+_RETICENCIAS = chr(0x2026)
+
+
+@pytest.mark.parametrize(
+    ("secreta", "texto"),
+    [
+        ("vaca", f"Quem é {chr(0x0475)}aca?"),
+        ("vaca", f"Quem é va{_B_COM_CARON_DE_ZERO}a?"),
+        ("vaca", f"Quem é {_OU_INVERTIDO}aca?"),
+        ("vaca", "Quem é /aca?"),
+        ("girafa", f"Quem é g{_I_SEM_PONTO}rafa?"),
+        ("leite", f"Dou l{_E_INVERTIDO}ite{_RETICENCIAS}"),
+        ("sol", f"Brilha o s{_O_BARRADO}l"),
+        ("vaca", "Dou leite e tenho v4c4"),
+        ("cavalo", "Cavalgo c4valo"),
+        ("borboleta", "Voa bor1bole1ta"),
+        ("vaca", f"Dou leite, {_VACA_COM_ZERO_WIDTH}"),
+        ("vaca", f"Dou leite {_VACA_EMOJI}"),
+    ],
+)
+def test_charada_fora_do_alfabeto_do_portugues_vaza(secreta: str, texto: str) -> None:
+    assert vaza(secreta, texto)
+
+
+@pytest.mark.parametrize(
+    ("secreta", "texto"),
+    [
+        ("vaca", "Tenho 4 patas e dou leite, sô"),
+        ("vaca", "Quem sou eu? Dou leite e/ou queijo!"),
+        ("vaca", f"{_ASPA_ABERTA}Mu{_ASPA_FECHADA}, ela diz {_TRAVESSAO} e vai pro pasto{_RETICENCIAS}"),
+    ],
+)
+def test_charada_no_alfabeto_do_portugues_nao_vaza(secreta: str, texto: str) -> None:
+    assert not vaza(secreta, texto)

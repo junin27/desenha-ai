@@ -103,7 +103,7 @@ describe("Requisito: Charada só com letras do alfabeto latino (D26)", () => {
   });
 
   it("test_letras_latinas_com_diacritico_nao_vazam_por_alfabeto", () => {
-    expect(vaza("vaca", "Ñandu, ação e pão são coisas do sertão")).toBe(false);
+    expect(vaza("vaca", "Ação e pão são coisas do sertão, sô")).toBe(false);
   });
 });
 
@@ -120,5 +120,46 @@ describe("Requisito: Palavra secreta partida em pedaços (D26)", () => {
 
   it("test_palavras_que_so_encostam_nao_vazam_por_juncao", () => {
     expect(vaza("vaca", "Quem fez nova casa?")).toBe(false);
+  });
+});
+
+// Spec vazamento-da-palavra-secreta, "Charada só com o alfabeto do português" (rodada 5 do re-ataque do 14º ciclo,
+// 2d632162, D27). Caracteres montados com fromCodePoint, para o arquivo não levar letra de outro alfabeto crua.
+const B_COM_CARON_DE_ZERO = String.fromCodePoint(0x023c);
+const OU_INVERTIDO = String.fromCodePoint(0x2228);
+const I_SEM_PONTO = String.fromCodePoint(0x0131);
+const E_INVERTIDO = String.fromCodePoint(0x01dd);
+const O_BARRADO = String.fromCodePoint(0x00f8);
+const VACA_COM_ZERO_WIDTH = `va${ESPACO_DE_LARGURA_ZERO}ca`;
+const VACA_EMOJI = String.fromCodePoint(0x1f404);
+const ASPA_ABERTA = String.fromCodePoint(0x201c);
+const ASPA_FECHADA = String.fromCodePoint(0x201d);
+const TRAVESSAO = String.fromCodePoint(0x2014);
+const RETICENCIAS = String.fromCodePoint(0x2026);
+
+describe("Requisito: Charada só com o alfabeto do português (D27)", () => {
+  it.each([
+    ["vaca", `Quem é ${IZHITSA}aca?`],
+    ["vaca", `Quem é va${B_COM_CARON_DE_ZERO}a?`],
+    ["vaca", `Quem é ${OU_INVERTIDO}aca?`],
+    ["vaca", "Quem é /aca?"],
+    ["girafa", `Quem é g${I_SEM_PONTO}rafa?`],
+    ["leite", `Dou l${E_INVERTIDO}ite${RETICENCIAS}`],
+    ["sol", `Brilha o s${O_BARRADO}l`],
+    ["vaca", "Dou leite e tenho v4c4"],
+    ["cavalo", "Cavalgo c4valo"],
+    ["borboleta", "Voa bor1bole1ta"],
+    ["vaca", `Dou leite, ${VACA_COM_ZERO_WIDTH}`],
+    ["vaca", `Dou leite ${VACA_EMOJI}`],
+  ])("test_charada_fora_do_alfabeto_do_portugues_vaza: %s em %j", (secreta, texto) => {
+    expect(vaza(secreta, texto)).toBe(true);
+  });
+
+  it.each([
+    ["vaca", "Tenho 4 patas e dou leite, sô"],
+    ["vaca", "Quem sou eu? Dou leite e/ou queijo!"],
+    ["vaca", `${ASPA_ABERTA}Mu${ASPA_FECHADA}, ela diz ${TRAVESSAO} e vai pro pasto${RETICENCIAS}`],
+  ])("test_charada_no_alfabeto_do_portugues_nao_vaza: %s em %j", (secreta, texto) => {
+    expect(vaza(secreta, texto)).toBe(false);
   });
 });
