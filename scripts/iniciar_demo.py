@@ -58,6 +58,7 @@ NOME_DO_GGUF_DO_ZE = CAMINHO_DO_GGUF_DO_ZE
 SEGUNDOS_DA_SONDA = 2
 SEGUNDOS_PARA_ENCERRAR = 5
 SEGUNDOS_ENTRE_CONFERENCIAS = 1.0
+SEGUNDOS_PARA_O_NAVEGADOR_SUBIR = 2.0
 
 
 def sondar_health(porta: int) -> EstadoDoServidor:
@@ -154,7 +155,7 @@ def _pastas_do_windows() -> PastasDoWindows:
     )
 
 
-def _abrir_o_jogo() -> Resultado["subprocess.Popen[bytes]"]:
+def _abrir_o_jogo(job: JobDoWindows) -> Resultado["subprocess.Popen[bytes]"]:
     navegador = localizar_navegador(
         lambda caminho: Path(caminho).is_file(), _pastas_do_windows()
     )
@@ -163,10 +164,20 @@ def _abrir_o_jogo() -> Resultado["subprocess.Popen[bytes]"]:
     url = f"http://{HOST_LOCAL}:{PORTA_DO_DESTILADO}/"
     argumentos = argumentos_do_navegador(url, str(PASTA_DA_DEMO / "perfil"))
     try:
-        return Ok(subprocess.Popen([navegador.valor[1], *argumentos]))
+        # no Job Object, o navegador morre com o lançador mesmo se a janela for fechada pelo X (14º ciclo, 8daad04f)
+        processo = iniciar_no_job(job, [navegador.valor[1], *argumentos], None)
     except OSError as erro:
         # navegador apagado ou sem permissão entre a busca e o Popen: erro como valor, o finally encerra tudo
         return Erro("navegador_ausente", f"o navegador não abriu: {erro}")
+    # com --user-data-dir próprio o Chrome abre um processo novo e fica vivo; sem ele, delegaria para um
+    # Chrome já aberto e sairia logo: esta espera transforma esse caso em erro, em vez de fingir que abriu
+    time.sleep(SEGUNDOS_PARA_O_NAVEGADOR_SUBIR)
+    if processo.poll() is not None:
+        return Erro(
+            "navegador_ausente",
+            f"o navegador ({navegador.valor[0]}) encerrou logo depois de aberto; o jogo não está na tela",
+        )
+    return Ok(processo)
 
 
 def _modelo_da_linha(linha: Sequence[str]) -> str:
@@ -219,6 +230,7 @@ def _primeira_porta_ocupada(servidores: Sequence[ServidorPlanejado]) -> int | No
 def _esperar_e_abrir(
     processos: Sequence["subprocess.Popen[bytes]"],
     esperados: Sequence[ServidorEsperado],
+    job: JobDoWindows,
 ) -> Resultado["subprocess.Popen[bytes]"]:
     espera = esperar_servidores(
         esperados, sondar_health, time.monotonic, time.sleep, ler_registro
@@ -230,7 +242,7 @@ def _esperar_e_abrir(
             "servidor_sem_resposta",
             "um servidor encerrou antes de abrir o jogo; o navegador não foi aberto.",
         )
-    return _abrir_o_jogo()
+    return _abrir_o_jogo(job)
 
 
 def _supervisionar(processos_por_porta: dict[int, "subprocess.Popen[bytes]"]) -> int:
@@ -279,7 +291,7 @@ def main() -> int:
     processos, esperados = _subir(plano.servidores, job)
     navegador: subprocess.Popen[bytes] | None = None
     try:
-        abertura = _esperar_e_abrir(processos, esperados)
+        abertura = _esperar_e_abrir(processos, esperados, job)
         if isinstance(abertura, Erro):
             print(f"ERRO: {abertura.detalhe}", file=sys.stderr)
             return 1

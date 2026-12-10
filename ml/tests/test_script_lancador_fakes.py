@@ -207,7 +207,7 @@ def test_navegador_que_nao_abre_vira_erro_e_encerra_os_servidores(capsys: pytest
 
 
 def test_navegador_entra_no_job_do_lancador_para_morrer_com_ele() -> None:
-    """Requisito "Navegador do quiosque encerrado com o lançador" (14º ciclo, 8daad04f): mesmo grupo de processos."""
+    """Requisito "Navegador do quiosque encerrado com o lançador" (14º ciclo, 8daad04f): mesmo grupo."""
     script = _carregar_script("iniciar_demo")
     cenario = CenarioDoLancador(tabela=_tabela_com_donos({8080: PID_DO_DESTILADO, 8081: PID_DO_BASE}))
     cenario.aos_dormir = _destilado_morre_depois_de(sondas=8)
