@@ -19,6 +19,7 @@ from desenha_ml.demo.politicas import aplicar_politicas
 CAMINHO_DO_SCRIPT = Path(__file__).parents[2] / "scripts" / "conferir_demo.py"
 CHAVE_ONECORE = r"SOFTWARE\Microsoft\Speech_OneCore\Voices\Tokens"
 CHAVE_SAPI = r"SOFTWARE\Microsoft\Speech\Voices\Tokens"
+EXECUTAVEL_DA_DEMO = r"C:\Users\x\demo\llama\llama-server.exe"
 
 
 def _carregar_script() -> ModuleType:
@@ -169,7 +170,7 @@ def test_ocupacao_de_outro_programa_com_health_ok_e_props_sem_o_gguf_nao_e_da_de
     monkeypatch.setattr(script, "sondar_health", lambda _porta: "pronto")
     monkeypatch.setattr(script, "modelo_confere", lambda _porta, _modelo: False)
 
-    assert script.ocupacao_da_porta(8080, "ze.gguf") == "outro"
+    assert script.ocupacao_da_porta(8080, "ze.gguf", EXECUTAVEL_DA_DEMO) == "outro"
 
 
 def test_ocupacao_da_demo_exige_health_props_com_o_gguf_e_porta_livre_quando_nada_escuta(
@@ -177,13 +178,13 @@ def test_ocupacao_da_demo_exige_health_props_com_o_gguf_e_porta_livre_quando_nad
 ) -> None:
     script = _carregar_script()
     _preparar_porta_que_responde(monkeypatch, script, pid_dono=PID_DO_IMITADOR)
-    monkeypatch.setattr(script, "caminho_do_executavel", lambda _pid: "llama-server.exe", raising=False)
+    monkeypatch.setattr(script, "caminho_do_executavel", lambda _pid: EXECUTAVEL_DA_DEMO, raising=False)
 
-    assert script.ocupacao_da_porta(8080, "ze.gguf") == "da_demo"
+    assert script.ocupacao_da_porta(8080, "ze.gguf", EXECUTAVEL_DA_DEMO) == "da_demo"
 
     monkeypatch.setattr(script, "socket", _SocketFalso(porta_aberta=False))
 
-    assert script.ocupacao_da_porta(8080, "ze.gguf") == "livre"
+    assert script.ocupacao_da_porta(8080, "ze.gguf", EXECUTAVEL_DA_DEMO) == "livre"
 
 
 PID_DO_IMITADOR = 777
@@ -211,7 +212,7 @@ def test_imitador_com_health_e_props_mas_outro_executavel_e_outro_programa(
     _preparar_porta_que_responde(monkeypatch, script, pid_dono=PID_DO_IMITADOR)
     monkeypatch.setattr(script, "caminho_do_executavel", lambda _pid: r"C:\Python\python.exe", raising=False)
 
-    assert script.ocupacao_da_porta(8080, "ze.gguf") == "outro"
+    assert script.ocupacao_da_porta(8080, "ze.gguf", EXECUTAVEL_DA_DEMO) == "outro"
 
 
 def test_dono_llama_server_com_health_e_props_e_da_demo(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -220,11 +221,11 @@ def test_dono_llama_server_com_health_e_props_e_da_demo(monkeypatch: pytest.Monk
     monkeypatch.setattr(
         script,
         "caminho_do_executavel",
-        lambda _pid: r"C:\Users\x\demo\llama\llama-server.exe",
+        lambda _pid: EXECUTAVEL_DA_DEMO,
         raising=False,
     )
 
-    assert script.ocupacao_da_porta(8080, "ze.gguf") == "da_demo"
+    assert script.ocupacao_da_porta(8080, "ze.gguf", EXECUTAVEL_DA_DEMO) == "da_demo"
 
 
 def test_sem_a_api_de_processo_a_porta_nao_e_confirmada_como_da_demo(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -233,7 +234,7 @@ def test_sem_a_api_de_processo_a_porta_nao_e_confirmada_como_da_demo(monkeypatch
     _preparar_porta_que_responde(monkeypatch, script, pid_dono=PID_DO_IMITADOR)
     monkeypatch.setattr(script, "caminho_do_executavel", lambda _pid: None, raising=False)
 
-    assert script.ocupacao_da_porta(8080, "ze.gguf") == "outro"
+    assert script.ocupacao_da_porta(8080, "ze.gguf", EXECUTAVEL_DA_DEMO) == "outro"
 
 
 def test_politicas_do_quiosque_faltando_avisam_na_conferencia() -> None:
@@ -252,3 +253,33 @@ def test_politicas_do_quiosque_presentes_deixam_a_conferencia_ok() -> None:
     aplicar_politicas(registro)
 
     assert script.item_das_politicas(registro).situacao == "ok"
+
+
+def test_llama_server_de_outra_pasta_e_outro_programa_mesmo_com_health_e_props(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Requisito "Conferência da demo confere o dono da porta" (14º ciclo, 58459efb): outra pasta não é a demo."""
+    script = _carregar_script()
+    _preparar_porta_que_responde(monkeypatch, script, pid_dono=PID_DO_IMITADOR)
+    monkeypatch.setattr(
+        script,
+        "caminho_do_executavel",
+        lambda _pid: r"C:\Users\visitante\Downloads\llama-server.exe",
+        raising=False,
+    )
+
+    assert script.ocupacao_da_porta(8080, "ze.gguf", EXECUTAVEL_DA_DEMO) == "outro"
+
+
+def test_caminho_da_demo_com_maiusculas_diferentes_ainda_e_da_demo(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Requisito "Conferência da demo confere o dono da porta": caminho igual sem diferença de maiúsculas."""
+    script = _carregar_script()
+    _preparar_porta_que_responde(monkeypatch, script, pid_dono=PID_DO_IMITADOR)
+    monkeypatch.setattr(
+        script,
+        "caminho_do_executavel",
+        lambda _pid: EXECUTAVEL_DA_DEMO.upper(),
+        raising=False,
+    )
+
+    assert script.ocupacao_da_porta(8080, "ze.gguf", EXECUTAVEL_DA_DEMO) == "da_demo"
