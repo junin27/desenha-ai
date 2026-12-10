@@ -114,7 +114,8 @@ describe("Pergunte ao Zé na tela", () => {
 });
 
 // Achado 0bba419b (13º ciclo): a conversa fecha ao sair da tela inicial e o balão volta à saudação.
-const SAUDACAO = "Ô de casa! Pergunta o que quiser sobre como eu e as redes funcionamos.";
+// Com as perguntas prontas (D22) o visitante escolhe, não digita: a saudação convida a escolher.
+const SAUDACAO = "Ô de casa! Escolhe uma pergunta sobre como eu e as redes funcionamos.";
 const semEsperaDoZe = (): Promise<void> => Promise.resolve();
 
 describe("sair da tela inicial fecha a conversa (achado 0bba419b, 13º ciclo)", () => {
