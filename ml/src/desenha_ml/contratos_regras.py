@@ -198,6 +198,10 @@ _VAZAMENTOS_DA_SPEC = [
     ("sol", "O soldado marchou"),
     ("xícara de café", "um desenho de criança"),
     ("trator", "Tem roda grande atrás e puxa a grade na lavoura"),
+    ("vaca", "v a c a"),
+    ("vaca", "v-a-c-a"),
+    ("cavalo", "c.a.v.a.l.o"),
+    ("vaca", "Ela dá leite e vive no pasto, sô"),
 ]
 
 
