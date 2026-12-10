@@ -1,4 +1,5 @@
 import { falha, type Resultado } from "../domain/resultado";
+import { apelidoDaLista } from "../domain/rodada/apelidos-da-lista";
 import type { ErroDeRegra } from "../domain/rodada/erros";
 import { limparNome, type PartidaNoPlacar } from "../domain/rodada/pontuacao";
 import { temCaractereVisivel, textoBloqueado } from "../domain/ze/bloqueio";
@@ -28,13 +29,13 @@ export function apelidoAceito(nome: string): Resultado<string, ErroDeRegra> {
 }
 
 /**
- * Só as partidas cujo nome passa pela regra do apelido (spec pontuacao-e-placar, "Placar sem apelido bloqueado
- * gravado", change correcoes-da-passada-2-do-mantis, D2): o que foi gravado antes da lista de bloqueio, ou no
- * placar v1 migrado, não aparece. Nada é apagado do navegador.
+ * Só as partidas cujo nome é um apelido da lista fechada (D22 do 13º ciclo, spec "Placar só com apelidos da
+ * lista"). O que foi gravado com texto livre, antes da lista, fica de fora. Nada é apagado do navegador.
+ * A regra do apelido continua valendo como segunda checagem (spec pontuacao-e-placar, D2 da passada 2).
  *
  * @example
- * partidasExibiveis([{ nome: "Ana", pontos: 1, terminadaEmMs: 1, modo: "mouse" }]).length; // 1
+ * partidasExibiveis([{ nome: "Tatu Ligeiro", pontos: 1, terminadaEmMs: 1, modo: "mouse" }]).length; // 1
  */
 export function partidasExibiveis(partidas: readonly PartidaNoPlacar[]): PartidaNoPlacar[] {
-  return partidas.filter((partida) => apelidoAceito(partida.nome).ok);
+  return partidas.filter((partida) => apelidoDaLista(partida.nome) && apelidoAceito(partida.nome).ok);
 }

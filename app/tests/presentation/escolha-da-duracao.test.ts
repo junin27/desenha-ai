@@ -32,6 +32,14 @@ function montar(inicial?: DuracaoDaRodada): void {
   tela.raiz.querySelector<HTMLButtonElement>("[data-acao=apelido-da-lista]")?.click();
 }
 
+/** A duração livre continua sendo campo de número; só o apelido virou botão. */
+function digitar(seletor: string, texto: string): void {
+  const campo = tela.raiz.querySelector<HTMLInputElement>(seletor);
+  if (campo === null) throw new Error(`sem ${seletor}`);
+  campo.value = texto;
+  campo.dispatchEvent(new Event("input"));
+}
+
 function atalhosMarcados(): string[] {
   return [...tela.raiz.querySelectorAll<HTMLElement>("[data-duracao][aria-pressed=true]")].map(
     (atalho) => atalho.dataset["duracao"] ?? "",

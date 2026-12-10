@@ -9,8 +9,8 @@ function partida(nome: string): PartidaNoPlacar {
 // spec pontuacao-e-placar, "Placar sem apelido bloqueado gravado" (change correcoes-da-passada-2-do-mantis, B2)
 describe("Requisito: Placar sem apelido bloqueado gravado", () => {
   it("test_apelido_ofensivo_gravado_antes_da_regra_fica_fora_do_placar", () => {
-    const nomes = partidasExibiveis([partida("Merda Voadora"), partida("Ana")]).map((p) => p.nome);
-    expect(nomes).toEqual(["Ana"]);
+    const nomes = partidasExibiveis([partida("Merda Voadora"), partida("Tatu Ligeiro")]).map((p) => p.nome);
+    expect(nomes).toEqual(["Tatu Ligeiro"]);
   });
 
   it("test_apelido_valido_gravado_aparece_no_placar", () => {
