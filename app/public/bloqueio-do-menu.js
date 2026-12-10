@@ -13,5 +13,5 @@ document.addEventListener(
   function (evento) {
     evento.preventDefault();
   },
-  true
+  true,
 );
