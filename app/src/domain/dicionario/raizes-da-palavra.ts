@@ -48,7 +48,8 @@ function* regrasDePrefixo(
 }
 
 function raizTemBandeira(candidata: string, bandeira: string, raizes: Raizes): boolean {
-  return raizes.get(candidata)?.has(bandeira) ?? false;
+  const bandeiras = raizes.get(candidata) ?? "";
+  return bandeira !== "" && bandeiras.includes(bandeira);
 }
 
 function porSufixo(forma: string, afixos: Afixos, raizes: Raizes): Set<string> {
