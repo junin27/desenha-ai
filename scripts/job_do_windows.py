@@ -11,7 +11,9 @@ from pathlib import Path
 
 CLASSE_DE_LIMITES_ESTENDIDOS = 9  # JobObjectExtendedLimitInformation
 ENCERRAR_AO_FECHAR_O_JOB = 0x2000  # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
-SEGUNDOS_PARA_ENCERRAR_SEM_GRUPO = 5.0  # prazo do terminate antes do kill, para um processo fora do job
+SEGUNDOS_PARA_ENCERRAR_SEM_GRUPO = (
+    5.0  # prazo do terminate antes do kill, para um processo fora do job
+)
 
 
 class _LimitesBasicos(ctypes.Structure):
