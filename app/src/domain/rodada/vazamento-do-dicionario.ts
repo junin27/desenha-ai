@@ -7,11 +7,12 @@
  * a de "vaca"), e a forma exata pega a palavra secreta sem acento.
  */
 import type { ConsultaDoDicionario } from "../dicionario/consulta";
+import { CLASSE_DO_APOSTROFO } from "../dicionario/apostrofo";
 import { normalizar } from "../dicionario/normalizar";
 
 const PREPOSICOES_IGNORADAS: ReadonlySet<string> = new Set(["de", "da", "do"]);
 // Palavra com hífen ou apóstrofo interno ("vaca-brava", "d'água") é uma só; hífen solto (" - ") separa.
-const PALAVRA_DA_CHARADA = /[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu;
+const PALAVRA_DA_CHARADA = new RegExp(`[\\p{L}\\p{N}]+(?:[${CLASSE_DO_APOSTROFO}-][\\p{L}\\p{N}]+)*`, "gu");
 
 /** Verdadeiro quando uma palavra da charada não existe ou tem raiz em comum com a secreta. */
 export function vazaPeloDicionario(

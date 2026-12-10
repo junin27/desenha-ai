@@ -1,3 +1,5 @@
+import { ok } from "../../src/domain/resultado";
+import { CONSULTA_QUE_ACEITA_TUDO } from "./dubles";
 import {
   ClassificadorControlado,
   ClassificadorFalso,
@@ -46,6 +48,7 @@ export function montarPartida(
       classificador: comClassificadorControlado ? classificadorControlado : classificador,
       sorteador: new SorteadorFixo(ordemDoSorteio),
       reserva: new ReservaFalsa(),
+      dicionario: Promise.resolve(ok(CONSULTA_QUE_ACEITA_TUDO)),
     },
     { categorias: CATEGORIAS, pesoDaCnn: PESO_DA_CNN },
   );

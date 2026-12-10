@@ -1,4 +1,5 @@
 import type { ReservaDoZe, Sorteador } from "../../application/portas";
+import type { ConsultaDoDicionario } from "../../domain/dicionario/consulta";
 import { falha, ok, type Resultado } from "../../domain/resultado";
 import { vaza } from "../../domain/rodada/vazamento";
 import type { Veredito } from "../../domain/rodada/veredito";
@@ -27,12 +28,16 @@ export class ReservaDeArquivo implements ReservaDoZe {
   constructor(
     private readonly charadas: CharadasDeReserva,
     private readonly sorteador: Sorteador,
+    // com o dicionário, a reserva também recusa palavra fora dele; sem ele, vale a regra antiga (D28)
+    private readonly consulta?: ConsultaDoDicionario,
   ) {}
 
   /** A primeira charada sorteada que não é bloqueada nem vaza a palavra; sem nenhuma, a frase genérica. */
   charada(categoria: string): string {
     const candidatas = this.sorteador.embaralhar(this.charadas[categoria] ?? []);
-    const limpa = candidatas.find((charada) => !textoBloqueado(charada) && !vaza(categoria, charada));
+    const limpa = candidatas.find(
+      (charada) => !textoBloqueado(charada) && !vaza(categoria, charada, this.consulta),
+    );
     return limpa ?? CHARADA_SEM_RESERVA;
   }
 

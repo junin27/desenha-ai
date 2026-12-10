@@ -7,6 +7,8 @@ import "./estilos.css";
 import { conferirParidade } from "./application/autoteste-de-paridade";
 import { ClassificadorMedido } from "./application/classificador-medido";
 import { contarFalasDaConversa, contarFalasDaPartida } from "./application/contador-de-falas";
+import { type DicionarioPendente, esperarDicionario } from "./application/charada-da-rodada";
+import type { Sorteador } from "./application/portas";
 import { ConversaComOZe } from "./application/conversa-com-o-ze";
 import { LeitorEmVoz } from "./application/leitor-em-voz";
 import { MedicoesDaSessao } from "./application/medicoes-da-sessao";
@@ -15,6 +17,7 @@ import { NarradorMedido } from "./application/narrador-medido";
 import { Partida } from "./application/partida";
 import type { ClassificadorDeDesenho, ModeloDoZe, Relogio } from "./application/portas";
 import { buscarJson } from "./infrastructure/arquivos/buscar-json";
+import { carregarDicionario } from "./infrastructure/dicionario/dicionario-de-arquivo";
 import { lerCasosDeParidade } from "./infrastructure/arquivos/casos-de-paridade";
 import { lerClassesDoJogo, type ClassesDoJogo } from "./infrastructure/arquivos/classes-do-jogo";
 import { lerArquivosDoTreino } from "./infrastructure/arquivos/arquivos-do-treino";
@@ -53,6 +56,16 @@ import { PainelTecnico } from "./presentation/painel-tecnico";
 const PASTA_DOS_MODELOS = "modelos";
 const buscar: Buscador = (url, init) => fetch(url, init);
 
+/** Reserva com o dicionário quando ele carregou; sem ele, a reserva segue com a regra antiga (D28). */
+async function montarReserva(
+  sorteador: Sorteador,
+  dicionario: DicionarioPendente,
+): Promise<ReservaDeArquivo> {
+  const pronto = await esperarDicionario(dicionario);
+  if (!pronto.ok) console.warn("Dicionário indisponível:", pronto.erro.detalhe);
+  return new ReservaDeArquivo(await lerCharadas(), sorteador, pronto.ok ? pronto.valor : undefined);
+}
+
 async function iniciar(raiz: HTMLElement): Promise<void> {
   const classes = await lerClasses();
   if (typeof classes === "string") {
@@ -69,10 +82,12 @@ async function iniciar(raiz: HTMLElement): Promise<void> {
   const sorteador = new SorteadorAleatorio();
   const placar = new PlacarLocalStorage(window.localStorage);
   const narrador = criarNarrador(relogio, medicoes);
-  const reserva = new ReservaDeArquivo(await lerCharadas(), sorteador);
+  // O dicionário carrega em paralelo; a reserva espera o mesmo carregamento (D28).
+  const dicionario = carregarDicionario(buscar, `${PASTA_DOS_MODELOS}/dicionario`);
+  const reserva = await montarReserva(sorteador, dicionario);
   const classificador = new ClassificadorMedido(redes.valor, medicoes, relogio);
   const partida = new Partida(
-    { classificador, narrador, placar, relogio, sorteador, reserva },
+    { classificador, narrador, placar, relogio, sorteador, reserva, dicionario },
     { categorias: classes.nomesDasCategorias, pesoDaCnn: classes.pesoDaCnn },
   );
   const conversa = new ConversaComOZe(narrador, reserva, () => partida.estado.etapa === "inicio");

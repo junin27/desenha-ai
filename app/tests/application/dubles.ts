@@ -1,3 +1,4 @@
+import type { ConsultaDoDicionario } from "../../src/domain/dicionario/consulta";
 import type {
   Cancelamento,
   ClassificadorDeDesenho,
@@ -246,3 +247,9 @@ export class PreferenciasEmMemoria implements PreferenciasDoEstande {
     this.voz = ligada;
   }
 }
+
+/** Consulta que aceita toda palavra e não traz raízes: para os testes que não exercitam o dicionário. */
+export const CONSULTA_QUE_ACEITA_TUDO: ConsultaDoDicionario = {
+  existe: () => true,
+  raizesDa: () => new Set<string>(),
+};

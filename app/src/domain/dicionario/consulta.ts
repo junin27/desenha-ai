@@ -3,6 +3,7 @@
  * contrato de `desenha_ml.dicionario` (`existe`, `raizes_da_palavra`), conferido por `contratos/dicionario.json`.
  */
 import { lerAfixos, type Afixos } from "./afixos";
+import { CLASSE_DO_APOSTROFO } from "./apostrofo";
 import { normalizar } from "./normalizar";
 import { raizesDaPalavra } from "./raizes-da-palavra";
 import { lerRaizes, lerRegionais, type Raizes } from "./raizes";
@@ -14,6 +15,12 @@ export interface TextosDoDicionario {
   readonly regionais: string;
 }
 
+/** Falha esperada ao carregar o dicionário: o jogo cai na reserva (falha fechada, D28). */
+export interface ErroDeDicionario {
+  readonly codigo: "dicionario_indisponivel";
+  readonly detalhe: string;
+}
+
 export interface ConsultaDoDicionario {
   existe(palavra: string): boolean;
   raizesDa(palavra: string): ReadonlySet<string>;
@@ -21,7 +28,7 @@ export interface ConsultaDoDicionario {
 
 /** Palavras de uma letra que são palavras da charada. Conferido antes de tirar o acento: "á" e "ó" ficam de fora. */
 const PALAVRAS_DE_UMA_LETRA: ReadonlySet<string> = new Set(["a", "e", "o", "é", "à", "ô"]);
-const PADRAO_DO_APOSTROFO = /['’]/;
+const PADRAO_DO_APOSTROFO = new RegExp(`[${CLASSE_DO_APOSTROFO}]`);
 const PADRAO_DO_HIFEN = "-";
 
 /** Monta a consulta a partir dos textos. Quem carrega os arquivos é a infraestrutura (uma vez, na inicialização). */
