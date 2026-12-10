@@ -238,3 +238,18 @@ A lista SHALL ler a soletração por nomes de letras, letras repetidas, k e s/ss
 #### Scenario: Palavras parecidas
 - **WHEN** o texto é "céu", "ao céu", "cassete", "cacetinho de pão", "porta-voz" ou "Porto"
 - **THEN** o texto não é bloqueado
+
+### Requirement: Perguntas prontas para o Zé
+O painel do Pergunte ao Zé SHALL oferecer uma lista fechada de perguntas em botões, sem campo de texto livre. Tocar num botão SHALL mandar aquela pergunta ao Zé, e a resposta SHALL continuar passando pela lista de bloqueio e pela trava da fala ao vivo (13º ciclo do Mantis, D22).
+
+#### Scenario: Visitante toca numa pergunta
+- **WHEN** o visitante toca na pergunta "Como você reconhece um desenho?"
+- **THEN** o Zé recebe essa pergunta e a resposta aparece no balão
+
+#### Scenario: Sem texto livre
+- **WHEN** o painel do Pergunte ao Zé está aberto
+- **THEN** não há campo onde o visitante digite a pergunta
+
+#### Scenario: Perguntas da lista são válidas
+- **WHEN** os testes passam cada pergunta da lista pela limpeza e pela lista de bloqueio
+- **THEN** todas viram entrada PERGUNTA e nenhuma é bloqueada

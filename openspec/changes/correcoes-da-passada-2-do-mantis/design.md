@@ -52,3 +52,10 @@ Achados B1 e B2 da passada 2 do Mantis (`docs/revisao-de-codigo-2026-12-04/manti
 **D20. Dono da porta (13º ciclo, decisão do usuário).** `/props` com o GGUF certo não basta, porque um processo local pode imitar a resposta. O lançador confere também o PID dono da porta na tabela TCP do Windows (`GetExtendedTcpTable` via `ctypes`), que tem de ser o PID do `llama-server` que ele iniciou. O navegador fica num `finally` que o encerra.
 
 **D21. Fala ao vivo aos saltos (13º ciclo).** A lista roda a cada 8 caracteres novos, dobrando até 100, e a tela só mostra o texto já conferido. A conferência completa no fim continua igual.
+
+**D22. Apelido e pergunta fechados (13º ciclo, decisão do usuário, 10/12).** A bateria dos atacantes mostrou que a lista de bloqueio não zera: depois das correções, ainda passavam milhares de variantes (letra estrangeira com pontuação, sílabas, nomes de letras). O usuário escolheu tirar o texto livre:
+- o apelido é escolhido entre combinações de duas listas fechadas;
+- o placar mostra só apelidos dessas listas;
+- o Pergunte ao Zé oferece perguntas prontas em botões.
+
+Assim o visitante não digita nada que apareça na tela ou na voz. A lista de bloqueio continua, agora como defesa da fala do modelo. As tarefas 3.23, 3.28 e 3.29 eram sobre o texto digitado e ficam substituídas por esta decisão. A 3.27 (letras desenhadas e símbolos) entra como está, porque reforça a conferência da fala do modelo. A busca do placar continua sendo texto livre, mas só filtra a lista e não é gravada nem falada; ao sair do placar, ela volta vazia.

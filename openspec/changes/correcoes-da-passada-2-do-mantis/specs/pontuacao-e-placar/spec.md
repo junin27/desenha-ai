@@ -39,3 +39,25 @@ O placar SHALL filtrar as partidas gravadas uma vez por leitura do armazenamento
 #### Scenario: Busca no placar com muitas partidas
 - **WHEN** há 600 partidas gravadas e o visitante digita na busca
 - **THEN** cada tecla não roda a lista de bloqueio de novo
+
+### Requirement: Apelido escolhido da lista
+A tela do apelido SHALL oferecer apelidos montados de duas listas fechadas do app (um bicho ou coisa da roça e um qualificativo que concorda com ele), sem campo de texto livre. Um botão SHALL sortear outras opções, e a partida SHALL começar com o apelido escolhido. Todo apelido possível SHALL passar pela regra do "Nome no placar" e pela lista de bloqueio (13º ciclo do Mantis, D22).
+
+#### Scenario: Visitante escolhe um apelido
+- **WHEN** o visitante toca num dos apelidos oferecidos e começa a partida
+- **THEN** a partida começa com esse apelido
+
+#### Scenario: Sem texto livre
+- **WHEN** a tela do apelido é mostrada
+- **THEN** não há campo onde o visitante digite o apelido
+
+#### Scenario: Todas as combinações valem
+- **WHEN** os testes montam todas as combinações das duas listas
+- **THEN** cada uma tem de 1 a 16 caracteres e não é bloqueada
+
+### Requirement: Placar só com apelidos da lista
+O placar SHALL mostrar só as partidas cujo nome é uma combinação das listas de apelidos. O que foi gravado antes com texto livre SHALL ficar de fora, e nada SHALL ser apagado do navegador (13º ciclo do Mantis, D22).
+
+#### Scenario: Partida antiga com texto livre
+- **WHEN** o navegador tem gravada uma partida de "Ana" e outra de um apelido da lista
+- **THEN** o placar mostra só a partida do apelido da lista

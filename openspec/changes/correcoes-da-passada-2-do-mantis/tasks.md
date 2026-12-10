@@ -53,7 +53,7 @@
 
 - [x] 3.22 Teste e correção: conversa com o Zé fecha e não passa ao próximo visitante (13º ciclo: 0bba419b; também fedb7ec0)
 
-- [ ] 3.23 Teste e correção: apelido sem marca, controle ou caractere de substituição (13º ciclo: 54fcd906)
+- [x] 3.23 Teste e correção: apelido sem marca, controle ou caractere de substituição (13º ciclo: 54fcd906; feito no branch do filtro e substituído por D22)
 
 - [x] 3.24 Teste e correção: câmera não fica ligada ao alternar o modo (13º ciclo: a9042073)
 
@@ -63,13 +63,19 @@
 
 - [ ] 3.27 Teste e correção: letras desenhadas e símbolos no lugar de letra (13º ciclo: 5dee570f, e140d00c, 95957555, D19)
 
-- [ ] 3.28 Teste e correção: letra de outro alfabeto separada dentro da palavra (13º ciclo: e1433eb3, D19)
+- [x] 3.28 ~~Teste e correção: letra de outro alfabeto separada dentro da palavra~~ (13º ciclo: e1433eb3; substituída por D22: o visitante não digita texto)
 
-- [ ] 3.29 Teste e correção: nomes de letras, grafias de som e vocabulário (13º ciclo: 23472ae7, D19)
+- [x] 3.29 ~~Teste e correção: nomes de letras, grafias de som e vocabulário~~ (13º ciclo: 23472ae7; substituída por D22: o visitante não digita texto)
 
 - [x] 3.30 Teste e correção: lançador só abre o quiosque no próprio servidor (13º ciclo: a1bd5767, D20)
 
 - [x] 3.31 Teste e correção: servidor opcional não derruba o jogo, vídeos da abertura voltam a tocar, placar lido sem refazer o filtro (13º ciclo: 0d49cd42, 6bb245d8, 6b811910)
+
+- [ ] 3.32 Teste e correção: apelido escolhido da lista e placar só com apelidos da lista (13º ciclo, D22)
+
+- [ ] 3.33 Teste e correção: perguntas prontas para o Zé, sem campo de texto (13º ciclo, D22)
+
+- [ ] 3.34 Teste e correção: busca do placar volta vazia ao sair do placar (13º ciclo, D22)
 
 ## 4. Conferência
 
