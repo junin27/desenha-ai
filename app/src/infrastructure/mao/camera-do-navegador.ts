@@ -60,21 +60,33 @@ export class CameraDoNavegador implements CameraDoEstande {
     dispositivos: DispositivosDeMidia,
     geracao: number,
   ): Promise<Resultado<void, ErroDaCamera>> {
-    let fluxo: MediaStream | typeof SEM_RESPOSTA;
+    const prazo = criarPrazo();
     try {
-      fluxo = await aguardarCamera(dispositivos.getUserMedia(RESTRICOES_DA_CAMERA));
+      const resultado = await Promise.race([this.pedirEAtivar(dispositivos, geracao), prazo.vencimento]);
+      if (resultado !== SEM_RESPOSTA) return resultado;
+    } finally {
+      prazo.cancelar();
+    }
+    // o prazo cobre o pedido e o início do vídeo juntos: passado ele, desliga tudo, e o play tardio não religa nada
+    this.desligar();
+    return falha({
+      codigo: "sem_camera",
+      detalhe: `o navegador não respondeu a tempo à câmera (pedido ou início do vídeo) em ${TEMPO_LIMITE_DA_CAMERA_MS / MILISSEGUNDOS_POR_SEGUNDO} s`,
+    });
+  }
+
+  private async pedirEAtivar(
+    dispositivos: DispositivosDeMidia,
+    geracao: number,
+  ): Promise<Resultado<void, ErroDaCamera>> {
+    let fluxo: MediaStream;
+    try {
+      fluxo = await dispositivos.getUserMedia(RESTRICOES_DA_CAMERA);
     } catch (erro) {
       return falha(erroDaCamera(erro));
     }
-    if (fluxo === SEM_RESPOSTA) {
-      // sem prazo, um navegador que não responde deixaria o modo Mão preso; a câmera tardia é fechada em aguardarCamera
-      return falha({
-        codigo: "sem_camera",
-        detalhe: `o navegador não respondeu ao pedido da câmera em ${TEMPO_LIMITE_DA_CAMERA_MS / MILISSEGUNDOS_POR_SEGUNDO} s`,
-      });
-    }
     if (geracao !== this.geracao) {
-      // desligaram enquanto o navegador perguntava: o fluxo chega sem ninguém para pará-lo
+      // desligaram (ou o prazo venceu) enquanto o navegador perguntava: o fluxo chega sem ninguém para pará-lo
       pararTrilhas(fluxo);
       return falha({ codigo: "sem_camera", detalhe: "a câmera foi desligada antes de abrir" });
     }
@@ -105,30 +117,22 @@ const MILISSEGUNDOS_POR_SEGUNDO = 1000;
 const TEMPO_LIMITE_DA_CAMERA_MS = 15_000;
 
 /**
- * Espera o pedido da câmera até o prazo. Se a câmera chegar depois do prazo, as faixas são paradas aqui mesmo:
- * ninguém mais tem a referência do fluxo para fechá-lo.
+ * Prazo único do pedido da câmera e do início do vídeo (D25 e D26). Quem perde a corrida com ele cancela o
+ * temporizador; o vencimento só resolve se ninguém cancelou antes.
  */
-async function aguardarCamera(pedido: Promise<MediaStream>): Promise<MediaStream | typeof SEM_RESPOSTA> {
-  let prazoVenceu = false;
+function criarPrazo(): { vencimento: Promise<typeof SEM_RESPOSTA>; cancelar: () => void } {
   let temporizador: ReturnType<typeof setTimeout> | undefined;
-  const prazo = new Promise<typeof SEM_RESPOSTA>((resolver) => {
+  const vencimento = new Promise<typeof SEM_RESPOSTA>((resolver) => {
     temporizador = setTimeout(() => {
-      prazoVenceu = true;
       resolver(SEM_RESPOSTA);
     }, TEMPO_LIMITE_DA_CAMERA_MS);
   });
-  // a rejeição do pedido já sai por Promise.race; aqui só interessa o fluxo que chega depois do prazo
-  pedido.then(
-    (fluxo) => {
-      if (prazoVenceu) pararTrilhas(fluxo);
+  return {
+    vencimento,
+    cancelar: () => {
+      clearTimeout(temporizador);
     },
-    () => undefined,
-  );
-  try {
-    return await Promise.race([pedido, prazo]);
-  } finally {
-    clearTimeout(temporizador);
-  }
+  };
 }
 
 function erroDaCamera(erro: unknown): ErroDaCamera {
