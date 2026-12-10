@@ -264,7 +264,14 @@ Os três agentes foram parados. Cada branch está no GitHub (`origin/mantis13-*`
      - Correções de verdade: D23 e as tarefas 3.35 a 3.44 na change (`7a11846`). Dois agentes Haiku trabalham em worktrees:
        - `wt13/app14` (`mantis14-app14`): 3.35 a 3.37 e 3.41 a 3.44;
        - `wt13/lanc14` (`mantis14-lanc14`): 3.38 a 3.40.
-     - Depois: juntar na `main`. O estágio 11 do Mantis aplica no `alvo14` o mesmo diff juntado e faz o re-ataque independente. Em seguida, os estágios 12 a 15 e o advise.
+     - Correções juntadas na `main` (`3bc05b7`, mais `dd881ac`): as tarefas 3.35 a 3.44 estão concluídas e o `verificar.sh` passou.
+       - Revisão do orquestrador: `DeveloperToolsAvailability` foi de 1 para 2. O valor 1 libera o F12, só o 2 bloqueia.
+       - Cancelamento feito pelo visitante não conta mais como falha do modelo no painel técnico.
+       - O aviso `nome_invalido` agora pede "um apelido da lista".
+       - O ruff passou a ter `known-first-party = ["desenha_ml"]`: no worktree ele ordenava os imports de outro jeito.
+       - Pendência conhecida: as charadas de cavalo foram escritas à mão em `charadas_reserva.json`. Uma nova exportação do Colab sem cavalo derruba o teste "toda categoria tem charada de reserva"; a exportação já lista as categorias ausentes.
+       - `scripts/conferir_demo.py` e `scripts/iniciar_demo.py` passaram de 300 linhas (313 e 314). É um sinal para extrair código, não um erro.
+     - Próximo: estágio 11 (atualizar o `alvo14` para `dd881ac`, registrar os patches e fazer o re-ataque independente). Depois, os estágios 12 a 15 e o advise, e então rodar o 15º ciclo até zerar.
 2. Revisar o diff de cada branch, rodar o `verificar.sh` em cada worktree e rodar os atacantes contra cada cópia.
 3. Juntar os três branches na `main` (merge sem force). Rebuildar o `app/dist` (`git add -u app/dist` e `git add -f` nos assets novos), rodar o `verificar.sh`, marcar `[x]` nas tarefas 3.22 a 3.31 e fazer o push.
 4. Remover os worktrees `wt13/*` (primeiro `cmd /c rmdir` nas junções `app/node_modules`), apagar os branches `mantis13-*` locais e remotos, e remover também o worktree `alvo` do Mantis (junções em `alvo/app/node_modules` e `workspace/g6_shadow`).
