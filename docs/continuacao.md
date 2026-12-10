@@ -185,8 +185,28 @@ Os três agentes foram parados. Cada branch está no GitHub (`origin/mantis13-*`
   - Falta conferir o `verificar.sh` e rodar os atacantes (`poc_a1bd5767`, `reattack_a1bd5767_adversarial.py`, `reattack_a1bd_v2/harness_v2.py`).
   - O agente mencionou criar uma junção com `New-Item -ItemType Junction`; conferir se ficou alguma no `wt13/lancador` antes de remover o worktree.
 
+### Retomada em 10/12/2026
+
+- **Lançador e interface juntados na `main` e enviados** (`cb0893a`, `d2a291a`, `590560a`, com o `dist` rebuildado). As tarefas 3.22, 3.24 a 3.26, 3.30 e 3.31 estão marcadas.
+  - Re-ataques feitos pelo orquestrador:
+    - painel `t_painel_r2` e `poc_0bba419b`: não reproduzem;
+    - `poc_bfb4153b`: não reproduz. O custo ficou linear, mas uma resposta de 300 tokens ainda soma cerca de 1 s em blocos de até 144 ms. Medir de novo depois do filtro novo.
+    - lançador: `harness_v3.py`, uma cópia do `harness_v2` com tabela TCP falsa, em `workspace/reattack_a1bd_v2/`. O controle abre no nosso servidor e nenhum dos 20 cenários de ocupante abre o quiosque.
+  - A tabela TCP real do Windows foi conferida: ela acha o PID certo.
+  - Correção extra no lançador: o navegador que não abre vira erro (`75e0962` vermelho, `3407fdb` verde).
+  - Armadilha dos worktrees: o `ml/.venv` é uma junção para o venv da cópia principal, que importa o `desenha_ml` dela. Rode o `verificar.sh` com `PYTHONPATH=<worktree>/ml/src`. O teste da vitrine falha no worktree porque falta o `app/public/modelos/vitrine_tracos.json`, que o Git ignora.
+- **Filtro (`mantis13-filtro`, `wt13/filtro`): não fechado.**
+  - Commitados: 3.23 e 3.27 (vermelho e verde), mais os vermelhos da 3.28 (`befbed5`) e da 3.29 (`988c4ca`).
+  - Os verdes da 3.28 e da 3.29 estão no worktree sem commit.
+  - Bateria acumulada contra ele:
+    - ainda passam milhares de variantes: 5.770 na família "letra estrangeira + separador", 1.434 sílabas e fonética, 918 variantes de nome de letra, 14 de 88 curingas ("p^r^a", "c?");
+    - 280 regressões no `corpus_r4`;
+    - 2 falsos positivos novos: "efe de pe" e "chochota".
+  - Os PoCs dos 5 achados do filtro não reproduzem mais.
+  - Conclusão: a lista de bloqueio não zera. **Esperando o usuário decidir a abordagem** (lista de caracteres permitidos, apelido e pergunta fechados, ou continuar iterando).
+
 **Próximos passos, em ordem:**
-1. Terminar o filtro: aplicar o `filtro-em-andamento.diff` ou continuar no `wt13/filtro`, fechar a 3.28 e a 3.29 com TDD e zerar a bateria.
+1. Terminar o filtro conforme a decisão do usuário, fechar a 3.23 e a 3.27 a 3.29 e juntar o `mantis13-filtro`.
 2. Revisar o diff de cada branch, rodar o `verificar.sh` em cada worktree e rodar os atacantes contra cada cópia.
 3. Juntar os três branches na `main` (merge sem force). Rebuildar o `app/dist` (`git add -u app/dist` e `git add -f` nos assets novos), rodar o `verificar.sh`, marcar `[x]` nas tarefas 3.22 a 3.31 e fazer o push.
 4. Remover os worktrees `wt13/*` (primeiro `cmd /c rmdir` nas junções `app/node_modules`), apagar os branches `mantis13-*` locais e remotos, e remover também o worktree `alvo` do Mantis (junções em `alvo/app/node_modules` e `workspace/g6_shadow`).
