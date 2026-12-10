@@ -1,3 +1,4 @@
+import { APELIDO_DE_TESTE } from "./apelido-de-teste";
 import { describe, expect, it } from "vitest";
 import { falaDoZe } from "./dubles";
 import { montarPartida } from "./montagem";
@@ -8,13 +9,13 @@ describe("charada com reserva", () => {
   it("charada do Ze no formato e sem vazamento é usada com origem ze", async () => {
     const { partida, narrador } = montarPartida();
     narrador.programarFala(falaDoZe("Malhada e mansa", "Charada: Malhada e mansa, dá leite. Quem é?"));
-    await partida.comecar("Ana");
+    await partida.comecar(APELIDO_DE_TESTE);
     expect(partida.estado.charada).toEqual({ texto: "Malhada e mansa, dá leite. Quem é?", origem: "ze" });
   });
 
   it("pede a charada com a palavra secreta e o nível da rodada (fácil, médio, difícil)", async () => {
     const { partida, narrador } = montarPartida();
-    await partida.comecar("Ana");
+    await partida.comecar(APELIDO_DE_TESTE);
     for (let rodada = 0; rodada < 2; rodada++) {
       partida.desenhar();
       await partida.pronto();
@@ -31,7 +32,7 @@ describe("charada com reserva", () => {
   it("charada do Ze que vaza a palavra é trocada pela reserva", async () => {
     const { partida, narrador } = montarPartida();
     narrador.programarFala(falaDoZe("Vaca", "Charada: Quem é a vaquinha?"));
-    await partida.comecar("Ana");
+    await partida.comecar(APELIDO_DE_TESTE);
     expect(partida.estado.charada).toEqual({ texto: "Charada de reserva da vaca", origem: "reserva" });
   });
 
@@ -40,7 +41,7 @@ describe("charada com reserva", () => {
     async (codigo) => {
       const { partida, narrador } = montarPartida();
       narrador.programarFalha(codigo);
-      await partida.comecar("Ana");
+      await partida.comecar(APELIDO_DE_TESTE);
       expect(partida.estado.charada?.origem).toBe("reserva");
     },
   );
@@ -51,7 +52,7 @@ describe("charada com reserva", () => {
   ])("fala fora do formato (%s) usa a charada de reserva", async (_, texto) => {
     const { partida, narrador } = montarPartida();
     narrador.programarFala(texto);
-    await partida.comecar("Ana");
+    await partida.comecar(APELIDO_DE_TESTE);
     expect(partida.estado.charada?.origem).toBe("reserva");
   });
 
@@ -62,14 +63,14 @@ describe("charada com reserva", () => {
     partida.aoMudar((estado) => {
       if (estado.falaAoVivo !== undefined) leituras.push(estado.falaAoVivo);
     });
-    await partida.comecar("Ana");
+    await partida.comecar(APELIDO_DE_TESTE);
     expect(leituras.some((l) => l.etapa === "pensando" && l.pensamento.startsWith("Malhada"))).toBe(true);
     expect(partida.estado.falaAoVivo).toBeUndefined();
   });
 
   it("o botão de desenhar só funciona depois que a charada chegou", async () => {
     const { partida } = montarPartida();
-    const comecando = partida.comecar("Ana");
+    const comecando = partida.comecar(APELIDO_DE_TESTE);
     partida.desenhar();
     expect(partida.estado.etapa).toBe("charada");
     await comecando;

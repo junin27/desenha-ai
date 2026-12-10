@@ -31,6 +31,8 @@ ACAO_INSTALAR_A_VOZ = (
     'instale a voz "Microsoft Maria" em Configurações > Hora e idioma > Fala > Adicionar vozes '
     "(Português do Brasil); sem ela o jogo funciona, só que mudo"
 )
+# o script grava as políticas no HKCU; sem elas o navegador do quiosque pode abrir o F12 e sair do jogo
+ACAO_RODAR_AS_POLITICAS = "rode scripts/politicas_do_quiosque.py antes do evento"
 
 
 @dataclass(frozen=True)
@@ -70,6 +72,14 @@ def item_de_portas(ocupacao: Mapping[int, OcupacaoDaPorta]) -> ItemDoChecklist:
     return ItemDoChecklist(
         "Portas", "falha", detalhe, "feche o programa que usa a porta ou reinicie o notebook"
     )
+
+
+def item_de_politicas(faltando: Sequence[str]) -> ItemDoChecklist:
+    """Aviso, não falha: a demo roda sem as políticas, mas o navegador fica aberto para o visitante mexer."""
+    if not faltando:
+        return ItemDoChecklist("Políticas do quiosque", "ok", "Chrome e Edge com as políticas do jogo", "")
+    detalhe = f"faltam: {', '.join(faltando)}"
+    return ItemDoChecklist("Políticas do quiosque", "aviso", detalhe, ACAO_RODAR_AS_POLITICAS)
 
 
 def item_de_memoria(memoria_livre: int, tamanho_do_gguf_do_ze: int) -> ItemDoChecklist:

@@ -3,14 +3,18 @@
 import importlib.util
 import io
 import json
+import struct
 import sys
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 from types import ModuleType
 
 import pytest
+from desenha_ml.demo.politicas import aplicar_politicas
+from registro_falso import RegistroEmMemoria
 
 from desenha_ml.demo.checklist import VozInstalada, item_de_voz
+from desenha_ml.demo.dono_da_porta import ESTADO_ESCUTANDO
 
 CAMINHO_DO_SCRIPT = Path(__file__).parents[2] / "scripts" / "conferir_demo.py"
 CHAVE_ONECORE = r"SOFTWARE\Microsoft\Speech_OneCore\Voices\Tokens"
@@ -172,12 +176,79 @@ def test_ocupacao_da_demo_exige_health_props_com_o_gguf_e_porta_livre_quando_nad
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     script = _carregar_script()
-    monkeypatch.setattr(script, "socket", _SocketFalso(porta_aberta=True))
-    monkeypatch.setattr(script, "sondar_health", lambda _porta: "pronto")
-    monkeypatch.setattr(script, "modelo_confere", lambda _porta, _modelo: True)
+    _preparar_porta_que_responde(monkeypatch, script, pid_dono=PID_DO_IMITADOR)
+    monkeypatch.setattr(script, "caminho_do_executavel", lambda _pid: "llama-server.exe", raising=False)
 
     assert script.ocupacao_da_porta(8080, "ze.gguf") == "da_demo"
 
     monkeypatch.setattr(script, "socket", _SocketFalso(porta_aberta=False))
 
     assert script.ocupacao_da_porta(8080, "ze.gguf") == "livre"
+
+
+PID_DO_IMITADOR = 777
+
+
+def _tabela_com_dono_na_8080(pid: int) -> bytes:
+    """Tabela TCP com um listener em todos os endereços na porta 8080 (layout MIB_TCPROW_OWNER_PID)."""
+    porta_de_rede = ((8080 & 0xFF) << 8) | (8080 >> 8)
+    linha = struct.pack("<6I", ESTADO_ESCUTANDO, 0, porta_de_rede, 0, 0, pid)
+    return struct.pack("<I", 1) + linha
+
+
+def _preparar_porta_que_responde(monkeypatch: pytest.MonkeyPatch, script: ModuleType, pid_dono: int) -> None:
+    monkeypatch.setattr(script, "socket", _SocketFalso(porta_aberta=True))
+    monkeypatch.setattr(script, "sondar_health", lambda _porta: "pronto")
+    monkeypatch.setattr(script, "modelo_confere", lambda _porta, _modelo: True)
+    monkeypatch.setattr(script, "tabela_tcp_do_windows", lambda: _tabela_com_dono_na_8080(pid_dono))
+
+
+def test_imitador_com_health_e_props_mas_outro_executavel_e_outro_programa(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Requisito "Conferência da demo confere o dono da porta" (14º ciclo, 58459efb): só llama conta."""
+    script = _carregar_script()
+    _preparar_porta_que_responde(monkeypatch, script, pid_dono=PID_DO_IMITADOR)
+    monkeypatch.setattr(script, "caminho_do_executavel", lambda _pid: r"C:\Python\python.exe", raising=False)
+
+    assert script.ocupacao_da_porta(8080, "ze.gguf") == "outro"
+
+
+def test_dono_llama_server_com_health_e_props_e_da_demo(monkeypatch: pytest.MonkeyPatch) -> None:
+    script = _carregar_script()
+    _preparar_porta_que_responde(monkeypatch, script, pid_dono=PID_DO_IMITADOR)
+    monkeypatch.setattr(
+        script,
+        "caminho_do_executavel",
+        lambda _pid: r"C:\Users\x\demo\llama\llama-server.exe",
+        raising=False,
+    )
+
+    assert script.ocupacao_da_porta(8080, "ze.gguf") == "da_demo"
+
+
+def test_sem_a_api_de_processo_a_porta_nao_e_confirmada_como_da_demo(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Falha fechada: sem o nome do executável (API indisponível), a porta conta como de outro programa."""
+    script = _carregar_script()
+    _preparar_porta_que_responde(monkeypatch, script, pid_dono=PID_DO_IMITADOR)
+    monkeypatch.setattr(script, "caminho_do_executavel", lambda _pid: None, raising=False)
+
+    assert script.ocupacao_da_porta(8080, "ze.gguf") == "outro"
+
+
+def test_politicas_do_quiosque_faltando_avisam_na_conferencia() -> None:
+    """Requisito "Políticas do navegador do quiosque": a conferência avisa, com o script a rodar."""
+    script = _carregar_script()
+
+    item = script.item_das_politicas(RegistroEmMemoria())
+
+    assert item.situacao == "aviso"
+    assert "politicas_do_quiosque.py" in item.acao
+
+
+def test_politicas_do_quiosque_presentes_deixam_a_conferencia_ok() -> None:
+    script = _carregar_script()
+    registro = RegistroEmMemoria()
+    aplicar_politicas(registro)
+
+    assert script.item_das_politicas(registro).situacao == "ok"

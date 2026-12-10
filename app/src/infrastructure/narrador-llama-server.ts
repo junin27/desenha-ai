@@ -49,14 +49,27 @@ export class NarradorLlamaServer implements NarradorDoJogo {
     this.configuracao = { ...CONFIGURACAO_PADRAO, ...configuracao };
   }
 
-  async falar(entrada: string, aoLer: OuvinteDaFala): Promise<Resultado<FalaFinal, ErroDoNarrador>> {
+  async falar(
+    entrada: string,
+    aoLer: OuvinteDaFala,
+    sinalDeFora?: AbortSignal,
+  ): Promise<Resultado<FalaFinal, ErroDoNarrador>> {
     const controle = new AbortController();
     const cancelar = this.relogio.aCada(this.configuracao.limiteMs, () => {
       controle.abort();
     });
+    // o visitante que saiu da conversa cancela o pedido por aqui (achado f1fefdcd, 14º ciclo)
+    const cancelarPeloVisitante = (): void => {
+      controle.abort();
+    };
+    if (sinalDeFora?.aborted === true) controle.abort();
+    sinalDeFora?.addEventListener("abort", cancelarPeloVisitante);
     try {
       return await this.conversar(entrada, aoLer, controle.signal);
     } catch (erro) {
+      if (sinalDeFora?.aborted === true) {
+        return falha({ codigo: "narrador_indisponivel", detalhe: "pedido cancelado pelo visitante" });
+      }
       // Rede recusada, pedido abortado ou resposta ilegível: todos são falhas esperadas do SLM local.
       // Só o limite de tempo aborta o pedido: sinal abortado significa que o Zé demorou demais.
       if (controle.signal.aborted) {
@@ -69,6 +82,7 @@ export class NarradorLlamaServer implements NarradorDoJogo {
       });
     } finally {
       cancelar();
+      sinalDeFora?.removeEventListener("abort", cancelarPeloVisitante);
     }
   }
 

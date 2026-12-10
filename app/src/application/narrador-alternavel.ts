@@ -25,9 +25,13 @@ export class NarradorAlternavel implements NarradorDoJogo {
     this.escolha = modelo;
   }
 
-  async falar(entrada: string, aoLer: OuvinteDaFala): Promise<Resultado<FalaFinal, ErroDoNarrador>> {
+  async falar(
+    entrada: string,
+    aoLer: OuvinteDaFala,
+    sinal?: AbortSignal,
+  ): Promise<Resultado<FalaFinal, ErroDoNarrador>> {
     const modelo = this.escolha;
-    const resposta = await this.narradores[modelo].falar(entrada, aoLer);
+    const resposta = await this.narradores[modelo].falar(entrada, aoLer, sinal);
     return resposta.ok ? ok({ ...resposta.valor, modelo }) : resposta;
   }
 }

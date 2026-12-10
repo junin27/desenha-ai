@@ -17,7 +17,8 @@ const FRASE_SEM_APELIDO = "Escolha um apelido para começar";
 /** O llama-server atende um pedido por vez: a charada esperaria a resposta e cairia na reserva (D1). */
 const FRASE_ZE_RESPONDENDO = "Espere o Zé terminar de responder.";
 const MENSAGENS_DO_APELIDO: Partial<Record<ErroDeRegra["codigo"], string>> = {
-  nome_invalido: "Escolha um apelido de 1 a 16 letras, sô!",
+  // com a lista fechada (D22), nome inválido só aparece se a escolha não for da lista
+  nome_invalido: "Escolha um apelido da lista, sô!",
   // apelido com palavra da lista de bloqueio (change correcoes-da-revisao-de-codigo)
   nome_bloqueado: "Esse apelido não vale, sô! Escolha outro.",
 };

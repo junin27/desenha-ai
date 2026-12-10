@@ -1,3 +1,4 @@
+import { APELIDO_DE_TESTE } from "./apelido-de-teste";
 import { describe, expect, it } from "vitest";
 import { montarPartida } from "./montagem";
 
@@ -5,7 +6,7 @@ import { montarPartida } from "./montagem";
 describe("etapas da partida", () => {
   it("partida completa percorre inicio, 3 vezes (charada, desenhando, julgando, resultado) e fim", async () => {
     const { partida, etapas } = montarPartida();
-    await partida.comecar("Ana");
+    await partida.comecar(APELIDO_DE_TESTE);
     for (let rodada = 0; rodada < 3; rodada++) {
       partida.desenhar();
       await partida.pronto();
@@ -31,16 +32,25 @@ describe("etapas da partida", () => {
     expect(etapas).not.toContain("charada");
   });
 
-  it("test_apelido_parecido_com_palavra_bloqueada_comeca", async () => {
+  it("test_apelido_da_lista_comeca_a_partida", async () => {
     const { partida } = montarPartida();
-    await partida.comecar("Cuscuz");
+    await partida.comecar("Pequi Curioso");
     expect(partida.estado.etapa).toBe("charada");
   });
 
-  it("nome valido é limpo e leva à charada da primeira rodada", async () => {
+  // Achado e9338a51 (14º ciclo do Mantis, D22): só um apelido da lista começa a partida.
+  it("test_nome_fora_da_lista_da_erro_nome_invalido_e_nao_comeca", async () => {
+    const { partida, etapas } = montarPartida();
+    await partida.comecar("Zé Fora");
+    expect(partida.estado.etapa).toBe("inicio");
+    expect(partida.estado.erro?.codigo).toBe("nome_invalido");
+    expect(etapas).not.toContain("charada");
+  });
+
+  it("nome valido da lista é limpo e leva à charada da primeira rodada", async () => {
     const { partida } = montarPartida();
-    await partida.comecar("  Zé   da Roça ");
-    expect(partida.estado.nome).toBe("Zé da Roça");
+    await partida.comecar("  Tatu   Ligeiro ");
+    expect(partida.estado.nome).toBe("Tatu Ligeiro");
     expect(partida.estado.etapa).toBe("charada");
     expect(partida.estado.rodada).toBe(0);
   });
@@ -55,7 +65,7 @@ describe("etapas da partida", () => {
 
   it("nova partida volta ao inicio sem nome nem resultados", async () => {
     const { partida } = montarPartida();
-    await partida.comecar("Ana");
+    await partida.comecar(APELIDO_DE_TESTE);
     partida.novaPartida();
     expect(partida.estado.etapa).toBe("inicio");
     expect(partida.estado.nome).toBe("");
@@ -65,7 +75,7 @@ describe("etapas da partida", () => {
 describe("categorias sorteadas sem repetição", () => {
   it("tres categorias diferentes, na ordem do sorteador injetado", async () => {
     const { partida } = montarPartida([7, 2, 9, 4]);
-    await partida.comecar("Ana");
+    await partida.comecar(APELIDO_DE_TESTE);
     expect(partida.estado.categorias).toEqual([7, 2, 9]);
     expect(new Set(partida.estado.categorias).size).toBe(3);
   });

@@ -137,6 +137,23 @@ describe("limite de tempo e falhas", () => {
     expect(relogio.agendamentosAtivos).toBe(0);
   });
 
+  // Achado f1fefdcd (14º ciclo do Mantis): sair da conversa cancela o pedido, para a próxima pergunta não esperar.
+  it("cancelamento vindo de fora aborta a geração e não conta como servidor lento", async () => {
+    const { buscar, pedidos } = servidorFalso([evento({ content: "<pensamento>Hum" })], { travar: true });
+    const cancelamento = new AbortController();
+    const falando = new NarradorLlamaServer(buscar, new RelogioFalso()).falar(
+      ENTRADA,
+      () => undefined,
+      cancelamento.signal,
+    );
+    await new Promise((resolver) => setTimeout(resolver, 0));
+    cancelamento.abort();
+    const resposta = await falando;
+    expect(pedidos).toHaveLength(1);
+    expect(resposta.ok).toBe(false);
+    if (!resposta.ok) expect(resposta.erro.codigo).toBe("narrador_indisponivel");
+  });
+
   it("evento que não é JSON devolve narrador_indisponivel", async () => {
     const { buscar } = servidorFalso(["data: {quebrado\n\n"]);
     const resposta = await new NarradorLlamaServer(buscar, new RelogioFalso()).falar(

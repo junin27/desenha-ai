@@ -260,3 +260,4 @@ Ao fechar a conversa com o Zé, o pedido em andamento SHALL ser cancelado, para 
 #### Scenario: Visitante sai com resposta pendente
 - **WHEN** o visitante sai da tela inicial com a pergunta ainda sendo respondida
 - **THEN** o pedido ao Zé é cancelado
+- **AND** o painel técnico não conta o cancelamento como falha do modelo

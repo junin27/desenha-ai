@@ -17,4 +17,25 @@ describe("endereços do Zé", () => {
   it("?ze= troca o destilado e tira a barra do fim", () => {
     expect(enderecosDoZe("?ze=http://localhost:7000/").destilado).toBe("http://localhost:7000");
   });
+
+  // Achado e383a77f (14º ciclo do Mantis, D23): o endereço do Zé na URL só pode ser o próprio computador.
+  it("test_ze_com_endereco_externo_e_ignorado_e_usa_o_padrao", () => {
+    expect(enderecosDoZe("?ze=https://exemplo.com").destilado).toBe("http://127.0.0.1:8080");
+  });
+
+  it("test_zebase_com_endereco_externo_e_ignorado_e_usa_o_padrao", () => {
+    expect(enderecosDoZe("?zebase=http://192.168.0.10:9090").base).toBe("http://127.0.0.1:8081");
+  });
+
+  it("test_endereco_que_so_imita_o_local_e_ignorado", () => {
+    expect(enderecosDoZe("?ze=http://127.0.0.1.exemplo.com:8080").destilado).toBe("http://127.0.0.1:8080");
+  });
+
+  it("test_endereco_local_com_caminho_e_ignorado", () => {
+    expect(enderecosDoZe("?ze=http://127.0.0.1:9000/caminho").destilado).toBe("http://127.0.0.1:8080");
+  });
+
+  it("test_endereco_local_127_0_0_1_e_aceito", () => {
+    expect(enderecosDoZe("?ze=http://127.0.0.1:9000").destilado).toBe("http://127.0.0.1:9000");
+  });
 });
