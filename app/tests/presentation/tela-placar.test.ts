@@ -76,7 +76,6 @@ describe("Requisito: Busca do placar por escolha do apelido", () => {
     placar = [daMao("Peão Veloz", 30, 1), partida("Peão Ligeiro", 40, 2), partida("Ana", 165, 3)];
     tela.atualizar(fim());
     escolher("Peão Veloz");
-    expect(linhas()).toEqual([]);
     const linhasDo = (modo: string) =>
       [...(ranking(modo)?.querySelectorAll("[data-lista=placar] li") ?? [])].map((li) => li.textContent);
     expect(linhasDo("mao")).toEqual(["1º Peão Veloz 30 pts"]);

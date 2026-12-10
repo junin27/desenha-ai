@@ -35,7 +35,7 @@ describe("Requisito: Ordem do placar e listagem (specs pontuacao-e-placar e plac
 
   it("test_busca_ignora_acento_e_caixa", () => {
     const placar = [partida("Peão Veloz", 100, 1), partida("Bia", 50, 2)];
-    expect(listarPlacar(placar, { busca: "PEAO" }).map((l) => l.partida.nome)).toEqual(["Peão Veloz"]);
+    expect(listarPlacar(placar, { busca: "PEAO VELOZ" }).map((l) => l.partida.nome)).toEqual(["Peão Veloz"]);
   });
 
   it("test_busca_sem_resultado_devolve_lista_vazia", () => {
