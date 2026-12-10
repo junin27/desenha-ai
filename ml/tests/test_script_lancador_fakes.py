@@ -65,6 +65,10 @@ class CenarioDoLancador:
         self.agora = 0.0
         self.processos: list[ProcessoFalso] = []
         self.navegadores: list[ProcessoFalso] = []
+        self.jobs_do_navegador: list[object] = []
+        self.navegador_sai_logo = False
+        self.navegador_falha = False
+        self.job: object = None
         self.dormidas = 0
         self.aos_dormir: Callable[[CenarioDoLancador], None] = lambda _cenario: None
 
@@ -89,21 +93,32 @@ def _tabela_com_donos(donos: dict[int, int]) -> bytes:
     return struct.pack("<I", len(donos)) + linhas
 
 
+def _abrir_navegador_falso(cenario: CenarioDoLancador, job: object) -> ProcessoFalso:
+    if cenario.navegador_falha:
+        raise OSError("arquivo não encontrado")
+    navegador = ProcessoFalso(999, 0)
+    navegador.vivo = not cenario.navegador_sai_logo
+    cenario.navegadores.append(navegador)
+    cenario.jobs_do_navegador.append(job)
+    return navegador
+
+
 def _preparar(script: Any, cenario: CenarioDoLancador) -> None:
-    def spawn(_job: object, linha: list[str], _registro: object) -> ProcessoFalso:
+    def spawn(job: object, linha: list[str], _registro: object) -> ProcessoFalso:
+        if "--port" not in linha:  # o navegador não tem porta: sobe pelo mesmo caminho do Job Object
+            return _abrir_navegador_falso(cenario, job)
         porta = int(linha[linha.index("--port") + 1])
         pid = PID_DO_DESTILADO if porta == 8080 else PID_DO_BASE
         processo = ProcessoFalso(pid, porta)
         cenario.processos.append(processo)
         return processo
 
-    def popen(_argumentos: list[str]) -> ProcessoFalso:
-        navegador = ProcessoFalso(999, 0)
-        cenario.navegadores.append(navegador)
-        return navegador
+    def popen_direto(_argumentos: list[str]) -> ProcessoFalso:
+        raise AssertionError("o navegador tem de subir pelo Job Object, não por subprocess direto")
 
+    cenario.job = types.SimpleNamespace(fechar=lambda: None)
     script.ler_manifesto = lambda: Ok(Manifesto("b12651", "x", False, (ARQUIVO_DO_MANIFESTO,)))
-    script.criar_job_que_encerra_os_filhos = lambda: types.SimpleNamespace(fechar=lambda: None)
+    script.criar_job_que_encerra_os_filhos = lambda: cenario.job
     script._entradas = lambda _manifesto: EntradasDoPlano(
         "llama-server.exe", "ze.gguf", 1, "base.gguf", 1, "jogo", 16 * GIB
     )
@@ -113,7 +128,7 @@ def _preparar(script: Any, cenario: CenarioDoLancador) -> None:
     script.modelo_confere = lambda _porta, _modelo: True
     script.tabela_tcp_do_windows = lambda: cenario.tabela
     script.localizar_navegador = lambda _existe, _pastas: Ok(("Chrome", "chrome.exe"))
-    script.subprocess = types.SimpleNamespace(Popen=popen, TimeoutExpired=TimeoutError)
+    script.subprocess = types.SimpleNamespace(Popen=popen_direto, TimeoutExpired=TimeoutError)
     script.time = types.SimpleNamespace(monotonic=lambda: cenario.agora, sleep=cenario.dormir)
 
 
@@ -183,12 +198,34 @@ def test_navegador_que_nao_abre_vira_erro_e_encerra_os_servidores(capsys: pytest
     """Requisito "Lançador só abre o quiosque no próprio servidor": navegador que falha sai com erro."""
     script = _carregar_script("iniciar_demo")
     cenario = CenarioDoLancador(tabela=_tabela_com_donos({8080: PID_DO_DESTILADO, 8081: PID_DO_BASE}))
+    cenario.navegador_falha = True
     _preparar(script, cenario)
 
-    def popen_que_falha(_argumentos: list[str]) -> ProcessoFalso:
-        raise OSError("arquivo não encontrado")
+    assert script.main() == 1
+    assert "navegador" in capsys.readouterr().err
+    assert all(processo.terminado for processo in cenario.processos)
 
-    script.subprocess = types.SimpleNamespace(Popen=popen_que_falha, TimeoutExpired=TimeoutError)
+
+def test_navegador_entra_no_job_do_lancador_para_morrer_com_ele() -> None:
+    """Requisito "Navegador do quiosque encerrado com o lançador" (14º ciclo, 8daad04f): mesmo grupo de processos."""
+    script = _carregar_script("iniciar_demo")
+    cenario = CenarioDoLancador(tabela=_tabela_com_donos({8080: PID_DO_DESTILADO, 8081: PID_DO_BASE}))
+    cenario.aos_dormir = _destilado_morre_depois_de(sondas=8)
+    _preparar(script, cenario)
+
+    assert script.main() == 1
+    assert len(cenario.jobs_do_navegador) == 1
+    assert cenario.jobs_do_navegador[0] is cenario.job
+
+
+def test_navegador_que_encerra_logo_depois_de_aberto_e_erro_e_encerra_os_servidores(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Requisito "Navegador do quiosque encerrado com o lançador": navegador que sai logo é erro."""
+    script = _carregar_script("iniciar_demo")
+    cenario = CenarioDoLancador(tabela=_tabela_com_donos({8080: PID_DO_DESTILADO, 8081: PID_DO_BASE}))
+    cenario.navegador_sai_logo = True
+    _preparar(script, cenario)
 
     assert script.main() == 1
     assert "navegador" in capsys.readouterr().err
