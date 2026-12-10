@@ -32,16 +32,25 @@ describe("etapas da partida", () => {
     expect(etapas).not.toContain("charada");
   });
 
-  it("test_apelido_parecido_com_palavra_bloqueada_comeca", async () => {
+  it("test_apelido_da_lista_comeca_a_partida", async () => {
     const { partida } = montarPartida();
-    await partida.comecar("Cuscuz");
+    await partida.comecar("Pequi Curioso");
     expect(partida.estado.etapa).toBe("charada");
   });
 
-  it("nome valido é limpo e leva à charada da primeira rodada", async () => {
+  // Achado e9338a51 (14º ciclo do Mantis, D22): só um apelido da lista começa a partida.
+  it("test_nome_fora_da_lista_da_erro_nome_invalido_e_nao_comeca", async () => {
+    const { partida, etapas } = montarPartida();
+    await partida.comecar("Zé Fora");
+    expect(partida.estado.etapa).toBe("inicio");
+    expect(partida.estado.erro?.codigo).toBe("nome_invalido");
+    expect(etapas).not.toContain("charada");
+  });
+
+  it("nome valido da lista é limpo e leva à charada da primeira rodada", async () => {
     const { partida } = montarPartida();
-    await partida.comecar("  Zé   da Roça ");
-    expect(partida.estado.nome).toBe("Zé da Roça");
+    await partida.comecar("  Tatu   Ligeiro ");
+    expect(partida.estado.nome).toBe("Tatu Ligeiro");
     expect(partida.estado.etapa).toBe("charada");
     expect(partida.estado.rodada).toBe(0);
   });
