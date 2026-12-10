@@ -46,7 +46,7 @@ from desenha_ml.demo.configuracao import (
     PORTA_DO_DESTILADO,
 )
 from desenha_ml.demo.configuracao import TEMPERATURA as TEMPERATURA_DA_CHARADA
-from desenha_ml.demo.dono_da_porta import dono_e_llama_server, pid_dono_da_porta
+from desenha_ml.demo.dono_da_porta import dono_e_o_llama_da_demo, pid_dono_da_porta
 from desenha_ml.demo.manifesto import Manifesto, comparar_com_o_disco
 from desenha_ml.demo.politicas import RegistroDePoliticas, politicas_faltando
 from desenha_ml.demo.saude import esperar_servidores
@@ -158,7 +158,9 @@ def pedir_charada(porta: int) -> tuple[str, float, int] | None:
     )
 
 
-def ocupacao_da_porta(porta: int, modelo_esperado: str | None) -> OcupacaoDaPorta:
+def ocupacao_da_porta(
+    porta: int, modelo_esperado: str | None, executavel_da_demo: str
+) -> OcupacaoDaPorta:
     """Livre; "da_demo" só se a porta responde /health e /props com o GGUF da demo; senão é outro programa.
 
     /health sozinho não identifica o dono: quem responde {"status":"ok"} pode ser qualquer programa.
@@ -171,16 +173,18 @@ def ocupacao_da_porta(porta: int, modelo_esperado: str | None) -> OcupacaoDaPort
     if (
         sondar_health(porta) == "pronto"
         and modelo_confere(porta, modelo_esperado)
-        and _dono_da_porta_e_llama_server(porta)
+        and _dono_da_porta_e_o_llama(porta, executavel_da_demo)
     ):
         return "da_demo"
     return "outro"
 
 
-def _dono_da_porta_e_llama_server(porta: int) -> bool:
-    """/props e /health podem ser copiados por outro programa; o dono em LISTEN tem de ser um llama-server."""
+def _dono_da_porta_e_o_llama(porta: int, executavel_da_demo: str) -> bool:
+    """/props e /health podem ser copiados por outro programa; o dono em LISTEN tem de ser o llama da pasta da demo."""
     pid = pid_dono_da_porta(tabela_tcp_do_windows(), HOST_LOCAL, porta)
-    return pid is not None and dono_e_llama_server(caminho_do_executavel(pid))
+    return pid is not None and dono_e_o_llama_da_demo(
+        caminho_do_executavel(pid), executavel_da_demo
+    )
 
 
 def item_das_politicas(registro: RegistroDePoliticas) -> ItemDoChecklist:
@@ -245,7 +249,7 @@ def conferir() -> list[ItemDoChecklist]:
         PORTA_DO_BASE: entradas.gguf_base,
     }
     ocupacao = {
-        porta: ocupacao_da_porta(porta, modelos[porta])
+        porta: ocupacao_da_porta(porta, modelos[porta], entradas.executavel)
         for porta in (PORTA_DO_DESTILADO, PORTA_DO_BASE)
     }
     demo_no_ar = ocupacao[PORTA_DO_DESTILADO] == "da_demo"

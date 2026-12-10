@@ -258,7 +258,7 @@ def test_politicas_do_quiosque_presentes_deixam_a_conferencia_ok() -> None:
 def test_llama_server_de_outra_pasta_e_outro_programa_mesmo_com_health_e_props(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Requisito "Conferência da demo confere o dono da porta" (14º ciclo, 58459efb): outra pasta não é a demo."""
+    """Requisito "Conferência da demo confere o dono da porta" (14º ciclo, 58459efb): outra pasta recusada."""
     script = _carregar_script()
     _preparar_porta_que_responde(monkeypatch, script, pid_dono=PID_DO_IMITADOR)
     monkeypatch.setattr(

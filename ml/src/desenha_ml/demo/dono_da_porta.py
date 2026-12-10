@@ -13,12 +13,11 @@ Exemplo:
 """
 
 import ipaddress
-import ntpath
+import os
 import struct
 from dataclasses import dataclass
 
 ESTADO_ESCUTANDO = 2  # MIB_TCP_STATE_LISTEN
-NOME_DO_LLAMA_SERVER = "llama-server.exe"  # o executável que o lançador sobe; outro dono não é da demo
 ENDERECO_TODOS = "0.0.0.0"  # listener em todos os endereços também ocupa a porta
 TAMANHO_DO_CABECALHO = 4  # dwNumEntries
 CAMPOS_DA_LINHA = 6  # dwState, dwLocalAddr, dwLocalPort, dwRemoteAddr, dwRemotePort, dwOwningPid
@@ -87,8 +86,16 @@ def porta_e_nossa(dados: bytes | None, endereco: str, porta: int, pid_do_llama: 
     return dono_confere(pid_dono_da_porta(dados, endereco, porta), pid_do_llama)
 
 
-def dono_e_llama_server(caminho_do_executavel: str | None) -> bool:
-    """Só o llama-server conta como a demo; sem caminho (API de processo indisponível) não confere."""
-    if caminho_do_executavel is None:
+def dono_e_o_llama_da_demo(caminho_do_processo: str | None, caminho_do_llama_da_demo: str) -> bool:
+    """Só o llama-server da pasta da demo conta: o caminho inteiro, sem diferença de maiúsculas (58459efb).
+
+    Comparar só o nome aceitava um llama-server.exe de qualquer pasta. Sem o caminho do processo (API de
+    processo indisponível) não confere.
+    """
+    if caminho_do_processo is None:
         return False
-    return ntpath.basename(caminho_do_executavel).casefold() == NOME_DO_LLAMA_SERVER
+    return _normalizar_caminho(caminho_do_processo) == _normalizar_caminho(caminho_do_llama_da_demo)
+
+
+def _normalizar_caminho(caminho: str) -> str:
+    return os.path.normcase(os.path.abspath(caminho))
