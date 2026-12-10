@@ -140,6 +140,35 @@ def _destilado_morre_depois_de(sondas: int) -> Callable[[CenarioDoLancador], Non
     return aos_dormir
 
 
+def _navegador_fecha_depois_de(conferencias: int) -> Callable[[CenarioDoLancador], None]:
+    """Conta as esperas a partir da primeira depois de abrir o navegador (a de 2 s), não as da subida dos servidores."""
+    inicio: list[int] = []
+
+    def aos_dormir(cenario: CenarioDoLancador) -> None:
+        if not cenario.navegadores:
+            return
+        if not inicio:
+            inicio.append(cenario.dormidas)
+        if cenario.dormidas - inicio[0] >= conferencias:
+            cenario.navegadores[0].vivo = False
+
+    return aos_dormir
+
+
+def test_navegador_fechado_durante_a_demo_encerra_os_servidores_e_sai_com_zero(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Requisito "Navegador do quiosque encerrado com o lançador" (14º ciclo, 8daad04f): fechar o navegador encerra a demo."""
+    script = _carregar_script("iniciar_demo")
+    cenario = CenarioDoLancador(tabela=_tabela_com_donos({8080: PID_DO_DESTILADO, 8081: PID_DO_BASE}))
+    cenario.aos_dormir = _navegador_fecha_depois_de(conferencias=3)
+    _preparar(script, cenario)
+
+    assert script.main() == 0
+    assert all(processo.terminado for processo in cenario.processos)
+    assert "navegador" in capsys.readouterr().out
+
+
 def test_lancador_recusa_porta_ocupada_sem_subir_nenhum_servidor(capsys: pytest.CaptureFixture[str]) -> None:
     """Requisito "Lançador só abre o quiosque no próprio servidor": porta ocupada não sobe servidor."""
     script = _carregar_script("iniciar_demo")
