@@ -112,7 +112,7 @@ def test_elisao_com_uma_letra_antes_do_apostrofo_existe_quando_a_palavra_depois_
     dicionario: Dicionario,
 ) -> None:
     assert _existe("d'água", dicionario)
-    assert _existe("n’água", dicionario)
+    assert _existe("n\u2019água", dicionario)
 
 
 def test_apostrofo_sem_elisao_valida_nao_existe(dicionario: Dicionario) -> None:

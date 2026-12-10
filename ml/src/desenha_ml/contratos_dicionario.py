@@ -97,7 +97,7 @@ CASOS_DO_DICIONARIO: tuple[str, ...] = (
     "segita",
     # elisão com apóstrofo reto e tipográfico; sem a letra antes, ou com palavra inexistente depois, não vale
     "d'água",
-    "n’água",
+    "n\u2019água",
     "d'xyzzy",
     "vacas'",
     "ab'agua",

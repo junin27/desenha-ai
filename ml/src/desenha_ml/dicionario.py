@@ -18,8 +18,8 @@ MARCA_CRUZADA = "Y"
 # O VERO traz abreviaturas de uma letra ("v", volt); só estas são palavras da charada. Conferido antes de
 # tirar o acento, porque "á" e "ó" virariam "a" e "o" e passariam como se fossem palavras.
 PALAVRAS_DE_UMA_LETRA = frozenset({"a", "e", "o", "é", "à", "ô"})
-# Elisão: "d'água" e "n’água" são duas palavras; o apóstrofo separa (tipográfico ou reto).
-PADRAO_DO_APOSTROFO = re.compile("['’]")
+# Elisão: "d'água" e "n\u2019água" são duas palavras; o apóstrofo separa (reto ou tipográfico).
+PADRAO_DO_APOSTROFO = re.compile("['\u2019]")
 
 
 @dataclass(frozen=True)

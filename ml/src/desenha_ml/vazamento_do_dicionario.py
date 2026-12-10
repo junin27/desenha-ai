@@ -12,7 +12,7 @@ from desenha_ml.dicionario import Dicionario, existe, normalizar, raizes_da_pala
 
 PREPOSICOES_IGNORADAS = frozenset({"de", "da", "do"})
 # Palavra com hífen ou apóstrofo interno ("vaca-brava", "d'água") é uma só; hífen solto (" - ") separa.
-_PALAVRA_DA_CHARADA = re.compile(r"[^\W_]+(?:['’-][^\W_]+)*")
+_PALAVRA_DA_CHARADA = re.compile(r"[^\W_]+(?:[\'\u2019-][^\W_]+)*")
 
 
 def vaza_pelo_dicionario(palavra_secreta: str, texto: str, dicionario: Dicionario) -> bool:
