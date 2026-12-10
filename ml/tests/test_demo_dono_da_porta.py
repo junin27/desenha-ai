@@ -10,6 +10,7 @@ import struct
 from desenha_ml.demo.dono_da_porta import (
     ESTADO_ESCUTANDO,
     dono_confere,
+    dono_e_llama_server,
     ler_tabela_tcp,
     pid_dono_da_porta,
     porta_e_nossa,
@@ -118,3 +119,15 @@ def test_nosso_llama_dono_da_porta_e_aceito() -> None:
     dados = _tabela([(ESTADO_ESCUTANDO, LOCAL, PORTA, 555)])
 
     assert porta_e_nossa(dados, LOCAL, PORTA, pid_do_llama=555) is True
+
+
+def test_dono_da_porta_so_e_da_demo_se_o_executavel_for_llama_server() -> None:
+    """Requisito "Conferência da demo confere o dono da porta" (14º ciclo, 58459efb)."""
+    assert dono_e_llama_server(r"C:\demo\llama\llama-server.exe") is True
+    assert dono_e_llama_server(r"C:\demo\llama\LLAMA-SERVER.EXE") is True
+    assert dono_e_llama_server(r"C:\Python\python.exe") is False
+
+
+def test_executavel_desconhecido_nao_e_llama_server() -> None:
+    """Falha fechada: sem o caminho do processo (API indisponível), não confere."""
+    assert dono_e_llama_server(None) is False
