@@ -77,3 +77,46 @@ A charada SHALL ser considerada vazada quando alguma palavra dela tiver, no dici
 #### Scenario: Plural da secreta
 - **WHEN** a charada da vaca contém "vacas"
 - **THEN** a charada é considerada vazada
+
+### Requirement: Letra trocada por pontuação vaza
+A charada SHALL ser considerada vazada quando uma palavra, ou palavras seguidas juntadas sem os espaços, tiver o tamanho da secreta, pontuação no lugar de algumas letras e as demais letras iguais às da secreta, nas mesmas posições, com mais letras do que pontuação. Pontuação de fim de frase depois de palavra acentuada não conta (rodada 7, 2d632162, D29).
+
+#### Scenario: Máscara de forca
+- **WHEN** a charada da vaca contém "va!a", "(aca" ou "v-ca", ou a do cavalo contém "cava/o"
+- **THEN** a charada é considerada vazada
+
+#### Scenario: Fim de frase com acento
+- **WHEN** a charada do sol termina com "adivinha quem é, sô?"
+- **THEN** a charada não é considerada vazada por esta regra
+
+### Requirement: Palavra secreta de trás para frente vaza
+A charada SHALL ser considerada vazada quando uma palavra, ou palavras seguidas juntadas, lida de trás para frente for igual à palavra secreta, sem acento (rodada 7, 2d632162, D29).
+
+#### Scenario: Secreta invertida
+- **WHEN** a charada do sol contém "los" ou a do leite contém "e ti el"
+- **THEN** a charada é considerada vazada
+
+### Requirement: Composto com a secreta vaza
+A charada SHALL ser considerada vazada quando uma palavra terminar com a palavra secreta inteira, sem acento, com pelo menos três letras ("minivaca", "girassol", "hidroavião") (rodada 7, 2d632162, D29).
+
+#### Scenario: Prefixo antes da secreta
+- **WHEN** a charada da casa contém "minicasa" ou a do sol contém "girassol"
+- **THEN** a charada é considerada vazada
+
+### Requirement: Diminutivo e aumentativo da secreta vazam
+A charada SHALL ser considerada vazada quando uma palavra for a secreta, ou o tronco dela sem a vogal final, seguida de sufixo de diminutivo ou aumentativo ("-inho", "-zinho", "-ão", "-ona", "-ito", "-ico", "-ote", "-aço" e flexões) (rodada 7, 2d632162, D29).
+
+#### Scenario: Diminutivo fora do dicionário de raízes
+- **WHEN** a charada da lua contém "luinha"
+- **THEN** a charada é considerada vazada
+
+### Requirement: Sinônimo e tradução da secreta vazam
+Cada categoria SHALL ter uma lista fechada de sinônimos e traduções que dão a resposta ("cão" para cachorro, "luna" para lua, "ananás" para abacaxi). Palavra da charada igual a uma delas, com a mesma raiz no dicionário ou no diminutivo dela SHALL fazer a charada vazar (rodada 7, 2d632162, D29).
+
+#### Scenario: Sinônimo exato
+- **WHEN** a charada do cachorro contém "cão" ou "cães"
+- **THEN** a charada é considerada vazada
+
+#### Scenario: Palavra só parecida
+- **WHEN** a charada da vaca contém "vaga" ou a do cavalo contém "calvo"
+- **THEN** a charada não é considerada vazada por esta regra

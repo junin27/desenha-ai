@@ -176,3 +176,27 @@ Isso é ortografia, e nenhuma regra de caracteres fecha. O usuário escolheu o d
 - A reserva sem dicionário segue com a regra antiga: o texto é nosso e já foi conferido. Com o dicionário, ela recusa as 3 charadas com palavra fora dele ("cochoada", "descapis", "Segita"), e toda categoria continua com charada limpa.
 - Medição final sobre as 307 charadas: 10 rejeitadas (3,3%). São 7 do dataset e 3 da reserva, todas por palavra fora do dicionário. A regra da raiz não rejeitou nenhuma charada legítima.
 - `ml/src/desenha_ml/dicionario.py` tem 306 linhas, acima das 300 que pedem aviso e abaixo do limite de 500.
+
+### D29 — Máscara, inversão, composto, diminutivo e sinônimos (rodada 7 do re-ataque, 2d632162)
+
+**Contexto:** a rodada 7 achou 339 contornos que passam com o dicionário. Em todos eles, a palavra da charada existe no VERO, mas mesmo assim entrega a resposta:
+- letra trocada por pontuação ("va!a", "cava/o", "(aca"), que o separador de palavras parte em palavras reais;
+- palavra invertida ("los" para sol);
+- composto com a secreta no fim ("minivaca", "girassol");
+- diminutivo que o VERO não liga à raiz ("luinha");
+- sinônimo ou tradução que está no VERO ("cão", "luna", "ananás", "serpente").
+
+**Decisão:** cinco regras novas, em Python e TypeScript, com contrato:
+1. Máscara: uma palavra, ou palavras seguidas juntadas sem espaço, do tamanho da secreta, com pontuação no lugar de letras e o resto das letras igual. Precisa ter mais letras do que pontuação. A pontuação de fim de frase (. , ! ? ; : …) só conta como máscara quando a palavra não tem acento: "sô?" é dialeto, e "so!" é máscara.
+2. Inversão: uma palavra, ou palavras seguidas juntadas, de trás para frente igual à secreta.
+3. Composto: uma palavra que termina com a secreta inteira, de três letras ou mais.
+4. Diminutivo e aumentativo: a secreta, ou o tronco dela sem a vogal final, mais um sufixo de uma lista fechada.
+5. Sinônimos e traduções: lista fechada por categoria, com o que dá a resposta e está ou pode estar no VERO. Vale por forma igual, por mesma raiz no dicionário e por diminutivo. A fonte é o Python, e um contrato confere a mesma lista no TypeScript.
+
+**O que não entra:**
+- Palavra só parecida ("vaga", "calvo", "lula", "sou"): não mostra a resposta.
+- Palavra da mesma área que não é o objeto ("caminhão" e "caminhoneiro" para caminhonete, "violino" e "guitarra" para violão, "nevoeiro" para nuvem, "oculista" para óculos, "chapada", "fogueteiro"): a charada pode usar essas palavras como pista.
+- "paiol" e "tulha" não entram nos sinônimos de celeiro. São tipos de depósito que as charadas legítimas usam ("lá em cima do paiol"), e o protótipo mostrou que só elas dariam falso positivo.
+- "mariposa" também fica de fora: em português é outro inseto.
+
+**Medição do protótipo** (scratchpad, `prototipo_d29.py`): nas 307 charadas legítimas, máscara 0 (com a regra do acento), inversão 0, composto 0, diminutivo 0 e sinônimos 0 (sem "paiol"). Dos 339 contornos da r7, sobram só os parônimos acima, o controle legítimo e "so" com pontuação final, que a regra do acento fecha.
