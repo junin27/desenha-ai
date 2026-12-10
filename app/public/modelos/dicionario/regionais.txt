@@ -9,3 +9,8 @@ peãozada
 peonzada
 # diminutivo plural legítimo
 galhinhos
+# palavras comuns que faltam no VERO (função e fala cotidiana)
+mais
+# regionais do dataset: diminutivo e aumentativo de fala caipira
+frizinho
+motorada

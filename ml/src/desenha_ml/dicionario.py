@@ -15,8 +15,11 @@ MARCA_VAZIA = "0"
 CONDICAO_SEMPRE = "."
 CABECALHO_DE_REGRAS = ("PFX", "SFX")
 MARCA_CRUZADA = "Y"
-# O VERO traz abreviaturas de uma letra ("v", volt); só estas três são palavras da charada.
-PALAVRAS_DE_UMA_LETRA = frozenset({"a", "e", "o"})
+# O VERO traz abreviaturas de uma letra ("v", volt); só estas são palavras da charada. Conferido antes de
+# tirar o acento, porque "á" e "ó" virariam "a" e "o" e passariam como se fossem palavras.
+PALAVRAS_DE_UMA_LETRA = frozenset({"a", "e", "o", "é", "à", "ô"})
+# Elisão: "d'água" e "n’água" são duas palavras; o apóstrofo separa (tipográfico ou reto).
+PADRAO_DO_APOSTROFO = re.compile("['’]")
 
 
 @dataclass(frozen=True)
@@ -263,10 +266,29 @@ def _cruza(prefixo: RegraDePrefixo, sufixo: RegraDeSufixo, raiz: str, raizes: Ra
 
 
 def existe(palavra: str, afixos: Afixos, raizes: Raizes, regionais: frozenset[str] = frozenset()) -> bool:
-    """Palavra existe se está na lista regional ou gera raiz; com hífen, cada parte tem de existir."""
+    """Palavra existe se está na lista regional ou gera raiz; com hífen ou apóstrofo, cada parte existe.
+
+    Uma palavra de uma letra só existe se for a, e, o, é, à ou ô (conferido antes de tirar o acento).
+    """
+    if len(palavra) == 1:
+        return palavra.lower() in PALAVRAS_DE_UMA_LETRA
+    partes_do_apostrofo = PADRAO_DO_APOSTROFO.split(palavra)
+    if len(partes_do_apostrofo) > 1:
+        return _existe_com_elisao(partes_do_apostrofo, afixos, raizes, regionais)
+    return _existe_sem_apostrofo(palavra, afixos, raizes, regionais)
+
+
+def _existe_com_elisao(partes: list[str], afixos: Afixos, raizes: Raizes, regionais: frozenset[str]) -> bool:
+    """Só uma letra antes do apóstrofo é elisão ("d", "n"); a palavra depois tem de existir sozinha."""
+    if len(partes) != 2 or len(partes[0]) != 1 or not partes[1]:
+        return False
+    return _existe_sem_apostrofo(partes[1], afixos, raizes, regionais)
+
+
+def _existe_sem_apostrofo(palavra: str, afixos: Afixos, raizes: Raizes, regionais: frozenset[str]) -> bool:
     forma = normalizar(palavra)
-    if len(forma) == 1:
-        return forma in PALAVRAS_DE_UMA_LETRA
+    if not forma:
+        return False
     if forma in regionais or raizes_da_palavra(forma, afixos, raizes):
         return True
     partes = forma.split("-")

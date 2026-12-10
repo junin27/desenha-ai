@@ -51,8 +51,8 @@ CASOS_DO_DICIONARIO: tuple[str, ...] = (
     "e",
     "o",
     "ô",
-    "á",
     "é",
+    "à",
     "v",
     # abreviaturas e números: não são palavras da charada
     "4",
@@ -69,6 +69,9 @@ CASOS_DO_DICIONARIO: tuple[str, ...] = (
     "peaozada",
     "peonzada",
     "galhinhos",
+    "mais",
+    "frizinho",
+    "motorada",
     # erros de escrita da palavra secreta e de digitação do dataset
     "vaaca",
     "acav",
@@ -89,12 +92,19 @@ CASOS_DO_DICIONARIO: tuple[str, ...] = (
     "vaca-",
     "-vaca",
     "--",
-    "mais",
     "d",
-    "frizinho",
     "cochoada",
-    "motorada",
     "segita",
+    # elisão com apóstrofo reto e tipográfico; sem a letra antes, ou com palavra inexistente depois, não vale
+    "d'água",
+    "n’água",
+    "d'xyzzy",
+    "vacas'",
+    "ab'agua",
+    # palavras de uma letra acentuadas: só a, e, o, é, à, ô são palavras
+    "á",
+    "ó",
+    "u",
     # vazio e espaço não são palavras
     "",
     " ",
