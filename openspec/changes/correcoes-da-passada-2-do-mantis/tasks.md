@@ -117,6 +117,8 @@
 
 - [ ] 3.54 Teste e correção: câmera com tempo limite para ligar, e teste da composição de que o placar só mostra apelidos da lista (rodada 3: D25, d48d4e70)
 
+- [ ] 3.55 Teste e correção: servidor que não abre encerra os já abertos e vira erro como valor (rodada 3: D25)
+
 ## 4. Conferência
 
 - [ ] 4.1 Ciclo completo do Mantis (todas as skills) sobre o código corrigido, sem achados abertos

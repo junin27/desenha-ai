@@ -311,3 +311,25 @@ def test_lancador_com_politicas_do_navegador_localizado_segue_e_abre_o_quiosque(
 
     assert script.main() == 1
     assert len(cenario.navegadores) == 1
+
+
+def test_servidor_que_nao_abre_encerra_os_ja_abertos_e_sai_com_erro(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Requisito "Servidor que não sobe encerra a demo como erro": sem exceção crua e sem servidor órfão."""
+    script = _carregar_script("iniciar_demo")
+    cenario = CenarioDoLancador(tabela=_tabela_com_donos({8080: PID_DO_DESTILADO, 8081: PID_DO_BASE}))
+    _preparar(script, cenario)
+    abrir_de_verdade = script.iniciar_no_job
+
+    def abrir_falhando_na_8081(job: object, linha: list[str], registro: object) -> object:
+        if "8081" in linha:
+            raise OSError("acesso negado")
+        return abrir_de_verdade(job, linha, registro)
+
+    script.iniciar_no_job = abrir_falhando_na_8081
+
+    assert script.main() == 1
+    assert "8081" in capsys.readouterr().err
+    assert cenario.navegadores == []
+    assert all(processo.terminado for processo in cenario.processos)
