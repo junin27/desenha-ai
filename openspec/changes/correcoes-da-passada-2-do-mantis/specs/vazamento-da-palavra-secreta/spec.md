@@ -20,7 +20,7 @@ A conferência de vazamento SHALL considerar também o texto normalizado (sem ac
 - **THEN** a charada não é considerada vazada
 
 ### Requirement: Charada só com o alfabeto do português
-A charada SHALL ser aceita só se cada caractere estiver no alfabeto fechado do português: letras de a a z, as letras acentuadas do português (á à â ã é ê í ó ô õ ú ü ç) em minúscula e maiúscula, espaço, a pontuação . , ! ? ; : - ' " ( ) e as aspas, travessões e reticências tipográficos. Dígito SHALL ficar separado de letra, e a barra "/" só entre duas letras. Fora disso, a charada SHALL ser tratada como vazada (rodada 5 do re-ataque do 14º ciclo do Mantis, 2d632162, D27).
+A charada, depois do NFC, SHALL ser aceita só se cada caractere estiver no alfabeto fechado do português: letras de a a z, as letras acentuadas do português (á à â ã é ê í ó ô õ ú ü ç) em minúscula e maiúscula, espaço, a pontuação . , ! ? ; : - ' " ( ) e as aspas, travessões e reticências tipográficos. Dígito SHALL ficar separado de letra, e a barra "/" só entre duas letras ou entre dois espaços (separador de verso). Fora disso, a charada SHALL ser tratada como vazada (rodada 5 do re-ataque do 14º ciclo do Mantis, 2d632162, D27).
 
 #### Scenario: Caractere fora do alfabeto
 - **WHEN** a charada da vaca contém "ѵaca", "vaȼa", "∨aca" ou "/aca", ou a da girafa contém "gırafa"
@@ -29,6 +29,10 @@ A charada SHALL ser aceita só se cada caractere estiver no alfabeto fechado do 
 #### Scenario: Dígito no meio da palavra
 - **WHEN** a charada da vaca contém "v4c4" ou a da borboleta contém "bor1bole1ta"
 - **THEN** a charada é considerada vazada
+
+#### Scenario: Verso separado por barra
+- **WHEN** a charada da aranha é "Tece rede sem tear / Caçadora de padrão"
+- **THEN** a charada não é considerada vazada
 
 #### Scenario: Número separado
 - **WHEN** a charada da vaca é "Tenho 4 patas e dou leite, sô"
