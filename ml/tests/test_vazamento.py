@@ -114,3 +114,46 @@ def test_disfarce_de_escrita_vaza(secreta: str, texto: str) -> None:
 
 def test_largura_total_vira_forma_comparavel_comum() -> None:
     assert forma_comparavel(_VACA_DE_LARGURA_TOTAL) == ["vaca"]
+
+
+# Spec vazamento-da-palavra-secreta, "Charada só com letras do alfabeto latino" e "Palavra secreta partida em
+# pedaços" (rodada 4 do re-ataque do 14º ciclo, 2d632162, D26). Caracteres montados com chr().
+_IZHITSA = chr(0x0475)
+_ZHE_CIRILICO = chr(0x0436)
+_PSI_GREGO = chr(0x03C8)
+_ESPACO_DE_LARGURA_ZERO = chr(0x200B)
+_GIRAFA_DE_LARGURA_TOTAL = "".join(chr(codigo) for codigo in (0xFF47, 0xFF49, 0xFF52, 0x0020, 0xFF41, 0xFF46, 0xFF41))
+
+
+@pytest.mark.parametrize(
+    ("secreta", "texto"),
+    [
+        ("vaca", f"Quem é {_IZHITSA}aca?"),
+        ("gato", f"Quem é o g{_ZHE_CIRILICO}to?"),
+        ("vaca", f"Quem é {_PSI_GREGO}aca?"),
+    ],
+)
+def test_letra_fora_do_alfabeto_latino_vaza(secreta: str, texto: str) -> None:
+    assert vaza(secreta, texto)
+
+
+def test_letras_latinas_com_diacritico_nao_vazam_por_alfabeto() -> None:
+    assert not vaza("vaca", "Ñandu, ação e pão são coisas do sertão")
+
+
+@pytest.mark.parametrize(
+    ("secreta", "texto"),
+    [
+        ("girafa", "gir afa"),
+        ("girafa", "gir-afa"),
+        ("girafa", _GIRAFA_DE_LARGURA_TOTAL),
+        ("girafa", f"gir{_ESPACO_DE_LARGURA_ZERO}afa"),
+        ("cavalo", "cav alo"),
+    ],
+)
+def test_palavras_seguidas_que_formam_a_secreta_vazam(secreta: str, texto: str) -> None:
+    assert vaza(secreta, texto)
+
+
+def test_palavras_que_so_encostam_nao_vazam_por_juncao() -> None:
+    assert not vaza("vaca", "Quem fez nova casa?")

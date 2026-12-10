@@ -84,3 +84,41 @@ describe("Requisito: Disfarces de escrita vazam", () => {
     expect(formaComparavel(VACA_DE_LARGURA_TOTAL)).toEqual(["vaca"]);
   });
 });
+
+// Spec vazamento-da-palavra-secreta, "Charada só com letras do alfabeto latino" e "Palavra secreta partida em
+// pedaços" (rodada 4 do re-ataque do 14º ciclo, 2d632162, D26). Caracteres montados com fromCodePoint.
+const IZHITSA = String.fromCodePoint(0x0475);
+const ZHE_CIRILICO = String.fromCodePoint(0x0436);
+const PSI_GREGO = String.fromCodePoint(0x03c8);
+const ESPACO_DE_LARGURA_ZERO = String.fromCodePoint(0x200b);
+const GIRAFA_DE_LARGURA_TOTAL = String.fromCodePoint(0xff47, 0xff49, 0xff52, 0x0020, 0xff41, 0xff46, 0xff41);
+
+describe("Requisito: Charada só com letras do alfabeto latino (D26)", () => {
+  it.each([
+    ["vaca", `Quem é ${IZHITSA}aca?`],
+    ["gato", `Quem é o g${ZHE_CIRILICO}to?`],
+    ["vaca", `Quem é ${PSI_GREGO}aca?`],
+  ])("test_letra_fora_do_alfabeto_latino_vaza: %s em %j", (secreta, texto) => {
+    expect(vaza(secreta, texto)).toBe(true);
+  });
+
+  it("test_letras_latinas_com_diacritico_nao_vazam_por_alfabeto", () => {
+    expect(vaza("vaca", "Ñandu, ação e pão são coisas do sertão")).toBe(false);
+  });
+});
+
+describe("Requisito: Palavra secreta partida em pedaços (D26)", () => {
+  it.each([
+    ["girafa", "gir afa"],
+    ["girafa", "gir-afa"],
+    ["girafa", GIRAFA_DE_LARGURA_TOTAL],
+    ["girafa", `gir${ESPACO_DE_LARGURA_ZERO}afa`],
+    ["cavalo", "cav alo"],
+  ])("test_palavras_seguidas_que_formam_a_secreta_vazam: %s em %j", (secreta, texto) => {
+    expect(vaza(secreta, texto)).toBe(true);
+  });
+
+  it("test_palavras_que_so_encostam_nao_vazam_por_juncao", () => {
+    expect(vaza("vaca", "Quem fez nova casa?")).toBe(false);
+  });
+});
