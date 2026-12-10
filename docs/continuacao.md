@@ -290,7 +290,13 @@ Os três agentes foram parados. Cada branch está no GitHub (`origin/mantis13-*`
        - Detector da mão: ganhou tempo limite de 30 s.
        - `?ze=`: porta de 1 a 65535.
        - `iniciar_demo.py` e `conferir_demo.py` voltaram a ficar abaixo de 300 linhas.
-     - Próximo: atualizar o `alvo14` para `a8b5e93` e repetir o re-ataque do estágio 11. Depois, os estágios 12 a 15 e o advise, e então o 15º ciclo até zerar.
+     - Rodada 3 do re-ataque (`alvo14` em `a8b5e93`). O que sobrou:
+       - navegador fora do grupo de processos quando o Windows recusa;
+       - "v aca", letras de largura total e cirílicas na palavra secreta;
+       - câmera sem tempo limite.
+       - Dois achados não eram contorno: o eco do placar (a composição filtra pela lista) e o caminho 8.3 (falha fechada).
+     - D25 e as tarefas 3.52 a 3.54 estão na change (`5e8dc41`). Um agente Haiku trabalha em `wt13/lanc14`.
+     - Depois: juntar na `main`, atualizar o `alvo14`, fazer a rodada 4 do re-ataque, depois os estágios 12 a 15 e o advise, e então o 15º ciclo.
 2. Revisar o diff de cada branch, rodar o `verificar.sh` em cada worktree e rodar os atacantes contra cada cópia.
 3. Juntar os três branches na `main` (merge sem force). Rebuildar o `app/dist` (`git add -u app/dist` e `git add -f` nos assets novos), rodar o `verificar.sh`, marcar `[x]` nas tarefas 3.22 a 3.31 e fazer o push.
 4. Remover os worktrees `wt13/*` (primeiro `cmd /c rmdir` nas junções `app/node_modules`), apagar os branches `mantis13-*` locais e remotos, e remover também o worktree `alvo` do Mantis (junções em `alvo/app/node_modules` e `workspace/g6_shadow`).
