@@ -23,7 +23,7 @@ def test_politicas_do_quiosque_bloqueiam_ferramentas_downloads_e_impressao() -> 
     aplicar_politicas(registro)
 
     for chave in (CHAVE_DO_CHROME, r"Software\Policies\Microsoft\Edge"):
-        assert registro.ler(chave, "DeveloperToolsAvailability") == 1
+        assert registro.ler(chave, "DeveloperToolsAvailability") == 2
         assert registro.ler(chave, "DownloadRestrictions") == 3
         assert registro.ler(chave, "PrintingEnabled") == 0
     assert registro.ler(CHAVE_DA_LISTA_DE_BLOQUEIO, "1") == "*"
