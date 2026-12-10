@@ -17,3 +17,10 @@ Se o detector da mão falhar ao carregar, lançar erro ou passar do tempo limite
 #### Scenario: Falha passageira
 - **WHEN** o detector falha na primeira vez e carrega na segunda
 - **THEN** o modo Mão funciona na segunda tentativa
+
+### Requirement: Câmera com tempo limite para ligar
+O pedido da câmera SHALL ter um tempo limite. Passado o limite, o modo Mão SHALL informar a falha e voltar ao mouse, e o pedido que terminar depois SHALL ter as faixas encerradas na hora (re-ataque do 14º ciclo do Mantis, D25).
+
+#### Scenario: Pedido da câmera que não responde
+- **WHEN** o navegador não responde ao pedido da câmera dentro do tempo limite
+- **THEN** o modo Mão volta ao mouse e a câmera que chegar depois é desligada

@@ -84,7 +84,11 @@ O projeto SHALL ter um script que grava, para o usuário do Windows, as polític
 - **THEN** as políticas gravadas por ele somem e as outras chaves não mudam
 
 ### Requirement: Navegador do quiosque encerrado com o lançador
-O navegador SHALL rodar no mesmo grupo de processos do Windows que os servidores, para fechar junto com o lançador mesmo quando a janela é fechada pelo X. Navegador que encerra logo depois de aberto SHALL ser erro, e navegador que encerra a qualquer momento depois SHALL encerrar a demo (14º ciclo do Mantis, 8daad04f, D24).
+O navegador SHALL rodar no mesmo grupo de processos do Windows que os servidores, para fechar junto com o lançador mesmo quando a janela é fechada pelo X. Navegador que encerra logo depois de aberto SHALL ser erro, e navegador que encerra a qualquer momento depois SHALL encerrar a demo. Se o navegador não entrar no grupo de processos, o lançador SHALL encerrá-lo antes de sair com erro (14º ciclo do Mantis, 8daad04f, D24, D25).
+
+#### Scenario: Navegador fora do grupo
+- **WHEN** o Windows recusa pôr o navegador já aberto no grupo de processos
+- **THEN** o lançador encerra o navegador e os servidores e sai com erro
 
 #### Scenario: Navegador fechado durante a demo
 - **WHEN** o navegador encerra minutos depois de aberto, com os servidores no ar

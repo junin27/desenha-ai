@@ -89,3 +89,14 @@ Para a busca do placar foi escolhido o aviso fixo, sem eco, porque segue o princ
   - `?ze=` passa a exigir porta entre 1 e 65535.
 
 **Fica como está:** o JSON do placar inteiro corrompido continua virando placar vazio. É regra da spec (`placar-local`), só se chega a ela escrevendo no `localStorage`, e a gravação por item (a58a62f2) já protege o caso comum.
+
+**D25. Rodada 3 do re-ataque do 14º ciclo (10/12).**
+
+O que foi corrigido:
+- **Navegador fora do grupo de processos (8daad04f):** se o Windows recusar pôr o navegador no grupo, ele continuava vivo. Agora é encerrado antes do erro.
+- **Palavra secreta (2d632162):** ainda escapavam "v aca" (pedaço curto mais palavra longa), letras de largura total e letras cirílicas. A normalização passa a usar NFKC, a trocar letras cirílicas e gregas de mesmo desenho pelas latinas e a juntar também a palavra vizinha de cada lado da sequência de pedaços curtos. O texto vem do modelo, não do visitante; mesmo assim entra, pelo D19.
+- **Câmera sem prazo:** a abertura da câmera não tinha tempo limite e agora tem.
+
+O que não era contorno:
+- **Busca do placar (d48d4e70):** o reprodutor montou a tela do placar sem a composição do `main.ts`. No jogo, `lerPlacar` passa por `partidasExibiveis`, que só deixa apelidos da lista. O "PÓRRA" antigo do `localStorage` não chega à tela, e um teste da composição garante isso.
+- **Caminho 8.3 do `llama-server` (58459efb):** é falso negativo e falha fechada; a porta aparece como ocupada por outro programa.
