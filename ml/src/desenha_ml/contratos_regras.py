@@ -201,6 +201,15 @@ _VAZAMENTOS_DA_SPEC = [
     ("vaca", "v a c a"),
     ("vaca", "v-a-c-a"),
     ("cavalo", "c.a.v.a.l.o"),
+    ("vaca", "a v a c a"),
+    ("vaca", "Quem é a v a c a?"),
+    ("vaca", "o v a c a"),
+    ("vaca", "v a ca"),
+    ("vaca", "va c a"),
+    ("vaca", "vá c a"),
+    ("vaca", "v_a_c_a"),
+    ("vaca", "v/a/c/a"),
+    ("vaca", "V.A.C.A"),
     ("vaca", "Ela dá leite e vive no pasto, sô"),
 ]
 

@@ -4,7 +4,7 @@ import { ordemOficialDoPlacar, TAMANHO_DO_PLACAR, type PartidaNoPlacar } from ".
 export type OrdemDaLista = "pontos" | "nome" | "recentes";
 
 export interface OpcoesDaListagem {
-  /** Texto procurado no apelido, sem diferenciar acento nem caixa. Vazio = sem busca. */
+  /** Apelido escolhido, igual ao do placar (sem diferenciar acento nem caixa). Vazio = Todos. */
   readonly busca?: string;
   readonly ordem?: OrdemDaLista;
   /** Partida que acabou de terminar: sai destacada e, fora do top 10, anexada abaixo da 10ª. */
@@ -29,11 +29,27 @@ export function partidasDoModo(partidas: readonly PartidaNoPlacar[], modo: ModoD
 }
 
 /**
- * Linhas da lista do placar (specs `pontuacao-e-placar` e `placar-com-busca`): sem busca, as 10 primeiras
- * da ordem oficial; com busca, todas as que casam. Cada linha leva a posição oficial.
+ * Apelidos do placar para o seletor da busca (spec `pontuacao-e-placar`, "Busca do placar por escolha do apelido"):
+ * únicos, sem diferenciar acento nem caixa, em ordem alfabética pt-BR.
  *
  * @example
- * listarPlacar(partidas, { busca: "peao", ordem: "nome" });
+ * apelidosDoPlacar(partidas); // ["Ana", "Peão Veloz", "Vaca Brava"]
+ */
+export function apelidosDoPlacar(partidas: readonly PartidaNoPlacar[]): string[] {
+  const porForma = new Map<string, string>();
+  for (const partida of partidas) {
+    const forma = comparavel(partida.nome);
+    if (!porForma.has(forma)) porForma.set(forma, partida.nome);
+  }
+  return [...porForma.values()].sort((a, b) => a.localeCompare(b, "pt-BR"));
+}
+
+/**
+ * Linhas da lista do placar (specs `pontuacao-e-placar` e `placar-com-busca`): sem apelido escolhido, as 10
+ * primeiras da ordem oficial; com apelido, todas as partidas dele. Cada linha leva a posição oficial.
+ *
+ * @example
+ * listarPlacar(partidas, { busca: "Peão Veloz", ordem: "nome" });
  */
 export function listarPlacar(
   partidas: readonly PartidaNoPlacar[],
@@ -48,7 +64,7 @@ export function listarPlacar(
   const filtradas =
     busca === ""
       ? todas.slice(0, TAMANHO_DO_PLACAR)
-      : todas.filter((linha) => comparavel(linha.partida.nome).includes(busca));
+      : todas.filter((linha) => comparavel(linha.partida.nome) === busca);
   const comRecente = anexarRecemJogada(filtradas, todas, busca === "");
   return ordenarLinhas(comRecente, opcoes.ordem ?? "pontos");
 }

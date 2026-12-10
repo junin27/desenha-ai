@@ -34,6 +34,23 @@ describe("Requisito: Detecção de vazamento", () => {
     expect(vaza("vaca", "Soletra: v a c a, sô")).toBe(true);
   });
 
+  // Spec vazamento-da-palavra-secreta, "Palavra secreta soletrada também vaza" (14º ciclo, 2d632162, D24):
+  // pedaços de até duas letras juntados e a palavra secreta procurada dentro da junção.
+  it.each([
+    ["vaca", "a v a c a"],
+    ["vaca", "Quem é a v a c a?"],
+    ["vaca", "o v a c a"],
+    ["vaca", "v a ca"],
+    ["vaca", "va c a"],
+    ["vaca", "vá c a"],
+    ["vaca", "v_a_c_a"],
+    ["vaca", "v/a/c/a"],
+    ["vaca", "V.A.C.A"],
+    ["cavalo", "c.a.v.a.l.o"],
+  ])("test_palavra_soletrada_em_pedacos_curtos_vaza: %s em %j", (secreta, texto) => {
+    expect(vaza(secreta, texto)).toBe(true);
+  });
+
   it.each([
     ["vaca", "Malhada, mansa, faz muuu e dá leite"],
     ["vaca", "Ela dá leite e vive no pasto, sô"],
