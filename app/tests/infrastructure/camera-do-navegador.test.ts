@@ -195,3 +195,45 @@ describe("Requisito: câmera com tempo limite para ligar (re-ataque do 14º cicl
     }
   });
 });
+
+// Re-ataque do 14º ciclo, rodada 4 (D26): o tempo limite cobre também o início do vídeo (video.play()).
+describe("Requisito: tempo limite cobre também o início do vídeo (rodada 4, D26)", () => {
+  it("test_video_que_nao_comeca_dentro_do_prazo_volta_ao_mouse_e_para_as_faixas", async () => {
+    vi.useFakeTimers();
+    try {
+      const dispositivos = new DispositivosAdiados();
+      const camera = new CameraDoNavegador(dispositivos);
+      camera.video.play = () => new Promise<void>(() => undefined);
+      const pendente = camera.ligar();
+      dispositivos.pedidos[0]?.entregar();
+      await vi.advanceTimersByTimeAsync(ESPERA_DO_TESTE_MS);
+      const resultado = await pendente;
+      expect(resultado.ok).toBe(false);
+      if (!resultado.ok) expect(resultado.erro.codigo).toBe("sem_camera");
+      expect(dispositivos.pedidos[0]?.trilha.parada).toBe(true);
+      expect(camera.video.srcObject).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("test_play_que_resolve_depois_do_prazo_nao_religa_a_camera", async () => {
+    vi.useFakeTimers();
+    try {
+      const dispositivos = new DispositivosAdiados();
+      const camera = new CameraDoNavegador(dispositivos);
+      let resolverPlay: () => void = () => undefined;
+      camera.video.play = () => new Promise<void>((resolver) => (resolverPlay = resolver));
+      const pendente = camera.ligar();
+      dispositivos.pedidos[0]?.entregar();
+      await vi.advanceTimersByTimeAsync(ESPERA_DO_TESTE_MS);
+      await pendente;
+      resolverPlay();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(camera.video.srcObject).toBeNull();
+      expect(dispositivos.pedidos[0]?.trilha.parada).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});
