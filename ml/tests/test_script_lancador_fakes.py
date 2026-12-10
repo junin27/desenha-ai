@@ -177,3 +177,19 @@ def test_servidor_base_que_cai_nao_derruba_o_jogo(capsys: pytest.CaptureFixture[
     assert cenario.processo_da_porta(8080).terminado is False
     assert cenario.dormidas >= 10
     assert "8081" in capsys.readouterr().out
+
+
+def test_navegador_que_nao_abre_vira_erro_e_encerra_os_servidores(capsys: pytest.CaptureFixture[str]) -> None:
+    """Requisito "Lançador só abre o quiosque no próprio servidor": navegador que falha sai com erro."""
+    script = _carregar_script("iniciar_demo")
+    cenario = CenarioDoLancador(tabela=_tabela_com_donos({8080: PID_DO_DESTILADO, 8081: PID_DO_BASE}))
+    _preparar(script, cenario)
+
+    def popen_que_falha(_argumentos: list[str]) -> ProcessoFalso:
+        raise OSError("arquivo não encontrado")
+
+    script.subprocess = types.SimpleNamespace(Popen=popen_que_falha, TimeoutExpired=TimeoutError)
+
+    assert script.main() == 1
+    assert "navegador" in capsys.readouterr().err
+    assert all(processo.terminado for processo in cenario.processos)
