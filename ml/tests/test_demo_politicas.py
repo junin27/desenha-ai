@@ -3,10 +3,10 @@
 O registro é um dublê em memória (registro_falso.py): o teste nunca escreve no registro desta máquina.
 """
 
-from desenha_ml.demo.politicas import aplicar_politicas, politicas_faltando, remover_politicas
 from registro_falso import RegistroEmMemoria
 
 from desenha_ml.demo.configuracao import HOST_LOCAL, PORTA_DO_DESTILADO
+from desenha_ml.demo.politicas import aplicar_politicas, politicas_faltando, remover_politicas
 
 CHAVE_DO_CHROME = r"Software\Policies\Google\Chrome"
 CHAVE_DO_EDGE = r"Software\Policies\Microsoft\Edge"
