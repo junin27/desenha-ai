@@ -20,8 +20,9 @@ NAVEGADORES = (
     ("Chrome", r"Software\Policies\Google\Chrome"),
     ("Edge", r"Software\Policies\Microsoft\Edge"),
 )
-# 1 = ferramentas do desenvolvedor bloqueadas em tudo (F12 e "Inspecionar" não abrem o painel do placar)
-FERRAMENTAS_DO_DESENVOLVEDOR_BLOQUEADAS = 1
+# DeveloperToolsAvailability: 0 = bloqueia só em extensões instaladas por política, 1 = permite, 2 = bloqueia
+# em tudo (F12 e "Inspecionar" não abrem o painel com o placar)
+FERRAMENTAS_DO_DESENVOLVEDOR_BLOQUEADAS = 2
 # 1 = janela anônima desligada: uma janela sem histórico escaparia da tela cheia do quiosque
 ANONIMO_DESLIGADO = 1
 # 0 = não cria perfis novos: o visitante não troca de conta no meio da demo
