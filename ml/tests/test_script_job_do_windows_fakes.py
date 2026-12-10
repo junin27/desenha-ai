@@ -55,7 +55,7 @@ def _abrir_com_popen_falso(monkeypatch: pytest.MonkeyPatch, processo: ProcessoFa
 
 
 def test_navegador_que_nao_entra_no_job_e_encerrado_antes_do_erro(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Requisito "Navegador do quiosque encerrado com o lançador" (8daad04f, D25): sem grupo, sem navegador vivo."""
+    """Requisito "Navegador do quiosque encerrado com o lançador" (8daad04f, D25): sem grupo, nada vivo."""
     job_do_windows = _carregar_script("job_do_windows")
     navegador = ProcessoFalsoDoJob(PID_DO_NAVEGADOR)
     _abrir_com_popen_falso(monkeypatch, navegador)

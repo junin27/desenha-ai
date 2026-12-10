@@ -11,6 +11,7 @@ from pathlib import Path
 
 CLASSE_DE_LIMITES_ESTENDIDOS = 9  # JobObjectExtendedLimitInformation
 ENCERRAR_AO_FECHAR_O_JOB = 0x2000  # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+SEGUNDOS_PARA_ENCERRAR_SEM_GRUPO = 5.0  # prazo do terminate antes do kill, para um processo fora do job
 
 
 class _LimitesBasicos(ctypes.Structure):
@@ -112,5 +113,21 @@ def iniciar_no_job(
             processo = subprocess.Popen(
                 linha, stdout=registro, stderr=subprocess.STDOUT
             )
-    job.adicionar(processo)
+    try:
+        job.adicionar(processo)
+    except OSError:
+        # sem o grupo, o processo não morre com o lançador: encerra-o antes de o erro sair
+        _encerrar_sem_grupo(processo)
+        raise
     return processo
+
+
+def _encerrar_sem_grupo(processo: "subprocess.Popen[bytes]") -> None:
+    """terminate() primeiro; o que não sair no prazo é morto."""
+    if processo.poll() is not None:
+        return
+    processo.terminate()
+    try:
+        processo.wait(timeout=SEGUNDOS_PARA_ENCERRAR_SEM_GRUPO)
+    except subprocess.TimeoutExpired:
+        processo.kill()
