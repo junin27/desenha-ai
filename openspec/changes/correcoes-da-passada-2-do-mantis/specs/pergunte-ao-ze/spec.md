@@ -243,7 +243,7 @@ A lista SHALL ler a soletração por nomes de letras, letras repetidas, k e s/ss
 O painel do Pergunte ao Zé SHALL oferecer uma lista fechada de perguntas em botões, sem campo de texto livre. Tocar num botão SHALL mandar aquela pergunta ao Zé, e a resposta SHALL continuar passando pela lista de bloqueio e pela trava da fala ao vivo (13º ciclo do Mantis, D22).
 
 #### Scenario: Visitante toca numa pergunta
-- **WHEN** o visitante toca na pergunta "Como você reconhece um desenho?"
+- **WHEN** o visitante toca na pergunta "O que é uma rede neural, explicando com um exemplo da roça?"
 - **THEN** o Zé recebe essa pergunta e a resposta aparece no balão
 
 #### Scenario: Sem texto livre

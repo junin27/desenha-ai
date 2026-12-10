@@ -71,11 +71,11 @@
 
 - [x] 3.31 Teste e correção: servidor opcional não derruba o jogo, vídeos da abertura voltam a tocar, placar lido sem refazer o filtro (13º ciclo: 0d49cd42, 6bb245d8, 6b811910)
 
-- [ ] 3.32 Teste e correção: apelido escolhido da lista e placar só com apelidos da lista (13º ciclo, D22)
+- [x] 3.32 Teste e correção: apelido escolhido da lista e placar só com apelidos da lista (13º ciclo, D22)
 
-- [ ] 3.33 Teste e correção: perguntas prontas para o Zé, sem campo de texto (13º ciclo, D22)
+- [x] 3.33 Teste e correção: perguntas prontas para o Zé, sem campo de texto (13º ciclo, D22)
 
-- [ ] 3.34 Teste e correção: busca do placar volta vazia ao sair do placar (13º ciclo, D22)
+- [x] 3.34 Teste e correção: busca do placar volta vazia ao sair do placar (13º ciclo, D22)
 
 ## 4. Conferência
 
