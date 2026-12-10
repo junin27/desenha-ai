@@ -53,7 +53,7 @@
 
 - [x] 3.22 Teste e correção: conversa com o Zé fecha e não passa ao próximo visitante (13º ciclo: 0bba419b; também fedb7ec0)
 
-- [x] 3.23 Teste e correção: apelido sem marca, controle ou caractere de substituição (13º ciclo: 54fcd906; feito no branch do filtro e substituído por D22)
+- [x] 3.23 ~~Teste e correção: apelido sem marca, controle ou caractere de substituição~~ (13º ciclo: 54fcd906; substituída por D22: o apelido vem da lista)
 
 - [x] 3.24 Teste e correção: câmera não fica ligada ao alternar o modo (13º ciclo: a9042073)
 
@@ -61,7 +61,7 @@
 
 - [x] 3.26 Teste e correção: menu de contexto bloqueado no quiosque (13º ciclo: 1ba239fc)
 
-- [ ] 3.27 Teste e correção: letras desenhadas e símbolos no lugar de letra (13º ciclo: 5dee570f, e140d00c, 95957555, D19)
+- [x] 3.27 ~~Teste e correção: letras desenhadas e símbolos no lugar de letra~~ (13º ciclo: 5dee570f, e140d00c, 95957555; substituída por D22: o visitante não digita texto)
 
 - [x] 3.28 ~~Teste e correção: letra de outro alfabeto separada dentro da palavra~~ (13º ciclo: e1433eb3; substituída por D22: o visitante não digita texto)
 
