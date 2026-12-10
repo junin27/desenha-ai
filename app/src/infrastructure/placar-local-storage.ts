@@ -66,10 +66,11 @@ export class PlacarLocalStorage implements RepositorioDePlacar {
   }
 }
 
+/** Uma partida inválida sai sozinha; as válidas seguem no placar e na próxima gravação (achado a58a62f2). */
 function lerPartidas(valor: string): PartidaNoPlacar[] {
   const lido = jsonOuNada(valor);
-  if (!Array.isArray(lido) || !lido.every(ehPartidaNoPlacar)) return [];
-  return lido;
+  if (!Array.isArray(lido)) return [];
+  return (lido as unknown[]).filter(ehPartidaNoPlacar);
 }
 
 function lerPartidasSemModo(valor: string | null): PartidaSemModo[] {
