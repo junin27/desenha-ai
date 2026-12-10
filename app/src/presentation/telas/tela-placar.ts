@@ -61,6 +61,12 @@ export class TelaPlacar implements Tela {
     ]);
   }
 
+  /** Ao sair do placar a busca volta vazia (D22 do 13º ciclo): a lista inteira volta a aparecer da próxima vez. */
+  sair(): void {
+    this.busca.value = "";
+    this.listar();
+  }
+
   atualizar(estado: EstadoDaPartida): void {
     const partidas = this.informacoes.lerPlacar();
     this.partidas = partidas;

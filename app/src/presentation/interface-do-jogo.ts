@@ -54,6 +54,7 @@ export class InterfaceDoJogo {
   private origemDoPortal: HTMLElement | undefined;
   private portalAberto = false;
   private readonly inicio: TelaInicio;
+  private readonly placar: TelaPlacar;
   private readonly desenho: TelaDesenho;
   private readonly veredito: TelaVeredito;
   private readonly charada: TelaCharada;
@@ -87,7 +88,7 @@ export class InterfaceDoJogo {
         comemoracao.disparar();
       },
     });
-    const placar = new TelaPlacar(comandos, informacoes, () => {
+    this.placar = new TelaPlacar(comandos, informacoes, () => {
       this.voltarDoPlacar();
     });
     this.atualizaveis = {
@@ -95,7 +96,7 @@ export class InterfaceDoJogo {
       charada: this.charada,
       desenho: this.desenho,
       veredito: this.veredito,
-      placar,
+      placar: this.placar,
     };
     this.telas = { abertura: this.abertura, ...this.atualizaveis } as Record<
       NomeDaTela,
@@ -146,6 +147,8 @@ export class InterfaceDoJogo {
     // o painel vive só na tela de apelido: sair dela (história, partida, placar) fecha a conversa e cala o Zé
     if (atual !== "inicio" && this.conversaAberta) this.conversa.voltar();
     if (atual === "inicio" && !this.conversaAberta) this.conversa.abrir();
+    // a busca do placar volta vazia ao sair dele (D22 do 13º ciclo): o que foi digitado não fica para a próxima vez
+    if (this.telaAtual === "placar" && atual !== "placar") this.placar.sair();
     this.trocarPara(atual);
     for (const [nome, tela] of Object.entries(this.atualizaveis)) {
       if (nome === atual || nome === "desenho") tela.atualizar(estado); // o desenho desliga a captura ao sair
