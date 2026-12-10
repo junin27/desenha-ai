@@ -31,6 +31,7 @@ from desenha_ml.demo.checklist import (
     formatar_item,
     item_de_arquivos,
     item_de_memoria,
+    item_de_politicas,
     item_de_portas,
     item_de_voz,
     item_do_ze,
@@ -47,6 +48,7 @@ from desenha_ml.demo.configuracao import (
 from desenha_ml.demo.configuracao import TEMPERATURA as TEMPERATURA_DA_CHARADA
 from desenha_ml.demo.dono_da_porta import dono_e_llama_server, pid_dono_da_porta
 from desenha_ml.demo.manifesto import Manifesto, comparar_com_o_disco
+from desenha_ml.demo.politicas import RegistroDePoliticas, politicas_faltando
 from desenha_ml.demo.saude import esperar_servidores
 from desenha_ml.demo.servidores import planejar_servidores
 from desenha_ml.prompt_qwen import PARADA, prompt_de_inferencia
@@ -61,6 +63,7 @@ from iniciar_demo import (
     sondar_health,
 )
 from job_do_windows import criar_job_que_encerra_os_filhos, iniciar_no_job
+from politicas_do_quiosque import RegistroDoUsuario
 from processo_do_windows import caminho_do_executavel
 from tabela_tcp import tabela_tcp_do_windows
 
@@ -180,6 +183,11 @@ def _dono_da_porta_e_llama_server(porta: int) -> bool:
     return pid is not None and dono_e_llama_server(caminho_do_executavel(pid))
 
 
+def item_das_politicas(registro: RegistroDePoliticas) -> ItemDoChecklist:
+    """Lê o HKCU (só leitura) e avisa se as políticas do quiosque não estão gravadas."""
+    return item_de_politicas(politicas_faltando(registro))
+
+
 def _fala_do_ze(manifesto: Manifesto, demo_no_ar: bool) -> ItemDoChecklist:
     if demo_no_ar:
         resposta = pedir_charada(PORTA_DO_DESTILADO)
@@ -254,6 +262,7 @@ def conferir() -> list[ItemDoChecklist]:
         else ItemDoChecklist("Memória", "ok", "a demo já está no ar", "")
     )
     itens.append(item_de_voz(vozes_do_registro(RegistroDoWindows())))
+    itens.append(item_das_politicas(RegistroDoUsuario()))
     itens.append(
         item_dos_modelos(
             modo_ensaio=manifesto.valor.modo_ensaio,

@@ -6,6 +6,7 @@ O que **não dá para conferir por programa**. O que dá está em `Conferir Dese
 
 - [ ] `scripts/preparar_demo.py` rodou com o GGUF do Zé destilado (sem ele a demo fica em modo ensaio e o Zé não tem fine-tuning).
 - [ ] Voz pt-BR instalada: Configurações → Hora e idioma → Fala → Adicionar vozes → Português (Brasil) → **Microsoft Maria**. Sem ela o jogo funciona, só que mudo.
+- [ ] Políticas do navegador do quiosque: `ml/.venv/Scripts/python scripts/politicas_do_quiosque.py` (grava no HKCU do usuário do Windows: desliga as ferramentas do desenvolvedor, bloqueia downloads e impressão e deixa o navegador só no endereço do jogo). Não pede administrador. Feche e abra o navegador depois, porque ele só lê as políticas ao abrir.
 - [ ] Ensaio completo: uma partida inteira de 3 rodadas, com o painel técnico (F2) aberto, e a comparação base × destilado.
 - [ ] Banner e pitch impressos ou no celular (`docs/banner.md`, `docs/pitch.md`).
 
@@ -29,3 +30,7 @@ O que **não dá para conferir por programa**. O que dá está em `Conferir Dese
 - [ ] **Jogo travou:** F5 recarrega; o placar fica guardado no perfil da demo.
 - [ ] **Servidor caiu:** feche a janela do terminal, abra `Iniciar Desenha Aí.bat` de novo (leva ~1 min).
 - [ ] **Sem som:** a narração aparece escrita na tela do mesmo jeito.
+
+## Depois do evento
+
+- [ ] `ml/.venv/Scripts/python scripts/politicas_do_quiosque.py --remover` apaga só as políticas que o script gravou; as outras configurações do Chrome e do Edge não mudam. Depois, feche e abra o navegador.
