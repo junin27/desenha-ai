@@ -163,3 +163,25 @@ describe("Requisito: Charada só com o alfabeto do português (D27)", () => {
     expect(vaza(secreta, texto)).toBe(false);
   });
 });
+
+// Spec vazamento-da-palavra-secreta, "Verso separado por barra" e "Caracteres do alfabeto fechado" (D27, decisão do
+// orquestrador): a barra vale entre duas letras ou entre dois espaços; o texto passa por NFC antes da conferência.
+const E_COM_ACENTO_COMBINANTE = `e${String.fromCodePoint(0x0301)}`;
+const A_COM_TIL_COMBINANTE = `a${String.fromCodePoint(0x0303)}`;
+
+describe("Requisito: Verso separado por barra e letra decomposta (D27)", () => {
+  it("test_verso_separado_por_barra_com_espacos_nao_vaza", () => {
+    expect(vaza("aranha", "Tece rede sem tear / Caçadora de padrão")).toBe(false);
+  });
+
+  it.each([
+    ["vaca", "Quem é v/ aca?"],
+    ["vaca", "Quem é va /ca?"],
+  ])("test_barra_encostada_em_letra_de_um_lado_so_vaza: %s em %j", (secreta, texto) => {
+    expect(vaza(secreta, texto)).toBe(true);
+  });
+
+  it("test_letra_decomposta_com_acento_combinante_nao_vaza_por_alfabeto", () => {
+    expect(vaza("vaca", `Tomo cafe${E_COM_ACENTO_COMBINANTE} com p${A_COM_TIL_COMBINANTE}o`)).toBe(false);
+  });
+});

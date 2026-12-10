@@ -207,3 +207,28 @@ def test_charada_fora_do_alfabeto_do_portugues_vaza(secreta: str, texto: str) ->
 )
 def test_charada_no_alfabeto_do_portugues_nao_vaza(secreta: str, texto: str) -> None:
     assert not vaza(secreta, texto)
+
+
+# Spec vazamento-da-palavra-secreta, "Verso separado por barra" e "Caracteres do alfabeto fechado" (D27, decisão do
+# orquestrador): a barra vale entre duas letras ou entre dois espaços; o texto passa por NFC antes da conferência.
+_E_COM_ACENTO_COMBINANTE = "e" + chr(0x0301)
+_A_COM_TIL_COMBINANTE = "a" + chr(0x0303)
+
+
+def test_verso_separado_por_barra_com_espacos_nao_vaza() -> None:
+    assert not vaza("aranha", "Tece rede sem tear / Caçadora de padrão")
+
+
+@pytest.mark.parametrize(
+    ("secreta", "texto"),
+    [
+        ("vaca", "Quem é v/ aca?"),
+        ("vaca", "Quem é va /ca?"),
+    ],
+)
+def test_barra_encostada_em_letra_de_um_lado_so_vaza(secreta: str, texto: str) -> None:
+    assert vaza(secreta, texto)
+
+
+def test_letra_decomposta_com_acento_combinante_nao_vaza_por_alfabeto() -> None:
+    assert not vaza("vaca", f"Tomo cafe{_E_COM_ACENTO_COMBINANTE} com p{_A_COM_TIL_COMBINANTE}o")
