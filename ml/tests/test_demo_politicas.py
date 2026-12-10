@@ -68,3 +68,15 @@ def test_remover_sem_politicas_gravadas_nao_quebra() -> None:
     remover_politicas(registro)
 
     assert politicas_faltando(registro) != []
+
+
+def test_politicas_faltando_do_navegador_escolhido_ignora_o_outro() -> None:
+    """Requisito "Políticas do navegador do quiosque" (14º ciclo, 0cebfcf8): o lançador confere só o que abrirá."""
+    registro = RegistroEmMemoria()
+    aplicar_politicas(registro)
+    registro.apagar(CHAVE_DO_CHROME, "PrintingEnabled")
+
+    faltando_no_chrome = politicas_faltando(registro, "Chrome")
+
+    assert faltando_no_chrome == ["Chrome: PrintingEnabled"]
+    assert politicas_faltando(registro, "Edge") == []
