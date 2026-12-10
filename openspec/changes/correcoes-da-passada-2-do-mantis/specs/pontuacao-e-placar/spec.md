@@ -61,3 +61,28 @@ O placar SHALL mostrar só as partidas cujo nome é uma combinação das listas 
 #### Scenario: Partida antiga com texto livre
 - **WHEN** o navegador tem gravada uma partida de "Ana" e outra de um apelido da lista
 - **THEN** o placar mostra só a partida do apelido da lista
+
+### Requirement: Busca do placar sem eco do texto digitado
+A busca do placar SHALL aceitar no máximo 16 caracteres, e o aviso de busca sem resultado SHALL ser um texto fixo que não repete o que foi digitado (14º ciclo do Mantis, d48d4e70, D23).
+
+#### Scenario: Busca sem resultado
+- **WHEN** o visitante digita na busca um texto que não está no placar
+- **THEN** o aviso mostrado é fixo e não contém o texto digitado
+
+#### Scenario: Busca longa
+- **WHEN** o visitante tenta digitar 2000 caracteres na busca
+- **THEN** o campo guarda no máximo 16
+
+### Requirement: Placar lido mesmo com partida inválida gravada
+Ao ler as partidas gravadas, uma partida inválida SHALL ser ignorada sozinha, e as válidas SHALL continuar no placar e na próxima gravação (14º ciclo do Mantis, a58a62f2).
+
+#### Scenario: Uma partida corrompida
+- **WHEN** o armazenamento tem duas partidas válidas e uma com modo desconhecido
+- **THEN** o placar mostra as duas válidas e a próxima gravação as mantém
+
+### Requirement: Partida só começa com apelido da lista
+A partida SHALL começar só com um apelido que seja combinação das listas de apelidos; outro nome SHALL dar o erro `nome_invalido` (14º ciclo do Mantis, e9338a51, D22).
+
+#### Scenario: Nome fora da lista
+- **WHEN** a partida é iniciada com o nome "Zé Fora"
+- **THEN** o resultado é o erro `nome_invalido` e a partida não começa

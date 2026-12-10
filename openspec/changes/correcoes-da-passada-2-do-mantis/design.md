@@ -59,3 +59,20 @@ Achados B1 e B2 da passada 2 do Mantis (`docs/revisao-de-codigo-2026-12-04/manti
 - o Pergunte ao Zé oferece perguntas prontas em botões.
 
 Assim o visitante não digita nada que apareça na tela ou na voz. A lista de bloqueio continua, agora como defesa da fala do modelo. As tarefas 3.23, 3.27, 3.28 e 3.29 eram sobre o texto digitado e ficam substituídas por esta decisão. A 3.27 chegou a ser juntada, mas deixava a lista cerca de 10 vezes mais lenta (1.200 caracteres em 1,1 s). Esse custo pesa na fala ao vivo e não protege nada, porque o modelo não escreve com símbolos ou bandeiras. O merge foi desfeito antes do envio, com o OK do usuário. O branch `mantis13-filtro` fica no GitHub como referência. A busca do placar continua sendo texto livre, mas só filtra a lista e não é gravada nem falada; ao sair do placar, ela volta vazia.
+
+**D23. 14º ciclo do Mantis (10/12).** A revisão deixou 4 achados válidos e 18 falsos positivos de segurança. Pelo pedido do usuário ("corrija mesmo que não seja grave"), entram também os falsos positivos com conserto barato e sem efeito colateral:
+- `vaza()` com a palavra soletrada;
+- a charada de reserva conferida e a charada de "cavalo" que faltava;
+- o PID dono da porta no `conferir_demo`;
+- `?ze=` só local;
+- `Partida.comecar` só com apelido da lista;
+- o pedido ao Zé cancelado ao sair;
+- o placar tolerante a uma partida inválida.
+
+Ficam de fora, com o motivo registrado:
+- Os cinco disfarces da lista (23472ae7, 5dee570f, 95957555, e140d00c, e1433eb3): perderam o caminho do visitante com a D22, e o modelo não produz esses disfarces.
+- O SHA dos assets da mão e dos JSON (dd88a555): quem grava na pasta do jogo troca também o JS, que nenhum SHA confere (D14).
+- Ctrl+Shift+Z (76245630): é um requisito do placar, com confirmação.
+- O custo da trava ao vivo (a6fdd4e5): é limitado pelo `n_predict` de 300 tokens e fica espalhado pela transmissão (D21).
+
+Para a busca do placar foi escolhido o aviso fixo, sem eco, porque segue o princípio da D22. As políticas do Chrome e do Edge ficam num script separado, que o operador roda, porque gravam no registro do Windows. O lançador não muda configuração do sistema sozinho.

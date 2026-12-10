@@ -253,3 +253,10 @@ O painel do Pergunte ao Zé SHALL oferecer uma lista fechada de perguntas em bot
 #### Scenario: Perguntas da lista são válidas
 - **WHEN** os testes passam cada pergunta da lista pela limpeza e pela lista de bloqueio
 - **THEN** todas viram entrada PERGUNTA e nenhuma é bloqueada
+
+### Requirement: Pergunta cancelada ao sair
+Ao fechar a conversa com o Zé, o pedido em andamento SHALL ser cancelado, para a próxima charada não esperar na fila do servidor (14º ciclo do Mantis, f1fefdcd).
+
+#### Scenario: Visitante sai com resposta pendente
+- **WHEN** o visitante sai da tela inicial com a pergunta ainda sendo respondida
+- **THEN** o pedido ao Zé é cancelado

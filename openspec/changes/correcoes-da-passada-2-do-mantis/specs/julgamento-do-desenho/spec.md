@@ -26,3 +26,14 @@ A fala ao vivo SHALL rodar a lista de bloqueio a cada trecho novo de pelo menos 
 #### Scenario: Palavrão no meio
 - **WHEN** um palavrão chega entre duas conferências
 - **THEN** ele nunca aparece na tela
+
+### Requirement: Charada de reserva também passa pela lista
+A charada de reserva lida do arquivo SHALL passar pela lista de bloqueio e pela conferência de vazamento, como a do Zé. Toda categoria SHALL ter charada de reserva (14º ciclo do Mantis, a8e358e8, d39a88e6).
+
+#### Scenario: Categoria cavalo
+- **WHEN** o Zé falha na charada da categoria cavalo
+- **THEN** a tela mostra uma charada de reserva, e não o nome da categoria
+
+#### Scenario: Todas as categorias
+- **WHEN** os testes conferem o arquivo de charadas de reserva
+- **THEN** cada categoria tem ao menos uma charada que não vaza e não é bloqueada

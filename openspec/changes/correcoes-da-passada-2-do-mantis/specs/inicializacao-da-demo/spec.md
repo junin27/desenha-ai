@@ -60,3 +60,46 @@ A queda do servidor base da porta 8081 SHALL só desligar as respostas livres, s
 #### Scenario: Servidor base cai
 - **WHEN** o servidor da porta 8081 sai
 - **THEN** o servidor da porta 8080 continua servindo o jogo
+
+### Requirement: Arrastar para a página não navega
+A página SHALL cancelar arrastar e soltar de arquivos e links em todo o documento, desde o script clássico do head, para o quiosque não sair do jogo (14º ciclo do Mantis, 0cebfcf8).
+
+#### Scenario: Arquivo solto na página
+- **WHEN** o visitante arrasta um arquivo ou link e solta na página
+- **THEN** o navegador continua no jogo
+
+### Requirement: Políticas do navegador do quiosque
+O projeto SHALL ter um script que grava, para o usuário do Windows, as políticas do Chrome e do Edge do quiosque: ferramentas do desenvolvedor desligadas, só o endereço do jogo permitido, downloads e impressão bloqueados. O mesmo script SHALL remover essas políticas, e a conferência antes do evento SHALL avisar se elas faltam (14º ciclo do Mantis, 0cebfcf8, D23).
+
+#### Scenario: Políticas aplicadas
+- **WHEN** o operador roda o script de políticas e depois a conferência da demo
+- **THEN** a conferência informa que as políticas do quiosque estão presentes
+
+#### Scenario: Políticas removidas
+- **WHEN** o operador roda o script com a opção de remover
+- **THEN** as políticas gravadas por ele somem e as outras chaves não mudam
+
+### Requirement: Navegador do quiosque encerrado com o lançador
+O navegador SHALL rodar no mesmo grupo de processos do Windows que os servidores, para fechar junto com o lançador mesmo quando a janela é fechada pelo X. Navegador que encerra logo depois de aberto SHALL ser erro (14º ciclo do Mantis, 8daad04f).
+
+#### Scenario: Janela do lançador fechada
+- **WHEN** a janela do lançador é fechada com o quiosque aberto
+- **THEN** o navegador encerra junto com os servidores
+
+#### Scenario: Navegador não sobe
+- **WHEN** o processo do navegador encerra logo depois de aberto
+- **THEN** o lançador sai com erro e encerra os servidores
+
+### Requirement: Conferência da demo confere o dono da porta
+A conferência antes do evento SHALL considerar uma porta como da demo só quando o processo dono da porta for um `llama-server` (14º ciclo do Mantis, 58459efb).
+
+#### Scenario: Outro programa imita a demo
+- **WHEN** um processo que não é `llama-server` responde `/health` e `/props` na porta 8080
+- **THEN** a conferência informa a porta como ocupada por outro programa
+
+### Requirement: Endereço do Zé só local
+Os parâmetros `?ze=` e `?zebase=` SHALL aceitar só `http://127.0.0.1:<porta>` ou `http://localhost:<porta>`; outro valor SHALL ser ignorado e o endereço padrão usado (14º ciclo do Mantis, e383a77f).
+
+#### Scenario: Endereço externo
+- **WHEN** a página abre com `?ze=https://exemplo.com`
+- **THEN** o jogo usa o endereço padrão do Zé

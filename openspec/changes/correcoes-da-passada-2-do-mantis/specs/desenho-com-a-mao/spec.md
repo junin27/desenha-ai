@@ -6,3 +6,10 @@ A câmera SHALL ter no máximo um pedido em andamento, e um pedido que termina d
 #### Scenario: Liga, desliga e liga com o pedido pendente
 - **WHEN** o modo Mão liga, desliga e liga de novo antes de o navegador responder
 - **THEN** ao fim da partida nenhuma faixa da câmera fica ativa
+
+### Requirement: Detector da mão tenta de novo depois de falhar
+Se o detector da mão falhar ao carregar, ligar o modo Mão de novo SHALL tentar carregar outra vez, em vez de repetir a falha guardada (14º ciclo do Mantis, 402528b2).
+
+#### Scenario: Falha passageira
+- **WHEN** o detector falha na primeira vez e carrega na segunda
+- **THEN** o modo Mão funciona na segunda tentativa
