@@ -313,7 +313,10 @@ Os três agentes foram parados. Cada branch está no GitHub (`origin/mantis13-*`
      - Rodada 5 do re-ataque (`alvo14` em `255e135`): 12 dos 13 achados estão corrigidos, incluindo o `video.play()` da câmera.
        - O 2d632162 ainda escapa com latinas raras ("gırafa"), símbolos ("∨aca") e dígitos ("v4c4").
        - A D27 troca por um alfabeto fechado do português, com dígito separado de letra e "/" só entre letras (tarefa 3.58).
-     - Depois: implementar a 3.58 (agente Haiku em `wt13/lanc14`), juntar, fazer a rodada 6 do re-ataque, depois os estágios 12 a 15 e o advise, e então o 15º ciclo.
+     - 3.58 juntada na `main`, com o `verificar.sh` verde.
+       - Alfabeto fechado depois do NFC; dígito separado de letra; barra entre letras ou entre espaços (separador de verso). Nenhuma das 166 charadas de reserva vaza.
+       - Incidente: o commit `0ad21b3` subiu com o `openspec validate` reprovando, porque um `echo exit=$?` mascarava a falha no encadeamento. A correção é o `1a7811e`. Desde então, encadeio o `verificar.sh` direto com `&&`.
+     - Próximo: atualizar o `alvo14` para a `main` atual, fazer a rodada 6 do re-ataque, depois os estágios 12 a 15 e o advise, e então o 15º ciclo.
 2. Revisar o diff de cada branch, rodar o `verificar.sh` em cada worktree e rodar os atacantes contra cada cópia.
 3. Juntar os três branches na `main` (merge sem force). Rebuildar o `app/dist` (`git add -u app/dist` e `git add -f` nos assets novos), rodar o `verificar.sh`, marcar `[x]` nas tarefas 3.22 a 3.31 e fazer o push.
 4. Remover os worktrees `wt13/*` (primeiro `cmd /c rmdir` nas junções `app/node_modules`), apagar os branches `mantis13-*` locais e remotos, e remover também o worktree `alvo` do Mantis (junções em `alvo/app/node_modules` e `workspace/g6_shadow`).
