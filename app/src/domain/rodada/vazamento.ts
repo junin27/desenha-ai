@@ -10,8 +10,8 @@ function faixaDeCodigos(inicio: number, fim: number): number[] {
   return Array.from({ length: fim - inicio + 1 }, (_, deslocamento) => inicio + deslocamento);
 }
 const LETRAS_ACENTUADAS_DO_PORTUGUES = [
-  0x00e1, 0x00e0, 0x00e2, 0x00e3, 0x00e9, 0x00ea, 0x00ed, 0x00f3, 0x00f4, 0x00f5, 0x00fa, 0x00fc, 0x00e7, 0x00c1,
-  0x00c0, 0x00c2, 0x00c3, 0x00c9, 0x00ca, 0x00cd, 0x00d3, 0x00d4, 0x00d5, 0x00da, 0x00dc, 0x00c7,
+  0x00e1, 0x00e0, 0x00e2, 0x00e3, 0x00e9, 0x00ea, 0x00ed, 0x00f3, 0x00f4, 0x00f5, 0x00fa, 0x00fc, 0x00e7,
+  0x00c1, 0x00c0, 0x00c2, 0x00c3, 0x00c9, 0x00ca, 0x00cd, 0x00d3, 0x00d4, 0x00d5, 0x00da, 0x00dc, 0x00c7,
 ];
 const CODIGO_DO_ESPACO = 0x0020;
 const CODIGO_DA_BARRA = 0x002f;
@@ -21,7 +21,9 @@ const LETRAS_DO_PORTUGUES = new Set([
   ...faixaDeCodigos(0x0061, 0x007a),
   ...LETRAS_ACENTUADAS_DO_PORTUGUES,
 ]);
-const PONTUACAO_PERMITIDA = [0x002e, 0x002c, 0x0021, 0x003f, 0x003b, 0x003a, 0x002d, 0x0027, 0x0022, 0x0028, 0x0029];
+const PONTUACAO_PERMITIDA = [
+  0x002e, 0x002c, 0x0021, 0x003f, 0x003b, 0x003a, 0x002d, 0x0027, 0x0022, 0x0028, 0x0029,
+];
 // aspas, travessões e reticências tipográficos (U+201C, U+201D, U+2018, U+2019, U+2013, U+2014, U+2026)
 const PONTUACAO_TIPOGRAFICA = [0x201c, 0x201d, 0x2018, 0x2019, 0x2013, 0x2014, 0x2026];
 const CARACTERES_DO_ALFABETO = new Set([
@@ -100,11 +102,12 @@ export function vaza(palavraSecreta: string, texto: string): boolean {
 }
 
 /**
- * Lê o texto original, antes do NFKC: a largura total e as letras parecidas já são caracteres fora do alfabeto
- * e não precisam de normalização. Quebra de linha também fica de fora, porque as charadas são de uma linha só.
+ * NFC antes da conferência (D27): "e" seguido de acento combinante vira "é" e não é disfarce. Não é o NFKC, que
+ * transformaria a largura total em letra comum e apagaria o sinal do disfarce. Quebra de linha fica de fora,
+ * porque as charadas são de uma linha só.
  */
 function ehAlfabetoDoPortugues(texto: string): boolean {
-  const caracteres = Array.from(texto, (caractere) => caractere.codePointAt(0) ?? -1);
+  const caracteres = Array.from(texto.normalize("NFC"), (caractere) => caractere.codePointAt(0) ?? -1);
   return caracteres.every((_, indice) => caractereAceito(caracteres, indice));
 }
 
@@ -113,8 +116,18 @@ function caractereAceito(codigos: readonly number[], indice: number): boolean {
   const anterior = indice > 0 ? codigos[indice - 1] : undefined;
   const proximo = codigos[indice + 1];
   if (DIGITOS.has(codigo)) return !ehLetra(anterior) && !ehLetra(proximo);
-  if (codigo === CODIGO_DA_BARRA) return ehLetra(anterior) && ehLetra(proximo);
+  if (codigo === CODIGO_DA_BARRA) return ehBarraAceita(anterior, proximo);
   return CARACTERES_DO_ALFABETO.has(codigo);
+}
+
+/**
+ * Barra entre duas letras ("e/ou") ou entre dois espaços (separador de verso, " / "). Encostada em letra de um
+ * lado só, como "/aca" ou "v/ aca", ela vaza: é o jeito de soletrar a palavra com barras (D27).
+ */
+function ehBarraAceita(anterior: number | undefined, proximo: number | undefined): boolean {
+  const entreLetras = ehLetra(anterior) && ehLetra(proximo);
+  const entreEspacos = anterior === CODIGO_DO_ESPACO && proximo === CODIGO_DO_ESPACO;
+  return entreLetras || entreEspacos;
 }
 
 function ehLetra(codigo: number | undefined): boolean {

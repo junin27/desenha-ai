@@ -161,7 +161,8 @@ def test_palavras_que_so_encostam_nao_vazam_por_juncao() -> None:
     assert not vaza("vaca", "Quem fez nova casa?")
 
 
-# Spec vazamento-da-palavra-secreta, "Charada só com o alfabeto do português" (rodada 5 do re-ataque do 14º ciclo,
+# Spec vazamento-da-palavra-secreta, "Charada só com o alfabeto do português" (rodada 5 do re-ataque do
+# 14º ciclo,
 # 2d632162, D27). Caracteres montados com chr() para o arquivo não levar letra de outro alfabeto crua.
 _B_COM_CARON_DE_ZERO = chr(0x023C)
 _OU_INVERTIDO = chr(0x2228)
@@ -209,8 +210,9 @@ def test_charada_no_alfabeto_do_portugues_nao_vaza(secreta: str, texto: str) -> 
     assert not vaza(secreta, texto)
 
 
-# Spec vazamento-da-palavra-secreta, "Verso separado por barra" e "Caracteres do alfabeto fechado" (D27, decisão do
-# orquestrador): a barra vale entre duas letras ou entre dois espaços; o texto passa por NFC antes da conferência.
+# Spec vazamento-da-palavra-secreta, "Verso separado por barra" e "Caracteres do alfabeto fechado" (D27,
+# decisão do orquestrador): a barra vale entre duas letras ou entre dois espaços; o texto passa por NFC antes
+# da conferência.
 _E_COM_ACENTO_COMBINANTE = "e" + chr(0x0301)
 _A_COM_TIL_COMBINANTE = "a" + chr(0x0303)
 

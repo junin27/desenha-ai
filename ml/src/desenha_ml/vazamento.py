@@ -46,18 +46,55 @@ _TABELA_DE_LETRAS_PARECIDAS = (
 )
 _LETRAS_PARECIDAS_COM_LATINAS = {chr(codigo): latina for codigo, latina in _TABELA_DE_LETRAS_PARECIDAS}
 # Alfabeto fechado da charada (D27, espelha o TypeScript): só o que o português escreve, por código. Qualquer
-# outro caractere vaza, porque toda lista de disfarces fica incompleta. Dígito e barra têm regra de vizinhança.
+# outro caractere vaza, porque toda lista de disfarces fica incompleta. Dígito e barra têm regra de
+# vizinhança.
 _CODIGO_DO_ESPACO = 0x0020
 _CODIGO_DA_BARRA = 0x002F
 _DIGITOS = frozenset(range(0x0030, 0x0039 + 1))
 _LETRAS_ACENTUADAS_DO_PORTUGUES = (
-    0x00E1, 0x00E0, 0x00E2, 0x00E3, 0x00E9, 0x00EA, 0x00ED, 0x00F3, 0x00F4, 0x00F5, 0x00FA, 0x00FC, 0x00E7, 0x00C1,
-    0x00C0, 0x00C2, 0x00C3, 0x00C9, 0x00CA, 0x00CD, 0x00D3, 0x00D4, 0x00D5, 0x00DA, 0x00DC, 0x00C7,
+    0x00E1,
+    0x00E0,
+    0x00E2,
+    0x00E3,
+    0x00E9,
+    0x00EA,
+    0x00ED,
+    0x00F3,
+    0x00F4,
+    0x00F5,
+    0x00FA,
+    0x00FC,
+    0x00E7,
+    0x00C1,
+    0x00C0,
+    0x00C2,
+    0x00C3,
+    0x00C9,
+    0x00CA,
+    0x00CD,
+    0x00D3,
+    0x00D4,
+    0x00D5,
+    0x00DA,
+    0x00DC,
+    0x00C7,
 )
 _LETRAS_DO_PORTUGUES = frozenset(
     [*range(0x0041, 0x005A + 1), *range(0x0061, 0x007A + 1), *_LETRAS_ACENTUADAS_DO_PORTUGUES]
 )
-_PONTUACAO_PERMITIDA = (0x002E, 0x002C, 0x0021, 0x003F, 0x003B, 0x003A, 0x002D, 0x0027, 0x0022, 0x0028, 0x0029)
+_PONTUACAO_PERMITIDA = (
+    0x002E,
+    0x002C,
+    0x0021,
+    0x003F,
+    0x003B,
+    0x003A,
+    0x002D,
+    0x0027,
+    0x0022,
+    0x0028,
+    0x0029,
+)
 # aspas, travessões e reticências tipográficos (U+201C, U+201D, U+2018, U+2019, U+2013, U+2014, U+2026)
 _PONTUACAO_TIPOGRAFICA = (0x201C, 0x201D, 0x2018, 0x2019, 0x2013, 0x2014, 0x2026)
 _CARACTERES_DO_ALFABETO = frozenset(
@@ -73,7 +110,8 @@ def forma_comparavel(texto: str) -> list[str]:
 
 
 def vaza(palavra_secreta: str, texto: str) -> bool:
-    # caractere fora do alfabeto do português já é disfarce: a charada vaza sem olhar as palavras (D27, como no TS)
+    # caractere fora do alfabeto do português já é disfarce: a charada vaza sem olhar as palavras
+    # (D27, como no TS)
     if not _alfabeto_do_portugues(texto):
         return True
     formas = forma_comparavel(texto)
@@ -91,11 +129,12 @@ def vaza(palavra_secreta: str, texto: str) -> bool:
 
 
 def _alfabeto_do_portugues(texto: str) -> bool:
-    """Lê o texto original, antes do NFKC: largura total e letras parecidas já são caracteres fora do alfabeto.
-
-    Quebra de linha também fica de fora, porque as charadas são de uma linha só (sem \n nas 166 de reserva).
+    """NFC antes da conferência (D27): "e" com acento combinante vira "é" e não é disfarce. Não é o NFKC, que
+    apagaria a largura total como sinal de disfarce. Quebra de linha fica de fora, porque as charadas são de
+    uma
+    linha só.
     """
-    codigos = [ord(caractere) for caractere in texto]
+    codigos = [ord(caractere) for caractere in unicodedata.normalize("NFC", texto)]
     return all(_caractere_aceito(codigos, indice) for indice in range(len(codigos)))
 
 
@@ -106,8 +145,15 @@ def _caractere_aceito(codigos: list[int], indice: int) -> bool:
     if codigo in _DIGITOS:
         return not _eh_letra(anterior) and not _eh_letra(proximo)
     if codigo == _CODIGO_DA_BARRA:
-        return _eh_letra(anterior) and _eh_letra(proximo)
+        return _barra_aceita(anterior, proximo)
     return codigo in _CARACTERES_DO_ALFABETO
+
+
+def _barra_aceita(anterior: int | None, proximo: int | None) -> bool:
+    """Barra entre duas letras ("e/ou") ou entre dois espaços (separador de verso); de um lado só, vaza."""
+    entre_letras = _eh_letra(anterior) and _eh_letra(proximo)
+    entre_espacos = anterior == _CODIGO_DO_ESPACO and proximo == _CODIGO_DO_ESPACO
+    return entre_letras or entre_espacos
 
 
 def _eh_letra(codigo: int | None) -> bool:

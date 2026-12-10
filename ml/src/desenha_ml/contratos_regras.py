@@ -230,7 +230,8 @@ _VAZAMENTOS_DA_SPEC = [
     ("girafa", "gir" + chr(0x200B) + "afa"),
     ("cavalo", "cav alo"),
     ("vaca", "Quem fez nova casa?"),
-    # alfabeto fechado do português (rodada 5, 2d632162, D27): letra de outro alfabeto, símbolo, dígito colado em
+    # alfabeto fechado do português (rodada 5, 2d632162, D27): letra de outro alfabeto, símbolo, dígito colado
+    # em
     # letra, barra solta e emoji; os caracteres são montados com chr() para o arquivo não levar letra crua
     ("vaca", "Quem é " + chr(0x0475) + "aca?"),
     ("vaca", "Quem é va" + chr(0x023C) + "a?"),
@@ -250,6 +251,13 @@ _VAZAMENTOS_DA_SPEC = [
         "vaca",
         chr(0x201C) + "Mu" + chr(0x201D) + ", ela diz " + chr(0x2014) + " e vai pro pasto" + chr(0x2026),
     ),
+    # barra entre versos (espaço dos dois lados) não vaza; encostada de um lado só, vaza (D27, decisão do
+    # orquestrador)
+    ("aranha", "Tece rede sem tear / Caçadora de padrão"),
+    ("vaca", "Quem é v/ aca?"),
+    ("vaca", "Quem é va /ca?"),
+    # letra decomposta (e + acento combinante) é "é" depois do NFC e não vaza por alfabeto
+    ("vaca", "Tomo cafe" + chr(0x0301) + " com p" + chr(0x0303) + "o"),
 ]
 
 
