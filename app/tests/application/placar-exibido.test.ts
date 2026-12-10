@@ -30,7 +30,7 @@ describe("Requisito: Placar sem apelido bloqueado gravado (montagem)", () => {
   it("test_placar_lido_do_navegador_passa_pelo_filtro_do_apelido", async () => {
     const { readFileSync } = await import("node:fs");
     const main = readFileSync(new URL("../../src/main.ts", import.meta.url), "utf8");
-    expect(main).toContain("partidasExibiveis(placar.ler())");
+    expect(main).toContain("informacoesDoPlacar(classes.nomesDasCategorias, placar,");
   });
 });
 

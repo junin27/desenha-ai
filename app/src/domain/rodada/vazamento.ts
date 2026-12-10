@@ -3,6 +3,39 @@ const LETRAS_SOLTAS_MINIMAS = 3;
 /** Pedaço de até duas letras conta para a junção de soletração (D24 do 14º ciclo): "va", "c", "a", "ca". */
 const TAMANHO_MAXIMO_DO_PEDACO = 2;
 const PREPOSICOES_IGNORADAS = new Set(["de", "da", "do"]);
+// Letras cirílicas e gregas de mesmo desenho que as latinas, por code point: o código não leva o caractere cru.
+// Maiúsculas não precisam de linha própria, porque o minúsculo acontece antes da troca.
+const TABELA_DE_LETRAS_PARECIDAS: readonly (readonly [number, string])[] = [
+  [0x0430, "a"],
+  [0x0441, "c"],
+  [0x0435, "e"],
+  [0x043e, "o"],
+  [0x0440, "p"],
+  [0x0445, "x"],
+  [0x0443, "y"],
+  [0x043a, "k"],
+  [0x043c, "m"],
+  [0x0442, "t"],
+  [0x0432, "b"],
+  [0x043d, "h"],
+  [0x0456, "i"],
+  [0x0458, "j"],
+  [0x0455, "s"],
+  [0x03b1, "a"],
+  [0x03bf, "o"],
+  [0x03c1, "p"],
+  [0x03bd, "v"],
+  [0x03ba, "k"],
+  [0x03c4, "t"],
+  [0x03b9, "i"],
+  [0x03b5, "e"],
+];
+const LETRAS_PARECIDAS_COM_LATINAS: ReadonlyMap<string, string> = new Map(
+  TABELA_DE_LETRAS_PARECIDAS.map(([codigo, latina]): [string, string] => [
+    String.fromCodePoint(codigo),
+    latina,
+  ]),
+);
 // Plurais irregulares do português que não começam pela raiz do singular (aviões, sóis).
 const TERMINACOES: readonly (readonly [string, string])[] = [
   ["oes", "ao"],
@@ -40,12 +73,21 @@ function palavrasRelevantes(palavraSecreta: string): string[] {
   );
 }
 
-function palavrasDo(texto: string): string[] {
-  const semAcento = texto
-    .toLowerCase()
+/**
+ * NFKC antes de tudo, para a largura total ("ｖａｃａ") virar letra comum; depois as letras cirílicas e gregas
+ * de mesmo desenho viram latinas (a tabela é lida depois do minúsculo, então as maiúsculas também entram) e só
+ * então sai a acentuação. Ordem fixa: trocar antes do NFD deixaria a letra cirílica sem a chance de casar.
+ */
+function semAcentoEMinusculas(texto: string): string {
+  const compativel = texto.normalize("NFKC").toLowerCase();
+  return Array.from(compativel, (letra) => LETRAS_PARECIDAS_COM_LATINAS.get(letra) ?? letra)
+    .join("")
     .normalize("NFD")
     .replace(/\p{Mn}/gu, "");
-  return semAcento.match(/[a-z0-9]+/g) ?? [];
+}
+
+function palavrasDo(texto: string): string[] {
+  return semAcentoEMinusculas(texto).match(/[a-z0-9]+/g) ?? [];
 }
 
 function formaDaPalavra(palavra: string): string {
@@ -76,27 +118,32 @@ function juntadasDeLetrasSoltas(texto: string): string[] {
  * frase com a soletração sem pedaço de duas letras, então o custo é só a junção extra (14º ciclo, 2d632162, D24).
  */
 function juntadasDePedacosCurtos(texto: string): string[] {
+  const pedacos = letrasDo(texto);
   const juntadas: string[] = [];
-  let corrida: string[] = [];
-  const fechar = (): void => {
-    if (corrida.length > 0) juntadas.push(corrida.join(""));
-    corrida = [];
-  };
-  for (const palavra of letrasDo(texto)) {
-    if (palavra.length <= TAMANHO_MAXIMO_DO_PEDACO) corrida.push(palavra);
-    else fechar();
+  let inicio = 0;
+  while (inicio < pedacos.length) {
+    if (!ehPedacoCurto(pedacos[inicio])) {
+      inicio++;
+      continue;
+    }
+    let fim = inicio;
+    while (fim < pedacos.length && ehPedacoCurto(pedacos[fim])) fim++;
+    // a palavra longa de cada lado entra na junção: "v aca" vira "vaca", e a palavra secreta pode começar nela
+    const esquerda = pedacos[inicio - 1] ?? "";
+    const direita = pedacos[fim] ?? "";
+    juntadas.push(`${esquerda}${pedacos.slice(inicio, fim).join("")}${direita}`);
+    inicio = fim;
   }
-  fechar();
   return juntadas.map(formaDaPalavra);
+}
+
+function ehPedacoCurto(pedaco: string | undefined): boolean {
+  return pedaco !== undefined && pedaco.length <= TAMANHO_MAXIMO_DO_PEDACO;
 }
 
 /** Pedaços só de letras: qualquer não-letra separa, como `_`, `/` e `.` (sem acento, minúsculas). */
 function letrasDo(texto: string): string[] {
-  const semAcento = texto
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/\p{Mn}/gu, "");
-  return semAcento.match(/[a-z]+/g) ?? [];
+  return semAcentoEMinusculas(texto).match(/[a-z]+/g) ?? [];
 }
 
 function raiz(palavra: string): string {

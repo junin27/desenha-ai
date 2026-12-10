@@ -86,3 +86,31 @@ def test_plural_de_cada_categoria_vaza(categoria: Categoria) -> None:
 
 def test_preposicao_da_secreta_e_ignorada() -> None:
     assert not vaza("xícara de café", "um desenho de criança")
+
+
+# Spec vazamento-da-palavra-secreta, "Disfarces de escrita" (14º ciclo, 2d632162, D25). Os caracteres são
+# montados com chr() para o arquivo não levar letra de outro alfabeto crua.
+_VACA_DE_LARGURA_TOTAL = "".join(chr(codigo) for codigo in (0xFF56, 0xFF41, 0xFF43, 0xFF41))
+_VACA_COM_CIRILICAS = "v" + chr(0x0430) + "c" + chr(0x0430)
+_VACA_COM_GREGAS = "v" + chr(0x03B1) + "c" + chr(0x03B1)
+_VACA_EM_MAIUSCULAS_CIRILICAS = "V" + chr(0x0410) + chr(0x0421) + "A"
+
+
+@pytest.mark.parametrize(
+    ("secreta", "texto"),
+    [
+        ("vaca", _VACA_DE_LARGURA_TOTAL),
+        ("vaca", f"Quem é {_VACA_DE_LARGURA_TOTAL}?"),
+        ("vaca", _VACA_COM_CIRILICAS),
+        ("vaca", _VACA_COM_GREGAS),
+        ("vaca", _VACA_EM_MAIUSCULAS_CIRILICAS),
+        ("vaca", "v aca"),
+        ("vaca", "Quem é a v aca?"),
+    ],
+)
+def test_disfarce_de_escrita_vaza(secreta: str, texto: str) -> None:
+    assert vaza(secreta, texto)
+
+
+def test_largura_total_vira_forma_comparavel_comum() -> None:
+    assert forma_comparavel(_VACA_DE_LARGURA_TOTAL) == ["vaca"]

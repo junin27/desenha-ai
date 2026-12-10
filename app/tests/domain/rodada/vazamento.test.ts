@@ -59,3 +59,28 @@ describe("Requisito: Detecção de vazamento", () => {
     expect(vaza(secreta, texto)).toBe(false);
   });
 });
+
+// Spec vazamento-da-palavra-secreta, "Disfarces de escrita" (14º ciclo, 2d632162, D25): largura total,
+// letras cirílicas e gregas de mesmo desenho e a palavra vizinha de cada lado dos pedaços curtos.
+const VACA_DE_LARGURA_TOTAL = String.fromCodePoint(0xff56, 0xff41, 0xff43, 0xff41);
+const VACA_COM_CIRILICAS = `v${String.fromCodePoint(0x0430)}c${String.fromCodePoint(0x0430)}`;
+const VACA_COM_GREGAS = `v${String.fromCodePoint(0x03b1)}c${String.fromCodePoint(0x03b1)}`;
+const VACA_EM_MAIUSCULAS_CIRILICAS = `V${String.fromCodePoint(0x0410)}${String.fromCodePoint(0x0421)}A`;
+
+describe("Requisito: Disfarces de escrita vazam", () => {
+  it.each([
+    ["vaca", VACA_DE_LARGURA_TOTAL],
+    ["vaca", `Quem é ${VACA_DE_LARGURA_TOTAL}?`],
+    ["vaca", VACA_COM_CIRILICAS],
+    ["vaca", VACA_COM_GREGAS],
+    ["vaca", VACA_EM_MAIUSCULAS_CIRILICAS],
+    ["vaca", "v aca"],
+    ["vaca", "Quem é a v aca?"],
+  ])("test_disfarce_de_escrita_vaza: %s em %j", (secreta, texto) => {
+    expect(vaza(secreta, texto)).toBe(true);
+  });
+
+  it("test_largura_total_vira_forma_comparavel_comum", () => {
+    expect(formaComparavel(VACA_DE_LARGURA_TOTAL)).toEqual(["vaca"]);
+  });
+});

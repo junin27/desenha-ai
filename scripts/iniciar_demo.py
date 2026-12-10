@@ -158,15 +158,24 @@ def esperado_para(
 
 def _subir(
     servidores: Sequence[ServidorPlanejado], job: JobDoWindows
-) -> tuple[list["subprocess.Popen[bytes]"], list[ServidorEsperado]]:
-    processos, esperados = [], []
+) -> Resultado[tuple[list["subprocess.Popen[bytes]"], list[ServidorEsperado]]]:
+    processos: list[subprocess.Popen[bytes]] = []
+    esperados: list[ServidorEsperado] = []
     for servidor in servidores:
         registro = PASTA_DA_DEMO / "registros" / f"{servidor.porta}.log"
         print(f"Subindo {servidor.nome} na porta {servidor.porta}...")
-        processo = iniciar_no_job(job, list(servidor.linha), registro)
+        try:
+            processo = iniciar_no_job(job, list(servidor.linha), registro)
+        except OSError as erro:
+            # os já abertos saem agora: o erro vira valor e nenhum servidor fica sem o lançador (D25)
+            encerrar(processos, SEGUNDOS_PARA_ENCERRAR)
+            return Erro(
+                "servidor_sem_resposta",
+                f"o {servidor.nome} não abriu na porta {servidor.porta}: {erro}",
+            )
         processos.append(processo)
         esperados.append(esperado_para(servidor, str(registro), processo))
-    return processos, esperados
+    return Ok((processos, esperados))
 
 
 def _primeira_porta_ocupada(servidores: Sequence[ServidorPlanejado]) -> int | None:
@@ -264,7 +273,12 @@ def main() -> int:
         )
         return 1
     job = criar_job_que_encerra_os_filhos()
-    processos, esperados = _subir(plano.servidores, job)
+    subida = _subir(plano.servidores, job)
+    if isinstance(subida, Erro):
+        print(f"ERRO: {subida.detalhe}", file=sys.stderr)
+        job.fechar()
+        return 1
+    processos, esperados = subida.valor
     navegador: subprocess.Popen[bytes] | None = None
     try:
         abertura = _esperar_e_abrir(

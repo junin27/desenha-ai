@@ -123,3 +123,10 @@ Os parâmetros `?ze=` e `?zebase=` SHALL aceitar só `http://127.0.0.1:<porta>` 
 #### Scenario: Endereço externo
 - **WHEN** a página abre com `?ze=https://exemplo.com`
 - **THEN** o jogo usa o endereço padrão do Zé
+
+### Requirement: Servidor que não sobe encerra a demo como erro
+Se um servidor não puder ser aberto, o lançador SHALL encerrar os servidores já abertos e sair com erro que diga qual servidor falhou, sem exceção crua (rodada 3 do re-ataque do 14º ciclo do Mantis, D25).
+
+#### Scenario: Servidor base não abre
+- **WHEN** o servidor do Zé abre e o servidor base falha ao abrir
+- **THEN** o lançador encerra o servidor do Zé, não abre o navegador e sai com erro citando a porta 8081

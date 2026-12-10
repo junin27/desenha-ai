@@ -4,7 +4,6 @@
  */
 // Todo o CSS, com as fontes, entra por uma folha só: a ordem da cascata fica em estilos.css (D5).
 import "./estilos.css";
-import { partidasExibiveis } from "./application/apelido";
 import { conferirParidade } from "./application/autoteste-de-paridade";
 import { ClassificadorMedido } from "./application/classificador-medido";
 import { contarFalasDaConversa, contarFalasDaPartida } from "./application/contador-de-falas";
@@ -48,6 +47,7 @@ import type { DependenciasDaMao } from "./presentation/mao/modo-mao";
 import { ModoDeDesenhoAtual } from "./presentation/mao/seletor-de-modo";
 import { FundoDeRabiscos } from "./presentation/fundo-de-rabiscos";
 import { InterfaceDoJogo, type InformacoesDoJogo } from "./presentation/interface-do-jogo";
+import { informacoesDoPlacar } from "./presentation/telas/informacoes-do-placar";
 import { PainelTecnico } from "./presentation/painel-tecnico";
 
 const PASTA_DOS_MODELOS = "modelos";
@@ -171,11 +171,7 @@ function telaDoPlacar(
 ): InformacoesDoJogo {
   // A abertura mostra a acurácia de teste do ensemble só quando as métricas existem (spec tela-de-abertura).
   const ensemble = metricas.metricasDasRedes?.redes.find((rede) => rede.nome === "Ensemble");
-  return {
-    nomesDasCategorias: classes.nomesDasCategorias,
-    lerPlacar: () => partidasExibiveis(placar.ler()),
-    acuraciaDoEnsemble: ensemble?.acuracia,
-  };
+  return informacoesDoPlacar(classes.nomesDasCategorias, placar, ensemble?.acuracia);
 }
 
 /** Botão da voz e "Bastidores" num canto fixo, fora das telas, e o painel técnico (bancada-do-ze). */

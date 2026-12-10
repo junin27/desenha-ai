@@ -211,6 +211,12 @@ _VAZAMENTOS_DA_SPEC = [
     ("vaca", "v/a/c/a"),
     ("vaca", "V.A.C.A"),
     ("vaca", "Ela dá leite e vive no pasto, sô"),
+    # disfarces de escrita (14º ciclo, 2d632162, D25): largura total, cirílicas, gregas e palavra vizinha
+    ("vaca", "".join(chr(codigo) for codigo in (0xFF56, 0xFF41, 0xFF43, 0xFF41))),
+    ("vaca", "v" + chr(0x0430) + "c" + chr(0x0430)),
+    ("vaca", "v" + chr(0x03B1) + "c" + chr(0x03B1)),
+    ("vaca", "v aca"),
+    ("vaca", "Quem é a v aca?"),
 ]
 
 

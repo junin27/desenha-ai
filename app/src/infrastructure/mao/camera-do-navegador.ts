@@ -60,11 +60,18 @@ export class CameraDoNavegador implements CameraDoEstande {
     dispositivos: DispositivosDeMidia,
     geracao: number,
   ): Promise<Resultado<void, ErroDaCamera>> {
-    let fluxo: MediaStream;
+    let fluxo: MediaStream | typeof SEM_RESPOSTA;
     try {
-      fluxo = await dispositivos.getUserMedia(RESTRICOES_DA_CAMERA);
+      fluxo = await aguardarCamera(dispositivos.getUserMedia(RESTRICOES_DA_CAMERA));
     } catch (erro) {
       return falha(erroDaCamera(erro));
+    }
+    if (fluxo === SEM_RESPOSTA) {
+      // sem prazo, um navegador que não responde deixaria o modo Mão preso; a câmera tardia é fechada em aguardarCamera
+      return falha({
+        codigo: "sem_camera",
+        detalhe: `o navegador não respondeu ao pedido da câmera em ${TEMPO_LIMITE_DA_CAMERA_MS / MILISSEGUNDOS_POR_SEGUNDO} s`,
+      });
     }
     if (geracao !== this.geracao) {
       // desligaram enquanto o navegador perguntava: o fluxo chega sem ninguém para pará-lo
@@ -90,6 +97,38 @@ const RESTRICOES_DA_CAMERA: MediaStreamConstraints = {
 
 function pararTrilhas(fluxo: MediaStream): void {
   for (const trilha of fluxo.getTracks()) trilha.stop();
+}
+
+const SEM_RESPOSTA = Symbol("sem resposta dentro do tempo limite");
+const MILISSEGUNDOS_POR_SEGUNDO = 1000;
+/** Passado este prazo, o modo Mão volta ao mouse em vez de esperar um navegador que não responde (D25). */
+const TEMPO_LIMITE_DA_CAMERA_MS = 15_000;
+
+/**
+ * Espera o pedido da câmera até o prazo. Se a câmera chegar depois do prazo, as faixas são paradas aqui mesmo:
+ * ninguém mais tem a referência do fluxo para fechá-lo.
+ */
+async function aguardarCamera(pedido: Promise<MediaStream>): Promise<MediaStream | typeof SEM_RESPOSTA> {
+  let prazoVenceu = false;
+  let temporizador: ReturnType<typeof setTimeout> | undefined;
+  const prazo = new Promise<typeof SEM_RESPOSTA>((resolver) => {
+    temporizador = setTimeout(() => {
+      prazoVenceu = true;
+      resolver(SEM_RESPOSTA);
+    }, TEMPO_LIMITE_DA_CAMERA_MS);
+  });
+  // a rejeição do pedido já sai por Promise.race; aqui só interessa o fluxo que chega depois do prazo
+  pedido.then(
+    (fluxo) => {
+      if (prazoVenceu) pararTrilhas(fluxo);
+    },
+    () => undefined,
+  );
+  try {
+    return await Promise.race([pedido, prazo]);
+  } finally {
+    clearTimeout(temporizador);
+  }
 }
 
 function erroDaCamera(erro: unknown): ErroDaCamera {
