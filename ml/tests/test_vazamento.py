@@ -33,10 +33,17 @@ def test_forma_comparavel(texto: str, esperado: list[str]) -> None:
         ("xícara de café", "Serve o cafezinho da tarde"),
         ("sol", "O soldado marchou"),
         ("chapéu", "Todo peão usa CHAPEU"),
+        ("vaca", "v a c a"),
+        ("vaca", "v-a-c-a"),
+        ("cavalo", "c.a.v.a.l.o"),
     ],
 )
 def test_ha_vazamento(secreta: str, texto: str) -> None:
     assert vaza(secreta, texto)
+
+
+def test_palavra_soletrada_vaza_mesmo_com_letras_separadas() -> None:
+    assert vaza("vaca", "Soletra: v a c a, sô")
 
 
 @pytest.mark.parametrize(
@@ -45,6 +52,7 @@ def test_ha_vazamento(secreta: str, texto: str) -> None:
         ("vaca", "Malhada, mansa, faz muuu e dá leite"),
         ("trator", "Tem roda grande atrás e puxa a grade na lavoura"),
         ("xícara de café", "De manhã cedo ela esquenta a mão"),
+        ("vaca", "Ela dá leite e vive no pasto, sô"),
     ],
 )
 def test_nao_ha_vazamento(secreta: str, texto: str) -> None:
