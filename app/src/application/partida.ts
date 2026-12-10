@@ -4,7 +4,6 @@ import { DURACAO_PADRAO, type DuracaoDaRodada } from "../domain/rodada/duracao";
 import type { ModoDeDesenho } from "../domain/rodada/modo-de-desenho";
 import { pontosDaPartida, RODADAS_POR_PARTIDA } from "../domain/rodada/pontuacao";
 import { apelidoAceito } from "./apelido";
-import { textoBloqueado } from "../domain/ze/bloqueio";
 import { deveEncerrarAntes } from "../domain/rodada/veredito";
 import type { LeituraParcial } from "../domain/ze/conversa";
 import { nivelDaRodada, obterCharada } from "./charada-da-rodada";
@@ -18,6 +17,7 @@ import {
 import { FilaDePalpites } from "./fila-de-palpites";
 import { julgarRodada } from "./julgamento-da-rodada";
 import { montarPalpite } from "./palpite";
+import { TravaDaFalaAoVivo } from "./trava-da-fala-ao-vivo";
 
 const DESENHO_COMPLETO = 1;
 import { ESTADO_INICIAL, type EstadoDaPartida } from "./estado-da-partida";
@@ -69,7 +69,7 @@ export class Partida {
   private inicioDaEtapaMs = 0;
   private primeiroTracoMs: number | undefined;
   private pararCronometro: Cancelamento = () => undefined;
-  private falaAoVivoBloqueada = false;
+  private readonly travaDaFala = new TravaDaFalaAoVivo();
   private julgamento: Promise<void> = Promise.resolve();
   private readonly filaDePalpites: FilaDePalpites;
 
@@ -183,7 +183,7 @@ export class Partida {
     this.mudar({ etapa: "charada", rodada, charada: undefined });
     const { narrador, reserva } = this.dependencias;
     const categoria = this.nomeDaCategoria(rodada);
-    this.falaAoVivoBloqueada = false;
+    this.travaDaFala.reiniciar();
     const charada = await obterCharada(narrador, reserva, categoria, nivelDaRodada(rodada), this.mostrarFala);
     this.mudar({ charada, falaAoVivo: undefined });
   }
@@ -256,7 +256,7 @@ export class Partida {
       fracaoDoDesenho,
     };
     const { narrador, reserva } = this.dependencias;
-    this.falaAoVivoBloqueada = false;
+    this.travaDaFala.reiniciar();
     const resultado = await julgarRodada(narrador, reserva, rodada, this.mostrarFala);
     this.mudar({
       etapa: "resultado",
@@ -288,9 +288,8 @@ export class Partida {
   /** Repassa à tela o que o Zé está gerando (charada ou narração). */
   private readonly mostrarFala = (falaAoVivo: LeituraParcial): void => {
     // Mesma trava do chat: bloqueou, a fala ao vivo some até a próxima fala (D11).
-    if (this.falaAoVivoBloqueada) return;
-    this.falaAoVivoBloqueada = textoBloqueado(`${falaAoVivo.pensamento} ${falaAoVivo.resposta}`);
-    this.mudar({ falaAoVivo: this.falaAoVivoBloqueada ? undefined : falaAoVivo });
+    const visivel = this.travaDaFala.receber(falaAoVivo);
+    if (visivel !== this.estadoAtual.falaAoVivo) this.mudar({ falaAoVivo: visivel });
   };
 
   private mudar(alteracao: Partial<EstadoDaPartida>): void {

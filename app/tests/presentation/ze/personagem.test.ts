@@ -59,3 +59,57 @@ describe("Requisito: Humores do Zé (spec personagem-do-ze)", () => {
     expect(ze.raiz.querySelector("svg .chapeu")).not.toBeNull();
   });
 });
+
+const TEXTO_DO_BALAO = "[data-texto='fala-do-ze']";
+
+describe("Requisito: uma fala por vez no balão do Zé (achado fedb7ec0, 13º ciclo)", () => {
+  it("test_fala_nova_cancela_a_anterior_e_o_balao_nao_mistura_as_duas", async () => {
+    const ze = new PersonagemDoZe({ esperar: semEspera });
+    const primeira = ze.falar("Primeira fala bem comprida");
+    const segunda = ze.falar("Segunda");
+    expect(await primeira).toBe(false);
+    expect(await segunda).toBe(true);
+    expect(ze.raiz.querySelector(TEXTO_DO_BALAO)?.textContent).toBe("Segunda");
+  });
+
+  it("test_fala_interrompida_nao_devolve_o_humor_de_base_por_cima_da_nova", async () => {
+    const ze = new PersonagemDoZe({ esperar: semEspera });
+    ze.mudarHumor("comemorando");
+    const primeira = ze.falar("Uma");
+    const segunda = ze.falar("Duas");
+    await primeira;
+    expect(ze.humor).toBe("falando");
+    await segunda;
+    expect(ze.humor).toBe("comemorando");
+  });
+});
+
+describe("Requisito: balão do Zé volta à saudação ao fechar (achado 0bba419b, 13º ciclo)", () => {
+  it("test_calar_apaga_a_fala_que_ainda_esta_sendo_digitada", async () => {
+    const pendentes: (() => void)[] = [];
+    const ze = new PersonagemDoZe({ esperar: () => new Promise((resolver) => pendentes.push(resolver)) });
+    const falando = ze.falar("Resposta antiga");
+    ze.calar();
+    for (const liberar of pendentes.splice(0)) liberar();
+    expect(await falando).toBe(false);
+    expect(ze.raiz.querySelector(TEXTO_DO_BALAO)?.textContent).toBe("");
+    expect(ze.humor).toBe("neutro");
+  });
+
+  it("test_calar_volta_o_balao_ao_texto_de_volta_informado", () => {
+    const ze = new PersonagemDoZe({ esperar: semEspera });
+    void ze.falar("Resposta antiga");
+    ze.calar("Ô de casa!");
+    expect(ze.raiz.querySelector(TEXTO_DO_BALAO)?.textContent).toBe("Ô de casa!");
+  });
+
+  it("test_pensar_interrompe_a_fala_em_andamento", async () => {
+    const pendentes: (() => void)[] = [];
+    const ze = new PersonagemDoZe({ esperar: () => new Promise((resolver) => pendentes.push(resolver)) });
+    const falando = ze.falar("Resposta antiga");
+    ze.pensar();
+    for (const liberar of pendentes.splice(0)) liberar();
+    expect(await falando).toBe(false);
+    expect(ze.raiz.querySelector(TEXTO_DO_BALAO)?.textContent).toBe("Pensando…");
+  });
+});

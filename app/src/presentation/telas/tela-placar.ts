@@ -32,6 +32,8 @@ export class TelaPlacar implements Tela {
   private readonly jogarDeNovo: HTMLButtonElement;
   private ordem: OrdemDaLista = "pontos";
   private recemJogada: PartidaNoPlacar | undefined;
+  /** O que foi lido do placar na última atualização: a busca e a ordem filtram isto, sem reler o armazenamento. */
+  private partidas: readonly PartidaNoPlacar[] = [];
 
   constructor(
     comandos: ComandosDoJogo,
@@ -61,6 +63,7 @@ export class TelaPlacar implements Tela {
 
   atualizar(estado: EstadoDaPartida): void {
     const partidas = this.informacoes.lerPlacar();
+    this.partidas = partidas;
     const noFim = estado.etapa === "fim";
     this.recemJogada = noFim ? partidaRecemJogada(partidas, estado) : undefined;
     this.resumo.hidden = !noFim;
@@ -104,11 +107,11 @@ export class TelaPlacar implements Tela {
         : `${String(posicao)}º lugar no ranking ${NOME_DO_MODO[recente.modo]}`;
   }
 
+  /** Mostra a lista com a busca e a ordem atuais, sobre o que a última atualização leu do placar. */
   private listar(): void {
-    const partidas = this.informacoes.lerPlacar();
     const filtro = { busca: this.busca.value, ordem: this.ordem, recemJogada: this.recemJogada };
-    this.rankings.mouse.mostrar(partidas, filtro);
-    this.rankings.mao.mostrar(partidas, filtro);
+    this.rankings.mouse.mostrar(this.partidas, filtro);
+    this.rankings.mao.mostrar(this.partidas, filtro);
     for (const elemento of this.botoesDeOrdem) {
       elemento.setAttribute("aria-pressed", String(elemento.dataset["ordem"] === this.ordem));
     }

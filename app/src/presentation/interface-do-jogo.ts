@@ -143,6 +143,8 @@ export class InterfaceDoJogo {
       this.veredito.definirTracos(this.desenho.tracos, this.desenho.estilos);
     this.partida = estado;
     const atual = estado.etapa === "inicio" ? this.telaDoInicio : TELA_DA_ETAPA[estado.etapa];
+    // o painel vive só na tela de apelido: sair dela (história, partida, placar) fecha a conversa e cala o Zé
+    if (atual !== "inicio" && this.conversaAberta) this.conversa.voltar();
     if (atual === "inicio" && !this.conversaAberta) this.conversa.abrir();
     this.trocarPara(atual);
     for (const [nome, tela] of Object.entries(this.atualizaveis)) {

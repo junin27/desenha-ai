@@ -27,6 +27,9 @@ export interface AcaoNoQuadro {
 
 export const ESTILO_PADRAO: EstiloDoTraco = { cor: "#2b1a0a", espessura: 8 };
 
+/** `PointerEvent.button` do botão esquerdo do mouse (e do toque e da caneta ao encostar). */
+const BOTAO_PRINCIPAL = 0;
+
 /**
  * Captura o desenho no canvas com Pointer Events: mouse, toque e caneta pelo mesmo caminho (spec
  * `interface-do-jogo`). Os mesmos passos (`comecarEm`, `continuarEm`, `terminar`) servem à mão pela câmera
@@ -54,7 +57,8 @@ export class CapturaDoDesenho {
     this.contexto = canvas.getContext("2d");
     canvas.style.touchAction = "none";
     canvas.addEventListener("pointerdown", (evento) => {
-      if (!this.ligada) return;
+      // só o botão principal desenha: o direito abre o menu de contexto e não pode começar um traço
+      if (!this.ligada || evento.button !== BOTAO_PRINCIPAL) return;
       evento.preventDefault();
       canvas.setPointerCapture(evento.pointerId);
       this.comecarEm(this.pontoDo(evento));

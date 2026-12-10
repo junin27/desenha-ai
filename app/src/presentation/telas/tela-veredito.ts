@@ -130,8 +130,9 @@ export class TelaVeredito implements Tela {
   private reagir(estado: EstadoDaPartida, ultimo: ResultadoDaRodada): void {
     this.ze.mostrarTexto("");
     this.ze.mudarHumor(humorDaPartida(estado, { semTracos: this.tracos.length === 0 }));
-    void this.ze.falar(ultimo.narracao).then(() => {
-      this.ze.mostrarTexto("");
+    // só limpa se a narração terminou: uma fala nova que a interrompeu continua no balão
+    void this.ze.falar(ultimo.narracao).then((terminou) => {
+      if (terminou) this.ze.mostrarTexto("");
     });
     if (ultimo.veredito === "ACERTOU") this.comemorar();
   }

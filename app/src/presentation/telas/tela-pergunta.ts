@@ -7,6 +7,7 @@ import type { ComandosDaConversa } from "./tela";
 
 const TAMANHO_MAXIMO_DA_PERGUNTA = 200;
 const MENSAGEM_DE_PERGUNTA_INVALIDA = "Escreva uma pergunta de 1 a 200 letras, sô!";
+const SAUDACAO_DO_ZE = "Ô de casa! Pergunta o que quiser sobre como eu e as redes funcionamos.";
 /** Perguntas prontas: o visitante toca e o Zé responde (spec `tela-de-abertura`). */
 export const PERGUNTAS_PRONTAS = ["Como as redes adivinham?", "Você usa internet?", "Quem te ensinou?"];
 
@@ -32,7 +33,7 @@ export class TelaPergunta {
   ) {
     this.ze = new PersonagemDoZe(opcoesDoZe);
     this.resposta.hidden = true;
-    this.ze.mostrarTexto("Ô de casa! Pergunta o que quiser sobre como eu e as redes funcionamos.");
+    this.ze.mostrarTexto(SAUDACAO_DO_ZE);
     this.campo.maxLength = TAMANHO_MAXIMO_DA_PERGUNTA;
     this.campo.rows = 1;
     this.campo.placeholder = "Pergunte qualquer coisa ao Zé…";
@@ -80,7 +81,13 @@ export class TelaPergunta {
     this.erro.textContent = estado.erro === undefined ? "" : MENSAGEM_DE_PERGUNTA_INVALIDA;
     if (estado.respondendo) this.ze.mudarHumor("pensando");
     else this.ze.mudarHumor("neutro");
-    if (!estado.aberta) this.campo.value = "";
+    if (!estado.aberta) this.fechar();
+  }
+
+  /** Ao fechar, a pergunta some e o balão volta à saudação: a fala de quem saiu não fica para o próximo. */
+  private fechar(): void {
+    this.campo.value = "";
+    this.ze.calar(SAUDACAO_DO_ZE);
   }
 
   /** A resposta nova sai no balão do Zé, falando; o parágrafo guarda o texto para a voz e os testes. */

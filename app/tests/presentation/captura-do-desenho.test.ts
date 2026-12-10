@@ -154,3 +154,31 @@ describe("borracha na captura (spec ferramentas-de-desenho)", () => {
     expect(captura.ferramenta).toBe("lapis");
   });
 });
+
+// Achado 1ba239fc (13º ciclo): o botão direito abre o menu de contexto e não pode começar um traço.
+function ponteiroDoBotao(tipo: string, botao: number): void {
+  canvas.dispatchEvent(
+    new PointerEvent(tipo, {
+      clientX: 10,
+      clientY: 20,
+      pointerId: 1,
+      pointerType: "mouse",
+      button: botao,
+      bubbles: true,
+    }),
+  );
+}
+
+describe("botão que não é o esquerdo não desenha (achado 1ba239fc, 13º ciclo)", () => {
+  it("test_botao_direito_nao_comeca_um_traco", () => {
+    ponteiroDoBotao("pointerdown", 2);
+    ponteiro("pointerup", 30, 40);
+    expect(captura.tracos).toEqual([]);
+  });
+
+  it("test_botao_do_meio_nao_comeca_um_traco", () => {
+    ponteiroDoBotao("pointerdown", 1);
+    ponteiro("pointerup", 30, 40);
+    expect(captura.tracos).toEqual([]);
+  });
+});

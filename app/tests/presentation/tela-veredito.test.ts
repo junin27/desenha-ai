@@ -152,3 +152,25 @@ describe("Requisito: Anúncios para leitor de tela (spec interface-do-jogo)", ()
     );
   });
 });
+
+describe("fala da narração não apaga a fala nova (achado fedb7ec0, 13º ciclo)", () => {
+  it("test_narracao_interrompida_por_outra_nao_limpa_o_balao", async () => {
+    const pendentes: (() => void)[] = [];
+    const telaComEspera = new TelaVeredito(
+      new ComandosEspioes(),
+      { nomesDasCategorias: CATEGORIAS, lerPlacar: () => [] },
+      { esperar: () => new Promise((resolver) => pendentes.push(resolver)), comemorar: () => undefined },
+    );
+    telaComEspera.atualizar(estado({ resultados: [resultado("ACERTOU", 125)], rodada: 0 }));
+    telaComEspera.atualizar(
+      estado({
+        resultados: [resultado("ACERTOU", 125), { ...resultado("QUASE", 30), narracao: "Quase lá, sô" }],
+        rodada: 1,
+      }),
+    );
+    // libera só a narração antiga: ela termina, mas a nova ainda está no começo e não pode ser apagada
+    pendentes.splice(0, 1)[0]?.();
+    await falasTerminadas();
+    expect(telaComEspera.raiz.querySelector("[data-texto='fala-do-ze']")?.textContent).toBe("Q");
+  });
+});

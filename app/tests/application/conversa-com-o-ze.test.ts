@@ -3,7 +3,9 @@ import { falaDoZe, NarradorFalso, ReservaFalsa } from "./dubles";
 import { ConversaComOZe } from "../../src/application/conversa-com-o-ze";
 import { contarFalasDaConversa } from "../../src/application/contador-de-falas";
 import { MedicoesDaSessao } from "../../src/application/medicoes-da-sessao";
-import type { LeituraParcial } from "../../src/domain/ze/conversa";
+import type { ErroDoNarrador, FalaFinal, NarradorDoJogo, OuvinteDaFala } from "../../src/application/portas";
+import { ok, type Resultado } from "../../src/domain/resultado";
+import { lerParcial, type LeituraParcial } from "../../src/domain/ze/conversa";
 
 // Spec `pergunte-ao-ze`.
 function montar(podeAbrir = true) {
@@ -25,6 +27,73 @@ describe("abrir e voltar", () => {
   it("só abre com a partida na tela de início", () => {
     const { conversa } = montar(false);
     expect(conversa.estado.aberta).toBe(false);
+  });
+});
+
+/** Narrador cuja fala só termina quando o teste manda: simula o Zé ainda gerando ao sair da tela. */
+class NarradorAdiado implements NarradorDoJogo {
+  private resolver: ((resposta: Resultado<FalaFinal, ErroDoNarrador>) => void) | undefined;
+  private ouvinte: OuvinteDaFala | undefined;
+
+  falar(_entrada: string, aoLer: OuvinteDaFala): Promise<Resultado<FalaFinal, ErroDoNarrador>> {
+    this.ouvinte = aoLer;
+    return new Promise((resolver) => {
+      this.resolver = resolver;
+    });
+  }
+
+  lerAoVivo(texto: string): void {
+    this.ouvinte?.(lerParcial(texto));
+  }
+
+  terminar(texto: string): void {
+    this.resolver?.(ok({ texto, tokens: 50, tokensPorSegundo: 10 }));
+  }
+}
+
+describe("visitante seguinte e resposta atrasada (achado 0bba419b, 13º ciclo)", () => {
+  it("test_visitante_seguinte_nao_ve_a_pergunta_nem_a_resposta_anterior", async () => {
+    const { conversa, narrador } = montar();
+    narrador.programarFala(falaDoZe("Hum", "A CNN olha a imagem."));
+    await conversa.perguntar("O que é CNN?");
+    conversa.voltar();
+    conversa.abrir();
+    expect(conversa.estado).toMatchObject({ aberta: true, resposta: undefined, falaAoVivo: undefined });
+  });
+
+  it("test_resposta_atrasada_depois_de_sair_e_descartada", async () => {
+    const narrador = new NarradorAdiado();
+    const conversa = new ConversaComOZe(narrador, new ReservaFalsa(), () => true);
+    conversa.abrir();
+    const pergunta = conversa.perguntar("O que é CNN?");
+    conversa.voltar();
+    narrador.terminar(falaDoZe("Hum", "Resposta atrasada."));
+    await pergunta;
+    expect(conversa.estado).toMatchObject({ aberta: false, resposta: undefined, respondendo: false });
+  });
+
+  it("test_fala_ao_vivo_atrasada_nao_aparece_depois_de_sair", async () => {
+    const narrador = new NarradorAdiado();
+    const conversa = new ConversaComOZe(narrador, new ReservaFalsa(), () => true);
+    conversa.abrir();
+    const pergunta = conversa.perguntar("O que é CNN?");
+    conversa.voltar();
+    narrador.lerAoVivo(falaDoZe("Hum, CNN", "Olha a imagem"));
+    narrador.terminar(falaDoZe("Hum", "Resposta atrasada."));
+    await pergunta;
+    expect(conversa.estado.falaAoVivo).toBeUndefined();
+  });
+
+  it("test_resposta_atrasada_nao_chega_ao_ouvinte_depois_de_reabrir", async () => {
+    const narrador = new NarradorAdiado();
+    const conversa = new ConversaComOZe(narrador, new ReservaFalsa(), () => true);
+    conversa.abrir();
+    const pergunta = conversa.perguntar("O que é CNN?");
+    conversa.voltar();
+    conversa.abrir();
+    narrador.terminar(falaDoZe("Hum", "Resposta da conversa anterior."));
+    await pergunta;
+    expect(conversa.estado.resposta).toBeUndefined();
   });
 });
 
