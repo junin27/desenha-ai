@@ -1,3 +1,4 @@
+import { APELIDO_DE_TESTE } from "./apelido-de-teste";
 import { describe, expect, it } from "vitest";
 import { falaDoZe, probabilidadesCom, TOTAL_DE_CATEGORIAS } from "./dubles";
 import { montarPartida, type PartidaDeTeste } from "./montagem";
@@ -21,7 +22,7 @@ function vacaEmTerceiro(): number[] {
 
 async function desenharEJulgar(probabilidades: readonly number[], fala?: string): Promise<PartidaDeTeste> {
   const montada = montarPartida();
-  await montada.partida.comecar("Ana");
+  await montada.partida.comecar(APELIDO_DE_TESTE);
   montada.partida.desenhar();
   montada.classificador.programar(probabilidades);
   if (fala === undefined) montada.narrador.programarFalha();
@@ -58,7 +59,7 @@ describe("veredito e pontos pela regra", () => {
 
   it("pontos de um acerto rapido: ACERTOU com 14 s restantes vale 135", async () => {
     const montada = montarPartida();
-    await montada.partida.comecar("Ana");
+    await montada.partida.comecar(APELIDO_DE_TESTE);
     montada.partida.desenhar();
     montada.classificador.programar(probabilidadesCom(VACA, 0.3)).programar(probabilidadesCom(VACA, 0.85));
     await montada.partida.registrarTraco(DESENHO);
@@ -85,7 +86,7 @@ describe("veredito e pontos pela regra", () => {
 
   it("rodada sem traco vale ERROU e 0 pontos, sem pedir veredito ao Ze", async () => {
     const montada = montarPartida();
-    await montada.partida.comecar("Ana");
+    await montada.partida.comecar(APELIDO_DE_TESTE);
     montada.partida.desenhar();
     montada.relogio.avancar(20_000);
     await montada.partida.aguardar();
@@ -105,7 +106,7 @@ describe("veredito e pontos pela regra", () => {
 
   it("na vitoria antecipada o desenho concluido é a fração do tempo usada", async () => {
     const montada = montarPartida();
-    await montada.partida.comecar("Ana");
+    await montada.partida.comecar(APELIDO_DE_TESTE);
     montada.partida.desenhar();
     montada.classificador.programar(probabilidadesCom(VACA, 0.3)).programar(probabilidadesCom(VACA, 0.85));
     await montada.partida.registrarTraco(DESENHO);

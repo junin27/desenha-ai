@@ -1,3 +1,4 @@
+import { APELIDO_DE_TESTE } from "./apelido-de-teste";
 import { describe, expect, it } from "vitest";
 import { montarPartida } from "./montagem";
 
@@ -5,7 +6,7 @@ import { montarPartida } from "./montagem";
 describe("etapas da partida", () => {
   it("partida completa percorre inicio, 3 vezes (charada, desenhando, julgando, resultado) e fim", async () => {
     const { partida, etapas } = montarPartida();
-    await partida.comecar("Ana");
+    await partida.comecar(APELIDO_DE_TESTE);
     for (let rodada = 0; rodada < 3; rodada++) {
       partida.desenhar();
       await partida.pronto();
@@ -55,7 +56,7 @@ describe("etapas da partida", () => {
 
   it("nova partida volta ao inicio sem nome nem resultados", async () => {
     const { partida } = montarPartida();
-    await partida.comecar("Ana");
+    await partida.comecar(APELIDO_DE_TESTE);
     partida.novaPartida();
     expect(partida.estado.etapa).toBe("inicio");
     expect(partida.estado.nome).toBe("");
@@ -65,7 +66,7 @@ describe("etapas da partida", () => {
 describe("categorias sorteadas sem repetição", () => {
   it("tres categorias diferentes, na ordem do sorteador injetado", async () => {
     const { partida } = montarPartida([7, 2, 9, 4]);
-    await partida.comecar("Ana");
+    await partida.comecar(APELIDO_DE_TESTE);
     expect(partida.estado.categorias).toEqual([7, 2, 9]);
     expect(new Set(partida.estado.categorias).size).toBe(3);
   });

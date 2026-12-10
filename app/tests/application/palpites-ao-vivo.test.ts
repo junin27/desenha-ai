@@ -1,3 +1,4 @@
+import { APELIDO_DE_TESTE } from "./apelido-de-teste";
 import { describe, expect, it } from "vitest";
 import { probabilidadesCom } from "./dubles";
 import { montarPartida, type PartidaDeTeste } from "./montagem";
@@ -15,7 +16,7 @@ const PALPITE_NOVO = probabilidadesCom(2, 0.5);
 
 async function comecarODesenho(controlado = false): Promise<PartidaDeTeste> {
   const montada = montarPartida([0, 1, 2], controlado);
-  await montada.partida.comecar("Ana");
+  await montada.partida.comecar(APELIDO_DE_TESTE);
   montada.partida.desenhar();
   return montada;
 }

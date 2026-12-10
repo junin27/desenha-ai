@@ -1,3 +1,4 @@
+import { APELIDO_DE_TESTE } from "./apelido-de-teste";
 import { describe, expect, it } from "vitest";
 import {
   ClassificadorFalso,
@@ -95,7 +96,7 @@ describe("mesmas regras e selo do modelo", () => {
     const alternavel = new NarradorAlternavel(new NarradorFalso(), base);
     alternavel.escolher("base");
     const partida = partidaCom(alternavel);
-    await partida.comecar("Ana");
+    await partida.comecar(APELIDO_DE_TESTE);
     expect(partida.estado.charada).toEqual({ texto: "Dá leite. Quem é?", origem: "ze", modelo: "base" });
   });
 
@@ -113,7 +114,7 @@ describe("mesmas regras e selo do modelo", () => {
     alternavel.escolher("base");
     const partida = partidaCom(alternavel);
     contarFalasDaPartida(partida, medicoes);
-    await partida.comecar("Ana");
+    await partida.comecar(APELIDO_DE_TESTE);
     expect(partida.estado.charada?.origem).toBe("reserva");
     expect(partida.estado.charada?.modelo).toBeUndefined();
     expect(medicoes.retrato.porModelo.base.reservas).toBe(1);

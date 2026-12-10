@@ -1,3 +1,4 @@
+import { APELIDO_DE_TESTE } from "./apelido-de-teste";
 import { describe, expect, it } from "vitest";
 import { falaDoZe, PreferenciasEmMemoria, ReservaFalsa, VozFalsa } from "./dubles";
 import { montarPartida } from "./montagem";
@@ -17,27 +18,27 @@ function montar(opcoes: { preferencia?: boolean; disponivel?: boolean } = {}) {
 describe("o que o Zé fala", () => {
   it("charada de reserva falada: o texto exato, uma vez", async () => {
     const { partida, voz } = montar();
-    await partida.comecar("Ana");
+    await partida.comecar(APELIDO_DE_TESTE);
     expect(voz.falas).toEqual(["Charada de reserva da vaca"]);
   });
 
   it("pensamento não é falado, só o texto final", async () => {
     const { partida, narrador, voz } = montar();
     narrador.programarFala(falaDoZe("Malhada e mansa", "Charada: Dá leite. Quem é?"));
-    await partida.comecar("Ana");
+    await partida.comecar(APELIDO_DE_TESTE);
     expect(voz.falas).toEqual(["Dá leite. Quem é?"]);
   });
 
   it("troca de tela interrompe a fala antes da próxima tela", async () => {
     const { partida, voz } = montar();
-    await partida.comecar("Ana");
+    await partida.comecar(APELIDO_DE_TESTE);
     partida.desenhar();
     expect(voz.eventos.at(-1)).toBe("calar");
   });
 
   it("fala a narração do veredito", async () => {
     const { partida, voz } = montar();
-    await partida.comecar("Ana");
+    await partida.comecar(APELIDO_DE_TESTE);
     partida.desenhar();
     await partida.pronto();
     expect(voz.falas.at(-1)).toBe("Narração-modelo ERROU: vaca / nada");
@@ -63,7 +64,7 @@ describe("botão liga/desliga", () => {
 
   it("desligar no meio da fala: para na hora e as próximas não são lidas", async () => {
     const { partida, voz, leitor } = montar();
-    await partida.comecar("Ana");
+    await partida.comecar(APELIDO_DE_TESTE);
     leitor.alternar();
     expect(voz.eventos.at(-1)).toBe("calar");
     partida.desenhar();
@@ -79,14 +80,14 @@ describe("botão liga/desliga", () => {
 
   it("recarregar mantém a escolha: preferência desligada começa desligada", async () => {
     const { partida, voz, leitor } = montar({ preferencia: false });
-    await partida.comecar("Ana");
+    await partida.comecar(APELIDO_DE_TESTE);
     expect(leitor.ligada).toBe(false);
     expect(voz.falas).toEqual([]);
   });
 
   it("sem voz instalada, fica indisponível e não fala", async () => {
     const { partida, voz, leitor } = montar({ disponivel: false });
-    await partida.comecar("Ana");
+    await partida.comecar(APELIDO_DE_TESTE);
     expect(leitor.disponivel).toBe(false);
     expect(voz.falas).toEqual([]);
   });
