@@ -111,13 +111,13 @@
 
 - [x] 3.51 Teste e correção: ?ze= com porta entre 1 e 65535 (re-ataque do 14º ciclo: e383a77f)
 
-- [ ] 3.52 Teste e correção: navegador encerrado quando não entra no grupo de processos (rodada 3 do re-ataque: 8daad04f, D25)
+- [x] 3.52 Teste e correção: navegador encerrado quando não entra no grupo de processos (rodada 3 do re-ataque: 8daad04f, D25)
 
-- [ ] 3.53 Teste e correção: vazamento com NFKC, letras cirílicas e gregas e a palavra vizinha dos pedaços curtos, nos dois lados do contrato (rodada 3: 2d632162, D25)
+- [x] 3.53 Teste e correção: vazamento com NFKC, letras cirílicas e gregas e a palavra vizinha dos pedaços curtos, nos dois lados do contrato (rodada 3: 2d632162, D25)
 
-- [ ] 3.54 Teste e correção: câmera com tempo limite para ligar, e teste da composição de que o placar só mostra apelidos da lista (rodada 3: D25, d48d4e70)
+- [x] 3.54 Teste e correção: câmera com tempo limite para ligar, e teste da composição de que o placar só mostra apelidos da lista (rodada 3: D25, d48d4e70)
 
-- [ ] 3.55 Teste e correção: servidor que não abre encerra os já abertos e vira erro como valor (rodada 3: D25)
+- [x] 3.55 Teste e correção: servidor que não abre encerra os já abertos e vira erro como valor (rodada 3: D25)
 
 ## 4. Conferência
 
