@@ -34,7 +34,8 @@ export class NarradorMedido implements NarradorDoJogo {
       sinal,
     );
     if (!resposta.ok) {
-      this.medicoes.registrarFalha(this.modelo, resposta.erro.codigo);
+      // cancelado pelo visitante (saiu da conversa) não é falha do modelo (14º ciclo do Mantis, f1fefdcd)
+      if (sinal?.aborted !== true) this.medicoes.registrarFalha(this.modelo, resposta.erro.codigo);
       return resposta;
     }
     this.medicoes.registrarFala({
