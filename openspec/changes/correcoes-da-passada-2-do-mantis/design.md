@@ -167,3 +167,12 @@ Isso é ortografia, e nenhuma regra de caracteres fecha. O usuário escolheu o d
 - A primeira medição, sem a consulta completa e sem ignorar acentos, rejeitou 117 de 307 charadas legítimas. Por isso a taxa é medida de novo com a consulta completa.
 
 **Pendência de licença:** a LGPL 2.1 pede o texto integral junto. A cópia local disponível é a LGPL 3, e baixar a 2.1 depende de autorização do usuário. Até lá, ficam o aviso de licença e os créditos.
+
+**Detalhes da implementação (3.59 e 3.60)**
+- Palavras de uma letra aceitas: a, e, o, é, à, ô. As formas "á" e "ó" ficam de fora.
+- A elisão aceita qualquer letra antes do apóstrofo, reto ou tipográfico ("d'água").
+- "mais", "frizinho" e "motorada" entram na lista regional. "cochoada" fica fora porque não tem grafia certa clara.
+- A charada ao vivo espera o dicionário por até 5 s (`TEMPO_LIMITE_DO_DICIONARIO_MS`). Se ele não carregar, nem pede ao Zé e vai direto para a reserva.
+- A reserva sem dicionário segue com a regra antiga: o texto é nosso e já foi conferido. Com o dicionário, ela recusa as 3 charadas com palavra fora dele ("cochoada", "descapis", "Segita"), e toda categoria continua com charada limpa.
+- Medição final sobre as 307 charadas: 10 rejeitadas (3,3%). São 7 do dataset e 3 da reserva, todas por palavra fora do dicionário. A regra da raiz não rejeitou nenhuma charada legítima.
+- `ml/src/desenha_ml/dicionario.py` tem 306 linhas, acima das 300 que pedem aviso e abaixo do limite de 500.
