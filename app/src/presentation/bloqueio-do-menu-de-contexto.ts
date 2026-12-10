@@ -1,18 +1,26 @@
 /**
- * Cancela o menu de contexto da página inteira (botão direito, tecla Menu, Shift+F10). O menu nativo do
- * navegador oferece Inspecionar, Salvar imagem e Imprimir, que levam ao DevTools e ao diálogo de arquivos do
- * notebook do estande; o modo `--kiosk` não desliga esse menu sozinho. A captura na fase de captura vale para
- * qualquer elemento, inclusive o quadro de desenho.
+ * Cancela, na página inteira, o que tiraria o visitante do jogo no quiosque: o menu de contexto (Inspecionar,
+ * Salvar imagem e Imprimir; o modo `--kiosk` não o desliga), arrastar e soltar arquivo ou texto na página
+ * (navegaria para fora do jogo) e arrastar links e imagens. A captura na fase de captura vale para qualquer
+ * elemento, inclusive o quadro de desenho.
  *
  * @example
  * instalarBloqueioDoMenuDeContexto(document);
  */
 export function instalarBloqueioDoMenuDeContexto(alvo: Document): void {
+  const cancelar = (evento: Event): void => {
+    evento.preventDefault();
+  };
+  const opcoes = { capture: true };
+  alvo.addEventListener("contextmenu", cancelar, opcoes);
+  alvo.addEventListener("dragover", cancelar, opcoes);
+  alvo.addEventListener("drop", cancelar, opcoes);
   alvo.addEventListener(
-    "contextmenu",
+    "dragstart",
     (evento) => {
-      evento.preventDefault();
+      if (evento.target instanceof Element && evento.target.closest("a, img") !== null)
+        evento.preventDefault();
     },
-    { capture: true },
+    opcoes,
   );
 }
