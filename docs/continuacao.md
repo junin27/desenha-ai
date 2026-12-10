@@ -345,7 +345,7 @@ Os três agentes foram parados. Cada branch está no GitHub (`origin/mantis13-*`
          - sinônimo ou tradução ("cão", "luna", "ananás", "serpente").
        - Bloqueados: ênclise, secreta partida em duas palavras, caixa, acento, elisão e charada longa (2.000 palavras em 272 ms no TS).
      - D29 (`44f6b33`): cinco regras novas (máscara, inversão, composto, diminutivo e sinônimos por categoria). O protótipo em `workspace/prototipo_d29.py` rejeita 0 das 307 legítimas e fecha tudo o que entrega a resposta. Os parônimos ("vaga", "calvo") ficam de fora, e "paiol" sai da lista de sinônimos.
-     - Em andamento: tarefa 3.61 (agente Haiku em `wt13/lanc14`, a partir de `44f6b33`).
+     - Parada em 10/12, a pedido do usuário: a tarefa 3.61 não começou. O agente foi parado antes de mudar qualquer arquivo, e o `wt13/lanc14` está limpo em `44f6b33`. Para retomar, rode de novo o agente da 3.61 com TDD a partir da `main`. Ele implementa a D29 em módulos novos, gera o contrato `contratos/sinonimos_da_categoria.json` a partir do Python e mede de novo as 307 charadas legítimas.
      - Próximo: revisar e juntar a 3.61, mover o `alvo14` e fazer a rodada 8. Depois, os estágios 12 a 15 e o advise, e então o 15º ciclo.
 2. Revisar o diff de cada branch, rodar o `verificar.sh` em cada worktree e rodar os atacantes contra cada cópia.
 3. Juntar os três branches na `main` (merge sem force). Rebuildar o `app/dist` (`git add -u app/dist` e `git add -f` nos assets novos), rodar o `verificar.sh`, marcar `[x]` nas tarefas 3.22 a 3.31 e fazer o push.
