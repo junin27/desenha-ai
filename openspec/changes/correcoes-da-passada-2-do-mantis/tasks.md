@@ -51,15 +51,15 @@
 
 - [x] 3.21 Teste e correção: junção vai até o tamanho do maior palavrão (12º ciclo: d9ceb9a0)
 
-- [ ] 3.22 Teste e correção: conversa com o Zé fecha e não passa ao próximo visitante (13º ciclo: 0bba419b; também fedb7ec0)
+- [x] 3.22 Teste e correção: conversa com o Zé fecha e não passa ao próximo visitante (13º ciclo: 0bba419b; também fedb7ec0)
 
 - [ ] 3.23 Teste e correção: apelido sem marca, controle ou caractere de substituição (13º ciclo: 54fcd906)
 
-- [ ] 3.24 Teste e correção: câmera não fica ligada ao alternar o modo (13º ciclo: a9042073)
+- [x] 3.24 Teste e correção: câmera não fica ligada ao alternar o modo (13º ciclo: a9042073)
 
-- [ ] 3.25 Teste e correção: fala ao vivo conferida aos saltos (13º ciclo: bfb4153b, D21)
+- [x] 3.25 Teste e correção: fala ao vivo conferida aos saltos (13º ciclo: bfb4153b, D21)
 
-- [ ] 3.26 Teste e correção: menu de contexto bloqueado no quiosque (13º ciclo: 1ba239fc)
+- [x] 3.26 Teste e correção: menu de contexto bloqueado no quiosque (13º ciclo: 1ba239fc)
 
 - [ ] 3.27 Teste e correção: letras desenhadas e símbolos no lugar de letra (13º ciclo: 5dee570f, e140d00c, 95957555, D19)
 
@@ -67,9 +67,9 @@
 
 - [ ] 3.29 Teste e correção: nomes de letras, grafias de som e vocabulário (13º ciclo: 23472ae7, D19)
 
-- [ ] 3.30 Teste e correção: lançador só abre o quiosque no próprio servidor (13º ciclo: a1bd5767, D20)
+- [x] 3.30 Teste e correção: lançador só abre o quiosque no próprio servidor (13º ciclo: a1bd5767, D20)
 
-- [ ] 3.31 Teste e correção: servidor opcional não derruba o jogo, vídeos da abertura voltam a tocar, placar lido sem refazer o filtro (13º ciclo: 0d49cd42, 6bb245d8, 6b811910)
+- [x] 3.31 Teste e correção: servidor opcional não derruba o jogo, vídeos da abertura voltam a tocar, placar lido sem refazer o filtro (13º ciclo: 0d49cd42, 6bb245d8, 6b811910)
 
 ## 4. Conferência
 
