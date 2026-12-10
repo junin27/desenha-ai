@@ -174,9 +174,8 @@ def test_ocupacao_da_demo_exige_health_props_com_o_gguf_e_porta_livre_quando_nad
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     script = _carregar_script()
-    monkeypatch.setattr(script, "socket", _SocketFalso(porta_aberta=True))
-    monkeypatch.setattr(script, "sondar_health", lambda _porta: "pronto")
-    monkeypatch.setattr(script, "modelo_confere", lambda _porta, _modelo: True)
+    _preparar_porta_que_responde(monkeypatch, script, pid_dono=PID_DO_IMITADOR)
+    monkeypatch.setattr(script, "caminho_do_executavel", lambda _pid: "llama-server.exe", raising=False)
 
     assert script.ocupacao_da_porta(8080, "ze.gguf") == "da_demo"
 
@@ -205,12 +204,10 @@ def _preparar_porta_que_responde(monkeypatch: pytest.MonkeyPatch, script: Module
 def test_imitador_com_health_e_props_mas_outro_executavel_e_outro_programa(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """Requisito "Conferência da demo confere o dono da porta" (14º ciclo, 58459efb): só llama-server é da demo."""
+    """Requisito "Conferência da demo confere o dono da porta" (14º ciclo, 58459efb): só llama conta."""
     script = _carregar_script()
     _preparar_porta_que_responde(monkeypatch, script, pid_dono=PID_DO_IMITADOR)
-    monkeypatch.setattr(
-        script, "caminho_do_executavel", lambda _pid: r"C:\Python\python.exe", raising=False
-    )
+    monkeypatch.setattr(script, "caminho_do_executavel", lambda _pid: r"C:\Python\python.exe", raising=False)
 
     assert script.ocupacao_da_porta(8080, "ze.gguf") == "outro"
 

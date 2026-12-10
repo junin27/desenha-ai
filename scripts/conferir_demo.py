@@ -45,6 +45,7 @@ from desenha_ml.demo.configuracao import (
     PORTA_DO_DESTILADO,
 )
 from desenha_ml.demo.configuracao import TEMPERATURA as TEMPERATURA_DA_CHARADA
+from desenha_ml.demo.dono_da_porta import dono_e_llama_server, pid_dono_da_porta
 from desenha_ml.demo.manifesto import Manifesto, comparar_com_o_disco
 from desenha_ml.demo.saude import esperar_servidores
 from desenha_ml.demo.servidores import planejar_servidores
@@ -60,6 +61,8 @@ from iniciar_demo import (
     sondar_health,
 )
 from job_do_windows import criar_job_que_encerra_os_filhos, iniciar_no_job
+from processo_do_windows import caminho_do_executavel
+from tabela_tcp import tabela_tcp_do_windows
 
 CHAVES_DE_VOZES = (
     r"SOFTWARE\Microsoft\Speech_OneCore\Voices\Tokens",
@@ -162,9 +165,19 @@ def ocupacao_da_porta(porta: int, modelo_esperado: str | None) -> OcupacaoDaPort
             pass
     except OSError:
         return "livre"
-    if sondar_health(porta) == "pronto" and modelo_confere(porta, modelo_esperado):
+    if (
+        sondar_health(porta) == "pronto"
+        and modelo_confere(porta, modelo_esperado)
+        and _dono_da_porta_e_llama_server(porta)
+    ):
         return "da_demo"
     return "outro"
+
+
+def _dono_da_porta_e_llama_server(porta: int) -> bool:
+    """/props e /health podem ser copiados por outro programa; o dono em LISTEN tem de ser um llama-server."""
+    pid = pid_dono_da_porta(tabela_tcp_do_windows(), HOST_LOCAL, porta)
+    return pid is not None and dono_e_llama_server(caminho_do_executavel(pid))
 
 
 def _fala_do_ze(manifesto: Manifesto, demo_no_ar: bool) -> ItemDoChecklist:

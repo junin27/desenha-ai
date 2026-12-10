@@ -13,10 +13,12 @@ Exemplo:
 """
 
 import ipaddress
+import ntpath
 import struct
 from dataclasses import dataclass
 
 ESTADO_ESCUTANDO = 2  # MIB_TCP_STATE_LISTEN
+NOME_DO_LLAMA_SERVER = "llama-server.exe"  # o executável que o lançador sobe; outro dono não é da demo
 ENDERECO_TODOS = "0.0.0.0"  # listener em todos os endereços também ocupa a porta
 TAMANHO_DO_CABECALHO = 4  # dwNumEntries
 CAMPOS_DA_LINHA = 6  # dwState, dwLocalAddr, dwLocalPort, dwRemoteAddr, dwRemotePort, dwOwningPid
@@ -83,3 +85,10 @@ def dono_confere(pid_dono: int | None, pid_do_llama: int) -> bool:
 
 def porta_e_nossa(dados: bytes | None, endereco: str, porta: int, pid_do_llama: int) -> bool:
     return dono_confere(pid_dono_da_porta(dados, endereco, porta), pid_do_llama)
+
+
+def dono_e_llama_server(caminho_do_executavel: str | None) -> bool:
+    """Só o llama-server conta como a demo; sem caminho (API de processo indisponível) não confere."""
+    if caminho_do_executavel is None:
+        return False
+    return ntpath.basename(caminho_do_executavel).casefold() == NOME_DO_LLAMA_SERVER
