@@ -29,6 +29,19 @@ export function apelidoAceito(nome: string): Resultado<string, ErroDeRegra> {
 }
 
 /**
+ * O apelido que começa a partida: passa pela regra acima e tem de ser um apelido da lista fechada (D22). Texto
+ * livre, mesmo que limpo e sem palavra bloqueada, vira `nome_invalido` (14º ciclo do Mantis, e9338a51).
+ */
+export function apelidoDaPartida(nome: string): Resultado<string, ErroDeRegra> {
+  const aceito = apelidoAceito(nome);
+  if (!aceito.ok || apelidoDaLista(aceito.valor)) return aceito;
+  return falha({
+    codigo: "nome_invalido",
+    detalhe: `apelido "${aceito.valor}" fora da lista de apelidos; esperado um da lista`,
+  });
+}
+
+/**
  * Só as partidas cujo nome é um apelido da lista fechada (D22 do 13º ciclo, spec "Placar só com apelidos da
  * lista"). O que foi gravado com texto livre, antes da lista, fica de fora. Nada é apagado do navegador.
  * A regra do apelido continua valendo como segunda checagem (spec pontuacao-e-placar, D2 da passada 2).

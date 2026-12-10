@@ -3,7 +3,7 @@ import { prepararDesenhoCapturado } from "../domain/desenho/simplificacao";
 import { DURACAO_PADRAO, type DuracaoDaRodada } from "../domain/rodada/duracao";
 import type { ModoDeDesenho } from "../domain/rodada/modo-de-desenho";
 import { pontosDaPartida, RODADAS_POR_PARTIDA } from "../domain/rodada/pontuacao";
-import { apelidoAceito } from "./apelido";
+import { apelidoDaPartida } from "./apelido";
 import { deveEncerrarAntes } from "../domain/rodada/veredito";
 import type { LeituraParcial } from "../domain/ze/conversa";
 import { nivelDaRodada, obterCharada } from "./charada-da-rodada";
@@ -91,7 +91,7 @@ export class Partida {
 
   async comecar(nome: string, escolha: EscolhaDaPartida = {}): Promise<void> {
     if (this.estadoAtual.etapa !== "inicio") return;
-    const limpo = apelidoAceito(nome);
+    const limpo = apelidoDaPartida(nome);
     if (!limpo.ok) {
       this.mudar({ erro: limpo.erro });
       return;
