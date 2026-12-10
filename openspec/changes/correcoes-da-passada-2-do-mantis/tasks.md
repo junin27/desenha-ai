@@ -125,6 +125,10 @@
 
 - [x] 3.58 Teste e correção: charada só com o alfabeto do português, dígito separado de letra e barra só entre letras ou entre espaços, nos dois lados do contrato (rodada 5: 2d632162, D27)
 
+- [ ] 3.59 Dicionário em UTF-8 com créditos, consulta de referência em Python (Hunspell ao contrário, sem acento) e contrato (rodada 6: 2d632162, D28)
+
+- [ ] 3.60 Teste e correção: charada só com palavras do dicionário e da lista regional, flexão da secreta vaza, falha fechada sem dicionário, no TypeScript e na reserva (rodada 6: 2d632162, D28)
+
 ## 4. Conferência
 
 - [ ] 4.1 Ciclo completo do Mantis (todas as skills) sobre o código corrigido, sem achados abertos

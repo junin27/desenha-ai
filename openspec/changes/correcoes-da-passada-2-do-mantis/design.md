@@ -134,3 +134,36 @@ Com o alfabeto finito, a palavra secreta só pode aparecer de três formas, e ca
 O que sobra é dizer a palavra com outras palavras, e isso é a própria charada. Fica fora do filtro, que é o propósito do jogo.
 
 As 166 charadas de reserva usam só letras do português e `! ' , - . / : ?` (medido em 10/12), então cabem no alfabeto. Com a D27, a tabela de letras parecidas da D25 fica redundante para letras fora do alfabeto, mas continua no código para o caso comum.
+
+**D28. Vocabulário do dicionário na charada (rodada 6 do re-ataque do 14º ciclo, 10/12).**
+
+O problema: dentro do alfabeto fechado, a rodada 6 ainda escreveu a palavra secreta de outros jeitos:
+- com erro ("vaaca");
+- ao contrário ("acav");
+- com lacuna ("v(ca");
+- em leet separado ("v 4 c 4");
+- colada a outra palavra ("riavaca").
+
+Isso é ortografia, e nenhuma regra de caracteres fecha. O usuário escolheu o dicionário (10/12): o Zé continua criando a charada ao vivo, mas toda palavra dela tem de existir no português.
+
+**O dicionário**
+- É o VERO pt_BR do BrOffice, LGPL 2.1, com 307 mil raízes. A cópia é a que vem com o Acrobat nesta máquina. O arquivo de hifenização da Adobe, que é proprietário, não é usado.
+- A versão expandida teria 8,1 milhões de formas (119 MB). Por isso o jogo leva as raízes e as regras de afixo, convertidas para UTF-8 (cerca de 5,5 MB), e consulta cada palavra ao contrário, como o Hunspell faz:
+  - a palavra inteira;
+  - um sufixo;
+  - dois sufixos (classes de continuação);
+  - um prefixo;
+  - prefixo mais sufixo, quando os dois aceitam combinação.
+- Acentos e maiúsculas são ignorados, porque o dataset tem muitas palavras sem acento ("nao", "peao") e o modelo aprendeu assim.
+- Palavras regionais ficam numa lista nossa, curada a partir do dataset ("bão", "zóio", "corguinho").
+
+**Comportamento**
+- Charada com palavra fora do dicionário cai na de reserva. Isso inclui os erros de digitação do próprio dataset.
+- Uma palavra cuja raiz é a palavra secreta também vaza ("vacas").
+- Se o dicionário não carregar, a regra falha fechada: toda charada ao vivo vai para a reserva.
+
+**Paridade**
+- O Python tem a consulta de referência, e um contrato confere a mesma resposta no TypeScript.
+- A primeira medição, sem a consulta completa e sem ignorar acentos, rejeitou 117 de 307 charadas legítimas. Por isso a taxa é medida de novo com a consulta completa.
+
+**Pendência de licença:** a LGPL 2.1 pede o texto integral junto. A cópia local disponível é a LGPL 3, e baixar a 2.1 depende de autorização do usuário. Até lá, ficam o aviso de licença e os créditos.

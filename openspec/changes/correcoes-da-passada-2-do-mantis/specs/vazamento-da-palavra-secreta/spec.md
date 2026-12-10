@@ -55,3 +55,25 @@ A charada SHALL ser considerada vazada quando a junção de duas ou mais palavra
 #### Scenario: Palavras que só encostam
 - **WHEN** a charada da vaca contém "nova casa"
 - **THEN** a charada não é considerada vazada por esta regra
+
+### Requirement: Charada só com palavras do dicionário
+Cada palavra da charada SHALL existir no dicionário do português do jogo (VERO pt_BR, consultado como o Hunspell, sem diferenciar maiúsculas nem acentos) ou na lista de palavras regionais do jogo. Charada com palavra fora dos dois SHALL ser tratada como vazada e trocada pela de reserva (rodada 6 do re-ataque do 14º ciclo do Mantis, 2d632162, D28).
+
+#### Scenario: Palavra secreta escrita errada
+- **WHEN** a charada da vaca contém "vaaca", "acav", "v(ca", "v 4 c 4" ou "riavaca"
+- **THEN** a charada é considerada vazada
+
+#### Scenario: Palavra sem acento e regional
+- **WHEN** a charada é "Nao e peao, mas e bão demais, sô"
+- **THEN** nenhuma palavra fica fora do dicionário
+
+#### Scenario: Dicionário que não carregou
+- **WHEN** o dicionário não carrega
+- **THEN** toda charada ao vivo é tratada como vazada e o jogo usa a de reserva
+
+### Requirement: Flexão da palavra secreta vaza
+A charada SHALL ser considerada vazada quando alguma palavra dela tiver, no dicionário, a mesma raiz da palavra secreta, como plural, feminino, diminutivo ou forma verbal (D28).
+
+#### Scenario: Plural da secreta
+- **WHEN** a charada da vaca contém "vacas"
+- **THEN** a charada é considerada vazada
