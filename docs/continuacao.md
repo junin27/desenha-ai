@@ -271,7 +271,18 @@ Os três agentes foram parados. Cada branch está no GitHub (`origin/mantis13-*`
        - O ruff passou a ter `known-first-party = ["desenha_ml"]`: no worktree ele ordenava os imports de outro jeito.
        - Pendência conhecida: as charadas de cavalo foram escritas à mão em `charadas_reserva.json`. Uma nova exportação do Colab sem cavalo derruba o teste "toda categoria tem charada de reserva"; a exportação já lista as categorias ausentes.
        - `scripts/conferir_demo.py` e `scripts/iniciar_demo.py` passaram de 300 linhas (313 e 314). É um sinal para extrair código, não um erro.
-     - Próximo: estágio 11 (atualizar o `alvo14` para `dd881ac`, registrar os patches e fazer o re-ataque independente). Depois, os estágios 12 a 15 e o advise, e então rodar o 15º ciclo até zerar.
+     - Estágio 11 pronto (`alvo14` em `dd881ac`). O re-ataque furou 5 correções:
+       - a busca do placar ainda mostrava o texto no próprio campo;
+       - o navegador que encerra depois dos 2 s deixava a demo sem quiosque;
+       - o dono da porta era conferido só pelo nome `llama-server.exe`;
+       - a palavra soletrada escapava com "a v a c a", "v a ca", "va c a" e "vá c a";
+       - as políticas do navegador dependiam do operador.
+       - Também apareceram resíduos: o detector da mão que lança erro e a carga sem tempo limite, e `?ze=` aceitando porta acima de 65535.
+     - D24 e as tarefas 3.45 a 3.51 estão na change (`f1de937`). Dois agentes Haiku trabalham nelas:
+       - `wt13/app14b` (`mantis14-app14b`): 3.45, 3.49, 3.50 e 3.51;
+       - `wt13/lanc14` (`mantis14-lanc14`): 3.46, 3.47 e 3.48.
+       - `wt13/app14` ficou com o `dist` sujo e o trabalho já está juntado na `main`. Removo esse worktree na limpeza final.
+     - Depois: juntar na `main`, atualizar o `alvo14`, repetir o re-ataque do estágio 11, e seguir para os estágios 12 a 15 e o advise. Em seguida, o 15º ciclo até zerar.
 2. Revisar o diff de cada branch, rodar o `verificar.sh` em cada worktree e rodar os atacantes contra cada cópia.
 3. Juntar os três branches na `main` (merge sem force). Rebuildar o `app/dist` (`git add -u app/dist` e `git add -f` nos assets novos), rodar o `verificar.sh`, marcar `[x]` nas tarefas 3.22 a 3.31 e fazer o push.
 4. Remover os worktrees `wt13/*` (primeiro `cmd /c rmdir` nas junções `app/node_modules`), apagar os branches `mantis13-*` locais e remotos, e remover também o worktree `alvo` do Mantis (junções em `alvo/app/node_modules` e `workspace/g6_shadow`).
