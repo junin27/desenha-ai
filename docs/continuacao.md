@@ -302,7 +302,15 @@ Os três agentes foram parados. Cada branch está no GitHub (`origin/mantis13-*`
        - A montagem do placar foi extraída para `informacoesDoPlacar`, com teste.
        - Servidor que não abre vira erro como valor e encerra os outros.
        - `scripts/iniciar_demo.py` tem 306 linhas (sinal, não erro).
-     - Próximo: atualizar o `alvo14` para `ffa2bf4`, fazer a rodada 4 do re-ataque, depois os estágios 12 a 15 e o advise, e então o 15º ciclo.
+     - Rodada 4 do re-ataque (`alvo14` em `ffa2bf4`): 12 dos 13 achados estão corrigidos. Sobraram:
+       - na palavra secreta, a izhitsa "ѵ" e os pedaços longos "gir afa" e "cav alo";
+       - na câmera, o `video.play()` sem prazo.
+     - D26 e as tarefas 3.56 e 3.57 estão na change.
+       - A charada com letra fora do alfabeto latino passa a ser rejeitada.
+       - A junção exata de palavras seguidas que forma a palavra secreta passa a vazar.
+       - O tempo limite da câmera passa a cobrir também o vídeo.
+       - Um agente Haiku trabalha em `wt13/lanc14`.
+     - Depois: juntar na `main`, fazer a rodada 5 do re-ataque, depois os estágios 12 a 15 e o advise, e então o 15º ciclo.
 2. Revisar o diff de cada branch, rodar o `verificar.sh` em cada worktree e rodar os atacantes contra cada cópia.
 3. Juntar os três branches na `main` (merge sem force). Rebuildar o `app/dist` (`git add -u app/dist` e `git add -f` nos assets novos), rodar o `verificar.sh`, marcar `[x]` nas tarefas 3.22 a 3.31 e fazer o push.
 4. Remover os worktrees `wt13/*` (primeiro `cmd /c rmdir` nas junções `app/node_modules`), apagar os branches `mantis13-*` locais e remotos, e remover também o worktree `alvo` do Mantis (junções em `alvo/app/node_modules` e `workspace/g6_shadow`).

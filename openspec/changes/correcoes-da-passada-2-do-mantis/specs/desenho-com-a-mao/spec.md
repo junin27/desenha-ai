@@ -19,7 +19,11 @@ Se o detector da mão falhar ao carregar, lançar erro ou passar do tempo limite
 - **THEN** o modo Mão funciona na segunda tentativa
 
 ### Requirement: Câmera com tempo limite para ligar
-O pedido da câmera SHALL ter um tempo limite. Passado o limite, o modo Mão SHALL informar a falha e voltar ao mouse, e o pedido que terminar depois SHALL ter as faixas encerradas na hora (re-ataque do 14º ciclo do Mantis, D25).
+O pedido da câmera e o início do vídeo SHALL ter, juntos, um tempo limite. Passado o limite, o modo Mão SHALL informar a falha e voltar ao mouse, e o pedido que terminar depois SHALL ter as faixas encerradas na hora (re-ataque do 14º ciclo do Mantis, D25, D26).
+
+#### Scenario: Vídeo que não começa
+- **WHEN** a câmera responde, mas o vídeo não começa a tocar dentro do tempo limite
+- **THEN** o modo Mão volta ao mouse e as faixas da câmera são encerradas
 
 #### Scenario: Pedido da câmera que não responde
 - **WHEN** o navegador não responde ao pedido da câmera dentro do tempo limite

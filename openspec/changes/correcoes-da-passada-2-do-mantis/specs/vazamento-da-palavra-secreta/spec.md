@@ -18,3 +18,21 @@ A conferência de vazamento SHALL considerar também o texto normalizado (sem ac
 #### Scenario: Frase comum
 - **WHEN** a charada da vaca é "Ela dá leite e vive no pasto, sô"
 - **THEN** a charada não é considerada vazada
+
+### Requirement: Charada só com letras do alfabeto latino
+A charada que tiver qualquer letra fora do alfabeto latino (depois do NFKC), como cirílica, grega ou de outro alfabeto, SHALL ser tratada como vazada, sem depender de uma tabela de letras parecidas (rodada 4 do re-ataque do 14º ciclo do Mantis, 2d632162, D26).
+
+#### Scenario: Letra de outro alfabeto
+- **WHEN** a charada da vaca contém "ѵaca" ou qualquer outra palavra com uma letra cirílica ou grega
+- **THEN** a charada é considerada vazada
+
+### Requirement: Palavra secreta partida em pedaços
+A charada SHALL ser considerada vazada quando a junção de duas ou mais palavras seguidas, sem acento e sem separadores, for igual à palavra secreta (rodada 4 do re-ataque do 14º ciclo do Mantis, 2d632162, D26).
+
+#### Scenario: Pedaços longos
+- **WHEN** a charada da girafa contém "gir afa" ou "gir-afa", ou a do cavalo contém "cav alo"
+- **THEN** a charada é considerada vazada
+
+#### Scenario: Palavras que só encostam
+- **WHEN** a charada da vaca contém "nova casa"
+- **THEN** a charada não é considerada vazada por esta regra

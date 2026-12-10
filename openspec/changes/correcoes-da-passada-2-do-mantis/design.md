@@ -100,3 +100,11 @@ O que foi corrigido:
 O que não era contorno:
 - **Busca do placar (d48d4e70):** o reprodutor montou a tela do placar sem a composição do `main.ts`. No jogo, `lerPlacar` passa por `partidasExibiveis`, que só deixa apelidos da lista. O "PÓRRA" antigo do `localStorage` não chega à tela, e um teste da composição garante isso.
 - **Caminho 8.3 do `llama-server` (58459efb):** é falso negativo e falha fechada; a porta aparece como ocupada por outro programa.
+
+**D26. Rodada 4 do re-ataque do 14º ciclo (10/12).** Sobraram dois contornos da palavra secreta: a izhitsa "ѵ" faltava na tabela de letras parecidas, e "gir afa" e "cav alo" eram pedaços longos. Remendar a tabela não acaba, porque o Unicode tem centenas de letras parecidas. Por isso a regra passa a ser estrutural:
+- **Letra fora do alfabeto latino:** a charada é rejeitada. O Zé escreve em português, então uma letra cirílica ou grega já é sinal de disfarce. A tabela da D25 continua só para o caso comum.
+- **Palavras seguidas:** a charada vaza se a junção de duas ou mais palavras seguidas for igual à palavra secreta. A igualdade exata, e não "contém", evita o falso positivo de palavras que só encostam ("nova casa" não vira "vaca").
+
+Charada rejeitada cai na de reserva, e as charadas de reserva são medidas de novo.
+
+A câmera também ganha o mesmo tempo limite para o início do vídeo, porque o `video.play()` podia ficar pendente para sempre.

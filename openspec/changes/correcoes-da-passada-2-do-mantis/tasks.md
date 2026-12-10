@@ -119,6 +119,10 @@
 
 - [x] 3.55 Teste e correção: servidor que não abre encerra os já abertos e vira erro como valor (rodada 3: D25)
 
+- [ ] 3.56 Teste e correção: charada com letra fora do alfabeto latino é rejeitada e palavras seguidas que formam a secreta vazam, nos dois lados do contrato (rodada 4: 2d632162, D26)
+
+- [ ] 3.57 Teste e correção: tempo limite da câmera cobre também o início do vídeo (rodada 4: D26)
+
 ## 4. Conferência
 
 - [ ] 4.1 Ciclo completo do Mantis (todas as skills) sobre o código corrigido, sem achados abertos
