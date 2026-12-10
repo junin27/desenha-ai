@@ -17,6 +17,34 @@ TAMANHO_MAXIMO_DO_PEDACO = 2
 PREPOSICOES_IGNORADAS = frozenset({"de", "da", "do"})
 # Plurais irregulares do português que não começam pela raiz do singular (aviões, sóis).
 _TERMINACOES = (("oes", "ao"), ("aes", "ao"), ("aos", "ao"), ("ois", "ol"))
+# Letras cirílicas e gregas de mesmo desenho que as latinas, por code point (espelha o TypeScript).
+# Maiúsculas não precisam de linha própria, porque o minúsculo acontece antes da troca.
+_TABELA_DE_LETRAS_PARECIDAS = (
+    (0x0430, "a"),
+    (0x0441, "c"),
+    (0x0435, "e"),
+    (0x043E, "o"),
+    (0x0440, "p"),
+    (0x0445, "x"),
+    (0x0443, "y"),
+    (0x043A, "k"),
+    (0x043C, "m"),
+    (0x0442, "t"),
+    (0x0432, "b"),
+    (0x043D, "h"),
+    (0x0456, "i"),
+    (0x0458, "j"),
+    (0x0455, "s"),
+    (0x03B1, "a"),
+    (0x03BF, "o"),
+    (0x03C1, "p"),
+    (0x03BD, "v"),
+    (0x03BA, "k"),
+    (0x03C4, "t"),
+    (0x03B9, "i"),
+    (0x03B5, "e"),
+)
+_LETRAS_PARECIDAS_COM_LATINAS = {chr(codigo): latina for codigo, latina in _TABELA_DE_LETRAS_PARECIDAS}
 _PALAVRA = re.compile("[a-z0-9]+")
 _LETRAS = re.compile("[a-z]+")
 
@@ -46,7 +74,14 @@ def _palavras_relevantes(palavra_secreta: str) -> list[str]:
 
 
 def _sem_acento(texto: str) -> str:
-    return "".join(c for c in unicodedata.normalize("NFD", texto.lower()) if unicodedata.category(c) != "Mn")
+    """NFKC antes de tudo (largura total vira letra comum); depois as letras parecidas viram latinas
+    e só então sai a acentuação.
+
+    A ordem é fixa e igual à do TypeScript (app/src/domain/rodada/vazamento.ts): trocar antes do NFD.
+    """
+    compativel = unicodedata.normalize("NFKC", texto).lower()
+    trocada = "".join(_LETRAS_PARECIDAS_COM_LATINAS.get(letra, letra) for letra in compativel)
+    return "".join(c for c in unicodedata.normalize("NFD", trocada) if unicodedata.category(c) != "Mn")
 
 
 def _palavras(texto: str) -> list[str]:
@@ -79,18 +114,26 @@ def _juntadas_de_pedacos_curtos(texto: str) -> list[str]:
 
     Qualquer não-letra separa os pedaços ("v_a_c_a", "V.A.C.A"); uma palavra longa encerra a corrida.
     """
+    pedacos = _LETRAS.findall(_sem_acento(texto))
     juntadas: list[str] = []
-    corrida: list[str] = []
-    for pedaco in _LETRAS.findall(_sem_acento(texto)):
-        if len(pedaco) <= TAMANHO_MAXIMO_DO_PEDACO:
-            corrida.append(pedaco)
+    inicio = 0
+    while inicio < len(pedacos):
+        if not _pedaco_curto(pedacos, inicio):
+            inicio += 1
             continue
-        if corrida:
-            juntadas.append(_forma("".join(corrida)))
-        corrida = []
-    if corrida:
-        juntadas.append(_forma("".join(corrida)))
+        fim = inicio
+        while fim < len(pedacos) and _pedaco_curto(pedacos, fim):
+            fim += 1
+        # a palavra longa de cada lado entra na junção: "v aca" vira "vaca", e a secreta pode começar nela
+        esquerda = pedacos[inicio - 1] if inicio > 0 else ""
+        direita = pedacos[fim] if fim < len(pedacos) else ""
+        juntadas.append(_forma(esquerda + "".join(pedacos[inicio:fim]) + direita))
+        inicio = fim
     return juntadas
+
+
+def _pedaco_curto(pedacos: list[str], indice: int) -> bool:
+    return len(pedacos[indice]) <= TAMANHO_MAXIMO_DO_PEDACO
 
 
 def _raiz(palavra: str) -> str:

@@ -88,6 +88,7 @@ def test_preposicao_da_secreta_e_ignorada() -> None:
     assert not vaza("xícara de café", "um desenho de criança")
 
 
+
 # Spec vazamento-da-palavra-secreta, "Disfarces de escrita" (14º ciclo, 2d632162, D25). Os caracteres são
 # montados com chr() para o arquivo não levar letra de outro alfabeto crua.
 _VACA_DE_LARGURA_TOTAL = "".join(chr(codigo) for codigo in (0xFF56, 0xFF41, 0xFF43, 0xFF41))
