@@ -62,7 +62,7 @@ export class RankingDoPlacar {
     this.lista.hidden = linhas.length === 0;
     this.vazio.hidden = linhas.length > 0;
     // texto só quando vazio: o aviso escondido não deve aparecer para leitor de tela nem em textContent
-    this.vazio.textContent = linhas.length > 0 ? "" : mensagemDoVazio(filtro.busca.trim());
+    this.vazio.textContent = linhas.length > 0 ? "" : mensagemDoVazio(filtro.busca);
     this.lista.querySelector("li.destaque")?.scrollIntoView({ block: "nearest" });
   }
 
@@ -76,8 +76,12 @@ export class RankingDoPlacar {
   }
 }
 
-function mensagemDoVazio(procurado: string): string {
-  return procurado === "" ? "Ninguém jogou neste modo ainda" : `Ninguém com "${procurado}" neste modo.`;
+/**
+ * O aviso de busca sem resultado é fixo: não repete o texto digitado (D23 do 14º ciclo), para o placar não
+ * ecoar o que o visitante escreveu.
+ */
+function mensagemDoVazio(busca: string): string {
+  return busca.trim() === "" ? "Ninguém jogou neste modo ainda" : "Nenhum apelido com essa busca neste modo.";
 }
 
 function degrau(posicao: number, partida: PartidaNoPlacar): HTMLElement {
