@@ -51,7 +51,12 @@ export type OuvinteDaFala = (leitura: LeituraParcial) => void;
 
 /** Conversa com o SLM: recebe a entrada da tarefa e informa a leitura parcial a cada pedaço. */
 export interface NarradorDoJogo {
-  falar(entrada: string, aoLer: OuvinteDaFala): Promise<Resultado<FalaFinal, ErroDoNarrador>>;
+  /** `sinal` cancela o pedido em andamento (o visitante saiu da conversa com o Zé antes da resposta). */
+  falar(
+    entrada: string,
+    aoLer: OuvinteDaFala,
+    sinal?: AbortSignal,
+  ): Promise<Resultado<FalaFinal, ErroDoNarrador>>;
 }
 
 export interface RepositorioDePlacar {
