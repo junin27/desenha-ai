@@ -324,7 +324,20 @@ Os três agentes foram parados. Cada branch está no GitHub (`origin/mantis13-*`
        - Consulta como a do Hunspell, ao contrário e sem acento, mais uma lista regional.
        - Tarefas 3.59 e 3.60.
        - Pendência: o texto integral da LGPL 2.1, cujo download precisa de autorização.
-     - Depois: implementar, fazer a rodada 7, depois os estágios 12 a 15 e o advise, e então o 15º ciclo.
+     - A 3.59 está pronta no branch `mantis14-lanc14`, ainda não juntada na `main`.
+       - O dicionário em UTF-8 (4,3 MB) com o `LEIAME`.
+       - A consulta de referência em `ml/src/desenha_ml/dicionario.py`.
+       - O contrato `contratos/dicionario.json`.
+       - A lista `regionais.txt`.
+       - Rejeição de charadas legítimas: 26 de 307 (8,5%).
+       - No VERO, "vaca" vem da raiz "vacar", e "mais" falta.
+     - A 3.60 está em andamento (agente Haiku em `wt13/lanc14`):
+       - acréscimos na lista: "mais" e outras palavras comuns, a elisão "d'", "frizinho" e "motorada";
+       - a consulta em TypeScript, com o contrato;
+       - a regra no `vaza`, que falha fechada sem o dicionário;
+       - a correção dos erros de digitação das charadas de reserva;
+       - uma nova medição.
+     - Depois: juntar na `main`, fazer a rodada 7, depois os estágios 12 a 15 e o advise, e então o 15º ciclo.
 2. Revisar o diff de cada branch, rodar o `verificar.sh` em cada worktree e rodar os atacantes contra cada cópia.
 3. Juntar os três branches na `main` (merge sem force). Rebuildar o `app/dist` (`git add -u app/dist` e `git add -f` nos assets novos), rodar o `verificar.sh`, marcar `[x]` nas tarefas 3.22 a 3.31 e fazer o push.
 4. Remover os worktrees `wt13/*` (primeiro `cmd /c rmdir` nas junções `app/node_modules`), apagar os branches `mantis13-*` locais e remotos, e remover também o worktree `alvo` do Mantis (junções em `alvo/app/node_modules` e `workspace/g6_shadow`).
