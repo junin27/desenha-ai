@@ -203,10 +203,15 @@ Os três agentes foram parados. Cada branch está no GitHub (`origin/mantis13-*`
     - 280 regressões no `corpus_r4`;
     - 2 falsos positivos novos: "efe de pe" e "chochota".
   - Os PoCs dos 5 achados do filtro não reproduzem mais.
-  - Conclusão: a lista de bloqueio não zera. **Esperando o usuário decidir a abordagem** (lista de caracteres permitidos, apelido e pergunta fechados, ou continuar iterando).
+  - Conclusão: a lista de bloqueio não zera.
+- **Decisão do usuário (10/12): D22, apelido e pergunta fechados.**
+  - O apelido vem de listas fechadas, o placar mostra só esses apelidos e o Pergunte ao Zé tem perguntas prontas.
+  - As tarefas 3.23, 3.27, 3.28 e 3.29 ficam substituídas. As novas são 3.32 (apelido e placar), 3.33 (perguntas prontas) e 3.34 (busca do placar vazia ao sair). Spec: `684166b` e `94ba633`.
+  - A 3.27 chegou a ser juntada, mas deixava a lista cerca de 10 vezes mais lenta (1.200 caracteres em 1,1 s). O merge local foi desfeito com o OK do usuário. O `mantis13-filtro` fica no GitHub só como referência.
+  - Em andamento: um agente Haiku implementa a 3.32, a 3.33 e a 3.34 no worktree `wt13/fechado`, branch `mantis13-fechado`, a partir de `94ba633`. Esse worktree tem junções em `app/node_modules` e `ml/.venv` e cópias dos dois JSON ignorados da vitrine.
 
 **Próximos passos, em ordem:**
-1. Terminar o filtro conforme a decisão do usuário, fechar a 3.23 e a 3.27 a 3.29 e juntar o `mantis13-filtro`.
+1. Revisar o `mantis13-fechado`, rodar o `verificar.sh` e os reprodutores, juntar na `main`, rebuildar o `dist` e fazer o push. Medir de novo o custo da fala ao vivo (`poc_bfb4153b`).
 2. Revisar o diff de cada branch, rodar o `verificar.sh` em cada worktree e rodar os atacantes contra cada cópia.
 3. Juntar os três branches na `main` (merge sem force). Rebuildar o `app/dist` (`git add -u app/dist` e `git add -f` nos assets novos), rodar o `verificar.sh`, marcar `[x]` nas tarefas 3.22 a 3.31 e fazer o push.
 4. Remover os worktrees `wt13/*` (primeiro `cmd /c rmdir` nas junções `app/node_modules`), apagar os branches `mantis13-*` locais e remotos, e remover também o worktree `alvo` do Mantis (junções em `alvo/app/node_modules` e `workspace/g6_shadow`).
