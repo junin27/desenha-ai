@@ -98,6 +98,36 @@ def test_ca_sem_acento_existe_porque_ca_com_acento_existe(dicionario: Dicionario
     assert _existe("ca", dicionario)
 
 
+def test_mais_e_palavra_comum_que_faltava_no_vero_e_existe(dicionario: Dicionario) -> None:
+    assert _existe("mais", dicionario)
+
+
+def test_frizinho_e_motorada_existem_como_regionais_e_cochoada_nao(dicionario: Dicionario) -> None:
+    assert _existe("frizinho", dicionario)
+    assert _existe("motorada", dicionario)
+    assert not _existe("cochoada", dicionario)
+
+
+def test_elisao_com_uma_letra_antes_do_apostrofo_existe_quando_a_palavra_depois_existe(
+    dicionario: Dicionario,
+) -> None:
+    assert _existe("d'água", dicionario)
+    assert _existe("n’água", dicionario)
+
+
+def test_apostrofo_sem_elisao_valida_nao_existe(dicionario: Dicionario) -> None:
+    assert not _existe("d'xyzzy", dicionario)
+    assert not _existe("vacas'", dicionario)
+    assert not _existe("ab'agua", dicionario)
+
+
+def test_palavra_de_uma_letra_so_a_e_o_e_acentuadas_existem(dicionario: Dicionario) -> None:
+    for palavra in ("a", "e", "o", "é", "à", "ô"):
+        assert _existe(palavra, dicionario), palavra
+    for palavra in ("á", "ó", "u", "i"):
+        assert not _existe(palavra, dicionario), palavra
+
+
 def test_consulta_de_mil_palavras_fica_abaixo_de_um_segundo(dicionario: Dicionario) -> None:
     base = ["vacas", "descansa", "vaaca", "nao", "zigue-zague", "bão", "riavaca"]
     palavras = base * (CONSULTAS_DO_TEMPO // len(base) + 1)
