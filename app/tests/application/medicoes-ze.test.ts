@@ -67,6 +67,21 @@ describe("medições do Zé", () => {
     expect(medicoes.retrato.porModelo.base.falhas.narrador_indisponivel).toBe(1);
     expect(medicoes.retrato.porModelo.destilado.falhas.narrador_indisponivel).toBe(0);
   });
+
+  // spec pergunte-ao-ze, "Pergunta cancelada ao sair" (14º ciclo do Mantis, f1fefdcd)
+  it("test_pedido_cancelado_pelo_visitante_nao_conta_como_falha_do_modelo", async () => {
+    const medicoes = new MedicoesDaSessao();
+    const narrador = new NarradorMedido(
+      new NarradorFalso().programarFalha(),
+      "destilado",
+      medicoes,
+      new RelogioFalso(),
+    );
+    const cancelamento = new AbortController();
+    cancelamento.abort();
+    await narrador.falar("x", () => undefined, cancelamento.signal);
+    expect(medicoes.retrato.porModelo.destilado.falhas.narrador_indisponivel).toBe(0);
+  });
 });
 
 describe("contagem das falas da partida por modelo", () => {

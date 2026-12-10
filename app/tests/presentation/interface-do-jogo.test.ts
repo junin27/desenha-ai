@@ -58,6 +58,12 @@ describe("tela de apelido", () => {
     expect(espiada.texto("[data-texto=erro]")).toContain("apelido");
   });
 
+  // spec pontuacao-e-placar, "Partida só começa com apelido da lista" (14º ciclo do Mantis, e9338a51)
+  it("test_nome_invalido_pede_um_apelido_da_lista", () => {
+    espiada.tela.mostrar({ ...ESTADO_INICIAL, erro: { codigo: "nome_invalido", detalhe: "x" } });
+    expect(espiada.texto("[data-texto=erro]")).toBe("Escolha um apelido da lista, sô!");
+  });
+
   // spec pontuacao-e-placar, "Apelido sem palavra ofensiva" (change correcoes-da-revisao-de-codigo)
   it("test_apelido_bloqueado_mostra_escolha_outro", () => {
     espiada.tela.mostrar({ ...ESTADO_INICIAL, erro: { codigo: "nome_bloqueado", detalhe: "x" } });
