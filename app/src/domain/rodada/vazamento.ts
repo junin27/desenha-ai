@@ -1,3 +1,6 @@
+import type { ConsultaDoDicionario } from "../dicionario/consulta";
+import { vazaPeloDicionario } from "./vazamento-do-dicionario";
+
 const TAMANHO_MINIMO_DA_PALAVRA = 3;
 const LETRAS_SOLTAS_MINIMAS = 3;
 /** Pedaço de até duas letras conta para a junção de soletração (D24 do 14º ciclo): "va", "c", "a", "ca". */
@@ -84,10 +87,15 @@ export function formaComparavel(texto: string): string[] {
   return palavrasDo(texto).map(formaDaPalavra);
 }
 
-/** Conservadora: falso positivo só troca a charada; falso negativo entrega a resposta. */
-export function vaza(palavraSecreta: string, texto: string): boolean {
+/**
+ * Conservadora: falso positivo só troca a charada; falso negativo entrega a resposta. Com a consulta do dicionário
+ * (D28), a charada também vaza se tiver palavra fora do dicionário ou da família da secreta; sem ela, vale a regra
+ * antiga, que os testes antigos cobrem.
+ */
+export function vaza(palavraSecreta: string, texto: string, consulta?: ConsultaDoDicionario): boolean {
   // caractere fora do alfabeto do português já é disfarce: a charada vaza sem olhar as palavras (D27, texto original)
   if (!ehAlfabetoDoPortugues(texto)) return true;
+  if (consulta !== undefined && vazaPeloDicionario(palavraSecreta, texto, consulta)) return true;
   const formas = formaComparavel(texto);
   // palavras seguidas que se juntam na secreta ("gir afa") vazam; a igualdade exata deixa "nova casa" de fora (D26)
   if (ehJuntadaDePalavrasSeguidas(formas, formaComparavel(palavraSecreta).join(""))) return true;

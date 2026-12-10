@@ -33,9 +33,14 @@ function carregarConsulta(): ConsultaDoDicionario {
   });
 }
 
-function lerContrato<T>(arquivo: string): { versao: number; casos: T[] } {
+interface Contrato<T> {
+  versao: number;
+  casos: T[];
+}
+
+function lerContrato<T>(arquivo: string): Contrato<T> {
   const caminho = resolve(RAIZ_DO_PROJETO, "contratos", arquivo);
-  return JSON.parse(readFileSync(caminho, "utf8")) as { versao: number; casos: T[] };
+  return JSON.parse(readFileSync(caminho, "utf8")) as Contrato<T>;
 }
 
 const consulta = carregarConsulta();
