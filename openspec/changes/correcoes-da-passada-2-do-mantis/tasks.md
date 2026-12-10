@@ -77,25 +77,25 @@
 
 - [x] 3.34 Teste e correção: busca do placar volta vazia ao sair do placar (13º ciclo, D22)
 
-- [ ] 3.35 Teste e correção: busca do placar sem eco e com limite de 16 (14º ciclo: d48d4e70, D23)
+- [x] 3.35 Teste e correção: busca do placar sem eco e com limite de 16 (14º ciclo: d48d4e70, D23)
 
-- [ ] 3.36 Teste e correção: detector da mão tenta de novo depois de falhar (14º ciclo: 402528b2)
+- [x] 3.36 Teste e correção: detector da mão tenta de novo depois de falhar (14º ciclo: 402528b2)
 
-- [ ] 3.37 Teste e correção: arrastar e soltar cancelado na página (14º ciclo: 0cebfcf8)
+- [x] 3.37 Teste e correção: arrastar e soltar cancelado na página (14º ciclo: 0cebfcf8)
 
-- [ ] 3.38 Teste e correção: script de políticas do navegador do quiosque e aviso na conferência (14º ciclo: 0cebfcf8, D23)
+- [x] 3.38 Teste e correção: script de políticas do navegador do quiosque e aviso na conferência (14º ciclo: 0cebfcf8, D23)
 
-- [ ] 3.39 Teste e correção: navegador no grupo de processos do lançador e erro se não subir (14º ciclo: 8daad04f)
+- [x] 3.39 Teste e correção: navegador no grupo de processos do lançador e erro se não subir (14º ciclo: 8daad04f)
 
-- [ ] 3.40 Teste e correção: conferência da demo confere o dono da porta (14º ciclo: 58459efb)
+- [x] 3.40 Teste e correção: conferência da demo confere o dono da porta (14º ciclo: 58459efb)
 
-- [ ] 3.41 Teste e correção: ?ze= e ?zebase= só locais (14º ciclo: e383a77f)
+- [x] 3.41 Teste e correção: ?ze= e ?zebase= só locais (14º ciclo: e383a77f)
 
-- [ ] 3.42 Teste e correção: pergunta cancelada ao sair e partida só com apelido da lista (14º ciclo: f1fefdcd, e9338a51)
+- [x] 3.42 Teste e correção: pergunta cancelada ao sair e partida só com apelido da lista (14º ciclo: f1fefdcd, e9338a51)
 
-- [ ] 3.43 Teste e correção: placar lido mesmo com partida inválida (14º ciclo: a58a62f2)
+- [x] 3.43 Teste e correção: placar lido mesmo com partida inválida (14º ciclo: a58a62f2)
 
-- [ ] 3.44 Teste e correção: palavra soletrada vaza, charada de reserva conferida e charadas de cavalo (14º ciclo: 2d632162, a8e358e8, d39a88e6)
+- [x] 3.44 Teste e correção: palavra soletrada vaza, charada de reserva conferida e charadas de cavalo (14º ciclo: 2d632162, a8e358e8, d39a88e6)
 
 ## 4. Conferência
 
