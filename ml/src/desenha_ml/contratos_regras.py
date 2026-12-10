@@ -217,6 +217,19 @@ _VAZAMENTOS_DA_SPEC = [
     ("vaca", "v" + chr(0x03B1) + "c" + chr(0x03B1)),
     ("vaca", "v aca"),
     ("vaca", "Quem é a v aca?"),
+    # charada só com letras do alfabeto latino (rodada 4, 2d632162, D26): izhitsa, zhe cirílico e psi grego
+    # (o caractere é montado com chr() para o arquivo não levar letra de outro alfabeto crua)
+    ("vaca", "Quem é " + chr(0x0475) + "aca?"),
+    ("gato", "Quem é o g" + chr(0x0436) + "to?"),
+    ("vaca", "Quem é " + chr(0x03C8) + "aca?"),
+    ("vaca", "Ñandu, ação e pão são coisas do sertão"),
+    # palavras seguidas que se juntam na secreta (rodada 4, D26); "nova casa" não vaza por esta regra
+    ("girafa", "gir afa"),
+    ("girafa", "gir-afa"),
+    ("girafa", "".join(chr(codigo) for codigo in (0xFF47, 0xFF49, 0xFF52, 0x20, 0xFF41, 0xFF46, 0xFF41))),
+    ("girafa", "gir" + chr(0x200B) + "afa"),
+    ("cavalo", "cav alo"),
+    ("vaca", "Quem fez nova casa?"),
 ]
 
 

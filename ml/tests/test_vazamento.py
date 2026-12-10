@@ -122,7 +122,9 @@ _IZHITSA = chr(0x0475)
 _ZHE_CIRILICO = chr(0x0436)
 _PSI_GREGO = chr(0x03C8)
 _ESPACO_DE_LARGURA_ZERO = chr(0x200B)
-_GIRAFA_DE_LARGURA_TOTAL = "".join(chr(codigo) for codigo in (0xFF47, 0xFF49, 0xFF52, 0x0020, 0xFF41, 0xFF46, 0xFF41))
+_GIRAFA_DE_LARGURA_TOTAL = "".join(
+    chr(codigo) for codigo in (0xFF47, 0xFF49, 0xFF52, 0x0020, 0xFF41, 0xFF46, 0xFF41)
+)
 
 
 @pytest.mark.parametrize(

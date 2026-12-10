@@ -45,6 +45,16 @@ _TABELA_DE_LETRAS_PARECIDAS = (
     (0x03B5, "e"),
 )
 _LETRAS_PARECIDAS_COM_LATINAS = {chr(codigo): latina for codigo, latina in _TABELA_DE_LETRAS_PARECIDAS}
+# Faixas de code point do alfabeto latino aceito depois do NFKC (D26; espelha o TypeScript): a-z, A-Z e as
+# letras com diacrítico do Latin-1 Supplement, Latin Extended-A e Latin Extended-B. × e ÷ ficam fora por não
+# serem letras.
+_FAIXAS_DO_ALFABETO_LATINO = (
+    (0x0041, 0x005A),
+    (0x0061, 0x007A),
+    (0x00C0, 0x00D6),
+    (0x00D8, 0x00F6),
+    (0x00F8, 0x024F),
+)
 _PALAVRA = re.compile("[a-z0-9]+")
 _LETRAS = re.compile("[a-z]+")
 
@@ -55,14 +65,47 @@ def forma_comparavel(texto: str) -> list[str]:
 
 
 def vaza(palavra_secreta: str, texto: str) -> bool:
+    # letra de outro alfabeto já é sinal de disfarce: a charada vaza sem depender da tabela (D26, como no TS)
+    if _tem_letra_fora_do_latim(texto):
+        return True
+    formas = forma_comparavel(texto)
+    # palavras seguidas que se juntam na secreta ("gir afa") vazam; a igualdade exata deixa "nova casa" passar
+    if _junta_palavras_seguidas(formas, "".join(forma_comparavel(palavra_secreta))):
+        return True
     # a soletração ("v a c a") também conta: as letras soltas juntadas entram como mais palavras do texto
-    palavras_do_texto = [*forma_comparavel(texto), *_juntadas_de_letras_soltas(texto)]
+    palavras_do_texto = [*formas, *_juntadas_de_letras_soltas(texto)]
     juntadas = _juntadas_de_pedacos_curtos(texto)
     return any(
         palavra == secreta or palavra.startswith(_raiz(secreta))
         for secreta in _palavras_relevantes(palavra_secreta)
         for palavra in palavras_do_texto
     ) or any(secreta in juntada for secreta in _palavras_relevantes(palavra_secreta) for juntada in juntadas)
+
+
+def _tem_letra_fora_do_latim(texto: str) -> bool:
+    """Letra (categoria L) depois do NFKC que não é do alfabeto latino (D26)."""
+    return any(
+        unicodedata.category(caractere).startswith("L") and not _eh_letra_latina(caractere)
+        for caractere in unicodedata.normalize("NFKC", texto)
+    )
+
+
+def _eh_letra_latina(caractere: str) -> bool:
+    codigo = ord(caractere)
+    return any(inicio <= codigo <= fim for inicio, fim in _FAIXAS_DO_ALFABETO_LATINO)
+
+
+def _junta_palavras_seguidas(formas: list[str], alvo: str) -> bool:
+    """Duas ou mais palavras seguidas, na forma comparável, cuja junção é igual à secreta (exata)."""
+    for inicio in range(len(formas)):
+        junta = formas[inicio]
+        for forma in formas[inicio + 1 :]:
+            junta += forma
+            if junta == alvo:
+                return True
+            if len(junta) >= len(alvo):
+                break
+    return False
 
 
 def _palavras_relevantes(palavra_secreta: str) -> list[str]:

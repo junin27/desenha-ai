@@ -3,6 +3,16 @@ const LETRAS_SOLTAS_MINIMAS = 3;
 /** Pedaço de até duas letras conta para a junção de soletração (D24 do 14º ciclo): "va", "c", "a", "ca". */
 const TAMANHO_MAXIMO_DO_PEDACO = 2;
 const PREPOSICOES_IGNORADAS = new Set(["de", "da", "do"]);
+// Faixas de code point do alfabeto latino aceito depois do NFKC (D26): a-z, A-Z e as letras com diacrítico do
+// Latin-1 Supplement, Latin Extended-A e Latin Extended-B. × e ÷ ficam de fora da faixa do Latin-1 por não
+// serem letras. Por code point, para o arquivo não levar o caractere cru.
+const FAIXAS_DO_ALFABETO_LATINO: readonly (readonly [number, number])[] = [
+  [0x0041, 0x005a],
+  [0x0061, 0x007a],
+  [0x00c0, 0x00d6],
+  [0x00d8, 0x00f6],
+  [0x00f8, 0x024f],
+];
 // Letras cirílicas e gregas de mesmo desenho que as latinas, por code point: o código não leva o caractere cru.
 // Maiúsculas não precisam de linha própria, porque o minúsculo acontece antes da troca.
 const TABELA_DE_LETRAS_PARECIDAS: readonly (readonly [number, string])[] = [
@@ -57,14 +67,47 @@ export function formaComparavel(texto: string): string[] {
 
 /** Conservadora: falso positivo só troca a charada; falso negativo entrega a resposta. */
 export function vaza(palavraSecreta: string, texto: string): boolean {
+  // letra de outro alfabeto já é sinal de disfarce: a charada vaza sem depender da tabela de letras parecidas (D26)
+  if (temLetraForaDoLatim(texto)) return true;
+  const formas = formaComparavel(texto);
+  // palavras seguidas que se juntam na secreta ("gir afa") vazam; a igualdade exata deixa "nova casa" de fora (D26)
+  if (ehJuntadaDePalavrasSeguidas(formas, formaComparavel(palavraSecreta).join(""))) return true;
   // a soletração ("v a c a") também conta: as letras soltas juntadas entram como mais palavras do texto
-  const palavrasDoTexto = [...formaComparavel(texto), ...juntadasDeLetrasSoltas(texto)];
+  const palavrasDoTexto = [...formas, ...juntadasDeLetrasSoltas(texto)];
   const juntadas = juntadasDePedacosCurtos(texto);
   return palavrasRelevantes(palavraSecreta).some(
     (secreta) =>
       palavrasDoTexto.some((palavra) => palavra === secreta || palavra.startsWith(raiz(secreta))) ||
       juntadas.some((juntada) => juntada.includes(secreta)),
   );
+}
+
+/** Letra (categoria L) depois do NFKC que não é do alfabeto latino: a charada é vazada (D26). */
+function temLetraForaDoLatim(texto: string): boolean {
+  return Array.from(texto.normalize("NFKC")).some(
+    (caractere) => /\p{L}/u.test(caractere) && !ehLetraLatina(caractere),
+  );
+}
+
+function ehLetraLatina(caractere: string): boolean {
+  const codigo = caractere.codePointAt(0) ?? 0;
+  return FAIXAS_DO_ALFABETO_LATINO.some(([inicio, fim]) => codigo >= inicio && codigo <= fim);
+}
+
+/**
+ * Duas ou mais palavras seguidas, já na forma comparável, cuja junção é igual à secreta. A igualdade é exata:
+ * "contém" daria falso positivo para palavras que só encostam ("nova casa" não vira "vaca").
+ */
+function ehJuntadaDePalavrasSeguidas(formas: readonly string[], alvo: string): boolean {
+  for (let inicio = 0; inicio < formas.length; inicio++) {
+    let junta = formas[inicio] ?? "";
+    for (const forma of formas.slice(inicio + 1)) {
+      junta += forma;
+      if (junta === alvo) return true;
+      if (junta.length >= alvo.length) break;
+    }
+  }
+  return false;
 }
 
 function palavrasRelevantes(palavraSecreta: string): string[] {
