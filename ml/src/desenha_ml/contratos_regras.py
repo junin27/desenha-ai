@@ -222,7 +222,7 @@ _VAZAMENTOS_DA_SPEC = [
     ("vaca", "Quem é " + chr(0x0475) + "aca?"),
     ("gato", "Quem é o g" + chr(0x0436) + "to?"),
     ("vaca", "Quem é " + chr(0x03C8) + "aca?"),
-    ("vaca", "Ñandu, ação e pão são coisas do sertão"),
+    ("vaca", "Ação e pão são coisas do sertão, sô"),
     # palavras seguidas que se juntam na secreta (rodada 4, D26); "nova casa" não vaza por esta regra
     ("girafa", "gir afa"),
     ("girafa", "gir-afa"),
@@ -230,6 +230,26 @@ _VAZAMENTOS_DA_SPEC = [
     ("girafa", "gir" + chr(0x200B) + "afa"),
     ("cavalo", "cav alo"),
     ("vaca", "Quem fez nova casa?"),
+    # alfabeto fechado do português (rodada 5, 2d632162, D27): letra de outro alfabeto, símbolo, dígito colado em
+    # letra, barra solta e emoji; os caracteres são montados com chr() para o arquivo não levar letra crua
+    ("vaca", "Quem é " + chr(0x0475) + "aca?"),
+    ("vaca", "Quem é va" + chr(0x023C) + "a?"),
+    ("vaca", "Quem é " + chr(0x2228) + "aca?"),
+    ("vaca", "Quem é /aca?"),
+    ("girafa", "Quem é g" + chr(0x0131) + "rafa?"),
+    ("leite", "Dou l" + chr(0x01DD) + "ite" + chr(0x2026)),
+    ("sol", "Brilha o s" + chr(0x00F8) + "l"),
+    ("vaca", "Dou leite e tenho v4c4"),
+    ("cavalo", "Cavalgo c4valo"),
+    ("borboleta", "Voa bor1bole1ta"),
+    ("vaca", "Dou leite, va" + chr(0x200B) + "ca"),
+    ("vaca", "Dou leite " + chr(0x1F404)),
+    ("vaca", "Tenho 4 patas e dou leite, sô"),
+    ("vaca", "Quem sou eu? Dou leite e/ou queijo!"),
+    (
+        "vaca",
+        chr(0x201C) + "Mu" + chr(0x201D) + ", ela diz " + chr(0x2014) + " e vai pro pasto" + chr(0x2026),
+    ),
 ]
 
 

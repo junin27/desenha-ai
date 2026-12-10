@@ -3,16 +3,33 @@ const LETRAS_SOLTAS_MINIMAS = 3;
 /** Pedaço de até duas letras conta para a junção de soletração (D24 do 14º ciclo): "va", "c", "a", "ca". */
 const TAMANHO_MAXIMO_DO_PEDACO = 2;
 const PREPOSICOES_IGNORADAS = new Set(["de", "da", "do"]);
-// Faixas de code point do alfabeto latino aceito depois do NFKC (D26): a-z, A-Z e as letras com diacrítico do
-// Latin-1 Supplement, Latin Extended-A e Latin Extended-B. × e ÷ ficam de fora da faixa do Latin-1 por não
-// serem letras. Por code point, para o arquivo não levar o caractere cru.
-const FAIXAS_DO_ALFABETO_LATINO: readonly (readonly [number, number])[] = [
-  [0x0041, 0x005a],
-  [0x0061, 0x007a],
-  [0x00c0, 0x00d6],
-  [0x00d8, 0x00f6],
-  [0x00f8, 0x024f],
+// Alfabeto fechado da charada (D27, rodada 5 do 14º ciclo): só o que o português escreve. Qualquer outro caractere
+// vaza, porque toda lista de disfarces fica incompleta. Montado por code point, para o arquivo não levar o
+// caractere cru. Dígito e barra têm regra de vizinhança própria (em `caractereAceito`).
+function faixaDeCodigos(inicio: number, fim: number): number[] {
+  return Array.from({ length: fim - inicio + 1 }, (_, deslocamento) => inicio + deslocamento);
+}
+const LETRAS_ACENTUADAS_DO_PORTUGUES = [
+  0x00e1, 0x00e0, 0x00e2, 0x00e3, 0x00e9, 0x00ea, 0x00ed, 0x00f3, 0x00f4, 0x00f5, 0x00fa, 0x00fc, 0x00e7, 0x00c1,
+  0x00c0, 0x00c2, 0x00c3, 0x00c9, 0x00ca, 0x00cd, 0x00d3, 0x00d4, 0x00d5, 0x00da, 0x00dc, 0x00c7,
 ];
+const CODIGO_DO_ESPACO = 0x0020;
+const CODIGO_DA_BARRA = 0x002f;
+const DIGITOS = new Set(faixaDeCodigos(0x0030, 0x0039));
+const LETRAS_DO_PORTUGUES = new Set([
+  ...faixaDeCodigos(0x0041, 0x005a),
+  ...faixaDeCodigos(0x0061, 0x007a),
+  ...LETRAS_ACENTUADAS_DO_PORTUGUES,
+]);
+const PONTUACAO_PERMITIDA = [0x002e, 0x002c, 0x0021, 0x003f, 0x003b, 0x003a, 0x002d, 0x0027, 0x0022, 0x0028, 0x0029];
+// aspas, travessões e reticências tipográficos (U+201C, U+201D, U+2018, U+2019, U+2013, U+2014, U+2026)
+const PONTUACAO_TIPOGRAFICA = [0x201c, 0x201d, 0x2018, 0x2019, 0x2013, 0x2014, 0x2026];
+const CARACTERES_DO_ALFABETO = new Set([
+  ...LETRAS_DO_PORTUGUES,
+  CODIGO_DO_ESPACO,
+  ...PONTUACAO_PERMITIDA,
+  ...PONTUACAO_TIPOGRAFICA,
+]);
 // Letras cirílicas e gregas de mesmo desenho que as latinas, por code point: o código não leva o caractere cru.
 // Maiúsculas não precisam de linha própria, porque o minúsculo acontece antes da troca.
 const TABELA_DE_LETRAS_PARECIDAS: readonly (readonly [number, string])[] = [
@@ -67,8 +84,8 @@ export function formaComparavel(texto: string): string[] {
 
 /** Conservadora: falso positivo só troca a charada; falso negativo entrega a resposta. */
 export function vaza(palavraSecreta: string, texto: string): boolean {
-  // letra de outro alfabeto já é sinal de disfarce: a charada vaza sem depender da tabela de letras parecidas (D26)
-  if (temLetraForaDoLatim(texto)) return true;
+  // caractere fora do alfabeto do português já é disfarce: a charada vaza sem olhar as palavras (D27, texto original)
+  if (!ehAlfabetoDoPortugues(texto)) return true;
   const formas = formaComparavel(texto);
   // palavras seguidas que se juntam na secreta ("gir afa") vazam; a igualdade exata deixa "nova casa" de fora (D26)
   if (ehJuntadaDePalavrasSeguidas(formas, formaComparavel(palavraSecreta).join(""))) return true;
@@ -82,16 +99,26 @@ export function vaza(palavraSecreta: string, texto: string): boolean {
   );
 }
 
-/** Letra (categoria L) depois do NFKC que não é do alfabeto latino: a charada é vazada (D26). */
-function temLetraForaDoLatim(texto: string): boolean {
-  return Array.from(texto.normalize("NFKC")).some(
-    (caractere) => /\p{L}/u.test(caractere) && !ehLetraLatina(caractere),
-  );
+/**
+ * Lê o texto original, antes do NFKC: a largura total e as letras parecidas já são caracteres fora do alfabeto
+ * e não precisam de normalização. Quebra de linha também fica de fora, porque as charadas são de uma linha só.
+ */
+function ehAlfabetoDoPortugues(texto: string): boolean {
+  const caracteres = Array.from(texto, (caractere) => caractere.codePointAt(0) ?? -1);
+  return caracteres.every((_, indice) => caractereAceito(caracteres, indice));
 }
 
-function ehLetraLatina(caractere: string): boolean {
-  const codigo = caractere.codePointAt(0) ?? 0;
-  return FAIXAS_DO_ALFABETO_LATINO.some(([inicio, fim]) => codigo >= inicio && codigo <= fim);
+function caractereAceito(codigos: readonly number[], indice: number): boolean {
+  const codigo = codigos[indice] ?? -1;
+  const anterior = indice > 0 ? codigos[indice - 1] : undefined;
+  const proximo = codigos[indice + 1];
+  if (DIGITOS.has(codigo)) return !ehLetra(anterior) && !ehLetra(proximo);
+  if (codigo === CODIGO_DA_BARRA) return ehLetra(anterior) && ehLetra(proximo);
+  return CARACTERES_DO_ALFABETO.has(codigo);
+}
+
+function ehLetra(codigo: number | undefined): boolean {
+  return codigo !== undefined && LETRAS_DO_PORTUGUES.has(codigo);
 }
 
 /**
