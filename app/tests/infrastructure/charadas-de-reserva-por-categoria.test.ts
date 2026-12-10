@@ -25,9 +25,7 @@ describe("Requisito: Charada de reserva também passa pela lista (spec julgament
     const reserva = charadasDaReserva();
     const semCharadaLimpa = categoriasDoJogo().filter(
       (categoria) =>
-        !(reserva[categoria] ?? []).some(
-          (charada) => !textoBloqueado(charada) && !vaza(categoria, charada),
-        ),
+        !(reserva[categoria] ?? []).some((charada) => !textoBloqueado(charada) && !vaza(categoria, charada)),
     );
     expect(semCharadaLimpa).toEqual([]);
   });
