@@ -108,3 +108,28 @@ O que não era contorno:
 Charada rejeitada cai na de reserva, e as charadas de reserva são medidas de novo.
 
 A câmera também ganha o mesmo tempo limite para o início do vídeo, porque o `video.play()` podia ficar pendente para sempre.
+
+**D27. Alfabeto fechado da charada (rodada 5 do re-ataque do 14º ciclo, 10/12).**
+
+A D26 ainda deixava passar três tipos de disfarce:
+- letras latinas raras que o NFKC não decompõe ("gırafa", "vaȼa");
+- símbolos ("∨aca");
+- dígitos no lugar de letras ("v4c4").
+
+Toda lista de disfarces fica incompleta, então a regra passa a ser uma lista de caracteres permitidos, e não de caracteres proibidos. A charada só pode ter:
+- as letras do português, com acentos e ç, em minúscula e maiúscula;
+- espaço;
+- uma pontuação fixa, incluindo as aspas, travessões e reticências tipográficos;
+- dígitos separados de letras;
+- a barra "/" só entre duas letras, como em "e/ou".
+
+Qualquer outro caractere rejeita a charada, que cai na de reserva.
+
+Com o alfabeto finito, a palavra secreta só pode aparecer de três formas, e cada uma já tem regra própria:
+- **por inteiro:** a regra original;
+- **soletrada:** as letras soltas e os pedaços curtos (D24 e D25);
+- **partida em palavras seguidas:** a junção exata (D26).
+
+O que sobra é dizer a palavra com outras palavras, e isso é a própria charada. Fica fora do filtro, que é o propósito do jogo.
+
+As 166 charadas de reserva usam só letras do português e `! ' , - . / : ?` (medido em 10/12), então cabem no alfabeto. Com a D27, a tabela de letras parecidas da D25 fica redundante para letras fora do alfabeto, mas continua no código para o caso comum.

@@ -19,12 +19,20 @@ A conferência de vazamento SHALL considerar também o texto normalizado (sem ac
 - **WHEN** a charada da vaca é "Ela dá leite e vive no pasto, sô"
 - **THEN** a charada não é considerada vazada
 
-### Requirement: Charada só com letras do alfabeto latino
-A charada que tiver qualquer letra fora do alfabeto latino (depois do NFKC), como cirílica, grega ou de outro alfabeto, SHALL ser tratada como vazada, sem depender de uma tabela de letras parecidas (rodada 4 do re-ataque do 14º ciclo do Mantis, 2d632162, D26).
+### Requirement: Charada só com o alfabeto do português
+A charada SHALL ser aceita só se cada caractere estiver no alfabeto fechado do português: letras de a a z, as letras acentuadas do português (á à â ã é ê í ó ô õ ú ü ç) em minúscula e maiúscula, espaço, a pontuação . , ! ? ; : - ' " ( ) e as aspas, travessões e reticências tipográficos. Dígito SHALL ficar separado de letra, e a barra "/" só entre duas letras. Fora disso, a charada SHALL ser tratada como vazada (rodada 5 do re-ataque do 14º ciclo do Mantis, 2d632162, D27).
 
-#### Scenario: Letra de outro alfabeto
-- **WHEN** a charada da vaca contém "ѵaca" ou qualquer outra palavra com uma letra cirílica ou grega
+#### Scenario: Caractere fora do alfabeto
+- **WHEN** a charada da vaca contém "ѵaca", "vaȼa", "∨aca" ou "/aca", ou a da girafa contém "gırafa"
 - **THEN** a charada é considerada vazada
+
+#### Scenario: Dígito no meio da palavra
+- **WHEN** a charada da vaca contém "v4c4" ou a da borboleta contém "bor1bole1ta"
+- **THEN** a charada é considerada vazada
+
+#### Scenario: Número separado
+- **WHEN** a charada da vaca é "Tenho 4 patas e dou leite, sô"
+- **THEN** a charada não é considerada vazada
 
 ### Requirement: Palavra secreta partida em pedaços
 A charada SHALL ser considerada vazada quando a junção de duas ou mais palavras seguidas, sem acento e sem separadores, for igual à palavra secreta (rodada 4 do re-ataque do 14º ciclo do Mantis, 2d632162, D26).
