@@ -38,4 +38,14 @@ describe("endereços do Zé", () => {
   it("test_endereco_local_127_0_0_1_e_aceito", () => {
     expect(enderecosDoZe("?ze=http://127.0.0.1:9000").destilado).toBe("http://127.0.0.1:9000");
   });
+
+  // Spec inicializacao-da-demo, "Endereço do Zé só local" (14º ciclo, e383a77f, D24): porta entre 1 e 65535.
+  it.each(["0", "65536", "99999"])("test_porta_%s_fora_da_faixa_usa_o_padrao", (porta) => {
+    expect(enderecosDoZe(`?ze=http://127.0.0.1:${porta}`).destilado).toBe("http://127.0.0.1:8080");
+  });
+
+  it("test_porta_1_e_65535_sao_aceitas", () => {
+    expect(enderecosDoZe("?ze=http://localhost:1").destilado).toBe("http://localhost:1");
+    expect(enderecosDoZe("?zebase=http://localhost:65535").base).toBe("http://localhost:65535");
+  });
 });
