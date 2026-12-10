@@ -36,6 +36,7 @@ from desenha_ml.demo.navegador import (
     argumentos_do_navegador,
     localizar_navegador,
 )
+from desenha_ml.demo.politicas import politicas_faltando
 from desenha_ml.demo.saude import (
     EstadoDoServidor,
     ServidorEsperado,
@@ -51,7 +52,12 @@ from desenha_ml.demo.servidores import (
 from desenha_ml.demo.supervisao import supervisar
 from desenha_ml.resultado import Erro, Ok, Resultado
 from job_do_windows import JobDoWindows, criar_job_que_encerra_os_filhos, iniciar_no_job
+from politicas_do_quiosque import RegistroDoUsuario
 from tabela_tcp import tabela_tcp_do_windows
+
+COMANDO_DO_SCRIPT_DE_POLITICAS = (
+    r"ml\.venv\Scripts\python scripts\politicas_do_quiosque.py"
+)
 
 NOME_DO_GGUF_BASE = CAMINHO_DO_GGUF_BASE
 NOME_DO_GGUF_DO_ZE = CAMINHO_DO_GGUF_DO_ZE
@@ -155,17 +161,19 @@ def _pastas_do_windows() -> PastasDoWindows:
     )
 
 
-def _abrir_o_jogo(job: JobDoWindows) -> Resultado["subprocess.Popen[bytes]"]:
-    navegador = localizar_navegador(
-        lambda caminho: Path(caminho).is_file(), _pastas_do_windows()
-    )
-    if isinstance(navegador, Erro):
-        return navegador
+def _politicas_faltando_no(navegador: str) -> list[str]:
+    """Lê o HKCU só para conferir: o lançador nunca grava, quem grava é o scripts/politicas_do_quiosque.py."""
+    return politicas_faltando(RegistroDoUsuario(), navegador)
+
+
+def _abrir_o_jogo(
+    job: JobDoWindows, navegador: tuple[str, str]
+) -> Resultado["subprocess.Popen[bytes]"]:
     url = f"http://{HOST_LOCAL}:{PORTA_DO_DESTILADO}/"
     argumentos = argumentos_do_navegador(url, str(PASTA_DA_DEMO / "perfil"))
     try:
         # no Job Object, o navegador morre com o lançador mesmo se a janela for fechada pelo X (14º ciclo, 8daad04f)
-        processo = iniciar_no_job(job, [navegador.valor[1], *argumentos], None)
+        processo = iniciar_no_job(job, [navegador[1], *argumentos], None)
     except OSError as erro:
         # navegador apagado ou sem permissão entre a busca e o Popen: erro como valor, o finally encerra tudo
         return Erro("navegador_ausente", f"o navegador não abriu: {erro}")
@@ -175,7 +183,7 @@ def _abrir_o_jogo(job: JobDoWindows) -> Resultado["subprocess.Popen[bytes]"]:
     if processo.poll() is not None:
         return Erro(
             "navegador_ausente",
-            f"o navegador ({navegador.valor[0]}) encerrou logo depois de aberto; o jogo não está na tela",
+            f"o navegador ({navegador[0]}) encerrou logo depois de aberto; o jogo não está na tela",
         )
     return Ok(processo)
 
@@ -231,6 +239,7 @@ def _esperar_e_abrir(
     processos: Sequence["subprocess.Popen[bytes]"],
     esperados: Sequence[ServidorEsperado],
     job: JobDoWindows,
+    navegador: tuple[str, str],
 ) -> Resultado["subprocess.Popen[bytes]"]:
     espera = esperar_servidores(
         esperados, sondar_health, time.monotonic, time.sleep, ler_registro
@@ -242,7 +251,7 @@ def _esperar_e_abrir(
             "servidor_sem_resposta",
             "um servidor encerrou antes de abrir o jogo; o navegador não foi aberto.",
         )
-    return _abrir_o_jogo(job)
+    return _abrir_o_jogo(job, navegador)
 
 
 def _supervisionar(
@@ -292,6 +301,21 @@ def main() -> int:
     plano = planejar_servidores(_entradas(manifesto.valor))
     for aviso in plano.avisos:
         print(f"AVISO: {aviso}")
+    # antes de qualquer servidor: sem políticas o quiosque não abre, e nada precisa ser encerrado depois
+    navegador_localizado = localizar_navegador(
+        lambda caminho: Path(caminho).is_file(), _pastas_do_windows()
+    )
+    if isinstance(navegador_localizado, Erro):
+        print(f"ERRO: {navegador_localizado.detalhe}", file=sys.stderr)
+        return 1
+    nome_do_navegador = navegador_localizado.valor[0]
+    if faltando := _politicas_faltando_no(nome_do_navegador):
+        print(
+            f"ERRO: faltam as políticas do quiosque no {nome_do_navegador} ({', '.join(faltando)}); "
+            f"rode `{COMANDO_DO_SCRIPT_DE_POLITICAS}` antes.",
+            file=sys.stderr,
+        )
+        return 1
     if (ocupada := _primeira_porta_ocupada(plano.servidores)) is not None:
         print(
             f"ERRO: a porta {ocupada} já está em uso por outro programa; feche-o e rode de novo.",
@@ -302,7 +326,9 @@ def main() -> int:
     processos, esperados = _subir(plano.servidores, job)
     navegador: subprocess.Popen[bytes] | None = None
     try:
-        abertura = _esperar_e_abrir(processos, esperados, job)
+        abertura = _esperar_e_abrir(
+            processos, esperados, job, navegador_localizado.valor
+        )
         if isinstance(abertura, Erro):
             print(f"ERRO: {abertura.detalhe}", file=sys.stderr)
             return 1

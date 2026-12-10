@@ -11,7 +11,6 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-
 from registro_falso import RegistroEmMemoria
 
 from desenha_ml.demo.dono_da_porta import ESTADO_ESCUTANDO
@@ -272,7 +271,7 @@ def test_navegador_que_encerra_logo_depois_de_aberto_e_erro_e_encerra_os_servido
 def test_lancador_sem_politicas_do_quiosque_nao_sobe_nada_e_diz_qual_script_rodar(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Requisito "Políticas do navegador do quiosque" (14º ciclo, 0cebfcf8): sem políticas, não abre o quiosque."""
+    """Requisito "Políticas do navegador do quiosque" (14º ciclo, 0cebfcf8): sem elas, não abre."""
     script = _carregar_script("iniciar_demo")
     cenario = CenarioDoLancador(tabela=_tabela_com_donos({8080: PID_DO_DESTILADO, 8081: PID_DO_BASE}))
     cenario.registro = RegistroEmMemoria()
@@ -287,7 +286,7 @@ def test_lancador_sem_politicas_do_quiosque_nao_sobe_nada_e_diz_qual_script_roda
 def test_lancador_confere_so_as_politicas_do_navegador_que_vai_abrir(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Requisito "Políticas do navegador do quiosque": o Edge com políticas não libera o Chrome que será aberto."""
+    """Requisito "Políticas do navegador do quiosque": o Edge com políticas não libera o Chrome."""
     script = _carregar_script("iniciar_demo")
     cenario = CenarioDoLancador(tabela=_tabela_com_donos({8080: PID_DO_DESTILADO, 8081: PID_DO_BASE}))
     cenario.registro = RegistroEmMemoria()
@@ -301,7 +300,7 @@ def test_lancador_confere_so_as_politicas_do_navegador_que_vai_abrir(
 
 
 def test_lancador_com_politicas_do_navegador_localizado_segue_e_abre_o_quiosque() -> None:
-    """Requisito "Políticas do navegador do quiosque": com as políticas gravadas, o quiosque abre e fecha junto."""
+    """Requisito "Políticas do navegador do quiosque": com as políticas gravadas, o quiosque abre."""
     script = _carregar_script("iniciar_demo")
     cenario = CenarioDoLancador(tabela=_tabela_com_donos({8080: PID_DO_DESTILADO, 8081: PID_DO_BASE}))
     cenario.navegador_localizado = ("Edge", "msedge.exe")
