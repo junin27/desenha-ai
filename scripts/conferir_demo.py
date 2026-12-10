@@ -46,7 +46,7 @@ from desenha_ml.demo.configuracao import (
 )
 from desenha_ml.demo.configuracao import TEMPERATURA as TEMPERATURA_DA_CHARADA
 from desenha_ml.demo.manifesto import Manifesto, comparar_com_o_disco
-from desenha_ml.demo.saude import ServidorEsperado, esperar_servidores
+from desenha_ml.demo.saude import esperar_servidores
 from desenha_ml.demo.servidores import planejar_servidores
 from desenha_ml.prompt_qwen import PARADA, prompt_de_inferencia
 from desenha_ml.resultado import Erro
@@ -54,7 +54,9 @@ from iniciar_demo import (
     SEGUNDOS_PARA_ENCERRAR,
     _entradas,
     encerrar,
+    esperado_para,
     ler_registro,
+    modelo_confere,
     sondar_health,
 )
 from job_do_windows import criar_job_que_encerra_os_filhos, iniciar_no_job
@@ -150,13 +152,19 @@ def pedir_charada(porta: int) -> tuple[str, float, int] | None:
     )
 
 
-def ocupacao_da_porta(porta: int) -> OcupacaoDaPorta:
+def ocupacao_da_porta(porta: int, modelo_esperado: str | None) -> OcupacaoDaPorta:
+    """Livre; "da_demo" só se a porta responde /health e /props com o GGUF da demo; senão é outro programa.
+
+    /health sozinho não identifica o dono: quem responde {"status":"ok"} pode ser qualquer programa.
+    """
     try:
         with socket.create_connection((HOST_LOCAL, porta), timeout=SEGUNDOS_DA_CONEXAO):
             pass
     except OSError:
         return "livre"
-    return "outro" if sondar_health(porta) == "fora" else "da_demo"
+    if sondar_health(porta) == "pronto" and modelo_confere(porta, modelo_esperado):
+        return "da_demo"
+    return "outro"
 
 
 def _fala_do_ze(manifesto: Manifesto, demo_no_ar: bool) -> ItemDoChecklist:
@@ -174,10 +182,10 @@ def _fala_do_ze(manifesto: Manifesto, demo_no_ar: bool) -> ItemDoChecklist:
     try:
         espera = esperar_servidores(
             [
-                ServidorEsperado(
-                    destilado.nome,
-                    destilado.porta,
+                esperado_para(
+                    destilado,
                     str(PASTA_DA_DEMO / "registros" / "conferencia.log"),
+                    processo,
                 )
             ],
             sondar_health,
@@ -210,11 +218,16 @@ def conferir() -> list[ItemDoChecklist]:
             )
         ]
     divergencias = comparar_com_o_disco(manifesto.valor, DiscoReal(PASTA_DA_DEMO))
+    entradas = _entradas(manifesto.valor)
+    modelos = {
+        PORTA_DO_DESTILADO: entradas.gguf_do_ze or entradas.gguf_base,
+        PORTA_DO_BASE: entradas.gguf_base,
+    }
     ocupacao = {
-        porta: ocupacao_da_porta(porta) for porta in (PORTA_DO_DESTILADO, PORTA_DO_BASE)
+        porta: ocupacao_da_porta(porta, modelos[porta])
+        for porta in (PORTA_DO_DESTILADO, PORTA_DO_BASE)
     }
     demo_no_ar = ocupacao[PORTA_DO_DESTILADO] == "da_demo"
-    entradas = _entradas(manifesto.valor)
     tamanho_da_vaga = (
         entradas.tamanho_do_gguf_base
         if manifesto.valor.modo_ensaio

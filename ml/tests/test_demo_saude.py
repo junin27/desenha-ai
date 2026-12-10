@@ -9,6 +9,7 @@ from desenha_ml.demo.saude import (
     ServidorEsperado,
     esperar_servidores,
     interpretar_health,
+    modelo_do_props_confere,
     ultimas_linhas,
 )
 from desenha_ml.resultado import Erro, Ok
@@ -87,3 +88,94 @@ def test_o_prazo_e_de_90_segundos() -> None:
 def test_ultimas_linhas_ignora_linhas_vazias_do_fim() -> None:
     assert ultimas_linhas("a\nb\nc\n\n", 2) == "b\nc"
     assert ultimas_linhas("", 20) == ""
+
+
+def _servidor_com(
+    confirmar: Callable[[], bool] | None = None, encerrou: Callable[[], bool] | None = None
+) -> ServidorEsperado:
+    return ServidorEsperado(
+        nome="Zé destilado",
+        porta=8080,
+        registro="demo/registros/destilado.log",
+        encerrou=encerrou,
+        confirmar=confirmar,
+    )
+
+
+def test_servidor_que_responde_health_sem_o_nosso_modelo_nao_fica_pronto() -> None:
+    """Requisito "Lançador só abre o quiosque no próprio servidor": /health de outro programa não basta."""
+    relogio = RelogioFalso()
+
+    resultado = esperar_servidores(
+        [_servidor_com(confirmar=lambda: False)],
+        lambda _porta: "pronto",
+        relogio.agora,
+        relogio.dormir,
+        _registro_de(0),
+    )
+
+    assert isinstance(resultado, Erro)
+    assert "Zé destilado não respondeu na porta 8080" in resultado.detalhe
+    assert relogio.agora_em_segundos >= PRAZO_EM_SEGUNDOS
+
+
+def test_servidor_confirmado_e_vivo_libera_o_navegador() -> None:
+    relogio = RelogioFalso()
+
+    resultado = esperar_servidores(
+        [_servidor_com(confirmar=lambda: True, encerrou=lambda: False)],
+        lambda _porta: "pronto",
+        relogio.agora,
+        relogio.dormir,
+        _registro_de(0),
+    )
+
+    assert resultado == Ok(None)
+
+
+def test_processo_que_ja_saiu_falha_logo_sem_esperar_o_prazo() -> None:
+    """Requisito "Lançador só abre o quiosque no próprio servidor": llama sem a porta falha logo."""
+    relogio = RelogioFalso()
+
+    resultado = esperar_servidores(
+        [_servidor_com(encerrou=lambda: True)],
+        lambda _porta: "carregando",
+        relogio.agora,
+        relogio.dormir,
+        _registro_de(3),
+    )
+
+    assert isinstance(resultado, Erro)
+    assert "encerrou antes de ficar pronto" in resultado.detalhe
+    assert relogio.agora_em_segundos < PRAZO_EM_SEGUNDOS
+
+
+def test_processo_que_morre_depois_da_resposta_nao_conta_como_pronto() -> None:
+    relogio = RelogioFalso()
+    sondas: list[bool] = []
+
+    def encerrou() -> bool:
+        sondas.append(True)
+        return len(sondas) > 1  # vivo na checagem inicial e morto logo depois de responder
+
+    resultado = esperar_servidores(
+        [_servidor_com(encerrou=encerrou)],
+        lambda _porta: "pronto",
+        relogio.agora,
+        relogio.dormir,
+        _registro_de(0),
+    )
+
+    assert isinstance(resultado, Erro)
+
+
+def test_props_com_o_nosso_gguf_confere_mesmo_com_outra_caixa_e_separador() -> None:
+    corpo = '{"model_path": "C:\\\\Demo\\\\ze.gguf", "status": "ok"}'
+
+    assert modelo_do_props_confere(corpo, "c:/demo/ZE.gguf") is True
+
+
+def test_props_sem_model_path_ou_com_outro_gguf_nao_confere() -> None:
+    assert modelo_do_props_confere('{"status":"ok"}', "C:/demo/ze.gguf") is False
+    assert modelo_do_props_confere('{"model_path": "D:/outro.gguf"}', "C:/demo/ze.gguf") is False
+    assert modelo_do_props_confere("<html>outra coisa</html>", "C:/demo/ze.gguf") is False

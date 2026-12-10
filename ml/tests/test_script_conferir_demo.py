@@ -134,3 +134,50 @@ def test_fala_so_e_testada_com_arquivos_integros_e_portas_livres_ou_da_demo() ->
     assert script.item_da_fala_pulada({8080: "livre", 8081: "da_demo"}, divergencias=[]) is None
     pulada = script.item_da_fala_pulada({8080: "livre"}, divergencias=[object()])
     assert pulada is not None and "arquivos" in pulada.detalhe
+
+
+class _SocketFalso:
+    """socket.create_connection simulado: a porta ou está livre (recusa) ou alguém escuta."""
+
+    def __init__(self, porta_aberta: bool) -> None:
+        self.porta_aberta = porta_aberta
+
+    def create_connection(self, _endereco: object, timeout: float | None = None) -> object:
+        if not self.porta_aberta:
+            raise ConnectionRefusedError("livre")
+        return _ConexaoFalsa()
+
+
+class _ConexaoFalsa:
+    def __enter__(self) -> "_ConexaoFalsa":
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        return None
+
+
+def test_ocupacao_de_outro_programa_com_health_ok_e_props_sem_o_gguf_nao_e_da_demo(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Requisito "Lançador só abre o quiosque no próprio servidor": quem imita /health não é a demo."""
+    script = _carregar_script()
+    monkeypatch.setattr(script, "socket", _SocketFalso(porta_aberta=True))
+    monkeypatch.setattr(script, "sondar_health", lambda _porta: "pronto")
+    monkeypatch.setattr(script, "modelo_confere", lambda _porta, _modelo: False)
+
+    assert script.ocupacao_da_porta(8080, "ze.gguf") == "outro"
+
+
+def test_ocupacao_da_demo_exige_health_props_com_o_gguf_e_porta_livre_quando_nada_escuta(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    script = _carregar_script()
+    monkeypatch.setattr(script, "socket", _SocketFalso(porta_aberta=True))
+    monkeypatch.setattr(script, "sondar_health", lambda _porta: "pronto")
+    monkeypatch.setattr(script, "modelo_confere", lambda _porta, _modelo: True)
+
+    assert script.ocupacao_da_porta(8080, "ze.gguf") == "da_demo"
+
+    monkeypatch.setattr(script, "socket", _SocketFalso(porta_aberta=False))
+
+    assert script.ocupacao_da_porta(8080, "ze.gguf") == "livre"
