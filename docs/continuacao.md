@@ -245,8 +245,21 @@ Os três agentes foram parados. Cada branch está no GitHub (`origin/mantis13-*`
          - a charada de reserva não passa pela lista;
          - o custo da trava ao vivo (residual do bfb4153b).
        - O a1bd5767 foi confirmado como resolvido.
-     - 6 (dedupe): rodando.
-     - Depois: 7 (revisão) a 15.
+     - 6 (dedupe): pronto, sem duplicatas. Ficaram 22 ativos: 15 novos e 7 retries.
+     - 7 (revisão): pronto.
+       - Seguem válidos 4: 0cebfcf8 (arrastar arquivo ou link e falta de política do Chrome), 8daad04f (o navegador sobrevive quando o console fecha), d48d4e70 (a busca do placar ecoa o texto) e 402528b2 (a falha do detector fica em cache).
+       - Os outros 18 são falsos positivos de segurança. Os 5 disfarces perderam o caminho com a D22, e o a1bd5767 está mitigado.
+       - Mesmo assim, vão para a correção (o usuário pediu "mesmo que não seja grave"):
+         - a charada de "cavalo" que falta;
+         - a lista de bloqueio na charada de reserva;
+         - a palavra soletrada no `vaza()`;
+         - o PID no `conferir_demo`;
+         - o `?ze=` validado;
+         - `Partida.comecar` com `apelidoDaLista`;
+         - abortar o pedido ao sair;
+         - o placar tolerante a item inválido.
+     - 8 (crítica): rodando.
+     - Depois: 9 (reprodução) a 15.
 2. Revisar o diff de cada branch, rodar o `verificar.sh` em cada worktree e rodar os atacantes contra cada cópia.
 3. Juntar os três branches na `main` (merge sem force). Rebuildar o `app/dist` (`git add -u app/dist` e `git add -f` nos assets novos), rodar o `verificar.sh`, marcar `[x]` nas tarefas 3.22 a 3.31 e fazer o push.
 4. Remover os worktrees `wt13/*` (primeiro `cmd /c rmdir` nas junções `app/node_modules`), apagar os branches `mantis13-*` locais e remotos, e remover também o worktree `alvo` do Mantis (junções em `alvo/app/node_modules` e `workspace/g6_shadow`).
