@@ -217,7 +217,13 @@ Os três agentes foram parados. Cada branch está no GitHub (`origin/mantis13-*`
 1a. **Em andamento: 14º ciclo do Mantis (passada 2 desta máquina) para a 4.1.**
    - CODE_ROOT novo: `scratchpad/mantis/alvo14`, worktree desanexado em `9323336`, com junção em `app/node_modules` e os dois JSON da vitrine copiados.
    - O `alvo` antigo (031b3d2, com os rascunhos) continua lá; remover no fim, junto com o `alvo14`.
-   - `BRIEF.md` atualizado para a passada 2.
+   - `BRIEF.md` atualizado para a passada 2. O CODE_ROOT foi movido para `ea20c32`, que já inclui a saudação "Escolhe uma pergunta" (`ea20c32` fix, com vermelho antes).
+   - Estágios do 14º ciclo:
+     - 0 (histórico): pronto, com 10 correções de segurança novas aprendidas.
+     - 0.5 (índice): pronto, 419 arquivos.
+     - 1 (resumos): pronto, 176 `mantis-summary.md` gerados por script.
+     - 2 (arquitetura): rodando.
+     - Depois: 3 (modelo de ameaças) a 15.
 2. Revisar o diff de cada branch, rodar o `verificar.sh` em cada worktree e rodar os atacantes contra cada cópia.
 3. Juntar os três branches na `main` (merge sem force). Rebuildar o `app/dist` (`git add -u app/dist` e `git add -f` nos assets novos), rodar o `verificar.sh`, marcar `[x]` nas tarefas 3.22 a 3.31 e fazer o push.
 4. Remover os worktrees `wt13/*` (primeiro `cmd /c rmdir` nas junções `app/node_modules`), apagar os branches `mantis13-*` locais e remotos, e remover também o worktree `alvo` do Mantis (junções em `alvo/app/node_modules` e `workspace/g6_shadow`).
