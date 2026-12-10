@@ -65,7 +65,12 @@ describe("Requisito: Pódio das 5 melhores (spec placar-com-busca)", () => {
 // Spec pontuacao-e-placar, "Busca do placar por escolha do apelido" (14º ciclo, d48d4e70, D24)
 describe("Requisito: Busca do placar por escolha do apelido", () => {
   it("test_seletor_tem_todos_e_os_apelidos_unicos_em_ordem_alfabetica", () => {
-    placar = [partida("Vaca Brava", 1, 1), daMao("Peão Veloz", 2, 2), partida("Peão Veloz", 3, 3), partida("Ana", 4, 4)];
+    placar = [
+      partida("Vaca Brava", 1, 1),
+      daMao("Peão Veloz", 2, 2),
+      partida("Peão Veloz", 3, 3),
+      partida("Ana", 4, 4),
+    ];
     tela.atualizar(fim());
     const valores = [...seletorDoApelido().options].map((opcao) => opcao.value);
     expect(valores).toEqual(["", "Ana", "Peão Veloz", "Vaca Brava"]);
