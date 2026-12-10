@@ -158,7 +158,7 @@ def _navegador_fecha_depois_de(conferencias: int) -> Callable[[CenarioDoLancador
 def test_navegador_fechado_durante_a_demo_encerra_os_servidores_e_sai_com_zero(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Requisito "Navegador do quiosque encerrado com o lançador" (14º ciclo, 8daad04f): fechar encerra a demo."""
+    """Requisito "Navegador do quiosque encerrado com o lançador" (14º ciclo, 8daad04f): encerra a demo."""
     script = _carregar_script("iniciar_demo")
     cenario = CenarioDoLancador(tabela=_tabela_com_donos({8080: PID_DO_DESTILADO, 8081: PID_DO_BASE}))
     cenario.aos_dormir = _navegador_fecha_depois_de(conferencias=3)
