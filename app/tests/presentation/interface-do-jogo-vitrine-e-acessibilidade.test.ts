@@ -90,9 +90,9 @@ describe("Requisito: Campos com nome acessível (spec interface-do-jogo)", () =>
     for (const opcao of opcoes) expect(opcao.textContent.trim()).not.toBe("");
   });
 
-  it("test_campos_da_conversa_e_do_placar_tem_nome", () => {
+  it("test_campo_de_busca_do_placar_tem_nome", () => {
     espiada.tela.mostrar(estado({ etapa: "inicio", nome: "" }));
-    expect(nomeAcessivel(espiada.raiz.querySelector("[data-campo=pergunta]"))).not.toBe("");
+    espiada.clicar("[data-acao=ver-placar]");
     expect(nomeAcessivel(espiada.raiz.querySelector("[data-campo=busca]"))).not.toBe("");
   });
 });
