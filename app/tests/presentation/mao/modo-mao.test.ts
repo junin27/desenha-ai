@@ -4,6 +4,8 @@ import type { CameraDoEstande, DetectorDeMao, ErroDaCamera } from "../../../src/
 import { ESTADO_INICIAL, type EstadoDaPartida } from "../../../src/application/estado-da-partida";
 import { falha, ok, type Resultado } from "../../../src/domain/resultado";
 import type { GeradorDeSom } from "../../../src/presentation/lapis/som-do-desenho";
+import type { QuadroParaAMao } from "../../../src/presentation/mao/controle-da-mao";
+import { ModoMao } from "../../../src/presentation/mao/modo-mao";
 import { ModoDeDesenhoAtual, SeletorDeModo } from "../../../src/presentation/mao/seletor-de-modo";
 import { TelaDesenho } from "../../../src/presentation/telas/tela-desenho";
 import { CATEGORIAS } from "../../application/montagem";
@@ -114,6 +116,36 @@ describe("Requisito: Sem câmera, o jogo segue no Mouse", () => {
     expect(tela.raiz.querySelector("[data-texto=aviso-camera]")?.textContent).toBe(
       "Câmera indisponível: desenhe com o mouse",
     );
+  });
+});
+
+describe("Requisito: Detector da mão tenta de novo depois de falhar (spec desenho-com-a-mao)", () => {
+  it("test_detector_que_falha_na_primeira_vez_carrega_na_segunda", async () => {
+    let tentativas = 0;
+    const criarDetector = (): Promise<Resultado<DetectorDeMao, ErroDaCamera>> => {
+      tentativas += 1;
+      const resultado =
+        tentativas === 1 ? falha({ codigo: "modelo_indisponivel", detalhe: "rede caiu" }) : ok(semMao);
+      return Promise.resolve(resultado);
+    };
+    const quadroParado: QuadroParaAMao = {
+      usar: () => undefined,
+      comecarEm: () => undefined,
+      continuarEm: () => undefined,
+      terminar: () => undefined,
+      apontar: () => undefined,
+    };
+    const mao = new ModoMao(
+      quadroParado,
+      { camera: new CameraFalsa(), video: document.createElement("video"), criarDetector },
+      () => undefined,
+      () => undefined,
+    );
+    await mao.ligar();
+    mao.desligar();
+    await mao.ligar();
+    expect(tentativas).toBe(2);
+    expect(mao.miniatura.raiz.hidden).toBe(false);
   });
 });
 
