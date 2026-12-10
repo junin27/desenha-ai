@@ -14,7 +14,15 @@ describe("Requisito: Placar sem apelido bloqueado gravado", () => {
   });
 
   it("test_apelido_valido_gravado_aparece_no_placar", () => {
-    expect(partidasExibiveis([partida("Cuscuz")])).toHaveLength(1);
+    expect(partidasExibiveis([partida("Tatu Ligeiro")])).toHaveLength(1);
+  });
+});
+
+// spec pontuacao-e-placar, "Placar só com apelidos da lista" (13º ciclo, D22)
+describe("Requisito: Placar só com apelidos da lista", () => {
+  it("test_partida_com_texto_livre_gravado_antes_fica_fora_do_placar", () => {
+    const nomes = partidasExibiveis([partida("Ana"), partida("Seriema Ligeira")]).map((p) => p.nome);
+    expect(nomes).toEqual(["Seriema Ligeira"]);
   });
 });
 
