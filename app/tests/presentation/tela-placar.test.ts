@@ -26,11 +26,17 @@ function linhas(): string[] {
   return [...tela.raiz.querySelectorAll("[data-lista=placar] li")].map((li) => li.textContent);
 }
 
-function pesquisar(texto: string): void {
-  const campo = tela.raiz.querySelector<HTMLInputElement>("[data-campo=busca]");
-  if (campo === null) return;
-  campo.value = texto;
-  campo.dispatchEvent(new Event("input"));
+function seletorDoApelido(): HTMLSelectElement {
+  const seletor = tela.raiz.querySelector<HTMLSelectElement>("[data-campo=busca]");
+  if (seletor === null) throw new Error("sem o seletor de apelido do placar");
+  return seletor;
+}
+
+/** Simula o visitante escolhendo um apelido no seletor ("" = Todos). */
+function escolher(apelido: string): void {
+  const seletor = seletorDoApelido();
+  seletor.value = apelido;
+  seletor.dispatchEvent(new Event("change"));
 }
 
 beforeEach(() => {
@@ -56,32 +62,64 @@ describe("Requisito: Pódio das 5 melhores (spec placar-com-busca)", () => {
   });
 });
 
-describe("Requisito: Pesquisa por apelido e posição oficial", () => {
-  it("test_pesquisa_sem_acento_mostra_a_posicao_oficial", () => {
+// Spec pontuacao-e-placar, "Busca do placar por escolha do apelido" (14º ciclo, d48d4e70, D24)
+describe("Requisito: Busca do placar por escolha do apelido", () => {
+  it("test_seletor_tem_todos_e_os_apelidos_unicos_em_ordem_alfabetica", () => {
+    placar = [partida("Vaca Brava", 1, 1), daMao("Peão Veloz", 2, 2), partida("Peão Veloz", 3, 3), partida("Ana", 4, 4)];
+    tela.atualizar(fim());
+    const valores = [...seletorDoApelido().options].map((opcao) => opcao.value);
+    expect(valores).toEqual(["", "Ana", "Peão Veloz", "Vaca Brava"]);
+    expect(seletorDoApelido().options[0]?.textContent).toBe("Todos");
+  });
+
+  it("test_escolher_um_apelido_mostra_so_as_partidas_dele_nos_dois_rankings", () => {
+    placar = [daMao("Peão Veloz", 30, 1), partida("Peão Ligeiro", 40, 2), partida("Ana", 165, 3)];
+    tela.atualizar(fim());
+    escolher("Peão Veloz");
+    expect(linhas()).toEqual([]);
+    const linhasDo = (modo: string) =>
+      [...(ranking(modo)?.querySelectorAll("[data-lista=placar] li") ?? [])].map((li) => li.textContent);
+    expect(linhasDo("mao")).toEqual(["1º Peão Veloz 30 pts"]);
+    expect(linhasDo("mouse")).toEqual([]);
+  });
+
+  it("test_escolher_um_apelido_mostra_a_posicao_oficial_dele", () => {
     placar = [partida("Peão Veloz", 30, 1), partida("Ana", 165, 2)];
     tela.atualizar(fim());
-    pesquisar("peao");
+    escolher("Peão Veloz");
     expect(linhas()).toEqual(["2º Peão Veloz 30 pts"]);
   });
 
-  it("test_pesquisa_sem_resultado_avisa", () => {
-    placar = [partida("Ana", 165, 2)];
+  it("test_todos_volta_a_lista_inteira", () => {
+    placar = [partida("Ana", 165, 2), partida("Bia", 30, 1), partida("Caio", 90, 3)];
     tela.atualizar(fim());
-    pesquisar("xyz");
-    expect(linhas()).toEqual([]);
-    expect(tela.raiz.textContent).toContain("Nenhum apelido com essa busca neste modo.");
+    escolher("Ana");
+    expect(linhas()).toHaveLength(1);
+    escolher("");
+    expect(linhas()).toHaveLength(3);
   });
 
-  it("test_aviso_de_busca_sem_resultado_nao_repete_o_texto_digitado", () => {
+  it("test_apelido_sem_partida_neste_modo_avisa_sem_repetir_o_nome", () => {
     placar = [partida("Ana", 165, 2)];
     tela.atualizar(fim());
-    pesquisar("xyz");
-    expect(tela.raiz.textContent).not.toContain("xyz");
+    escolher("Ana");
+    expect(ranking("mao")?.textContent).toContain("Nenhum apelido com essa busca neste modo.");
+    expect(ranking("mao")?.textContent).not.toContain("Ana");
   });
 
-  it("test_busca_do_placar_aceita_no_maximo_16_caracteres", () => {
-    const campo = tela.raiz.querySelector<HTMLInputElement>("[data-campo=busca]");
-    expect(campo?.getAttribute("maxlength")).toBe("16");
+  it("test_nada_digitado_na_tela_o_placar_nao_tem_campo_de_texto", () => {
+    placar = [partida("Ana", 165, 2)];
+    tela.atualizar(fim());
+    expect(tela.raiz.querySelector("input")).toBeNull();
+  });
+
+  it("test_ao_atualizar_o_placar_a_escolha_volta_para_todos", () => {
+    placar = [partida("Ana", 165, 2), partida("Bia", 30, 1)];
+    tela.atualizar(fim());
+    escolher("Ana");
+    tela.atualizar(fim());
+    expect(seletorDoApelido().value).toBe("");
+    expect(linhas()).toHaveLength(2);
   });
 });
 
@@ -165,16 +203,6 @@ describe("Requisito: Dois rankings na tela do placar", () => {
     expect(primeiroDo("mouse")).toContain("Bia");
   });
 
-  it("test_pesquisa_filtra_os_dois_rankings", () => {
-    placar = [daMao("Peão Veloz", 30, 1), partida("Peão Ligeiro", 40, 2), partida("Ana", 165, 3)];
-    tela.atualizar(fim());
-    pesquisar("peao");
-    const linhasDo = (modo: string) =>
-      [...(ranking(modo)?.querySelectorAll("[data-lista=placar] li") ?? [])].map((li) => li.textContent);
-    expect(linhasDo("mao")).toEqual(["1º Peão Veloz 30 pts"]);
-    expect(linhasDo("mouse")).toEqual(["2º Peão Ligeiro 40 pts"]);
-  });
-
   it("test_partida_destacada_no_ranking_do_seu_modo", () => {
     placar = [partida("Bia", 200, 1), partida("Ana", 165, 2), daMao("Caio", 500, 3)];
     tela.atualizar(fim({ nome: "Ana", total: 165, modo: "mouse" }));
@@ -189,9 +217,9 @@ describe("Requisito: Dois rankings na tela do placar", () => {
   });
 });
 
-// Achado 6b811910 (13º ciclo): a busca não relê o armazenamento (e o filtro da lista de bloqueio) a cada tecla.
-describe("Requisito: placar lido sem refazer o filtro a cada tecla (achado 6b811910, 13º ciclo)", () => {
-  it("test_busca_no_placar_nao_le_o_armazenamento_a_cada_tecla", () => {
+// Achado 6b811910 (13º ciclo): a escolha não relê o armazenamento (e o filtro da lista de bloqueio) a cada troca.
+describe("Requisito: placar lido sem refazer o filtro a cada escolha (achado 6b811910, 13º ciclo)", () => {
+  it("test_escolher_no_placar_nao_le_o_armazenamento", () => {
     placar = [partida("Ana", 10, 1), partida("Bia", 20, 2), partida("Caio", 30, 3)];
     let leituras = 0;
     const telaComBusca = new TelaPlacar(
@@ -207,18 +235,12 @@ describe("Requisito: placar lido sem refazer o filtro a cada tecla (achado 6b811
     );
     telaComBusca.atualizar(fim());
     const depoisDeAbrir = leituras;
-    for (const texto of ["a", "an", "ana"]) {
-      const campo = telaComBusca.raiz.querySelector<HTMLInputElement>("[data-campo=busca]");
-      if (campo !== null) {
-        campo.value = texto;
-        campo.dispatchEvent(new Event("input"));
-      }
+    const seletor = telaComBusca.raiz.querySelector<HTMLSelectElement>("[data-campo=busca]");
+    if (seletor === null) throw new Error("sem o seletor de apelido do placar");
+    for (const apelido of ["Ana", "Bia", ""]) {
+      seletor.value = apelido;
+      seletor.dispatchEvent(new Event("change"));
     }
     expect(leituras).toBe(depoisDeAbrir);
-    const nomes = [...telaComBusca.raiz.querySelectorAll("[data-lista=placar] li")].map(
-      (li) => li.textContent,
-    );
-    expect(nomes.some((nome) => nome.includes("Ana"))).toBe(true);
-    expect(nomes.some((nome) => nome.includes("Bia"))).toBe(false);
   });
 });
