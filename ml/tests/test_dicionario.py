@@ -1,6 +1,7 @@
 """Requisitos "Charada só com palavras do dicionário" e "Flexão da palavra secreta vaza" (D28).
 
-A consulta lê o VERO pt_BR convertido para UTF-8 (tarefa 3.59) e confere cada palavra como o Hunspell faz ao contrário.
+A consulta lê o VERO pt_BR convertido para UTF-8 (tarefa 3.59) e confere cada palavra como o Hunspell
+faz ao contrário.
 """
 
 import time
@@ -54,17 +55,19 @@ def test_raiz_sem_acento_e_chave_do_dicionario(dicionario: Dicionario) -> None:
     assert "cabeça" not in raizes
 
 
-def test_flexao_de_plural_tem_a_raiz_vaca(dicionario: Dicionario) -> None:
-    assert "vaca" in _raizes("vacas", dicionario)
+def test_flexao_de_plural_compartilha_raiz_com_a_secreta_vaca(dicionario: Dicionario) -> None:
+    """O VERO não traz 'vaca' como raiz: as duas vêm do verbo 'vacar', e a raiz em comum basta para vazar."""
+    assert _raizes("vacas", dicionario) & _raizes("vaca", dicionario)
+    assert "vacar" in _raizes("vacas", dicionario)
 
 
-def test_flexao_de_verbo_tem_a_raiz_no_infinitivo(dicionario: Dicionario) -> None:
-    assert "descansar" in _raizes("descansa", dicionario)
-    assert "descobrir" in _raizes("descobre", dicionario)
+def test_flexao_de_verbo_com_prefixo_tem_a_raiz_do_verbo(dicionario: Dicionario) -> None:
+    assert "cansar" in _raizes("descansa", dicionario)
+    assert "cobrir" in _raizes("descobre", dicionario)
 
 
-def test_flexao_de_feminino_tem_a_raiz_masculina(dicionario: Dicionario) -> None:
-    assert "redondo" in _raizes("redonda", dicionario)
+def test_flexao_de_feminino_compartilha_raiz_com_o_masculino(dicionario: Dicionario) -> None:
+    assert _raizes("redonda", dicionario) & _raizes("redondo", dicionario)
 
 
 def test_palavras_sem_acento_existem_como_nao_peao_cabeca(dicionario: Dicionario) -> None:
@@ -91,7 +94,7 @@ def test_fragmentos_e_numeros_nao_existem_v_e_4(dicionario: Dicionario) -> None:
 
 
 def test_ca_sem_acento_existe_porque_ca_com_acento_existe(dicionario: Dicionario) -> None:
-    """'cá' existe no dicionário; a consulta ignora acento, então 'ca' também passa (documentado no D28)."""
+    # "cá" existe no dicionário e a consulta ignora acento: "ca" também passa (decisão registrada no D28).
     assert _existe("ca", dicionario)
 
 

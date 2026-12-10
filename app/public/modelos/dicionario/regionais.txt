@@ -1,0 +1,11 @@
+# Palavras regionais do jogo: uma por linha; '#' começa comentário. A consulta ignora acento e maiúsculas.
+# Entram só palavras regionais/caipiras ou diminutivos legítimos. Erros de digitação do dataset ficam de fora.
+# Palavras que o VERO não traz, mas que são regionais: "bão" (trem bão demais) e a grafia "bao"
+bão
+# zóio: olho, em fala caipira
+zóio
+# peãozada: a peonada, com as grafias que aparecem no dataset
+peãozada
+peonzada
+# diminutivo plural legítimo
+galhinhos
