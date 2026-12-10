@@ -167,7 +167,31 @@
   - Os worktrees ficam em `C:/Users/gilberto.junior/Downloads/n3sandro/wt13/` e têm uma junção para `app/node_modules`. Para remover: primeiro `cmd /c rmdir` da junção, depois `git worktree remove`.
   - Brief comum dos agentes: `BRIEF_IMPLEMENTACAO_13.md`, na pasta temporária da sessão.
   - Se a sessão cair, os branches ficam no repositório local: confira com `git log mantis13-*`.
-- Depois da junção: rodar o Mantis de novo até zero achado (4.1). Depois começa a implementação de verdade, com TDD, na change `correcoes-da-passada-2-do-mantis`:
+- Depois da junção: rodar o Mantis de novo até zero achado (4.1).
+
+### Parada em 09/12/2026 (noite), a pedido do usuário
+
+Os três agentes foram parados. Cada branch está no GitHub (`origin/mantis13-*`) e **nada foi juntado na `main`**. O orquestrador ainda **não revisou** esses commits nem rodou o `verificar.sh` neles.
+
+- **`mantis13-ui`** (tip `725b538`): 3.22, 3.24, 3.25, 3.26, mais os vídeos da vitrine e o placar da 3.31. Cada tarefa tem o commit vermelho e o verde; depois vêm o lint e uma refatoração.
+  - O agente parou no meio dos re-ataques finais: o menu e o balão passaram; faltavam a fala ao vivo (bfb4153b) e o reprodutor do 0bba419b.
+  - O worktree `wt13/ui` tem `app/dist` alterado e não commitado, sobra de um build. Não entra; rebuildar o `dist` depois da junção.
+- **`mantis13-filtro`** (tip `988c4ca`, que é um commit **vermelho**): 3.23 e 3.27 completas, com vermelho e verde. O teste vermelho da 3.29 já está commitado.
+  - O trabalho em andamento da 3.28 e da 3.29 não estava commitado. Foi salvo em `docs/revisao-de-codigo-2026-12-04/mantis-ciclo-13-rascunhos/filtro-em-andamento.diff`; ele também continua no worktree `wt13/filtro`.
+  - Os arquivos desse trabalho: `nomes-das-letras.ts` e `letras-de-outro-alfabeto.test.ts` (novos), mais mudanças em `bloqueio.ts`, `leituras-do-bloqueio.ts` e `normalizacao-do-bloqueio.ts`.
+  - Falta: commit vermelho da 3.28, verdes da 3.28 e da 3.29, bateria acumulada dos atacantes, conferência de falso positivo e custo.
+  - Escolhas "decida" ainda em aberto: "ceu" sem acento, "cor no", "p - o - r - t - o", "c*u*b*a" e a bandeira de Cuba numa frase.
+- **`mantis13-lancador`** (tip `926f5c4`): 3.30 (PID dono da porta via `GetExtendedTcpTable`, `/props`, processo vivo, navegador encerrado) e a parte 8081 da 3.31. Tudo com vermelho e verde.
+  - Falta conferir o `verificar.sh` e rodar os atacantes (`poc_a1bd5767`, `reattack_a1bd5767_adversarial.py`, `reattack_a1bd_v2/harness_v2.py`).
+  - O agente mencionou criar uma junção com `New-Item -ItemType Junction`; conferir se ficou alguma no `wt13/lancador` antes de remover o worktree.
+
+**Próximos passos, em ordem:**
+1. Terminar o filtro: aplicar o `filtro-em-andamento.diff` ou continuar no `wt13/filtro`, fechar a 3.28 e a 3.29 com TDD e zerar a bateria.
+2. Revisar o diff de cada branch, rodar o `verificar.sh` em cada worktree e rodar os atacantes contra cada cópia.
+3. Juntar os três branches na `main` (merge sem force). Rebuildar o `app/dist` (`git add -u app/dist` e `git add -f` nos assets novos), rodar o `verificar.sh`, marcar `[x]` nas tarefas 3.22 a 3.31 e fazer o push.
+4. Remover os worktrees `wt13/*` (primeiro `cmd /c rmdir` nas junções `app/node_modules`), apagar os branches `mantis13-*` locais e remotos, e remover também o worktree `alvo` do Mantis (junções em `alvo/app/node_modules` e `workspace/g6_shadow`).
+5. Rodar o ciclo completo do Mantis de novo, até zero achado, e marcar a 4.1.
+6. Pendências antigas: `scripts/capturar_telas.mjs`, arquivar as outras changes e o checklist do evento (`/props` com `model_path` no estande; menu de contexto no Chrome quiosque). Depois começa a implementação de verdade, com TDD, na change `correcoes-da-passada-2-do-mantis`:
   - tarefas 3.22 em diante;
   - D19 e D20 no `design.md`;
   - teste vermelho antes de cada correção.
