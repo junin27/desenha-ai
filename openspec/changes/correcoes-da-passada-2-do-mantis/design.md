@@ -121,7 +121,8 @@ Toda lista de disfarces fica incompleta, então a regra passa a ser uma lista de
 - espaço;
 - uma pontuação fixa, incluindo as aspas, travessões e reticências tipográficos;
 - dígitos separados de letras;
-- a barra "/" só entre duas letras, como em "e/ou".
+- a barra "/" só entre duas letras, como em "e/ou", ou entre dois espaços, como separador de verso ("Tece rede sem tear / Caçadora de padrão"). As charadas da aranha e o formato que o modelo aprendeu usam o separador de verso; a barra encostada em letra de um lado só ("/aca") continua rejeitada;
+- o texto passa por NFC antes da conferência, para letra acentuada decomposta contar como letra do português.
 
 Qualquer outro caractere rejeita a charada, que cai na de reserva.
 
