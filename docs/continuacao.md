@@ -336,7 +336,17 @@ Os três agentes foram parados. Cada branch está no GitHub (`origin/mantis13-*`
        - No VERO, "vaca" vem da raiz "vacar". Por isso a flexão é pega pela raiz.
        - O `dicionario.py` tem 306 linhas (aviso de arquivo acima de 300).
        - O agente rodou `npx vite-node` uma vez, o que baixou o vite-node 6.0.0 para o cache do npm. As dependências do projeto não mudaram.
-     - Próximo: mover o `alvo14` para `0fab882` e fazer a rodada 7 do re-ataque. Depois, os estágios 12 a 15 e o advise, e então o 15º ciclo.
+     - Rodada 7 do re-ataque (`alvo14` em `5a3652b`, agente Haiku, arnês `workspace/reproducers/g1_placar_r7`, saídas `workspace/verify_r7_*.txt`): os outros 12 achados seguem corrigidos e não há divergência entre TS e Python.
+       - O 2d632162 ainda escapa com palavras reais do dicionário:
+         - letra trocada por pontuação ("va!a", "cava/o", "(aca");
+         - palavra invertida ("los");
+         - composto ("minivaca", "girassol");
+         - diminutivo fora da raiz ("luinha");
+         - sinônimo ou tradução ("cão", "luna", "ananás", "serpente").
+       - Bloqueados: ênclise, secreta partida em duas palavras, caixa, acento, elisão e charada longa (2.000 palavras em 272 ms no TS).
+     - D29 (`44f6b33`): cinco regras novas (máscara, inversão, composto, diminutivo e sinônimos por categoria). O protótipo em `workspace/prototipo_d29.py` rejeita 0 das 307 legítimas e fecha tudo o que entrega a resposta. Os parônimos ("vaga", "calvo") ficam de fora, e "paiol" sai da lista de sinônimos.
+     - Em andamento: tarefa 3.61 (agente Haiku em `wt13/lanc14`, a partir de `44f6b33`).
+     - Próximo: revisar e juntar a 3.61, mover o `alvo14` e fazer a rodada 8. Depois, os estágios 12 a 15 e o advise, e então o 15º ciclo.
 2. Revisar o diff de cada branch, rodar o `verificar.sh` em cada worktree e rodar os atacantes contra cada cópia.
 3. Juntar os três branches na `main` (merge sem force). Rebuildar o `app/dist` (`git add -u app/dist` e `git add -f` nos assets novos), rodar o `verificar.sh`, marcar `[x]` nas tarefas 3.22 a 3.31 e fazer o push.
 4. Remover os worktrees `wt13/*` (primeiro `cmd /c rmdir` nas junções `app/node_modules`), apagar os branches `mantis13-*` locais e remotos, e remover também o worktree `alvo` do Mantis (junções em `alvo/app/node_modules` e `workspace/g6_shadow`).
