@@ -97,6 +97,20 @@
 
 - [x] 3.44 Teste e correção: palavra soletrada vaza, charada de reserva conferida e charadas de cavalo (14º ciclo: 2d632162, a8e358e8, d39a88e6)
 
+- [ ] 3.45 Teste e correção: busca do placar por escolha do apelido, sem campo de texto (re-ataque do 14º ciclo: d48d4e70, D24)
+
+- [ ] 3.46 Teste e correção: lançador encerra a demo quando o navegador encerra (re-ataque do 14º ciclo: 8daad04f)
+
+- [ ] 3.47 Teste e correção: lançador recusa abrir o quiosque sem as políticas do navegador (re-ataque do 14º ciclo: 0cebfcf8)
+
+- [ ] 3.48 Teste e correção: conferência compara o caminho inteiro do llama-server (re-ataque do 14º ciclo: 58459efb)
+
+- [ ] 3.49 Teste e correção: palavra soletrada em pedaços curtos e com acento vaza, nos dois lados do contrato (re-ataque do 14º ciclo: 2d632162)
+
+- [ ] 3.50 Teste e correção: detector da mão esquece erro lançado e tem tempo limite de carga (re-ataque do 14º ciclo: 402528b2)
+
+- [ ] 3.51 Teste e correção: ?ze= com porta entre 1 e 65535 (re-ataque do 14º ciclo: e383a77f)
+
 ## 4. Conferência
 
 - [ ] 4.1 Ciclo completo do Mantis (todas as skills) sobre o código corrigido, sem achados abertos

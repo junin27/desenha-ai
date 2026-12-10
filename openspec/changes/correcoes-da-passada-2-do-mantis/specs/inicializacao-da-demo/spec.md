@@ -69,7 +69,11 @@ A página SHALL cancelar arrastar e soltar de arquivos e links em todo o documen
 - **THEN** o navegador continua no jogo
 
 ### Requirement: Políticas do navegador do quiosque
-O projeto SHALL ter um script que grava, para o usuário do Windows, as políticas do Chrome e do Edge do quiosque: ferramentas do desenvolvedor desligadas, só o endereço do jogo permitido, downloads e impressão bloqueados. O mesmo script SHALL remover essas políticas, e a conferência antes do evento SHALL avisar se elas faltam (14º ciclo do Mantis, 0cebfcf8, D23).
+O projeto SHALL ter um script que grava, para o usuário do Windows, as políticas do Chrome e do Edge do quiosque: ferramentas do desenvolvedor desligadas, só o endereço do jogo permitido, downloads e impressão bloqueados. O mesmo script SHALL remover essas políticas. A conferência antes do evento SHALL avisar se elas faltam, e o lançador SHALL recusar abrir o quiosque sem elas (14º ciclo do Mantis, 0cebfcf8, D23, D24).
+
+#### Scenario: Lançador sem políticas
+- **WHEN** o operador abre o lançador sem ter gravado as políticas do navegador encontrado
+- **THEN** o lançador não abre os servidores nem o navegador e diz qual script rodar
 
 #### Scenario: Políticas aplicadas
 - **WHEN** o operador roda o script de políticas e depois a conferência da demo
@@ -80,7 +84,11 @@ O projeto SHALL ter um script que grava, para o usuário do Windows, as polític
 - **THEN** as políticas gravadas por ele somem e as outras chaves não mudam
 
 ### Requirement: Navegador do quiosque encerrado com o lançador
-O navegador SHALL rodar no mesmo grupo de processos do Windows que os servidores, para fechar junto com o lançador mesmo quando a janela é fechada pelo X. Navegador que encerra logo depois de aberto SHALL ser erro (14º ciclo do Mantis, 8daad04f).
+O navegador SHALL rodar no mesmo grupo de processos do Windows que os servidores, para fechar junto com o lançador mesmo quando a janela é fechada pelo X. Navegador que encerra logo depois de aberto SHALL ser erro, e navegador que encerra a qualquer momento depois SHALL encerrar a demo (14º ciclo do Mantis, 8daad04f, D24).
+
+#### Scenario: Navegador fechado durante a demo
+- **WHEN** o navegador encerra minutos depois de aberto, com os servidores no ar
+- **THEN** o lançador encerra os servidores e sai
 
 #### Scenario: Janela do lançador fechada
 - **WHEN** a janela do lançador é fechada com o quiosque aberto
@@ -91,14 +99,22 @@ O navegador SHALL rodar no mesmo grupo de processos do Windows que os servidores
 - **THEN** o lançador sai com erro e encerra os servidores
 
 ### Requirement: Conferência da demo confere o dono da porta
-A conferência antes do evento SHALL considerar uma porta como da demo só quando o processo dono da porta for um `llama-server` (14º ciclo do Mantis, 58459efb).
+A conferência antes do evento SHALL considerar uma porta como da demo só quando o executável do processo dono da porta for o `llama-server` da pasta da demo, comparando o caminho inteiro (14º ciclo do Mantis, 58459efb, D24).
+
+#### Scenario: llama-server de outra pasta
+- **WHEN** um `llama-server.exe` de outra pasta responde `/health` e `/props` na porta 8080
+- **THEN** a conferência informa a porta como ocupada por outro programa
 
 #### Scenario: Outro programa imita a demo
 - **WHEN** um processo que não é `llama-server` responde `/health` e `/props` na porta 8080
 - **THEN** a conferência informa a porta como ocupada por outro programa
 
 ### Requirement: Endereço do Zé só local
-Os parâmetros `?ze=` e `?zebase=` SHALL aceitar só `http://127.0.0.1:<porta>` ou `http://localhost:<porta>`; outro valor SHALL ser ignorado e o endereço padrão usado (14º ciclo do Mantis, e383a77f).
+Os parâmetros `?ze=` e `?zebase=` SHALL aceitar só `http://127.0.0.1:<porta>` ou `http://localhost:<porta>`, com a porta entre 1 e 65535; outro valor SHALL ser ignorado e o endereço padrão usado (14º ciclo do Mantis, e383a77f).
+
+#### Scenario: Porta fora da faixa
+- **WHEN** a página abre com `?ze=http://127.0.0.1:99999`
+- **THEN** o jogo usa o endereço padrão do Zé
 
 #### Scenario: Endereço externo
 - **WHEN** a página abre com `?ze=https://exemplo.com`

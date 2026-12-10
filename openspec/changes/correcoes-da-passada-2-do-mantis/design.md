@@ -76,3 +76,16 @@ Ficam de fora, com o motivo registrado:
 - O custo da trava ao vivo (a6fdd4e5): é limitado pelo `n_predict` de 300 tokens e fica espalhado pela transmissão (D21).
 
 Para a busca do placar foi escolhido o aviso fixo, sem eco, porque segue o princípio da D22. As políticas do Chrome e do Edge ficam num script separado, que o operador roda, porque gravam no registro do Windows. O lançador não muda configuração do sistema sozinho.
+
+**D24. Re-ataque do 14º ciclo (10/12).** O estágio 11 conseguiu contornar 5 correções. Cada contorno vira correção nova:
+
+- **Busca do placar (d48d4e70):** o próprio campo continuava mostrando o texto digitado. A busca vira escolha entre os apelidos do placar e deixa de existir campo de texto, pelo mesmo princípio da D22. Isto substitui o requisito "Pesquisa por apelido" (`placar-com-busca`, change duracao-modo-e-rankings).
+- **Navegador (8daad04f):** um navegador que encerrava depois da conferência de 2 s deixava a demo sem quiosque. Agora o lançador supervisiona também o navegador, e se ele encerra, a demo inteira termina.
+- **Dono da porta (58459efb):** a conferência aceitava qualquer `llama-server.exe`. Agora compara o caminho inteiro com o da pasta da demo.
+- **Palavra soletrada (2d632162):** "a v a c a", "v a ca", "va c a" e "vá c a" escapavam. A regra passa a tirar os acentos e juntar a sequência de palavras de até duas letras, procurando a palavra secreta dentro dela. O falso positivo exigiria a palavra secreta formada por palavras de uma ou duas letras seguidas, o que não acontece com as 30 categorias. Um teste confere todas as charadas de reserva.
+- **Políticas do navegador (0cebfcf8):** dependiam de o operador lembrar de rodar o script. Agora o lançador recusa abrir o quiosque sem elas. O lançador continua sem gravar no registro sozinho (D23).
+- **Resíduos menores:**
+  - o detector da mão também esquece a falha quando lança erro, e a carga ganha tempo limite;
+  - `?ze=` passa a exigir porta entre 1 e 65535.
+
+**Fica como está:** o JSON do placar inteiro corrompido continua virando placar vazio. É regra da spec (`placar-local`), só se chega a ela escrevendo no `localStorage`, e a gravação por item (a58a62f2) já protege o caso comum.

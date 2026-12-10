@@ -8,7 +8,11 @@ A câmera SHALL ter no máximo um pedido em andamento, e um pedido que termina d
 - **THEN** ao fim da partida nenhuma faixa da câmera fica ativa
 
 ### Requirement: Detector da mão tenta de novo depois de falhar
-Se o detector da mão falhar ao carregar, ligar o modo Mão de novo SHALL tentar carregar outra vez, em vez de repetir a falha guardada (14º ciclo do Mantis, 402528b2).
+Se o detector da mão falhar ao carregar, lançar erro ou passar do tempo limite de carga, ligar o modo Mão de novo SHALL tentar carregar outra vez, em vez de repetir a falha guardada (14º ciclo do Mantis, 402528b2, D24).
+
+#### Scenario: Carga que não termina
+- **WHEN** o detector não termina de carregar dentro do tempo limite
+- **THEN** o modo Mão informa a falha e volta ao mouse, e a próxima tentativa carrega de novo
 
 #### Scenario: Falha passageira
 - **WHEN** o detector falha na primeira vez e carrega na segunda
