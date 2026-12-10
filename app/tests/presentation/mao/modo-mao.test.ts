@@ -124,7 +124,7 @@ describe("Requisito: Detector da mão tenta de novo depois de falhar (spec desen
     let tentativas = 0;
     const criarDetector = (): Promise<Resultado<DetectorDeMao, ErroDaCamera>> => {
       tentativas += 1;
-      const resultado =
+      const resultado: Resultado<DetectorDeMao, ErroDaCamera> =
         tentativas === 1 ? falha({ codigo: "modelo_indisponivel", detalhe: "rede caiu" }) : ok(semMao);
       return Promise.resolve(resultado);
     };
