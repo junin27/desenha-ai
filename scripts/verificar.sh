@@ -19,6 +19,8 @@ echo "== TypeScript: typecheck, lint, testes, build e testes de distribuição"
 npm --prefix app run -s typecheck
 npm --prefix app run -s lint
 npm --prefix app test --silent | tee "$SAIDAS/vitest.txt"
+# desempenho roda sozinho: sob os workers da suíte inteira o tempo medido é o da disputa por CPU, não o do jogo
+npm --prefix app run -s test:desempenho | tee -a "$SAIDAS/vitest.txt"
 # test:dist faz o build e varre o dist/ (sem endereços externos, fontes, CSP, arquivos da mão); sem build, falha.
 npm --prefix app run -s test:dist | tee -a "$SAIDAS/vitest.txt"
 "$PY" scripts/ficha_da_vitrine.py "$SAIDAS/pytest.txt" "$SAIDAS/vitest.txt"   app/public/modelos/ficha_da_vitrine.json app/dist/modelos/ficha_da_vitrine.json

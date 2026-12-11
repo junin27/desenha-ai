@@ -7,7 +7,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "test": "vitest run --exclude \"tests/distribuicao/**\"",
+    "test": "vitest run --exclude \"tests/distribuicao/**\" --exclude \"tests/desempenho/**\"",
+    "test:desempenho": "vitest run tests/desempenho",
     "test:dist": "npm run build && vitest run tests/distribuicao",
     "test:watch": "vitest",
     "lint": "eslint . && prettier --check .",
