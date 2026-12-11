@@ -30,6 +30,7 @@ CASOS_DE_VAZAMENTO_COM_DICIONARIO: tuple[tuple[str, str], ...] = (
     # D29 (rodada 7): as cinco regras de disfarce, para o TypeScript conferir a mesma resposta
     ("vaca", "Quem é a va!a do pasto?"),
     ("cavalo", "Monta no cava/o sô"),
+    ("cavalo", "Monta no cava/o, sô"),
     ("vaca", "Quem é o pasto da a cav?"),
     ("sol", "Quem é o los que aquece?"),
     ("casa", "Ela mora numa minicasa"),

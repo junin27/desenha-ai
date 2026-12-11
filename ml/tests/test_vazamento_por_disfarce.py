@@ -30,6 +30,8 @@ def dicionario() -> Dicionario:
         ("vaca", "(aca"),
         ("vaca", "v-ca"),
         ("cavalo", "cava/o"),
+        ("cavalo", "Monta no cava/o, sô"),
+        ("vaca", "Olha a va!a."),
         ("sol", "so!"),
         ("sol", "so("),
     ],

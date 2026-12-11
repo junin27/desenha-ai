@@ -32,6 +32,8 @@ describe("Requisito: Letra trocada por pontuação vaza", () => {
     ["vaca", "(aca"],
     ["vaca", "v-ca"],
     ["cavalo", "cava/o"],
+    ["cavalo", "Monta no cava/o, sô"],
+    ["vaca", "Olha a va!a."],
     ["sol", "so!"],
     ["sol", "so("],
   ])("%s vaza em %j", (secreta, texto) => {
