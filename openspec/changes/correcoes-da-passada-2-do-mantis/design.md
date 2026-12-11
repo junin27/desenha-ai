@@ -270,3 +270,12 @@ As regras de máscara anteriores tratavam sintomas. A D30 fecha a causa: pontua�
 Esta lista vale também para os próximos re-ataques.
 
 **Protótipo** (`workspace/prototipo_d30.py`): nas 307 charadas legítimas, nenhuma rejeição nova em nenhuma das regras. Dos 394 casos que passavam na rodada 8, sobram só os da lista acima, o controle legítimo e os 26 que o atacante já classificou como "não entrega".
+
+**Implementação (3.62):**
+- O texto corrido e o hífen ficam em `vazamento_por_texto_corrido.py`/`.ts`.
+- Abre aspas e parêntese vale também depois de travessão.
+- Sem o dicionário, "mu-ca" e "cor-el" vazam pela máscara dos sinônimos ("mucca", "corcel").
+- "beija-flor" vaza para passarinho porque está na lista de sinônimos. A regra do hífen sozinha aceita a palavra.
+- Revisão: a raiz do sinônimo no dicionário ligava verbos comuns ao sinônimo: "sabe" e sabiá, "fala" e falò, "mora" e morada, "pescar" e pescado, "revelar" e vélo. Por isso, só vale a raiz que é o próprio sinônimo.
+- Saem da lista "sabiá", "falò" e "vélo", que sem acento são formas de verbo ("sabia", "falo", "velo").
+- As 307 legítimas seguem com 10 rejeitadas, todas por palavra fora do dicionário. Toda categoria da reserva tem charada limpa.

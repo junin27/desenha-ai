@@ -131,7 +131,7 @@
 
 - [x] 3.61 Teste e correção: máscara de pontuação, inversão, composto, diminutivo e aumentativo, sinônimos e traduções por categoria, no Python e no TypeScript, com contrato (rodada 7: 2d632162, D29)
 
-- [ ] 3.62 Teste e correção: texto corrido, hífen inteiro, máscara com corrida de pontuação e nos sinônimos, composto flexionado, inversão de derivado, sinônimos e sufixos novos, no Python e no TypeScript (rodada 8: 2d632162, D30)
+- [x] 3.62 Teste e correção: texto corrido, hífen inteiro, máscara com corrida de pontuação e nos sinônimos, composto flexionado, inversão de derivado, sinônimos e sufixos novos, no Python e no TypeScript (rodada 8: 2d632162, D30)
 
 ## 4. Conferência
 
