@@ -351,7 +351,25 @@ Os três agentes foram parados. Cada branch está no GitHub (`origin/mantis13-*`
        - O teste de desempenho do dicionário roda à parte (`test:desempenho`). Na suíte paralela ele media 2,2 s, que é disputa por CPU.
        - Charadas legítimas rejeitadas: continuam 10 de 307, sem nenhuma nova.
        - Pendência para o arquivamento: o `openspec validate` avisa que o delta MODIFIED de `desenho-com-a-mao` ("Modo de desenho") não acha o cabeçalho na spec viva, e o archive recusaria. Isso já acontecia antes desta tarefa.
-     - Próximo: mover o `alvo14` e fazer a rodada 8. Depois, os estágios 12 a 15 e o advise, e então o 15º ciclo.
+     - Rodada 8 do re-ataque (`alvo14` em `9683a5a`, arnês `workspace/reproducers/g1_placar_r8`, resumo `workspace/verify_r8_ataques_d29.txt`): os outros 12 achados seguem corrigidos e TS e Python não divergem.
+       - O 2d632162 ainda escapa em 186 casos que entregam a resposta:
+         - máscara cercada ("(c-valo)");
+         - pontuação solta ("va ! a!");
+         - reticências ("va…a");
+         - hífen soletrado ("l-o-s");
+         - sinônimo mascarado ("pe?ro");
+         - composto no plural ("minicasas");
+         - sinônimos fora da lista ("cusco", "naja").
+     - D30 (`50b7a96`):
+       - pontuação só em posição de texto corrido;
+       - hífen só com a palavra inteira no dicionário;
+       - máscara com corrida de pontuação e também nos sinônimos;
+       - composto flexionado e inversão de derivado;
+       - sinônimos regionais e tipos do objeto.
+       - O protótipo (`workspace/prototipo_d30.py`) rejeita 0 das 307 legítimas.
+       - A D30 lista o que não é vazamento (boné, binóculo, cabana…), e essa lista vale para os próximos re-ataques.
+     - Em andamento: tarefa 3.62 (agente Haiku em `wt13/lanc14`).
+     - Próximo: revisar e juntar a 3.62, mover o `alvo14` e fazer a rodada 9. Depois, os estágios 12 a 15 e o advise, e então o 15º ciclo.
 2. Revisar o diff de cada branch, rodar o `verificar.sh` em cada worktree e rodar os atacantes contra cada cópia.
 3. Juntar os três branches na `main` (merge sem force). Rebuildar o `app/dist` (`git add -u app/dist` e `git add -f` nos assets novos), rodar o `verificar.sh`, marcar `[x]` nas tarefas 3.22 a 3.31 e fazer o push.
 4. Remover os worktrees `wt13/*` (primeiro `cmd /c rmdir` nas junções `app/node_modules`), apagar os branches `mantis13-*` locais e remotos, e remover também o worktree `alvo` do Mantis (junções em `alvo/app/node_modules` e `workspace/g6_shadow`).
