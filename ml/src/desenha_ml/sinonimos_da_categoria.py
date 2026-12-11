@@ -213,6 +213,7 @@ SINONIMOS_DA_CATEGORIA: dict[str, tuple[str, ...]] = {
     ),
     "abacaxi": (
         "ananás",
+        "anana",
         "ananas",
         "piña",
         "pineapple",
@@ -244,6 +245,7 @@ SINONIMOS_DA_CATEGORIA: dict[str, tuple[str, ...]] = {
         "avión",
         "avion",
         "airplane",
+        "plane",
         "aeródino",
     ),
     "fogueira": (

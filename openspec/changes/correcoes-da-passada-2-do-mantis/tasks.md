@@ -139,7 +139,7 @@
 
 - [ ] 3.65 Teste e correção: porta e adaptador do banco, `obterCharada` sorteia do banco com conferência e reserva, sem chamar o narrador; teste de distribuição do banco (D31)
 
-- [ ] 3.66 Teste e correção: "anana" e "plane" na lista de sinônimos (rodada 9, D31)
+- [x] 3.66 Teste e correção: "anana" e "plane" na lista de sinônimos (rodada 9, D31)
 
 ## 4. Conferência
 
