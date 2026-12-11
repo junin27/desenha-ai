@@ -381,11 +381,30 @@ Os três agentes foram parados. Cada branch está no GitHub (`origin/mantis13-*`
          - tipos do objeto fora da lista ("rosa", "cravo" para flor; "persa" para gato; "carpa" para peixe; "carvalho" para árvore).
        - Falso positivo em 300 charadas novas no estilo do Zé: cerca de 3%.
        - Conclusão: as contagens por rodada não convergem (r7 339, r8 186, r9 660). Os tipos do objeto não têm fim (toda flor, toda raça de cachorro, todo peixe), então a lista de bloqueio não chega a zero.
-     - Decisão pendente com o usuário (11/12):
-       - (1) Banco de charadas gerado antes pelo próprio Zé e revisado; o jogo sorteia dele, e o Zé segue narrando e julgando ao vivo.
-       - (2) Aceitar o risco residual pelo modelo de ameaça: a entrada é fechada (D22), e ninguém controla a saída do modelo.
-       - (3) Continuar as rodadas.
-     - Depois da decisão: os estágios 12 a 15 e o advise, e então o 15º ciclo. Depois, os estágios 12 a 15 e o advise, e então o 15º ciclo.
+     - **Decisão do usuário (11/12): banco revisado (D31, `3855175`).** A charada da rodada passa a sair de um banco que o próprio Zé gera antes do evento e que é revisado. Leia a D31 no `design.md` e os três requisitos novos no fim de `specs/vazamento-da-palavra-secreta/spec.md`.
+     - Feito: 3.66 ("anana" e "plane" na lista de sinônimos, com vermelho antes do verde).
+     - **PARADA em 11/12 (troca de conta). Próximos passos, em ordem:**
+       1. **3.63: gerador do banco, com TDD, ainda não começado.** O agente foi parado sem mudar nada, e o `wt13/lanc14` está limpo.
+          - `ml/src/desenha_ml/banco_de_charadas.py`, núcleo puro:
+            - `corpo_do_pedido(categoria, nivel, semente)`: POST `/completion` com `prompt_de_inferencia(entrada_charada(...))`, `n_predict` 300, `stop` [PARADA], `temperature` 0.6, `seed`, `stream` False;
+            - `ler_candidata(...)`: `ler_fala` e `ler_charada` e descarte do que `vaza(categoria, texto, dicionario)` pega;
+            - `sem_repetidas`;
+            - `montar_banco(...)`: só `revisao == "aprovada"`, no máximo 5 por categoria e nível; recusada exige motivo; formato `{"modelo": "destilado", "gerado_em", "charadas": {cat: {nivel: [..]}}}`.
+          - `scripts/gerar_banco_de_charadas.py`, a casca:
+            - `gerar --endereco --por-celula --saida notebooks/resultados/banco_de_charadas/candidatas.json`, incremental;
+            - `publicar --candidatas --saida app/public/modelos/charadas_do_ze.json`.
+       2. **3.64: gerar e revisar.**
+          - O GGUF Q8_0 do Zé está no cache LFS local (`.git/lfs/objects/f9/55/f95567c7...`). O arquivo em `notebooks/resultados/rodada5/` é só o ponteiro. Use o cache direto, sem `git lfs checkout`. Em outra máquina, rode `git lfs pull --include` nesse arquivo.
+          - Servidor: `demo/llama/llama-server.exe -m <gguf> --host 127.0.0.1 --port 8090 -c 2048 -n 300 --threads 8 --parallel 1`, em segundo plano.
+          - Medido: cerca de 9 s por charada na CPU. Com 10 por célula (30 × 3 × 10 = 900), são cerca de 2 h 15 min.
+          - A qualidade varia. Na sonda saíram "fruto vermelho" para o abacaxi e "óculos" na charada dos óculos, que o `vaza` pega.
+          - Revisão: o Claude lê cada candidata e marca "aprovada" ou "recusada: motivo"; depois o usuário confere.
+       3. **3.65: no jogo.**
+          - Porta `BancoDeCharadas` e adaptador de arquivo.
+          - `obterCharada` sorteia do banco e confere de novo com `vaza` (com o dicionário) e `textoBloqueado`. Se falhar, vale a reserva.
+          - O narrador não é chamado na charada.
+          - Teste de distribuição do banco: vazamento, bloqueio e 30 × 3 coberto.
+       4. Juntar na `main`, fazer a rodada 10 do re-ataque (o 2d632162 deve fechar por construção), os estágios 12 a 15 e o advise, e então o 15º ciclo. Depois, marcar a 4.1.
 2. Revisar o diff de cada branch, rodar o `verificar.sh` em cada worktree e rodar os atacantes contra cada cópia.
 3. Juntar os três branches na `main` (merge sem force). Rebuildar o `app/dist` (`git add -u app/dist` e `git add -f` nos assets novos), rodar o `verificar.sh`, marcar `[x]` nas tarefas 3.22 a 3.31 e fazer o push.
 4. Remover os worktrees `wt13/*` (primeiro `cmd /c rmdir` nas junções `app/node_modules`), apagar os branches `mantis13-*` locais e remotos, e remover também o worktree `alvo` do Mantis (junções em `alvo/app/node_modules` e `workspace/g6_shadow`).
