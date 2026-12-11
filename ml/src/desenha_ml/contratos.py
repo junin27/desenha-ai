@@ -19,6 +19,7 @@ from desenha_ml.contratos_conversa import gerar_contrato_da_conversa
 from desenha_ml.contratos_dicionario import gerar_contrato_do_dicionario
 from desenha_ml.contratos_prompt import gerar_contrato_do_prompt
 from desenha_ml.contratos_regras import gerar_contrato_de_regras
+from desenha_ml.contratos_sinonimos import gerar_contrato_dos_sinonimos
 from desenha_ml.contratos_vazamento_do_dicionario import gerar_contrato_do_vazamento_com_dicionario
 from desenha_ml.demo.configuracao import gerar_contrato_da_demo
 from desenha_ml.desenho import Desenho, desenho_de_pontos
@@ -142,6 +143,7 @@ def main() -> None:
     _gravar(argumentos.pasta / "regras.json", gerar_contrato_de_regras())
     _gravar(argumentos.pasta / "conversa.json", gerar_contrato_da_conversa())
     _gravar(argumentos.pasta / "prompt_qwen.json", gerar_contrato_do_prompt())
+    _gravar(argumentos.pasta / "sinonimos_da_categoria.json", gerar_contrato_dos_sinonimos())
     _gravar(argumentos.pasta / "demo.json", gerar_contrato_da_demo())
     dicionario = _carregar_o_dicionario(DICIONARIO_PADRAO)
     _gravar(argumentos.pasta / "dicionario.json", gerar_contrato_do_dicionario(*dicionario))

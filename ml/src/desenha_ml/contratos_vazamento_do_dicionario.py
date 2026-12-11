@@ -27,6 +27,21 @@ CASOS_DE_VAZAMENTO_COM_DICIONARIO: tuple[tuple[str, str], ...] = (
     ("cabeça", "Pensa com a cabeca, sô"),
     ("xícara de café", "Tomo café na xícara do vovô"),
     ("xícara de café", "Tomo chá numa caneca de louça"),
+    # D29 (rodada 7): as cinco regras de disfarce, para o TypeScript conferir a mesma resposta
+    ("vaca", "Quem é a va!a do pasto?"),
+    ("cavalo", "Monta no cava/o sô"),
+    ("vaca", "Quem é o pasto da a cav?"),
+    ("sol", "Quem é o los que aquece?"),
+    ("casa", "Ela mora numa minicasa"),
+    ("sol", "Bicho do girassol, sô"),
+    ("lua", "Quem é a luinha do céu?"),
+    ("raio", "Cai do céu com relâmpago"),
+    ("cachorro", "Quem é o cão do sítio?"),
+    ("sol", "adivinha quem é, sô?"),
+    ("vaca", "Quem mora no pasto e faz leite?"),
+    ("lua", "Quem é a lula do mar?"),
+    ("violão", "Toca o violonista da roda, sô"),
+    ("celeiro", "Fui buscar a ração lá em cima do paiol"),
 )
 
 

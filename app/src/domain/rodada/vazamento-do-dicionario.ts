@@ -10,7 +10,7 @@ import type { ConsultaDoDicionario } from "../dicionario/consulta";
 import { CLASSE_DO_APOSTROFO } from "../dicionario/apostrofo";
 import { normalizar } from "../dicionario/normalizar";
 
-const PREPOSICOES_IGNORADAS: ReadonlySet<string> = new Set(["de", "da", "do"]);
+export const PREPOSICOES_IGNORADAS: ReadonlySet<string> = new Set(["de", "da", "do"]);
 // Palavra com hífen ou apóstrofo interno ("vaca-brava", "d'água") é uma só; hífen solto (" - ") separa.
 const PALAVRA_DA_CHARADA = new RegExp(`[\\p{L}\\p{N}]+(?:[${CLASSE_DO_APOSTROFO}-][\\p{L}\\p{N}]+)*`, "gu");
 

@@ -1,11 +1,12 @@
 import type { ConsultaDoDicionario } from "../dicionario/consulta";
-import { vazaPeloDicionario } from "./vazamento-do-dicionario";
+import { vazaPeloDicionario, PREPOSICOES_IGNORADAS } from "./vazamento-do-dicionario";
+import { vazaPorDisfarce } from "./vazamento-por-disfarce";
+import { formaDaPalavra, juntadasDePalavrasSeguidas, semAcento } from "./vazamento-normalizacao";
 
 const TAMANHO_MINIMO_DA_PALAVRA = 3;
 const LETRAS_SOLTAS_MINIMAS = 3;
 /** Pedaço de até duas letras conta para a junção de soletração (D24 do 14º ciclo): "va", "c", "a", "ca". */
 const TAMANHO_MAXIMO_DO_PEDACO = 2;
-const PREPOSICOES_IGNORADAS = new Set(["de", "da", "do"]);
 // Alfabeto fechado da charada (D27, rodada 5 do 14º ciclo): só o que o português escreve. Qualquer outro caractere
 // vaza, porque toda lista de disfarces fica incompleta. Montado por code point, para o arquivo não levar o
 // caractere cru. Dígito e barra têm regra de vizinhança própria (em `caractereAceito`).
@@ -35,46 +36,6 @@ const CARACTERES_DO_ALFABETO = new Set([
   ...PONTUACAO_PERMITIDA,
   ...PONTUACAO_TIPOGRAFICA,
 ]);
-// Letras cirílicas e gregas de mesmo desenho que as latinas, por code point: o código não leva o caractere cru.
-// Maiúsculas não precisam de linha própria, porque o minúsculo acontece antes da troca.
-const TABELA_DE_LETRAS_PARECIDAS: readonly (readonly [number, string])[] = [
-  [0x0430, "a"],
-  [0x0441, "c"],
-  [0x0435, "e"],
-  [0x043e, "o"],
-  [0x0440, "p"],
-  [0x0445, "x"],
-  [0x0443, "y"],
-  [0x043a, "k"],
-  [0x043c, "m"],
-  [0x0442, "t"],
-  [0x0432, "b"],
-  [0x043d, "h"],
-  [0x0456, "i"],
-  [0x0458, "j"],
-  [0x0455, "s"],
-  [0x03b1, "a"],
-  [0x03bf, "o"],
-  [0x03c1, "p"],
-  [0x03bd, "v"],
-  [0x03ba, "k"],
-  [0x03c4, "t"],
-  [0x03b9, "i"],
-  [0x03b5, "e"],
-];
-const LETRAS_PARECIDAS_COM_LATINAS: ReadonlyMap<string, string> = new Map(
-  TABELA_DE_LETRAS_PARECIDAS.map(([codigo, latina]): [string, string] => [
-    String.fromCodePoint(codigo),
-    latina,
-  ]),
-);
-// Plurais irregulares do português que não começam pela raiz do singular (aviões, sóis).
-const TERMINACOES: readonly (readonly [string, string])[] = [
-  ["oes", "ao"],
-  ["aes", "ao"],
-  ["aos", "ao"],
-  ["ois", "ol"],
-];
 
 /**
  * Minúsculas, sem acento (marcas Mn, como `unicodedata` no Python), palavras [a-z0-9]+, qu→c, gu→g e
@@ -90,11 +51,12 @@ export function formaComparavel(texto: string): string[] {
 /**
  * Conservadora: falso positivo só troca a charada; falso negativo entrega a resposta. Com a consulta do dicionário
  * (D28), a charada também vaza se tiver palavra fora do dicionário ou da família da secreta; sem ela, vale a regra
- * antiga, que os testes antigos cobrem.
+ * antiga, que os testes antigos cobrem. As cinco regras de disfarce (D29) valem com e sem a consulta.
  */
 export function vaza(palavraSecreta: string, texto: string, consulta?: ConsultaDoDicionario): boolean {
   // caractere fora do alfabeto do português já é disfarce: a charada vaza sem olhar as palavras (D27, texto original)
   if (!ehAlfabetoDoPortugues(texto)) return true;
+  if (vazaPorDisfarce(palavraSecreta, texto, consulta)) return true;
   if (consulta !== undefined && vazaPeloDicionario(palavraSecreta, texto, consulta)) return true;
   const formas = formaComparavel(texto);
   // palavras seguidas que se juntam na secreta ("gir afa") vazam; a igualdade exata deixa "nova casa" de fora (D26)
@@ -147,15 +109,7 @@ function ehLetra(codigo: number | undefined): boolean {
  * "contém" daria falso positivo para palavras que só encostam ("nova casa" não vira "vaca").
  */
 function ehJuntadaDePalavrasSeguidas(formas: readonly string[], alvo: string): boolean {
-  for (let inicio = 0; inicio < formas.length; inicio++) {
-    let junta = formas[inicio] ?? "";
-    for (const forma of formas.slice(inicio + 1)) {
-      junta += forma;
-      if (junta === alvo) return true;
-      if (junta.length >= alvo.length) break;
-    }
-  }
-  return false;
+  return juntadasDePalavrasSeguidas(formas, alvo.length).includes(alvo);
 }
 
 function palavrasRelevantes(palavraSecreta: string): string[] {
@@ -164,25 +118,8 @@ function palavrasRelevantes(palavraSecreta: string): string[] {
   );
 }
 
-/**
- * NFKC antes de tudo, para a largura total ("ｖａｃａ") virar letra comum; depois as letras cirílicas e gregas
- * de mesmo desenho viram latinas (a tabela é lida depois do minúsculo, então as maiúsculas também entram) e só
- * então sai a acentuação. Ordem fixa: trocar antes do NFD deixaria a letra cirílica sem a chance de casar.
- */
-function semAcentoEMinusculas(texto: string): string {
-  const compativel = texto.normalize("NFKC").toLowerCase();
-  return Array.from(compativel, (letra) => LETRAS_PARECIDAS_COM_LATINAS.get(letra) ?? letra)
-    .join("")
-    .normalize("NFD")
-    .replace(/\p{Mn}/gu, "");
-}
-
 function palavrasDo(texto: string): string[] {
-  return semAcentoEMinusculas(texto).match(/[a-z0-9]+/g) ?? [];
-}
-
-function formaDaPalavra(palavra: string): string {
-  return trocarTerminacao(palavra.replaceAll("qu", "c").replaceAll("gu", "g"));
+  return semAcento(texto).match(/[a-z0-9]+/g) ?? [];
 }
 
 /**
@@ -234,14 +171,9 @@ function ehPedacoCurto(pedaco: string | undefined): boolean {
 
 /** Pedaços só de letras: qualquer não-letra separa, como `_`, `/` e `.` (sem acento, minúsculas). */
 function letrasDo(texto: string): string[] {
-  return semAcentoEMinusculas(texto).match(/[a-z]+/g) ?? [];
+  return semAcento(texto).match(/[a-z]+/g) ?? [];
 }
 
 function raiz(palavra: string): string {
   return palavra.slice(0, Math.max(TAMANHO_MINIMO_DA_PALAVRA, palavra.length - 1));
-}
-
-function trocarTerminacao(palavra: string): string {
-  const regra = TERMINACOES.find(([terminacao]) => palavra.endsWith(terminacao));
-  return regra === undefined ? palavra : palavra.slice(0, -regra[0].length) + regra[1];
 }

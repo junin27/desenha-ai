@@ -12,42 +12,18 @@ import unicodedata
 
 from desenha_ml.dicionario import Dicionario
 from desenha_ml.vazamento_do_dicionario import vaza_pelo_dicionario
+from desenha_ml.vazamento_normalizacao import (
+    forma_da_palavra,
+    juntadas_de_palavras_seguidas,
+    sem_acento,
+)
+from desenha_ml.vazamento_por_disfarce import vaza_por_disfarce
 
 TAMANHO_MINIMO_DA_PALAVRA = 3
 LETRAS_SOLTAS_MINIMAS = 3
 # Pedaço de até duas letras conta para a junção de soletração (D24 do 14º ciclo): "va", "c", "a", "ca".
 TAMANHO_MAXIMO_DO_PEDACO = 2
 PREPOSICOES_IGNORADAS = frozenset({"de", "da", "do"})
-# Plurais irregulares do português que não começam pela raiz do singular (aviões, sóis).
-_TERMINACOES = (("oes", "ao"), ("aes", "ao"), ("aos", "ao"), ("ois", "ol"))
-# Letras cirílicas e gregas de mesmo desenho que as latinas, por code point (espelha o TypeScript).
-# Maiúsculas não precisam de linha própria, porque o minúsculo acontece antes da troca.
-_TABELA_DE_LETRAS_PARECIDAS = (
-    (0x0430, "a"),
-    (0x0441, "c"),
-    (0x0435, "e"),
-    (0x043E, "o"),
-    (0x0440, "p"),
-    (0x0445, "x"),
-    (0x0443, "y"),
-    (0x043A, "k"),
-    (0x043C, "m"),
-    (0x0442, "t"),
-    (0x0432, "b"),
-    (0x043D, "h"),
-    (0x0456, "i"),
-    (0x0458, "j"),
-    (0x0455, "s"),
-    (0x03B1, "a"),
-    (0x03BF, "o"),
-    (0x03C1, "p"),
-    (0x03BD, "v"),
-    (0x03BA, "k"),
-    (0x03C4, "t"),
-    (0x03B9, "i"),
-    (0x03B5, "e"),
-)
-_LETRAS_PARECIDAS_COM_LATINAS = {chr(codigo): latina for codigo, latina in _TABELA_DE_LETRAS_PARECIDAS}
 # Alfabeto fechado da charada (D27, espelha o TypeScript): só o que o português escreve, por código. Qualquer
 # outro caractere vaza, porque toda lista de disfarces fica incompleta. Dígito e barra têm regra de
 # vizinhança.
@@ -109,13 +85,16 @@ _LETRAS = re.compile("[a-z]+")
 
 def forma_comparavel(texto: str) -> list[str]:
     """Etapas em ordem fixa (D5 do design): minúsculas, sem acento, palavras, qu/gu, terminações."""
-    return [_forma(palavra) for palavra in _palavras(texto)]
+    return [forma_da_palavra(palavra) for palavra in _palavras(texto)]
 
 
 def vaza(palavra_secreta: str, texto: str, dicionario: Dicionario | None = None) -> bool:
     # caractere fora do alfabeto do português já é disfarce: a charada vaza sem olhar as palavras
     # (D27, como no TS)
     if not _alfabeto_do_portugues(texto):
+        return True
+    # disfarces do D29 (máscara, inversão, composto, diminutivo e sinônimo) valem com e sem o dicionário
+    if vaza_por_disfarce(palavra_secreta, texto, dicionario):
         return True
     # com o dicionário, a charada tem de ter só palavras que existem e nenhuma da família da secreta (D28);
     # sem ele, vale a regra antiga, que os testes antigos cobrem
@@ -169,15 +148,7 @@ def _eh_letra(codigo: int | None) -> bool:
 
 def _junta_palavras_seguidas(formas: list[str], alvo: str) -> bool:
     """Duas ou mais palavras seguidas, na forma comparável, cuja junção é igual à secreta (exata)."""
-    for inicio in range(len(formas)):
-        junta = formas[inicio]
-        for forma in formas[inicio + 1 :]:
-            junta += forma
-            if junta == alvo:
-                return True
-            if len(junta) >= len(alvo):
-                break
-    return False
+    return any(juntada == alvo for juntada in juntadas_de_palavras_seguidas(formas, len(alvo)))
 
 
 def _palavras_relevantes(palavra_secreta: str) -> list[str]:
@@ -188,23 +159,8 @@ def _palavras_relevantes(palavra_secreta: str) -> list[str]:
     ]
 
 
-def _sem_acento(texto: str) -> str:
-    """NFKC antes de tudo (largura total vira letra comum); depois as letras parecidas viram latinas
-    e só então sai a acentuação.
-
-    A ordem é fixa e igual à do TypeScript (app/src/domain/rodada/vazamento.ts): trocar antes do NFD.
-    """
-    compativel = unicodedata.normalize("NFKC", texto).lower()
-    trocada = "".join(_LETRAS_PARECIDAS_COM_LATINAS.get(letra, letra) for letra in compativel)
-    return "".join(c for c in unicodedata.normalize("NFD", trocada) if unicodedata.category(c) != "Mn")
-
-
 def _palavras(texto: str) -> list[str]:
-    return _PALAVRA.findall(_sem_acento(texto))
-
-
-def _forma(palavra: str) -> str:
-    return _trocar_terminacao(palavra.replace("qu", "c").replace("gu", "g"))
+    return _PALAVRA.findall(sem_acento(texto))
 
 
 def _juntadas_de_letras_soltas(texto: str) -> list[str]:
@@ -221,7 +177,7 @@ def _juntadas_de_letras_soltas(texto: str) -> list[str]:
         if len(corrida) >= LETRAS_SOLTAS_MINIMAS:
             juntadas.append("".join(corrida))
         corrida = []
-    return [_forma(juntada) for juntada in juntadas]
+    return [forma_da_palavra(juntada) for juntada in juntadas]
 
 
 def _juntadas_de_pedacos_curtos(texto: str) -> list[str]:
@@ -229,7 +185,7 @@ def _juntadas_de_pedacos_curtos(texto: str) -> list[str]:
 
     Qualquer não-letra separa os pedaços ("v_a_c_a", "V.A.C.A"); uma palavra longa encerra a corrida.
     """
-    pedacos = _LETRAS.findall(_sem_acento(texto))
+    pedacos = _LETRAS.findall(sem_acento(texto))
     juntadas: list[str] = []
     inicio = 0
     while inicio < len(pedacos):
@@ -242,7 +198,7 @@ def _juntadas_de_pedacos_curtos(texto: str) -> list[str]:
         # a palavra longa de cada lado entra na junção: "v aca" vira "vaca", e a secreta pode começar nela
         esquerda = pedacos[inicio - 1] if inicio > 0 else ""
         direita = pedacos[fim] if fim < len(pedacos) else ""
-        juntadas.append(_forma(esquerda + "".join(pedacos[inicio:fim]) + direita))
+        juntadas.append(forma_da_palavra(esquerda + "".join(pedacos[inicio:fim]) + direita))
         inicio = fim
     return juntadas
 
@@ -253,10 +209,3 @@ def _pedaco_curto(pedacos: list[str], indice: int) -> bool:
 
 def _raiz(palavra: str) -> str:
     return palavra[: max(TAMANHO_MINIMO_DA_PALAVRA, len(palavra) - 1)]
-
-
-def _trocar_terminacao(palavra: str) -> str:
-    for terminacao, troca in _TERMINACOES:
-        if palavra.endswith(terminacao):
-            return palavra[: -len(terminacao)] + troca
-    return palavra

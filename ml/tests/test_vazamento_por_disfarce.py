@@ -109,7 +109,7 @@ def test_sinonimo_e_traducao_da_secreta_vazam(secreta: str, texto: str, dicionar
     assert vaza(secreta, texto, dicionario)
 
 
-# Spec vazamento-da-palavra-secreta, controles das cinco regras: palavra só parecida ou da mesma área não vaza.
+# Spec vazamento-da-palavra-secreta, controles das cinco regras: palavra só parecida não vaza.
 @pytest.mark.parametrize(
     ("secreta", "texto"),
     [
@@ -123,6 +123,8 @@ def test_sinonimo_e_traducao_da_secreta_vazam(secreta: str, texto: str, dicionar
         ("celeiro", "Fui buscar a ração lá em cima do paiol"),
     ],
 )
-def test_palavra_so_parecida_ou_da_mesma_area_nao_vaza(secreta: str, texto: str, dicionario: Dicionario) -> None:
+def test_palavra_so_parecida_ou_da_mesma_area_nao_vaza(
+    secreta: str, texto: str, dicionario: Dicionario
+) -> None:
     assert not vaza(secreta, texto)
     assert not vaza(secreta, texto, dicionario)

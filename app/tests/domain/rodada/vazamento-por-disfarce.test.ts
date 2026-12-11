@@ -1,16 +1,18 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { montarConsultaDoDicionario, type ConsultaDoDicionario } from "../../../src/domain/dicionario/consulta";
+import {
+  montarConsultaDoDicionario,
+  type ConsultaDoDicionario,
+} from "../../../src/domain/dicionario/consulta";
 import { vaza } from "../../../src/domain/rodada/vazamento";
 
 // Spec vazamento-da-palavra-secreta: as cinco regras de disfarce (D29, rodada 7 do 14º ciclo, 2d632162).
 // Cada regra vale com e sem o dicionário, então cada caso roda nos dois modos.
-const PASTA_DO_DICIONARIO = resolve(import.meta.dirname, "..", "..", "..", "..", "app", "public", "modelos", "dicionario");
-const PASTA_DO_DICIONARIO_DO_PROJETO = resolve(import.meta.dirname, "..", "..", "..", "public", "modelos", "dicionario");
+const PASTA_DO_DICIONARIO = resolve(import.meta.dirname, "..", "..", "..", "public", "modelos", "dicionario");
 
 function carregarConsulta(): ConsultaDoDicionario {
-  const lerTexto = (arquivo: string): string => readFileSync(resolve(PASTA_DO_DICIONARIO_DO_PROJETO, arquivo), "utf8");
+  const lerTexto = (arquivo: string): string => readFileSync(resolve(PASTA_DO_DICIONARIO, arquivo), "utf8");
   return montarConsultaDoDicionario({
     aff: lerTexto("pt_BR.aff"),
     dic: lerTexto("pt_BR.dic"),
