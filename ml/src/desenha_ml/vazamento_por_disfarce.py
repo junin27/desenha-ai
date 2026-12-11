@@ -7,7 +7,7 @@ quando ele existe; sem o dicionário, vale a forma igual e o diminutivo. Espelha
 
 import re
 
-from desenha_ml.dicionario import Dicionario, raizes_da_palavra
+from desenha_ml.dicionario import Dicionario, normalizar, raizes_da_palavra
 from desenha_ml.sinonimos_da_categoria import sinonimos_de
 from desenha_ml.vazamento_do_dicionario import PREPOSICOES_IGNORADAS, palavras_da_charada
 from desenha_ml.vazamento_normalizacao import (
@@ -224,7 +224,13 @@ def _diminutivos_de_todos(bases: set[str]) -> frozenset[str]:
 
 
 def _raizes_de(sinonimos: tuple[str, ...], dicionario: Dicionario) -> frozenset[str]:
+    """Só a raiz que é o próprio sinônimo: "mora" divide com "morada" a raiz "morar" e não entrega a casa."""
     raizes: set[str] = set()
     for sinonimo in sinonimos:
-        raizes.update(raizes_da_palavra(sinonimo, dicionario.afixos, dicionario.raizes))
+        proprio = normalizar(sinonimo)
+        raizes.update(
+            raiz
+            for raiz in raizes_da_palavra(sinonimo, dicionario.afixos, dicionario.raizes)
+            if raiz == proprio
+        )
     return frozenset(raizes)

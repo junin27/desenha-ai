@@ -6,6 +6,7 @@
  * o diminutivo.
  */
 import type { ConsultaDoDicionario } from "../dicionario/consulta";
+import { normalizar } from "../dicionario/normalizar";
 import { sinonimosDe } from "./sinonimos-da-categoria";
 import { PREPOSICOES_IGNORADAS, palavrasDaCharada } from "./vazamento-do-dicionario";
 import {
@@ -199,7 +200,12 @@ export function sinonimoVaza(
   const aceitas = new Set([...formas, ...[...formas].flatMap((forma) => [...diminutivosDe(forma)])]);
   if (formasDeLetras(texto).some((palavra) => aceitas.has(palavra))) return true;
   if (consulta === undefined) return false;
-  const raizesDosSinonimos = new Set(sinonimos.flatMap((sinonimo) => [...consulta.raizesDa(sinonimo)]));
+  // só a raiz que é o próprio sinônimo: "mora" divide com "morada" a raiz "morar" e não entrega a casa
+  const raizesDosSinonimos = new Set(
+    sinonimos.flatMap((sinonimo) =>
+      [...consulta.raizesDa(sinonimo)].filter((raiz) => raiz === normalizar(sinonimo)),
+    ),
+  );
   return palavrasDaCharada(texto).some((palavra) =>
     [...consulta.raizesDa(palavra)].some((raiz) => raizesDosSinonimos.has(raiz)),
   );

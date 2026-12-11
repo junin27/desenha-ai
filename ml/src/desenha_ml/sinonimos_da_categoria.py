@@ -4,7 +4,8 @@ Fonte da lista: o Python. `desenha_ml.contratos_sinonimos` grava `contratos/sino
 TypeScript (`app/src/domain/rodada/sinonimos-da-categoria.ts`) confere a mesma lista.
 
 Fora da lista de propósito: "paiol" e "tulha" (depósitos que as charadas legítimas usam) e "mariposa"
-(outro inseto em português).
+(outro inseto em português). Também fora: "sabiá", "falò" e "vélo", que sem acento são formas de verbo
+comum ("sabia", "falo", "velo").
 """
 
 SINONIMOS_DA_CATEGORIA: dict[str, tuple[str, ...]] = {
@@ -83,7 +84,6 @@ SINONIMOS_DA_CATEGORIA: dict[str, tuple[str, ...]] = {
         "bird",
         "pardal",
         "canário",
-        "sabiá",
         "beija-flor",
         "bem-te-vi",
         "tico-tico",
@@ -232,7 +232,6 @@ SINONIMOS_DA_CATEGORIA: dict[str, tuple[str, ...]] = {
         "bici",
         "bike",
         "bicicletta",
-        "vélo",
         "bicycle",
         "velocípede",
     ),
@@ -250,7 +249,6 @@ SINONIMOS_DA_CATEGORIA: dict[str, tuple[str, ...]] = {
     "fogueira": (
         "fogaréu",
         "hoguera",
-        "falò",
         "campfire",
     ),
     "xícara de café": (
