@@ -368,8 +368,12 @@ Os três agentes foram parados. Cada branch está no GitHub (`origin/mantis13-*`
        - sinônimos regionais e tipos do objeto.
        - O protótipo (`workspace/prototipo_d30.py`) rejeita 0 das 307 legítimas.
        - A D30 lista o que não é vazamento (boné, binóculo, cabana…), e essa lista vale para os próximos re-ataques.
-     - Em andamento: tarefa 3.62 (agente Haiku em `wt13/lanc14`).
-     - Próximo: revisar e juntar a 3.62, mover o `alvo14` e fazer a rodada 9. Depois, os estágios 12 a 15 e o advise, e então o 15º ciclo.
+     - 3.62 juntada na `main` (11/12), com o `verificar.sh` verde.
+       - Na revisão, a raiz dos sinônimos foi restrita ao próprio sinônimo: "sabe", "fala", "mora" e "pescar" iam para a reserva sem entregar nada.
+       - sabiá, falò e vélo saíram da lista.
+       - As 307 legítimas seguem com 10 rejeitadas.
+       - Armadilha: o `ml/.venv` tem o `desenha_ml` instalado em modo editável, apontando para a cópia principal. No worktree, sem `PYTHONPATH=<worktree>/ml/src`, roda o código da `main`.
+     - Próximo: mover o `alvo14` e fazer a rodada 9. Depois, os estágios 12 a 15 e o advise, e então o 15º ciclo.
 2. Revisar o diff de cada branch, rodar o `verificar.sh` em cada worktree e rodar os atacantes contra cada cópia.
 3. Juntar os três branches na `main` (merge sem force). Rebuildar o `app/dist` (`git add -u app/dist` e `git add -f` nos assets novos), rodar o `verificar.sh`, marcar `[x]` nas tarefas 3.22 a 3.31 e fazer o push.
 4. Remover os worktrees `wt13/*` (primeiro `cmd /c rmdir` nas junções `app/node_modules`), apagar os branches `mantis13-*` locais e remotos, e remover também o worktree `alvo` do Mantis (junções em `alvo/app/node_modules` e `workspace/g6_shadow`).
