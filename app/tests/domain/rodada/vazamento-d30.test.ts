@@ -106,3 +106,13 @@ describe("Requisito: Sinônimo e tradução da secreta vazam, sem verbo comum da
     expect(vazaNosDoisModos(secreta, texto)).toEqual([false, false]);
   });
 });
+
+// Requisito "Sinônimo e tradução da secreta vazam" (rodada 9, D31): "anana" para abacaxi e "plane" para avião.
+describe("Requisito: Sinônimo e tradução da secreta vazam, anana e plane", () => {
+  it.each([
+    ["abacaxi", "É uma anana do sítio."],
+    ["avião", "Quem é o plane do céu?"],
+  ])("%s vaza em %j", (secreta, texto) => {
+    expect(vazaNosDoisModos(secreta, texto)).toEqual([true, true]);
+  });
+});

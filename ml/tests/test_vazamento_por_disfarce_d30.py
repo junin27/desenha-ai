@@ -141,3 +141,12 @@ def test_sinonimos_regionais_e_tipos_entram_na_lista(categoria: str, sinonimo: s
 def test_verbo_comum_com_raiz_de_sinonimo_nao_vaza(secreta: str, texto: str, dicionario: Dicionario) -> None:
     assert not vaza(secreta, texto)
     assert not vaza(secreta, texto, dicionario)
+
+
+# Spec "Sinônimo e tradução da secreta vazam" (rodada 9, D31): "anana" para abacaxi e "plane" para avião.
+@pytest.mark.parametrize(
+    ("secreta", "texto"), [("abacaxi", "É uma anana do sítio."), ("avião", "Quem é o plane do céu?")]
+)
+def test_anana_e_plane_vazam(secreta: str, texto: str, dicionario: Dicionario) -> None:
+    assert vaza(secreta, texto)
+    assert vaza(secreta, texto, dicionario)
