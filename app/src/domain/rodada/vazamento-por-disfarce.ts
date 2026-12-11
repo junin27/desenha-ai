@@ -17,9 +17,38 @@ import {
 } from "./vazamento-normalizacao";
 
 const TAMANHO_MINIMO_DO_COMPOSTO = 3;
+// Sinônimo com três letras ou mais entra na máscara; abaixo disso, a máscara acharia palavras curtas demais (D30).
+const TAMANHO_MINIMO_DO_SINONIMO_DA_MASCARA = 3;
 // Pontuação de fim de frase: depois de palavra acentuada ("sô?") é dialeto, não máscara (D29).
 const PONTUACAO_DE_FIM_DE_FRASE = `.,!?;:${String.fromCodePoint(0x2026)}`;
 const PONTUACAO_NO_FIM = new RegExp(`[${PONTUACAO_DE_FIM_DE_FRASE}]+$`, "u");
+// Uma corrida de pontuação ("...", "!?") vira uma posição só da máscara (D30). Mesma regra do Python.
+const PONTUACAO_CORRIDA = /[^\p{L}\p{N}\s]+|_+/gu;
+// Terminações de plural e diminutivo que saem antes de conferir o composto (D30): "minicasas" é "minicasa" + "s".
+const FLEXOES_DO_COMPOSTO: readonly string[] = [
+  "s",
+  "es",
+  "inho",
+  "inha",
+  "inhos",
+  "inhas",
+  "zinho",
+  "zinha",
+  "zinhos",
+  "zinhas",
+];
+// Terminações que saem antes de conferir a inversão de derivado (D30): "losinho" é "los" + "inho" ao contrário.
+const SUFIXOS_DA_INVERSAO: readonly string[] = [
+  "s",
+  "inho",
+  "inha",
+  "zinho",
+  "zinha",
+  "eco",
+  "eca",
+  "ucho",
+  "ucha",
+];
 // Sufixos de diminutivo e aumentativo, já sem acento (o "ão" da lista do protótipo vira "ao").
 const SUFIXOS_DE_DIMINUTIVO: readonly string[] = [
   "inho",
@@ -42,11 +71,19 @@ const SUFIXOS_DE_DIMINUTIVO: readonly string[] = [
   "ota",
   "aco",
   "aca",
+  // D30: "-eco" e "-ucho" com as flexões ("lareco", "larucho")
+  "eco",
+  "eca",
+  "ecos",
+  "ecas",
+  "ucho",
+  "ucha",
+  "uchos",
+  "uchas",
 ];
 const VOGAIS_FINAIS = "aeo";
 // Palavra de letras com hífen interno ("vira-lata") é uma só, como no dicionário.
 const PALAVRA_DE_LETRAS = /[a-z]+(?:-[a-z]+)*/g;
-const LETRA = /\p{L}/u;
 
 /** Verdadeiro quando alguma das cinco regras de disfarce pega a charada. */
 export function vazaPorDisfarce(
@@ -78,31 +115,68 @@ export function mascaraVaza(palavraSecreta: string, texto: string): boolean {
 }
 
 function mascaraNaLeitura(tokens: string[], palavraSecreta: string): boolean {
-  return palavrasDaSecreta(palavraSecreta).some((secreta) =>
-    juntadasDePalavrasSeguidas(tokens, secreta.length).some(
-      (juntada) => juntada.length === secreta.length && mascaraCasa(juntada, secreta),
+  const colapsados = tokens.map((token) => token.replace(PONTUACAO_CORRIDA, "*"));
+  return alvosDaMascara(palavraSecreta).some((alvo) =>
+    juntadasDePalavrasSeguidas(colapsados, alvo.length).some(
+      (juntada) => juntada.length === alvo.length && mascaraCasa(juntada, alvo),
     ),
   );
 }
 
-/** Uma palavra, ou palavras seguidas juntadas, lida de trás para frente é a secreta. */
+/** As palavras da secreta e os sinônimos com três letras ou mais: a máscara vale para os dois (D30). */
+function alvosDaMascara(palavraSecreta: string): string[] {
+  const longos = sinonimosDe(palavraSecreta)
+    .map((sinonimo) => semAcento(sinonimo))
+    .filter((sinonimo) => sinonimo.length >= TAMANHO_MINIMO_DO_SINONIMO_DA_MASCARA);
+  return [...palavrasDaSecreta(palavraSecreta), ...longos];
+}
+
+/** Uma palavra, ou palavras seguidas juntadas, lida de trás para frente é a secreta; ou uma palavra com terminação de
+ * plural ou diminutivo que, sem ela, lida de trás para frente é a secreta ("losinho", D30). */
 export function inversaoVaza(palavraSecreta: string, texto: string): boolean {
   const palavras = formasDeLetras(texto);
-  return formasDaSecreta(palavraSecreta).some((secreta) =>
+  const inverteJuntada = formasDaSecreta(palavraSecreta).some((secreta) =>
     juntadasDePalavrasSeguidas(palavras, secreta.length).some(
       (juntada) => juntada.length === secreta.length && Array.from(juntada).reverse().join("") === secreta,
     ),
   );
+  return (
+    inverteJuntada ||
+    formasDaSecreta(palavraSecreta).some((secreta) =>
+      palavras.some((palavra) => invertidaSemDerivado(palavra, secreta)),
+    )
+  );
 }
 
-/** Uma palavra que termina com a secreta inteira, com pelo menos três letras ("girassol"). */
+function invertidaSemDerivado(palavra: string, secreta: string): boolean {
+  return SUFIXOS_DA_INVERSAO.some(
+    (sufixo) =>
+      palavra.endsWith(sufixo) && Array.from(palavra.slice(0, -sufixo.length)).reverse().join("") === secreta,
+  );
+}
+
+/**
+ * Uma palavra que termina com a secreta inteira, com pelo menos três letras ("girassol"), também sem a terminação de
+ * plural ou diminutivo ("minicasas", D30).
+ */
 export function compostoVaza(palavraSecreta: string, texto: string): boolean {
   const palavras = formasDeLetras(texto);
   return formasDaSecreta(palavraSecreta).some(
     (secreta) =>
       secreta.length >= TAMANHO_MINIMO_DO_COMPOSTO &&
-      palavras.some((palavra) => palavra !== secreta && palavra.endsWith(secreta)),
+      palavras.some((palavra) => compostoDe(palavra, secreta)),
   );
+}
+
+function compostoDe(palavra: string, secreta: string): boolean {
+  return basesSemFlexao(palavra).some((base) => base !== secreta && base.endsWith(secreta));
+}
+
+function basesSemFlexao(palavra: string): string[] {
+  const semFlexao = FLEXOES_DO_COMPOSTO.filter((flexao) => palavra.endsWith(flexao)).map((flexao) =>
+    palavra.slice(0, -flexao.length),
+  );
+  return [palavra, ...semFlexao];
 }
 
 /** A secreta, ou o tronco dela sem a vogal final, mais um sufixo de diminutivo ("luinha"). */
@@ -131,15 +205,16 @@ export function sinonimoVaza(
   );
 }
 
-function mascaraCasa(juntada: string, secreta: string): boolean {
+/** Corrida de pontuação ("*") no lugar de algumas letras, as demais iguais às do alvo, e mais letras que pontuação. */
+function mascaraCasa(juntada: string, alvo: string): boolean {
   const caracteres = Array.from(juntada);
-  const pontuacao = caracteres.filter((caractere) => !LETRA.test(caractere));
-  const letras = caracteres.length - pontuacao.length;
-  const esperados = Array.from(secreta);
+  const pontuacao = caracteres.filter((caractere) => caractere === "*").length;
+  const letras = caracteres.length - pontuacao;
+  const esperados = Array.from(alvo);
   return (
-    pontuacao.length > 0 &&
-    pontuacao.length < letras &&
-    caracteres.every((caractere, indice) => !LETRA.test(caractere) || caractere === esperados[indice])
+    pontuacao > 0 &&
+    pontuacao < letras &&
+    caracteres.every((caractere, indice) => caractere === "*" || caractere === esperados[indice])
   );
 }
 

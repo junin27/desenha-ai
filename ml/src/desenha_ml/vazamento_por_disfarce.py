@@ -19,8 +19,19 @@ from desenha_ml.vazamento_normalizacao import (
 )
 
 TAMANHO_MINIMO_DO_COMPOSTO = 3
+# Sinônimo com três letras ou mais entra na máscara; abaixo disso, a máscara acharia palavras curtas demais
+# (D30).
+TAMANHO_MINIMO_DO_SINONIMO_DA_MASCARA = 3
 # Pontuação de fim de frase: depois de palavra acentuada ("sô?") é dialeto, não máscara (D29).
 PONTUACAO_DE_FIM_DE_FRASE = ".,!?;:" + chr(0x2026)
+# Uma corrida de pontuação ("...", "!?") vira uma posição só da máscara, como o "*" do protótipo (D30).
+PONTUACAO_CORRIDA = re.compile(r"[^\w\s]+|_+")
+# Terminações de plural e diminutivo que saem antes de conferir o composto (D30): "minicasas" é "minicasa" +
+# "s".
+FLEXOES_DO_COMPOSTO = ("s", "es", "inho", "inha", "inhos", "inhas", "zinho", "zinha", "zinhos", "zinhas")
+# Terminações que saem antes de conferir a inversão de derivado (D30): "losinho" é "los" + "inho" ao
+# contrário.
+SUFIXOS_DA_INVERSAO = ("s", "inho", "inha", "zinho", "zinha", "eco", "eca", "ucho", "ucha")
 # Sufixos de diminutivo e aumentativo, já sem acento (o "ão" da lista do protótipo vira "ao").
 SUFIXOS_DE_DIMINUTIVO = (
     "inho",
@@ -43,6 +54,15 @@ SUFIXOS_DE_DIMINUTIVO = (
     "ota",
     "aco",
     "aca",
+    # D30: "-eco" e "-ucho" com as flexões ("lareco", "larucho")
+    "eco",
+    "eca",
+    "ecos",
+    "ecas",
+    "ucho",
+    "ucha",
+    "uchos",
+    "uchas",
 )
 VOGAIS_FINAIS = "aeo"
 # Palavra de letras com hífen interno ("vira-lata") é uma só, como no dicionário.
@@ -72,33 +92,62 @@ def mascara_vaza(palavra_secreta: str, texto: str) -> bool:
 
 
 def _mascara_na_leitura(tokens: list[str], palavra_secreta: str) -> bool:
+    colapsados = [PONTUACAO_CORRIDA.sub("*", token) for token in tokens]
     return any(
-        _mascara_casa(juntada, secreta)
-        for secreta in _palavras_da_secreta(palavra_secreta)
-        for juntada in juntadas_de_palavras_seguidas(tokens, len(secreta))
-        if len(juntada) == len(secreta)
+        _mascara_casa(juntada, alvo)
+        for alvo in _alvos_da_mascara(palavra_secreta)
+        for juntada in juntadas_de_palavras_seguidas(colapsados, len(alvo))
+        if len(juntada) == len(alvo)
     )
 
 
+def _alvos_da_mascara(palavra_secreta: str) -> list[str]:
+    """As palavras da secreta e os sinônimos com três letras ou mais: a máscara vale para os dois (D30)."""
+    sinonimos = [sem_acento(sinonimo) for sinonimo in sinonimos_de(palavra_secreta)]
+    longos = [sinonimo for sinonimo in sinonimos if len(sinonimo) >= TAMANHO_MINIMO_DO_SINONIMO_DA_MASCARA]
+    return [*_palavras_da_secreta(palavra_secreta), *longos]
+
+
 def inversao_vaza(palavra_secreta: str, texto: str) -> bool:
-    """Uma palavra, ou palavras seguidas juntadas, lida de trás para frente é a secreta."""
+    """Uma palavra, ou palavras seguidas juntadas, lida de trás para frente é a secreta; ou uma palavra com
+    terminação de plural ou diminutivo que, sem ela, lida de trás para frente é a secreta ("losinho", D30)."""
     palavras = _formas_de_letras(texto)
     return any(
         juntada[::-1] == secreta
         for secreta in _formas_da_secreta(palavra_secreta)
         for juntada in juntadas_de_palavras_seguidas(palavras, len(secreta))
         if len(juntada) == len(secreta)
+    ) or any(
+        _invertida_sem_derivado(palavra, secreta)
+        for secreta in _formas_da_secreta(palavra_secreta)
+        for palavra in palavras
+    )
+
+
+def _invertida_sem_derivado(palavra: str, secreta: str) -> bool:
+    return any(
+        palavra.endswith(sufixo) and palavra[: -len(sufixo)][::-1] == secreta
+        for sufixo in SUFIXOS_DA_INVERSAO
     )
 
 
 def composto_vaza(palavra_secreta: str, texto: str) -> bool:
-    """Uma palavra que termina com a secreta inteira, com pelo menos três letras ("girassol")."""
+    """Uma palavra que termina com a secreta inteira, com pelo menos três letras ("girassol"), também sem a
+    terminação de plural ou diminutivo ("minicasas", D30)."""
     palavras = _formas_de_letras(texto)
     return any(
-        len(secreta) >= TAMANHO_MINIMO_DO_COMPOSTO and palavra != secreta and palavra.endswith(secreta)
+        len(secreta) >= TAMANHO_MINIMO_DO_COMPOSTO and _composto_de(palavra, secreta)
         for secreta in _formas_da_secreta(palavra_secreta)
         for palavra in palavras
     )
+
+
+def _composto_de(palavra: str, secreta: str) -> bool:
+    bases = [
+        palavra,
+        *(palavra[: -len(flexao)] for flexao in FLEXOES_DO_COMPOSTO if palavra.endswith(flexao)),
+    ]
+    return any(base != secreta and base.endswith(secreta) for base in bases)
 
 
 def diminutivo_vaza(palavra_secreta: str, texto: str) -> bool:
@@ -128,12 +177,13 @@ def sinonimo_vaza(palavra_secreta: str, texto: str, dicionario: Dicionario | Non
     )
 
 
-def _mascara_casa(juntada: str, secreta: str) -> bool:
-    """Pontuação no lugar de algumas letras, as demais iguais às da secreta, e mais letras que pontuação."""
-    pontuacao = [caractere for caractere in juntada if not caractere.isalpha()]
-    letras = len(juntada) - len(pontuacao)
-    return 0 < len(pontuacao) < letras and all(
-        letra == esperada for letra, esperada in zip(juntada, secreta, strict=True) if letra.isalpha()
+def _mascara_casa(juntada: str, alvo: str) -> bool:
+    """Corrida de pontuação ("*") no lugar de algumas letras, as demais iguais às do alvo, e mais letras que
+    pontuação."""
+    pontuacao = juntada.count("*")
+    letras = len(juntada) - pontuacao
+    return 0 < pontuacao < letras and all(
+        letra == esperada for letra, esperada in zip(juntada, alvo, strict=True) if letra != "*"
     )
 
 

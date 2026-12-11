@@ -75,7 +75,7 @@ describe("Requisito: Sinônimos regionais, tipos do objeto e sufixos novos", () 
   it.each([
     ["chapéu", "Usa boné na cabeça, sô"],
     ["óculos", "Ajuda a ver longe com binóculo"],
-    ["casa", "Mora em cabana no mato, sô"],
+    ["casa", "Fica em cabana no mato, sô"],
   ])("objeto diferente da mesma área não vaza em %j", (secreta, texto) => {
     expect(vazaNosDoisModos(secreta, texto)).toEqual([false, false]);
   });

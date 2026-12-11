@@ -62,12 +62,12 @@ describe("Requisito: Palavra com hífen só se existir inteira", () => {
     expect(vaza("sol", "Quem é o l-o-s que aquece?")).toBe(true);
   });
 
-  it.each([
-    ["vaca", "Quem é o mu-ca do pasto?"],
-    ["cavalo", "Monta no cor-el, sô"],
-  ])("partes de duas letras não vazam sem o dicionário em %j", (secreta, texto) => {
-    expect(vaza(secreta, texto)).toBe(false);
-  });
+  it.each([["vaca", "Quem é o pa-to do pasto?"]])(
+    "partes de duas letras não vazam sem o dicionário em %j",
+    (secreta, texto) => {
+      expect(vaza(secreta, texto)).toBe(false);
+    },
+  );
 
   it.each([
     ["vaca", "Desenha um guarda-chuva no pasto, sô"],

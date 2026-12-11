@@ -28,7 +28,8 @@ def dicionario() -> Dicionario:
     )
 
 
-# Spec vazamento-da-palavra-secreta, "Pontuação só em posição de texto corrido" (D30): vaza com e sem dicionário.
+# Spec vazamento-da-palavra-secreta, "Pontuação só em posição de texto corrido" (D30): vaza com e sem
+# dicionário.
 @pytest.mark.parametrize(
     ("secreta", "texto"),
     [
@@ -40,7 +41,9 @@ def dicionario() -> Dicionario:
         ("gato", "Ronrona no fel/no, sô"),
     ],
 )
-def test_pontuacao_so_em_posicao_de_texto_corrido_vaza(secreta: str, texto: str, dicionario: Dicionario) -> None:
+def test_pontuacao_so_em_posicao_de_texto_corrido_vaza(
+    secreta: str, texto: str, dicionario: Dicionario
+) -> None:
     assert vaza(secreta, texto)
     assert vaza(secreta, texto, dicionario)
 
@@ -78,21 +81,22 @@ def test_palavra_com_hifen_so_se_existir_inteira_vaza_com_dicionario(
     assert vaza(secreta, texto, dicionario)
 
 
-# Spec "Palavra com hífen só se existir inteira" (D30): sem o dicionário, só partes de uma letra vazam pelo hífen.
+# Spec "Palavra com hífen só se existir inteira" (D30): sem o dicionário, só partes de uma letra vazam pelo
+# hífen.
 def test_palavra_com_hifen_de_uma_letra_vaza_sem_dicionario() -> None:
     assert vaza("sol", "Quem é o l-o-s que aquece?")
 
 
-# Spec "Palavra com hífen só se existir inteira" (D30): sem o dicionário, partes de duas letras passam.
-@pytest.mark.parametrize(
-    ("secreta", "texto"),
-    [("vaca", "Quem é o mu-ca do pasto?"), ("cavalo", "Monta no cor-el, sô")],
-)
+# Spec "Palavra com hífen só se existir inteira" (D30): sem o dicionário, partes de duas letras passam pelo
+# hífen.
+# ("mu-ca" e "cor-el" vazam pela máscara dos sinônimos "mucca" e "corcel", por isso não entram aqui.)
+@pytest.mark.parametrize(("secreta", "texto"), [("vaca", "Quem é o pa-to do pasto?")])
 def test_hifen_com_partes_de_duas_letras_nao_vaza_sem_dicionario(secreta: str, texto: str) -> None:
     assert not vaza(secreta, texto)
 
 
-# Spec "Palavra com hífen só se existir inteira" (D30): palavra com hífen do dicionário, ou verbo com pronome, passa.
+# Spec "Palavra com hífen só se existir inteira" (D30): palavra com hífen do dicionário, ou verbo com
+# pronome, passa.
 @pytest.mark.parametrize(
     ("secreta", "texto"),
     [
@@ -101,6 +105,8 @@ def test_hifen_com_partes_de_duas_letras_nao_vaza_sem_dicionario(secreta: str, t
         ("vaca", "Quem dá-lo ao pasto, sô"),
     ],
 )
-def test_palavra_com_hifen_inteira_do_dicionario_nao_vaza(secreta: str, texto: str, dicionario: Dicionario) -> None:
+def test_palavra_com_hifen_inteira_do_dicionario_nao_vaza(
+    secreta: str, texto: str, dicionario: Dicionario
+) -> None:
     assert not vaza(secreta, texto)
     assert not vaza(secreta, texto, dicionario)

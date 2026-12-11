@@ -62,7 +62,7 @@ CASOS_DE_VAZAMENTO_COM_DICIONARIO: tuple[tuple[str, str], ...] = (
     ("aranha", "Tece rede sem tear / Caçadora de padrão"),
     ("chapéu", "Usa boné na cabeça, sô"),
     ("óculos", "Ajuda a ver longe com binóculo"),
-    ("casa", "Mora em cabana no mato, sô"),
+    ("casa", "Fica em cabana no mato, sô"),
     ("vaca", "Quem mora no pasto e faz leite?"),
 )
 

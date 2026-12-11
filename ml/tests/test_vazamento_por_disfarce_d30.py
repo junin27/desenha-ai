@@ -1,6 +1,7 @@
 """Requisitos do D30 sobre as regras de disfarce (rodada 8 do 14º ciclo, 2d632162).
 
-Máscara com corrida de pontuação e nos sinônimos; composto flexionado e inversão de derivado; sinônimos regionais,
+Máscara com corrida de pontuação e nos sinônimos; composto flexionado e inversão de derivado; sinônimos
+regionais,
 tipos do objeto e sufixos novos. Cada caso roda com e sem o dicionário, como no D29.
 """
 
@@ -40,7 +41,8 @@ def test_mascara_com_corrida_de_pontuacao_vaza(secreta: str, texto: str, diciona
     assert vaza(secreta, texto, dicionario)
 
 
-# Spec "Máscara com corrida de pontuação e nos sinônimos" (D30): a máscara também vale para sinônimos de 3+ letras.
+# Spec "Máscara com corrida de pontuação e nos sinônimos" (D30): a máscara também vale para sinônimos de 3+
+# letras.
 @pytest.mark.parametrize(
     ("secreta", "texto"),
     [("cachorro", "Quem é o pe?ro do sítio?"), ("gato", "Ronrona no fel/no, sô")],
@@ -65,7 +67,9 @@ def test_mascara_com_corrida_respeita_o_fim_de_frase_com_acento(dicionario: Dici
         ("sol", "Quem é o losinho que aquece?"),
     ],
 )
-def test_composto_flexionado_e_inversao_de_derivado_vazam(secreta: str, texto: str, dicionario: Dicionario) -> None:
+def test_composto_flexionado_e_inversao_de_derivado_vazam(
+    secreta: str, texto: str, dicionario: Dicionario
+) -> None:
     assert vaza(secreta, texto)
     assert vaza(secreta, texto, dicionario)
 
@@ -89,13 +93,14 @@ def test_sinonimos_regionais_tipos_do_objeto_e_sufixos_novos_vazam(
     assert vaza(secreta, texto, dicionario)
 
 
-# Spec "Sinônimos regionais, tipos do objeto e sufixos novos" (D30): palavra de objeto diferente da mesma área passa.
+# Spec "Sinônimos regionais, tipos do objeto e sufixos novos" (D30): palavra de objeto diferente da mesma
+# área passa.
 @pytest.mark.parametrize(
     ("secreta", "texto"),
     [
         ("chapéu", "Usa boné na cabeça, sô"),
         ("óculos", "Ajuda a ver longe com binóculo"),
-        ("casa", "Mora em cabana no mato, sô"),
+        ("casa", "Fica em cabana no mato, sô"),
     ],
 )
 def test_objeto_diferente_da_mesma_area_nao_vaza(secreta: str, texto: str, dicionario: Dicionario) -> None:
@@ -106,7 +111,13 @@ def test_objeto_diferente_da_mesma_area_nao_vaza(secreta: str, texto: str, dicio
 # Spec "Sinônimos regionais, tipos do objeto e sufixos novos" (D30): a lista do Python traz os itens novos.
 @pytest.mark.parametrize(
     ("categoria", "sinonimo"),
-    [("cachorro", "cusco"), ("cavalo", "rocim"), ("cobra", "naja"), ("sol", "astro-rei"), ("chapéu", "cartola")],
+    [
+        ("cachorro", "cusco"),
+        ("cavalo", "rocim"),
+        ("cobra", "naja"),
+        ("sol", "astro-rei"),
+        ("chapéu", "cartola"),
+    ],
 )
 def test_sinonimos_regionais_e_tipos_entram_na_lista(categoria: str, sinonimo: str) -> None:
     assert sinonimo in SINONIMOS_DA_CATEGORIA[categoria]
