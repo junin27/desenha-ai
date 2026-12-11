@@ -43,6 +43,27 @@ CASOS_DE_VAZAMENTO_COM_DICIONARIO: tuple[tuple[str, str], ...] = (
     ("lua", "Quem é a lula do mar?"),
     ("violão", "Toca o violonista da roda, sô"),
     ("celeiro", "Fui buscar a ração lá em cima do paiol"),
+    # D30 (rodada 8): texto corrido, hífen inteiro, máscara com corrida, composto e sinônimos novos
+    ("vaca", "Quem é a va...a do pasto?"),
+    ("sol", "Quem é o so!? do céu?"),
+    ("sol", "Quem é o l-o-s que aquece?"),
+    ("vaca", "Quem é o mu-ca do pasto?"),
+    ("cobra", '"c-bra" é o bicho, sô'),
+    ("casa", "Ela mora numa minicasas do sítio"),
+    ("sol", "Quem é o losinho que aquece?"),
+    ("casa", "Ela mora numa lareco no mato"),
+    ("cachorro", "Quem é o cusco do sítio?"),
+    ("cachorro", "Quem é o pe?ro do sítio?"),
+    ("sol", "Quem é o astro-rei do céu?"),
+    ("sol", "Brilha forte lá no alto (bem alto), adivinha quem é, sô?"),
+    ("vaca", "Desenha um guarda-chuva no pasto, sô"),
+    ("vaca", "Quem dá-lo ao pasto, sô"),
+    ("vaca", "Vem de leite e/ou pasto, sô"),
+    ("aranha", "Tece rede sem tear / Caçadora de padrão"),
+    ("chapéu", "Usa boné na cabeça, sô"),
+    ("óculos", "Ajuda a ver longe com binóculo"),
+    ("casa", "Mora em cabana no mato, sô"),
+    ("vaca", "Quem mora no pasto e faz leite?"),
 )
 
 
