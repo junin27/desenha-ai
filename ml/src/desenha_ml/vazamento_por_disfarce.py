@@ -61,7 +61,17 @@ def vaza_por_disfarce(palavra_secreta: str, texto: str, dicionario: Dicionario |
 
 def mascara_vaza(palavra_secreta: str, texto: str) -> bool:
     """Uma palavra, ou palavras seguidas juntadas, do tamanho da secreta com pontuação no lugar de letras."""
-    tokens = [_token_da_mascara(token) for token in minusculas_trocadas(texto).split()]
+    palavras = minusculas_trocadas(texto).split()
+    # duas leituras: a pontuação final como máscara ("so!") e sem ela, para a colada não esconder a máscara
+    # do meio ("cava/o,")
+    leituras = (
+        [_token_da_mascara(palavra) for palavra in palavras],
+        [tirar_marcas(palavra).rstrip(PONTUACAO_DE_FIM_DE_FRASE) for palavra in palavras],
+    )
+    return any(_mascara_na_leitura(tokens, palavra_secreta) for tokens in leituras)
+
+
+def _mascara_na_leitura(tokens: list[str], palavra_secreta: str) -> bool:
     return any(
         _mascara_casa(juntada, secreta)
         for secreta in _palavras_da_secreta(palavra_secreta)

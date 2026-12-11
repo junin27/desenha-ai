@@ -65,10 +65,19 @@ export function vazaPorDisfarce(
 
 /** Uma palavra, ou palavras seguidas juntadas, do tamanho da secreta com pontuação no lugar de letras. */
 export function mascaraVaza(palavraSecreta: string, texto: string): boolean {
-  const tokens = minusculasTrocadas(texto)
+  const palavras = minusculasTrocadas(texto)
     .split(/\s+/)
-    .filter((token) => token.length > 0)
-    .map(tokenDaMascara);
+    .filter((token) => token.length > 0);
+  // duas leituras: a pontuação final como máscara ("so!") e sem ela, para a colada não esconder a máscara
+  // do meio ("cava/o,")
+  const leituras = [
+    palavras.map(tokenDaMascara),
+    palavras.map((palavra) => tirarMarcas(palavra).replace(PONTUACAO_NO_FIM, "")),
+  ];
+  return leituras.some((tokens) => mascaraNaLeitura(tokens, palavraSecreta));
+}
+
+function mascaraNaLeitura(tokens: string[], palavraSecreta: string): boolean {
   return palavrasDaSecreta(palavraSecreta).some((secreta) =>
     juntadasDePalavrasSeguidas(tokens, secreta.length).some(
       (juntada) => juntada.length === secreta.length && mascaraCasa(juntada, secreta),
