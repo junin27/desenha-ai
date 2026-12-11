@@ -200,3 +200,10 @@ Isso é ortografia, e nenhuma regra de caracteres fecha. O usuário escolheu o d
 - "mariposa" também fica de fora: em português é outro inseto.
 
 **Medição do protótipo** (scratchpad, `prototipo_d29.py`): nas 307 charadas legítimas, máscara 0 (com a regra do acento), inversão 0, composto 0, diminutivo 0 e sinônimos 0 (sem "paiol"). Dos 339 contornos da r7, sobram só os parônimos acima, o controle legítimo e "so" com pontuação final, que a regra do acento fecha.
+
+**Implementação (3.61):**
+- As regras ficam em `vazamento_por_disfarce.py` e `vazamento-por-disfarce.ts`, e os sinônimos em `sinonimos_da_categoria.py`/`.ts`. A normalização foi extraída para `vazamento_normalizacao.py`/`.ts`, para não haver import circular.
+- Os casos das cinco regras entraram no contrato `contratos/vazamento_do_dicionario.json`, e a lista de sinônimos tem o contrato próprio `contratos/sinonimos_da_categoria.json`.
+- A máscara é lida duas vezes: com a pontuação final como máscara ("so!") e sem ela. Assim, uma vírgula colada não esconde a máscara do meio ("cava/o,").
+- O teste de desempenho do dicionário roda à parte (`test:desempenho`). Sob os workers da suíte inteira, ele media 2,2 s, que é tempo de disputa por CPU; sozinho, mede 0,8 s.
+- Medição: 10 de 307 charadas legítimas rejeitadas, as mesmas de antes, todas por palavra fora do dicionário. As regras novas não rejeitaram nenhuma.

@@ -129,7 +129,7 @@
 
 - [x] 3.60 Teste e correção: charada só com palavras do dicionário e da lista regional, flexão da secreta vaza, falha fechada sem dicionário, no TypeScript e na reserva (rodada 6: 2d632162, D28)
 
-- [ ] 3.61 Teste e correção: máscara de pontuação, inversão, composto, diminutivo e aumentativo, sinônimos e traduções por categoria, no Python e no TypeScript, com contrato (rodada 7: 2d632162, D29)
+- [x] 3.61 Teste e correção: máscara de pontuação, inversão, composto, diminutivo e aumentativo, sinônimos e traduções por categoria, no Python e no TypeScript, com contrato (rodada 7: 2d632162, D29)
 
 ## 4. Conferência
 
