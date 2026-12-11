@@ -18,6 +18,7 @@ from desenha_ml.vazamento_normalizacao import (
     sem_acento,
 )
 from desenha_ml.vazamento_por_disfarce import vaza_por_disfarce
+from desenha_ml.vazamento_por_texto_corrido import vaza_por_texto_corrido
 
 TAMANHO_MINIMO_DA_PALAVRA = 3
 LETRAS_SOLTAS_MINIMAS = 3
@@ -92,6 +93,9 @@ def vaza(palavra_secreta: str, texto: str, dicionario: Dicionario | None = None)
     # caractere fora do alfabeto do português já é disfarce: a charada vaza sem olhar as palavras
     # (D27, como no TS)
     if not _alfabeto_do_portugues(texto):
+        return True
+    # pontuação fora do texto corrido e hífen que não existe inteiro vazam com e sem o dicionário (D30)
+    if vaza_por_texto_corrido(texto, dicionario):
         return True
     # disfarces do D29 (máscara, inversão, composto, diminutivo e sinônimo) valem com e sem o dicionário
     if vaza_por_disfarce(palavra_secreta, texto, dicionario):

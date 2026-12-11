@@ -4,7 +4,8 @@ Fonte da lista: o Python. `desenha_ml.contratos_sinonimos` grava `contratos/sino
 TypeScript (`app/src/domain/rodada/sinonimos-da-categoria.ts`) confere a mesma lista.
 
 Fora da lista de propósito: "paiol" e "tulha" (depósitos que as charadas legítimas usam) e "mariposa"
-(outro inseto em português).
+(outro inseto em português). Também fora: "sabiá", "falò" e "vélo", que sem acento são formas de verbo
+comum ("sabia", "falo", "velo").
 """
 
 SINONIMOS_DA_CATEGORIA: dict[str, tuple[str, ...]] = {
@@ -14,6 +15,7 @@ SINONIMOS_DA_CATEGORIA: dict[str, tuple[str, ...]] = {
         "vache",
         "mucca",
         "cow",
+        "novilha",
     ),
     "cavalo": (
         "égua",
@@ -27,6 +29,11 @@ SINONIMOS_DA_CATEGORIA: dict[str, tuple[str, ...]] = {
         "cavallo",
         "cheval",
         "horse",
+        "rocim",
+        "matungo",
+        "pônei",
+        "potranca",
+        "rocinante",
     ),
     "porco": (
         "suíno",
@@ -36,6 +43,11 @@ SINONIMOS_DA_CATEGORIA: dict[str, tuple[str, ...]] = {
         "cochon",
         "maiale",
         "pig",
+        "marrano",
+        "varrão",
+        "leitoa",
+        "marrã",
+        "cachaço",
     ),
     "gato": (
         "felino",
@@ -54,6 +66,13 @@ SINONIMOS_DA_CATEGORIA: dict[str, tuple[str, ...]] = {
         "cane",
         "chien",
         "dog",
+        "cusco",
+        "guaipeca",
+        "rafeiro",
+        "caniche",
+        "pinscher",
+        "dogue",
+        "poodle",
     ),
     "passarinho": (
         "pássaro",
@@ -63,6 +82,12 @@ SINONIMOS_DA_CATEGORIA: dict[str, tuple[str, ...]] = {
         "uccello",
         "oiseau",
         "bird",
+        "pardal",
+        "canário",
+        "beija-flor",
+        "bem-te-vi",
+        "tico-tico",
+        "curió",
     ),
     "peixe": (
         "pescado",
@@ -77,6 +102,13 @@ SINONIMOS_DA_CATEGORIA: dict[str, tuple[str, ...]] = {
         "serpiente",
         "serpent",
         "snake",
+        "ofídio",
+        "naja",
+        "sucuri",
+        "cascavel",
+        "jiboia",
+        "jararaca",
+        "anaconda",
     ),
     "aranha": (
         "aracnídeo",
@@ -84,11 +116,15 @@ SINONIMOS_DA_CATEGORIA: dict[str, tuple[str, ...]] = {
         "ragno",
         "araignée",
         "spider",
+        "tarântula",
+        "caranguejeira",
+        "viúva-negra",
     ),
     "borboleta": (
         "farfalla",
         "papillon",
         "butterfly",
+        "lepidóptero",
     ),
     "trator": (
         "tractor",
@@ -106,6 +142,7 @@ SINONIMOS_DA_CATEGORIA: dict[str, tuple[str, ...]] = {
         "granaio",
         "grange",
         "barn",
+        "espigueiro",
     ),
     "violão": (
         "chitarra",
@@ -118,6 +155,8 @@ SINONIMOS_DA_CATEGORIA: dict[str, tuple[str, ...]] = {
         "cappello",
         "chapeau",
         "hat",
+        "cartola",
+        "sombreiro",
     ),
     "sol": (
         "solar",
@@ -125,6 +164,7 @@ SINONIMOS_DA_CATEGORIA: dict[str, tuple[str, ...]] = {
         "soleil",
         "sole",
         "sun",
+        "astro-rei",
     ),
     "lua": (
         "luar",
@@ -132,6 +172,7 @@ SINONIMOS_DA_CATEGORIA: dict[str, tuple[str, ...]] = {
         "luna",
         "lune",
         "moon",
+        "selene",
     ),
     "nuvem": (
         "nublado",
@@ -139,6 +180,9 @@ SINONIMOS_DA_CATEGORIA: dict[str, tuple[str, ...]] = {
         "nuvola",
         "nuage",
         "cloud",
+        "cúmulo",
+        "cirro",
+        "nimbo",
     ),
     "raio": (
         "relâmpago",
@@ -153,6 +197,7 @@ SINONIMOS_DA_CATEGORIA: dict[str, tuple[str, ...]] = {
         "albero",
         "arbre",
         "tree",
+        "bonsai",
     ),
     "flor": (
         "fiore",
@@ -179,14 +224,16 @@ SINONIMOS_DA_CATEGORIA: dict[str, tuple[str, ...]] = {
         "habitação",
         "maison",
         "house",
+        "morada",
+        "domicílio",
     ),
     "bicicleta": (
         "magrela",
         "bici",
         "bike",
         "bicicletta",
-        "vélo",
         "bicycle",
+        "velocípede",
     ),
     "avião": (
         "aeronave",
@@ -197,11 +244,11 @@ SINONIMOS_DA_CATEGORIA: dict[str, tuple[str, ...]] = {
         "avión",
         "avion",
         "airplane",
+        "aeródino",
     ),
     "fogueira": (
         "fogaréu",
         "hoguera",
-        "falò",
         "campfire",
     ),
     "xícara de café": (
@@ -216,6 +263,7 @@ SINONIMOS_DA_CATEGORIA: dict[str, tuple[str, ...]] = {
         "occhiali",
         "lunettes",
         "glasses",
+        "pince-nez",
     ),
 }
 
