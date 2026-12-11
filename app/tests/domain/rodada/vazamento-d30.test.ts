@@ -90,3 +90,19 @@ describe("Requisito: Sinônimos regionais, tipos do objeto e sufixos novos", () 
     expect(SINONIMOS_DA_CATEGORIA[categoria]).toContain(sinonimo);
   });
 });
+
+// Requisito "Sinônimo e tradução da secreta vazam" (D29/D30): a raiz do sinônimo no dicionário só vale quando é o
+// próprio sinônimo; verbo comum que divide raiz com ele não entrega a resposta.
+describe("Requisito: Sinônimo e tradução da secreta vazam, sem verbo comum da mesma raiz", () => {
+  it.each([
+    ["passarinho", "Quem sabe cantar de manhã, sô?"],
+    ["passarinho", "Você sabia que ele canta no galho?"],
+    ["fogueira", "Quem fala alto no frio da noite?"],
+    ["fogueira", "Eu falo do calor no meio do terreiro."],
+    ["casa", "Onde a gente mora, sô?"],
+    ["peixe", "Vive na água e a gente vai pescar, sô."],
+    ["bicicleta", "Vou revelar: tem duas rodas."],
+  ])("%s não vaza em %j", (secreta, texto) => {
+    expect(vazaNosDoisModos(secreta, texto)).toEqual([false, false]);
+  });
+});

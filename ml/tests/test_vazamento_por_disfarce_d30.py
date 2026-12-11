@@ -121,3 +121,23 @@ def test_objeto_diferente_da_mesma_area_nao_vaza(secreta: str, texto: str, dicio
 )
 def test_sinonimos_regionais_e_tipos_entram_na_lista(categoria: str, sinonimo: str) -> None:
     assert sinonimo in SINONIMOS_DA_CATEGORIA[categoria]
+
+
+# Spec "Sinônimo e tradução da secreta vazam" (D29/D30): a raiz do sinônimo no dicionário só vale quando é o
+# próprio sinônimo; verbo comum que divide raiz com ele ("sabe" e sabiá, "fala" e falò, "mora" e morada,
+# "pescar" e pescado) não entrega a resposta.
+@pytest.mark.parametrize(
+    ("secreta", "texto"),
+    [
+        ("passarinho", "Quem sabe cantar de manhã, sô?"),
+        ("passarinho", "Você sabia que ele canta no galho?"),
+        ("fogueira", "Quem fala alto no frio da noite?"),
+        ("fogueira", "Eu falo do calor no meio do terreiro."),
+        ("casa", "Onde a gente mora, sô?"),
+        ("peixe", "Vive na água e a gente vai pescar, sô."),
+        ("bicicleta", "Vou revelar: tem duas rodas."),
+    ],
+)
+def test_verbo_comum_com_raiz_de_sinonimo_nao_vaza(secreta: str, texto: str, dicionario: Dicionario) -> None:
+    assert not vaza(secreta, texto)
+    assert not vaza(secreta, texto, dicionario)
