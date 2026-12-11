@@ -207,3 +207,66 @@ Isso é ortografia, e nenhuma regra de caracteres fecha. O usuário escolheu o d
 - A máscara é lida duas vezes: com a pontuação final como máscara ("so!") e sem ela. Assim, uma vírgula colada não esconde a máscara do meio ("cava/o,").
 - O teste de desempenho do dicionário roda à parte (`test:desempenho`). Sob os workers da suíte inteira, ele media 2,2 s, que é tempo de disputa por CPU; sozinho, mede 0,8 s.
 - Medição: 10 de 307 charadas legítimas rejeitadas, as mesmas de antes, todas por palavra fora do dicionário. As regras novas não rejeitaram nenhuma.
+
+### D30 — Texto corrido, hífen inteiro, máscara com corrida e sinônimos novos (rodada 8, 2d632162)
+
+**Contexto:** a rodada 8 (`workspace/verify_r8_ataques_d29.txt`) achou 186 charadas que entregam a resposta e passam pela D29:
+- máscara cercada por aspas, parênteses ou travessão ("(c-valo)");
+- pontuação solta entre espaços ("va ! a!");
+- reticências no lugar de letra ("va…a"): o NFKC vira três pontos;
+- secreta invertida soletrada com hífen ("l-o-s");
+- sinônimo mascarado ("pe?ro", "fel/no");
+- plural de composto ("minicasas");
+- pontuação final dupla ("so!?");
+- sinônimos fora da lista ("cusco", "rocim", "naja").
+
+As regras de máscara anteriores tratavam sintomas. A D30 fecha a causa: pontuação onde o texto corrido não tem.
+
+**Decisão:**
+1. Forma de texto corrido:
+   - fim de frase, vírgula e fecha aspas vêm colados depois de letra e antes de espaço ou do fim;
+   - abre aspas e parêntese vêm depois de espaço e antes de letra;
+   - pontuação solta entre espaços só pode ser traço ou a barra de verso;
+   - barra entre letras só em "e/ou". Isso aperta a D27, que aceitava barra entre quaisquer letras.
+2. Hífen: com o dicionário, a palavra com hífen tem de existir inteira (o VERO tem 51.888 compostos com hífen) ou ser verbo mais pronome oblíquo, com partes de duas letras ou mais. Sem o dicionário, cada parte precisa de duas letras ou mais.
+3. Máscara:
+   - uma corrida de pontuação conta como uma posição;
+   - o texto passa pelo NFKC antes, então "…" e "..." dão no mesmo;
+   - a máscara vale também para os sinônimos de três letras ou mais;
+   - continua a regra do acento da D29: "sô?" não é máscara.
+4. Composto flexionado e inversão de derivado: tira-se uma terminação de plural ou de diminutivo antes de conferir composto ("minicasas") e inversão ("losinho").
+5. Lista:
+   - sinônimos regionais e tipos que nomeiam o próprio objeto:
+     - cachorro: cusco, guaipeca, rafeiro, caniche, pinscher, dogue, poodle;
+     - cavalo: rocim, matungo, pônei, potranca, rocinante;
+     - cobra: ofídio, naja, sucuri, cascavel, jiboia, jararaca, anaconda;
+     - sol: astro-rei;
+     - casa: morada, domicílio;
+     - bicicleta: velocípede;
+     - vaca: novilha;
+     - porco: marrano, varrão, leitoa, marrã, cachaço;
+     - lua: selene;
+     - aranha: tarântula, caranguejeira, viúva-negra;
+     - passarinho: pardal, canário, sabiá, beija-flor, bem-te-vi, tico-tico, curió;
+     - chapéu: cartola, sombreiro;
+     - nuvem: cúmulo, cirro, nimbo;
+     - árvore: bonsai;
+     - borboleta: lepidóptero;
+     - celeiro: espigueiro;
+     - avião: aeródino;
+     - óculos: pince-nez;
+   - sufixos -eco e -ucho e as flexões deles.
+
+**O que não entra:** palavras de objeto diferente da mesma área não entregam o desenho e continuam permitidas:
+- boné, boina e quepe (chapéu);
+- binóculo, monóculo e lentes (óculos);
+- cabana (casa);
+- pira (fogueira);
+- botão (flor);
+- "musa" (banana, nome do gênero botânico);
+- "avio" (verbo aviar);
+- "mimoso" (gato).
+
+Esta lista vale também para os próximos re-ataques.
+
+**Protótipo** (`workspace/prototipo_d30.py`): nas 307 charadas legítimas, nenhuma rejeição nova em nenhuma das regras. Dos 394 casos que passavam na rodada 8, sobram só os da lista acima, o controle legítimo e os 26 que o atacante já classificou como "não entrega".

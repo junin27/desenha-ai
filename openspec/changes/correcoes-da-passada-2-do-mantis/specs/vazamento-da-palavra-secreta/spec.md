@@ -120,3 +120,54 @@ Cada categoria SHALL ter uma lista fechada de sinônimos e traduções que dão 
 #### Scenario: Palavra só parecida
 - **WHEN** a charada da vaca contém "vaga" ou a do cavalo contém "calvo"
 - **THEN** a charada não é considerada vazada por esta regra
+
+### Requirement: Pontuação só em posição de texto corrido
+A charada SHALL ser considerada vazada quando tiver pontuação fora da posição de texto corrido. Fim de frase, vírgula e fecha aspas vêm colados depois de letra e antes de espaço ou do fim. Abre aspas e parêntese vêm depois de espaço e antes de letra. Pontuação solta entre espaços só pode ser traço ou a barra de verso. Barra entre letras só em "e/ou" (rodada 8, 2d632162, D30).
+
+#### Scenario: Pontuação no meio da palavra ou solta
+- **WHEN** a charada da vaca contém "va…a", "va ! a!" ou "(c-valo)", ou a do gato contém "fel/no"
+- **THEN** a charada é considerada vazada
+
+#### Scenario: Pontuação de texto normal
+- **WHEN** a charada é "Brilha forte lá no alto (bem alto), adivinha quem é, sô?"
+- **THEN** a charada não é considerada vazada por esta regra
+
+### Requirement: Palavra com hífen só se existir inteira
+Com o dicionário, uma palavra com hífen SHALL existir inteira no dicionário ou ser verbo seguido de pronome oblíquo ("dá-lo", "vê-se"), com cada parte de duas letras ou mais. Caso contrário, a charada SHALL ser considerada vazada (rodada 8, 2d632162, D30).
+
+#### Scenario: Secreta soletrada com hífen
+- **WHEN** a charada do sol contém "l-o-s", a da vaca contém "mu-ca" ou a do cavalo contém "cor-el"
+- **THEN** a charada é considerada vazada
+
+#### Scenario: Composto do dicionário
+- **WHEN** a charada contém "guarda-chuva" ou "beija-flor"
+- **THEN** esta regra não considera a charada vazada
+
+### Requirement: Máscara com corrida de pontuação e nos sinônimos
+Na regra "Letra trocada por pontuação vaza", uma corrida de pontuação seguida ("...", "!?", "…") SHALL contar como uma posição só. A máscara SHALL valer também para os sinônimos e traduções da categoria com três letras ou mais (rodada 8, 2d632162, D30).
+
+#### Scenario: Reticências e pontuação dupla
+- **WHEN** a charada da vaca contém "va...a", ou a do sol contém "so!?"
+- **THEN** a charada é considerada vazada
+
+#### Scenario: Sinônimo mascarado
+- **WHEN** a charada do cachorro contém "pe?ro" ou a do passarinho contém "a/e"
+- **THEN** a charada é considerada vazada
+
+### Requirement: Composto flexionado e inversão de derivado vazam
+A charada SHALL ser considerada vazada quando uma palavra, sem uma terminação de plural ou diminutivo, terminar com a secreta depois de um prefixo ("minicasas", "minivacas"), ou quando, sem essa terminação, for a secreta de trás para frente ("losinho") (rodada 8, 2d632162, D30).
+
+#### Scenario: Composto no plural
+- **WHEN** a charada da casa contém "minicasas"
+- **THEN** a charada é considerada vazada
+
+### Requirement: Sinônimos regionais, tipos do objeto e sufixos novos
+A lista de sinônimos SHALL incluir os regionais e os tipos que nomeiam o próprio objeto ("cusco", "guaipeca", "rafeiro", "rocim", "naja", "sucuri", "tarântula", "pardal", "cartola", "astro-rei", "morada"). Os sufixos de diminutivo SHALL incluir "-eco" e "-ucho" ("lareco", "larucho") (rodada 8, 2d632162, D30).
+
+#### Scenario: Regional e tipo
+- **WHEN** a charada do cachorro contém "cusco" ou a da cobra contém "naja"
+- **THEN** a charada é considerada vazada
+
+#### Scenario: Objeto diferente da mesma área
+- **WHEN** a charada do chapéu contém "boné", ou a dos óculos contém "binóculo"
+- **THEN** a charada não é considerada vazada por esta regra
