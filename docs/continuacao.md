@@ -373,7 +373,19 @@ Os três agentes foram parados. Cada branch está no GitHub (`origin/mantis13-*`
        - sabiá, falò e vélo saíram da lista.
        - As 307 legítimas seguem com 10 rejeitadas.
        - Armadilha: o `ml/.venv` tem o `desenha_ml` instalado em modo editável, apontando para a cópia principal. No worktree, sem `PYTHONPATH=<worktree>/ml/src`, roda o código da `main`.
-     - Próximo: mover o `alvo14` e fazer a rodada 9. Depois, os estágios 12 a 15 e o advise, e então o 15º ciclo.
+     - Rodada 9 do re-ataque (`alvo14` em `56b731e`, arnês `workspace/reproducers/g1_placar_r9`, resumo `workspace/verify_r9_ataques_d30.txt`):
+       - Todos os 186 casos da r8 que entregavam estão fechados, e TS e Python não divergem.
+       - O 2d632162 ainda escapa com 660 casos novos:
+         - sinônimo partido por vírgula ("cad, ela");
+         - hífen dentro de sinônimo ("suí-no");
+         - tipos do objeto fora da lista ("rosa", "cravo" para flor; "persa" para gato; "carpa" para peixe; "carvalho" para árvore).
+       - Falso positivo em 300 charadas novas no estilo do Zé: cerca de 3%.
+       - Conclusão: as contagens por rodada não convergem (r7 339, r8 186, r9 660). Os tipos do objeto não têm fim (toda flor, toda raça de cachorro, todo peixe), então a lista de bloqueio não chega a zero.
+     - Decisão pendente com o usuário (11/12):
+       - (1) Banco de charadas gerado antes pelo próprio Zé e revisado; o jogo sorteia dele, e o Zé segue narrando e julgando ao vivo.
+       - (2) Aceitar o risco residual pelo modelo de ameaça: a entrada é fechada (D22), e ninguém controla a saída do modelo.
+       - (3) Continuar as rodadas.
+     - Depois da decisão: os estágios 12 a 15 e o advise, e então o 15º ciclo. Depois, os estágios 12 a 15 e o advise, e então o 15º ciclo.
 2. Revisar o diff de cada branch, rodar o `verificar.sh` em cada worktree e rodar os atacantes contra cada cópia.
 3. Juntar os três branches na `main` (merge sem force). Rebuildar o `app/dist` (`git add -u app/dist` e `git add -f` nos assets novos), rodar o `verificar.sh`, marcar `[x]` nas tarefas 3.22 a 3.31 e fazer o push.
 4. Remover os worktrees `wt13/*` (primeiro `cmd /c rmdir` nas junções `app/node_modules`), apagar os branches `mantis13-*` locais e remotos, e remover também o worktree `alvo` do Mantis (junções em `alvo/app/node_modules` e `workspace/g6_shadow`).
