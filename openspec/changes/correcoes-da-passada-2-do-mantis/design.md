@@ -279,3 +279,38 @@ Esta lista vale também para os próximos re-ataques.
 - Revisão: a raiz do sinônimo no dicionário ligava verbos comuns ao sinônimo: "sabe" e sabiá, "fala" e falò, "mora" e morada, "pescar" e pescado, "revelar" e vélo. Por isso, só vale a raiz que é o próprio sinônimo.
 - Saem da lista "sabiá", "falò" e "vélo", que sem acento são formas de verbo ("sabia", "falo", "velo").
 - As 307 legítimas seguem com 10 rejeitadas, todas por palavra fora do dicionário. Toda categoria da reserva tem charada limpa.
+
+### D31 — Banco de charadas gerado pelo Zé e revisado (decisão do usuário em 11/12/2026)
+
+**Contexto:** cada rodada de re-ataque do 2d632162 achou uma classe nova de texto que entrega a resposta: r7 339, r8 186, r9 660. Os tipos do objeto (toda flor, toda raça de cachorro, todo peixe) não têm fim. Filtrar o texto que o modelo gera ao vivo não chega a zero.
+
+**Decisão:** a charada da rodada passa a sair de um banco que o próprio Zé gera antes do evento e que é revisado.
+- A charada continua sendo criada pelo SLM, mas nenhum texto não revisado do modelo vira charada na tela, então o achado fecha por construção.
+- O Zé continua ao vivo no julgamento, na narração e no Pergunte ao Zé.
+
+**Geração** (`scripts/gerar_banco_de_charadas.py`, casca; regras puras em `desenha_ml/banco_de_charadas.py`):
+- Usa o `llama-server` com o GGUF Q8_0 do Zé e o mesmo prompt de inferência do jogo (`entrada_charada` e `prompt_de_inferencia`).
+- Pede 8 candidatas por categoria e nível (30 × 3 × 8 = 720), com temperatura 0,6 e semente diferente em cada uma. A temperatura do jogo, 0,3, repete demais para um banco.
+- Descarta automaticamente as candidatas fora do formato, as repetidas e as que vazam (`vaza` com o dicionário).
+- Grava as candidatas, com o pensamento do Zé, em `notebooks/resultados/banco_de_charadas/candidatas.json`.
+
+**Revisão:**
+- Cada candidata recebe `"aprovada"` ou `"recusada: <motivo>"`.
+- Critérios de recusa:
+  - entrega a resposta;
+  - descreve outro objeto;
+  - frase confusa ou com erro de português que atrapalha;
+  - repete outra charada já aprovada.
+- Primeira passada pelo Claude, lendo cada candidata, e conferência final pelo usuário quando ele puder.
+- O banco publicado (`app/public/modelos/charadas_do_ze.json`) é montado por script e leva só as aprovadas, até 5 por categoria e nível. Ele registra o modelo (`destilado`) e a data.
+
+**No jogo:**
+- Uma porta nova (`BancoDeCharadas`) com um adaptador de arquivo.
+- `obterCharada` sorteia do banco e confere de novo a charada com `vaza` (com o dicionário) e com a lista de bloqueio, como defesa em profundidade.
+- Se faltar charada, se a conferência falhar ou se o dicionário não carregar, vale a reserva.
+- A etapa de charada não chama mais o narrador. A charada aparece logo, sem o "Pensando…".
+- O teste de distribuição confere o banco inteiro no build: vazamento, bloqueio e cobertura de 30 categorias × 3 níveis.
+
+**Fica:** as regras D27 a D30 continuam valendo como conferência do banco, da reserva e da defesa em profundidade.
+
+**Pendências da r9 que ficam no `vaza`:** "anana" para abacaxi e "plane" para avião entram como formas exatas na lista de sinônimos. Com o banco revisado, esses casos já não chegam à tela.

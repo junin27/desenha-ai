@@ -171,3 +171,32 @@ A lista de sinônimos SHALL incluir os regionais e os tipos que nomeiam o própr
 #### Scenario: Objeto diferente da mesma área
 - **WHEN** a charada do chapéu contém "boné", ou a dos óculos contém "binóculo"
 - **THEN** a charada não é considerada vazada por esta regra
+
+### Requirement: Charada da rodada vem do banco revisado
+Na etapa `charada`, a partida SHALL sortear a charada do banco de charadas do Zé, filtrando pela categoria e pelo nível da rodada, sem pedir charada ao vivo ao modelo. Uma charada do banco que vaze (com o dicionário) ou esteja bloqueada SHALL dar lugar à de reserva, assim como a falta de charada para a categoria e o nível. A origem é `ze`, e o modelo é o registrado no banco (D31).
+
+#### Scenario: Charada do banco
+- **WHEN** o banco tem charadas da vaca no nível fácil e a rodada é a primeira, com a vaca
+- **THEN** a rodada mostra uma delas, com origem `ze`, e o narrador não é chamado para a charada
+
+#### Scenario: Banco sem a categoria
+- **WHEN** o banco não tem charada do gato no nível da rodada
+- **THEN** a rodada mostra uma charada de reserva do gato, com origem `reserva`
+
+### Requirement: Banco gerado pelo Zé e revisado
+O banco SHALL ser gerado antes do evento pelo modelo destilado do Zé, com o mesmo prompt de inferência do jogo. Cada candidata SHALL ser descartada se sair do formato ou vazar a palavra (com o dicionário). O banco publicado SHALL conter só candidatas com revisão "aprovada" registrada, e cada revisão "recusada" SHALL ter o motivo registrado (D31).
+
+#### Scenario: Candidata que vaza
+- **WHEN** o Zé gera "Charada: Quem é a vaquinha do pasto?" para a vaca
+- **THEN** a candidata é descartada antes da revisão
+
+#### Scenario: Candidata sem aprovação
+- **WHEN** uma candidata não tem revisão registrada
+- **THEN** ela não entra no banco publicado
+
+### Requirement: Banco conferido no build
+Um teste SHALL conferir que toda charada do banco publicado passa pela regra de vazamento com o dicionário e pela lista de bloqueio, e que toda categoria do jogo tem ao menos uma charada em cada nível (D31).
+
+#### Scenario: Charada vazada no banco
+- **WHEN** alguém acrescenta ao banco da vaca a charada "Quem é a vaca?"
+- **THEN** o teste do banco reprova
