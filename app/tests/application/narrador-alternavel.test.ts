@@ -2,6 +2,8 @@ import { CONSULTA_QUE_ACEITA_TUDO } from "./dubles";
 import { APELIDO_DE_TESTE } from "./apelido-de-teste";
 import { describe, expect, it } from "vitest";
 import {
+  BancoFalso,
+  charadaDoBanco,
   ClassificadorFalso,
   falaDoZe,
   NarradorFalso,
@@ -41,7 +43,7 @@ class NarradorControlado implements NarradorDoJogo {
   }
 }
 
-function partidaCom(narrador: NarradorDoJogo): Partida {
+function partidaCom(narrador: NarradorDoJogo, banco: BancoFalso = new BancoFalso()): Partida {
   return new Partida(
     {
       classificador: new ClassificadorFalso(),
@@ -50,6 +52,7 @@ function partidaCom(narrador: NarradorDoJogo): Partida {
       relogio: new RelogioFalso(),
       sorteador: new SorteadorFixo([0, 1, 2]),
       reserva: new ReservaFalsa(),
+      banco,
       dicionario: Promise.resolve(ok(CONSULTA_QUE_ACEITA_TUDO)),
     },
     { categorias: CATEGORIAS, pesoDaCnn: PESO_DA_CNN },
@@ -93,11 +96,10 @@ describe("alternância do narrador", () => {
 });
 
 describe("mesmas regras e selo do modelo", () => {
-  it("a partida guarda o modelo que gerou a charada", async () => {
-    const base = new NarradorFalso().programarFala(CHARADA);
-    const alternavel = new NarradorAlternavel(new NarradorFalso(), base);
-    alternavel.escolher("base");
-    const partida = partidaCom(alternavel);
+  // Requisito "Charada da rodada vem do banco revisado" (D31): o modelo da charada é o registrado no banco.
+  it("a partida guarda o modelo registrado no banco para a charada", async () => {
+    const banco = new BancoFalso().programar("vaca", "fácil", charadaDoBanco("Dá leite. Quem é?", "base"));
+    const partida = partidaCom(new NarradorFalso(), banco);
     await partida.comecar(APELIDO_DE_TESTE);
     expect(partida.estado.charada).toEqual({ texto: "Dá leite. Quem é?", origem: "ze", modelo: "base" });
   });
