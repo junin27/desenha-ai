@@ -194,6 +194,14 @@ O banco SHALL ser gerado antes do evento pelo modelo destilado do Zé, com o mes
 - **WHEN** uma candidata não tem revisão registrada
 - **THEN** ela não entra no banco publicado
 
+#### Scenario: Célula sem aprovada é completada
+- **WHEN** a vaca no nível difícil não tem candidata aprovada e nenhuma esperando revisão
+- **THEN** o gerador pede ao Zé candidatas novas só para essa célula, com sementes ainda não usadas
+
+#### Scenario: Revisão de candidata que não existe
+- **WHEN** a revisão cita uma candidata que não está no arquivo
+- **THEN** nada é gravado e o erro diz qual candidata faltou
+
 ### Requirement: Banco conferido no build
 Um teste SHALL conferir que toda charada do banco publicado passa pela regra de vazamento com o dicionário e pela lista de bloqueio, e que toda categoria do jogo tem ao menos uma charada em cada nível (D31).
 

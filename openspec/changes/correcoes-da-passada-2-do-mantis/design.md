@@ -302,6 +302,13 @@ Esta lista vale também para os próximos re-ataques.
   - frase confusa ou com erro de português que atrapalha;
   - repete outra charada já aprovada.
 - Primeira passada pelo Claude, lendo cada candidata, e conferência final pelo usuário quando ele puder.
+- A revisão fica num arquivo `revisoes.json` (`"categoria|nível|semente": "aprovada" | "recusada: motivo"`).
+  - O subcomando `revisar` grava cada revisão na candidata correspondente.
+  - Uma chave que não existe, ou uma revisão fora do formato, faz o subcomando recusar tudo.
+- A aprovação na primeira passada ficou em torno de 15%. Com isso, muitas células ficam sem nenhuma aprovada.
+  - O subcomando `completar` pede candidatas novas só para as células sem aprovada e sem candidata esperando revisão.
+  - As sementes novas começam depois da maior já usada no arquivo.
+  - O ciclo gerar, revisar e completar repete até cobrir 30 × 3.
 - O banco publicado (`app/public/modelos/charadas_do_ze.json`) é montado por script e leva só as aprovadas, até 5 por categoria e nível. Ele registra o modelo (`destilado`) e a data.
 
 **No jogo:**
