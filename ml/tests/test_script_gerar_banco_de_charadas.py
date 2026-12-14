@@ -176,3 +176,39 @@ def _candidatas_com_revisoes(revisoes: Sequence[str | None]) -> list[Candidata]:
         Candidata("gato", "fácil", charada, "ok", indice, revisao)
         for indice, (charada, revisao) in enumerate(zip(charadas, revisoes, strict=False))
     ]
+
+
+def test_revisar_grava_as_revisoes_no_arquivo_de_candidatas(script: ModuleType, tmp_path: Path) -> None:
+    candidatas = tmp_path / "candidatas.json"
+    candidatas.write_text(candidatas_para_texto([Candidata("gato", "fácil", "Quem mia?", "p", 5, None)]), encoding="utf8")
+    revisoes = tmp_path / "revisoes.json"
+    revisoes.write_text(json.dumps({"gato|fácil|5": "aprovada"}), encoding="utf8")
+    assert script.main(["revisar", "--candidatas", str(candidatas), "--revisoes", str(revisoes)]) == 0
+    lidas = candidatas_de_texto(candidatas.read_text(encoding="utf8"))
+    assert isinstance(lidas, Ok) and lidas.valor[0].revisao == "aprovada"
+
+
+def test_revisar_com_candidata_inexistente_nao_grava_nada(script: ModuleType, tmp_path: Path) -> None:
+    candidatas = tmp_path / "candidatas.json"
+    original = candidatas_para_texto([Candidata("gato", "fácil", "Quem mia?", "p", 5, None)])
+    candidatas.write_text(original, encoding="utf8")
+    revisoes = tmp_path / "revisoes.json"
+    revisoes.write_text(json.dumps({"gato|fácil|6": "aprovada"}), encoding="utf8")
+    assert script.main(["revisar", "--candidatas", str(candidatas), "--revisoes", str(revisoes)]) == 1
+    assert candidatas.read_text(encoding="utf8") == original
+
+
+def test_completar_pede_so_as_celulas_sem_aprovada_com_sementes_novas(script: ModuleType, tmp_path: Path) -> None:
+    saida = tmp_path / "candidatas.json"
+    existentes = [
+        Candidata("gato", "fácil", "Quem mia?", "p", 30, "aprovada"),
+        Candidata("gato", "médio", "Quem caça rato?", "p", 31, "recusada: vaga"),
+        Candidata("gato", "difícil", "Quem tem sete vidas?", "p", 32, None),
+    ]
+    saida.write_text(candidatas_para_texto(existentes), encoding="utf8")
+    servidor = ServidorFalso()
+    script.completar_candidatas("http://127.0.0.1:8090", 2, saida, servidor, ["gato"], None)
+    assert [pedido["seed"] for pedido in servidor.pedidos] == [33, 34]
+    lidas = candidatas_de_texto(saida.read_text(encoding="utf8"))
+    assert isinstance(lidas, Ok)
+    assert [(c.nivel, c.semente) for c in lidas.valor[3:]] == [("médio", 33), ("médio", 34)]
