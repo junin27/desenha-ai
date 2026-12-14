@@ -145,7 +145,7 @@ def main() -> None:
     _gravar(argumentos.pasta / "prompt_qwen.json", gerar_contrato_do_prompt())
     _gravar(argumentos.pasta / "sinonimos_da_categoria.json", gerar_contrato_dos_sinonimos())
     _gravar(argumentos.pasta / "demo.json", gerar_contrato_da_demo())
-    dicionario = _carregar_o_dicionario(DICIONARIO_PADRAO)
+    dicionario = carregar_o_dicionario(DICIONARIO_PADRAO)
     _gravar(argumentos.pasta / "dicionario.json", gerar_contrato_do_dicionario(*dicionario))
     _gravar(
         argumentos.pasta / "vazamento_do_dicionario.json",
@@ -156,7 +156,7 @@ def main() -> None:
         _gravar(argumentos.pasta / "vitrine.json", gerar_contrato_da_vitrine(vitrine))
 
 
-def _carregar_o_dicionario(pasta: Path) -> tuple[Afixos, Raizes, frozenset[str]]:
+def carregar_o_dicionario(pasta: Path) -> tuple[Afixos, Raizes, frozenset[str]]:
     """Lê os três arquivos do dicionário (a casca lê; o núcleo em desenha_ml.dicionario só recebe texto)."""
     afixos = ler_afixos((pasta / "pt_BR.aff").read_text(encoding="utf8"))
     raizes = ler_raizes((pasta / "pt_BR.dic").read_text(encoding="utf8"))
