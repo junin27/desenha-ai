@@ -197,3 +197,37 @@ def test_context_manager_com_falha_ao_instalar_levanta_oserror(script: Any) -> N
 
     with pytest.raises(OSError, match="Acesso negado"), script.TravaDeTeclado(api):
         pytest.fail("o bloco não pode rodar sem a trava")
+
+
+def test_cenario_alt_perdida_nao_prende_o_jogo(
+    trava_ligada: Any, api: APIFalsaDoTeclado, script: Any
+) -> None:
+    """A subida da Alt sumiu (Ctrl+Alt+Del): passado o tempo de repetição, a seta volta a chegar ao jogo."""
+    api.eventos[1] = script.EventoDeTecla(vk=VK_MENU, alt_no_sistema=False, momento_ms=10_000)
+    api.eventos[2] = script.EventoDeTecla(vk=VK_LEFT, alt_no_sistema=False, momento_ms=12_000)
+
+    assert api.procedimento(ENTRADA_SEM_CODIGO_DE_ACAO, script.WM_SYSKEYDOWN, 1) == 1
+    assert api.procedimento(ENTRADA_SEM_CODIGO_DE_ACAO, script.WM_KEYDOWN, 2) != 1
+
+
+def test_alt_segurada_que_se_repete_continua_engolindo_o_f4(
+    trava_ligada: Any, api: APIFalsaDoTeclado, script: Any
+) -> None:
+    """Cenário "Alt+F4 no quiosque": a Alt segurada se repete, e o F4 dentro da janela continua morrendo."""
+    api.eventos[1] = script.EventoDeTecla(vk=VK_MENU, alt_no_sistema=False, momento_ms=10_000)
+    api.eventos[2] = script.EventoDeTecla(vk=VK_MENU, alt_no_sistema=False, momento_ms=11_400)
+    api.eventos[3] = script.EventoDeTecla(vk=VK_F4, alt_no_sistema=False, momento_ms=12_000)
+
+    for evento in (1, 2, 3):
+        assert api.procedimento(ENTRADA_SEM_CODIGO_DE_ACAO, script.WM_SYSKEYDOWN, evento) == 1
+
+
+def test_relogio_do_windows_que_da_a_volta_nao_solta_a_alt_segurada(
+    trava_ligada: Any, api: APIFalsaDoTeclado, script: Any
+) -> None:
+    """O momento do evento é de 32 bits e volta a zero a cada 49 dias; a diferença conta a volta."""
+    api.eventos[1] = script.EventoDeTecla(vk=VK_MENU, alt_no_sistema=False, momento_ms=2**32 - 100)
+    api.eventos[2] = script.EventoDeTecla(vk=VK_F4, alt_no_sistema=False, momento_ms=200)
+
+    assert api.procedimento(ENTRADA_SEM_CODIGO_DE_ACAO, script.WM_SYSKEYDOWN, 1) == 1
+    assert api.procedimento(ENTRADA_SEM_CODIGO_DE_ACAO, script.WM_SYSKEYDOWN, 2) == 1

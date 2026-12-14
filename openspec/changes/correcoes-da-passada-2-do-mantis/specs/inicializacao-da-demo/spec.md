@@ -145,3 +145,7 @@ Enquanto o quiosque estiver aberto, o lançador SHALL prender no Windows as tecl
 #### Scenario: Demo encerrada solta o teclado
 - **WHEN** a demo encerra, por erro ou pelo operador
 - **THEN** a trava sai e o teclado volta ao normal
+
+#### Scenario: Alt perdida não prende o jogo
+- **WHEN** o operador aperta Ctrl+Alt+Del e volta, e a trava não vê a Alt subir
+- **THEN** sem a Alt se repetir por mais de 1,5 s, as setas e o Enter voltam a chegar ao jogo

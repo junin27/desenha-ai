@@ -338,5 +338,8 @@ Esta lista vale também para os próximos re-ataques.
 - O visitante não digita nada desde a D22, então nada que o jogo usa fica preso: setas, Enter, Esc, F2 e Ctrl+Shift+Z passam.
 - A regra é uma função pura em `desenha_ml.demo.teclas_do_quiosque`, testada com TDD. O gancho é a casca, em `scripts/`, e é testado com uma API do Windows falsa.
 - A trava sai quando a demo encerra, por qualquer caminho.
+- Alt e Win morrem no gancho, então o Windows nunca as vê seguradas, e a trava lembra sozinha que estão presas.
+  - Uma subida perdida, como no Ctrl+Alt+Del, em que a tela segura do Windows fica com a subida, prenderia as setas e o Enter.
+  - Por isso a lembrança vale só 1,5 s depois da última descida. Uma tecla segurada se repete sozinha mais rápido que isso, então Alt+F4 com a Alt segurada continua preso.
 - Ctrl+Alt+Del não pode ser preso por programa. Fica como saída do operador: Gerenciador de Tarefas, e depois encerrar o lançador.
 - **Alternativa descartada:** o Acesso Atribuído do Windows (quiosque do sistema) muda a configuração da conta e exige preparo do notebook. O lançador não muda o sistema sozinho (D23).
