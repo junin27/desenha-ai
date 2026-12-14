@@ -88,6 +88,21 @@ describe("Requisito: Banco conferido no build (D31)", () => {
     expect(semReserva).toEqual([]);
   });
 
+  // Requisito "Charada de reserva também passa pela lista" (julgamento-do-desenho), rodada 10 do re-ataque.
+  it("test_toda_charada_de_reserva_passa_na_conferencia_com_o_dicionario", async () => {
+    const reserva = lerJsonDoDisco(resolve(PASTA_DOS_MODELOS, "charadas_reserva.json")) as Record<
+      string,
+      string[]
+    >;
+    const consulta = await dicionarioReal();
+    const reprovadas = Object.entries(reserva).flatMap(([categoria, textos]) =>
+      textos
+        .filter((texto) => !charadaPassaConferencia(categoria, texto, consulta))
+        .map((texto) => `${categoria}: ${texto}`),
+    );
+    expect(reprovadas).toEqual([]);
+  });
+
   it("test_cenario_celula_vazia_fora_da_lista_reprova", () => {
     const fixture = {
       modelo: "destilado",

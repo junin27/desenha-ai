@@ -37,3 +37,7 @@ A charada de reserva lida do arquivo SHALL passar pela lista de bloqueio e pela 
 #### Scenario: Todas as categorias
 - **WHEN** os testes conferem o arquivo de charadas de reserva
 - **THEN** cada categoria tem ao menos uma charada que não vaza e não é bloqueada
+
+#### Scenario: Toda charada de reserva com o dicionário
+- **WHEN** o teste do build confere cada charada de reserva com o dicionário do jogo
+- **THEN** nenhuma tem palavra fora do dicionário, vaza ou é bloqueada (rodada 10 do re-ataque)
