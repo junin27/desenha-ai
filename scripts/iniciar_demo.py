@@ -5,7 +5,6 @@ Uso (a partir de `projeto_final/`), normalmente pelo `Iniciar Desenha Aí.bat`:
 Ctrl+C ou fechar a janela encerra os servidores.
 """
 
-import os
 import subprocess
 import sys
 import time
@@ -17,8 +16,10 @@ sys.path.insert(0, str(Path(__file__).parent))
 from demo_comum import (
     PASTA_DA_DEMO,
     configurar_saida_em_utf8,
+    encerrar,
     ler_manifesto,
     memoria_livre_em_bytes,
+    pastas_do_windows,
 )
 from desenha_ml.demo.configuracao import (
     CAMINHO_DO_GGUF_BASE,
@@ -29,7 +30,6 @@ from desenha_ml.demo.configuracao import (
 from desenha_ml.demo.dono_da_porta import porta_e_nossa
 from desenha_ml.demo.manifesto import Manifesto
 from desenha_ml.demo.navegador import (
-    PastasDoWindows,
     argumentos_do_navegador,
     localizar_navegador,
 )
@@ -49,6 +49,7 @@ from job_do_windows import JobDoWindows, criar_job_que_encerra_os_filhos, inicia
 from politicas_do_quiosque import RegistroDoUsuario
 from sondas_da_demo import ler_registro, modelo_confere, porta_livre, sondar_health
 from tabela_tcp import tabela_tcp_do_windows
+from teclado_do_quiosque import TravaDeTeclado
 
 COMANDO_DO_SCRIPT_DE_POLITICAS = (
     r"ml\.venv\Scripts\python scripts\politicas_do_quiosque.py"
@@ -59,21 +60,6 @@ NOME_DO_GGUF_DO_ZE = CAMINHO_DO_GGUF_DO_ZE
 SEGUNDOS_PARA_ENCERRAR = 5
 SEGUNDOS_ENTRE_CONFERENCIAS = 1.0
 SEGUNDOS_PARA_O_NAVEGADOR_SUBIR = 2.0
-
-
-def encerrar(
-    processos: list["subprocess.Popen[bytes]"], prazo_em_segundos: float
-) -> None:
-    """terminate() primeiro para sair limpo; o que não sair no prazo é morto."""
-    for processo in processos:
-        if processo.poll() is None:
-            processo.terminate()
-    limite = time.monotonic() + prazo_em_segundos
-    for processo in processos:
-        try:
-            processo.wait(timeout=max(0.0, limite - time.monotonic()))
-        except subprocess.TimeoutExpired:
-            processo.kill()
 
 
 def _entradas(manifesto: Manifesto) -> EntradasDoPlano:
@@ -89,16 +75,6 @@ def _entradas(manifesto: Manifesto) -> EntradasDoPlano:
         tamanho_do_gguf_base=tamanhos[NOME_DO_GGUF_BASE],
         pasta_do_jogo=str(PASTA_DA_DEMO / "jogo"),
         memoria_livre=memoria_livre_em_bytes(),
-    )
-
-
-def _pastas_do_windows() -> PastasDoWindows:
-    return PastasDoWindows(
-        program_files=os.environ.get("ProgramFiles", r"C:\Program Files"),
-        program_files_x86=os.environ.get(
-            "ProgramFiles(x86)", r"C:\Program Files (x86)"
-        ),
-        local_app_data=os.environ.get("LOCALAPPDATA", ""),
     )
 
 
@@ -253,7 +229,7 @@ def main() -> int:
         print(f"AVISO: {aviso}")
     # antes de qualquer servidor: sem políticas o quiosque não abre, e nada precisa ser encerrado depois
     navegador_localizado = localizar_navegador(
-        lambda caminho: Path(caminho).is_file(), _pastas_do_windows()
+        lambda caminho: Path(caminho).is_file(), pastas_do_windows()
     )
     if isinstance(navegador_localizado, Erro):
         print(f"ERRO: {navegador_localizado.detalhe}", file=sys.stderr)
@@ -280,6 +256,7 @@ def main() -> int:
         return 1
     processos, esperados = subida.valor
     navegador: subprocess.Popen[bytes] | None = None
+    trava = TravaDeTeclado()
     try:
         abertura = _esperar_e_abrir(
             processos, esperados, job, navegador_localizado.valor
@@ -288,6 +265,11 @@ def main() -> int:
             print(f"ERRO: {abertura.detalhe}", file=sys.stderr)
             return 1
         navegador = abertura.valor
+        # só depois do navegador: a trava existe para proteger a tela do jogo, que só nasce com ele
+        teclado = trava.ligar()
+        if isinstance(teclado, Erro):
+            print(f"ERRO: {teclado.detalhe}", file=sys.stderr)
+            return 1
         print("Demo no ar. Ctrl+C (ou fechar esta janela) encerra os servidores.")
         portas = [servidor.porta for servidor in plano.servidores]
         return _supervisionar(dict(zip(portas, processos)), navegador)
@@ -299,6 +281,9 @@ def main() -> int:
         encerrar(processos, SEGUNDOS_PARA_ENCERRAR)
         if navegador is not None:
             encerrar([navegador], SEGUNDOS_PARA_ENCERRAR)
+        soltura = trava.desligar()
+        if isinstance(soltura, Erro):
+            print(f"AVISO: {soltura.detalhe}", file=sys.stderr)
         job.fechar()
 
 

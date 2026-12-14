@@ -326,3 +326,20 @@ Esta lista vale também para os próximos re-ataques.
 **Fica:** as regras D27 a D30 continuam valendo como conferência do banco, da reserva e da defesa em profundidade.
 
 **Pendências da r9 que ficam no `vaza`:** "anana" para abacaxi e "plane" para avião entram como formas exatas na lista de sinônimos. Com o banco revisado, esses casos já não chegam à tela.
+
+### D32 — Teclas de saída presas no Windows (14º ciclo, estágio 15, 14/12/2026)
+
+- O advise deixou um resíduo real do 0cebfcf8: Alt+F4, Win, Alt+Tab e Ctrl+W/N/T/P saem do quiosque, e a página não consegue bloqueá-los. O usuário pediu para não aceitar resíduo e corrigir.
+- **Decisão:** enquanto o quiosque está aberto, o lançador instala um gancho de teclado de baixo nível do Windows (`SetWindowsHookExW` com `WH_KEYBOARD_LL`, por `ctypes`) e engole:
+  - a tecla Win;
+  - qualquer tecla com Alt;
+  - qualquer tecla com Ctrl, menos Ctrl+Shift+Z (zerar o placar);
+  - F1 a F12, menos F2 (painel técnico).
+- O visitante não digita nada desde a D22, então nada que o jogo usa fica preso: setas, Enter, Esc, F2 e Ctrl+Shift+Z passam.
+- A regra é uma função pura em `desenha_ml.demo.teclas_do_quiosque`, testada com TDD. O gancho é a casca, em `scripts/`, e é testado com uma API do Windows falsa.
+- A trava sai quando a demo encerra, por qualquer caminho.
+- Alt e Win morrem no gancho, então o Windows nunca as vê seguradas, e a trava lembra sozinha que estão presas.
+  - Uma subida perdida, como no Ctrl+Alt+Del, em que a tela segura do Windows fica com a subida, prenderia as setas e o Enter.
+  - Por isso a lembrança vale só 1,5 s depois da última descida. Uma tecla segurada se repete sozinha mais rápido que isso, então Alt+F4 com a Alt segurada continua preso.
+- Ctrl+Alt+Del não pode ser preso por programa. Fica como saída do operador: Gerenciador de Tarefas, e depois encerrar o lançador.
+- **Alternativa descartada:** o Acesso Atribuído do Windows (quiosque do sistema) muda a configuração da conta e exige preparo do notebook. O lançador não muda o sistema sozinho (D23).
