@@ -392,6 +392,11 @@ Os três agentes foram parados. Cada branch está no GitHub (`origin/mantis13-*`
          - Até o banco ser publicado, a rodada usa a reserva.
          - O teste `tests/distribuicao/banco-de-charadas.test.ts` fica pulado enquanto `charadas_do_ze.json` não existe.
          - A 3.65 só é marcada `[x]` depois de publicar o banco.
+       - **Revisão:** a primeira passada aprovou cerca de 15%. Por isso o gerador ganhou mais dois subcomandos (`6298fc1`):
+         - `revisar --revisoes <arq>` grava as revisões nas candidatas. O arquivo mapeia `"cat|nível|semente"` para a revisão.
+         - `completar` pede candidatas novas só para as células sem aprovada.
+         - O ciclo para fechar a 3.64 é: `gerar`, depois `revisar`, depois `completar` e `revisar` até cobrir as 30 × 3 células, e por fim `publicar`.
+         - As revisões da primeira passada (138 candidatas) estão em `scratchpad/revisao/lote1.json`, ainda não aplicadas.
          - `partida.ts` tem 303 linhas (aviso de arquivo acima de 300; antes tinha 307).
        1. **3.63: feita.** Comandos: `ml/.venv/Scripts/python scripts/gerar_banco_de_charadas.py gerar --endereco http://127.0.0.1:8090 --por-celula 10 --saida notebooks/resultados/banco_de_charadas/candidatas.json` e `... publicar --candidatas <arq> --saida app/public/modelos/charadas_do_ze.json --gerado-em AAAA-MM-DD`. No worktree, use `PYTHONPATH=<worktree>/ml/src`. Detalhes originais da tarefa:
           - `ml/src/desenha_ml/banco_de_charadas.py`, núcleo puro:
