@@ -1,6 +1,6 @@
-"""Requisito "Teclas de saída presas no quiosque" (spec inicializacao-da-demo, D32): a regra pura de quais teclas morrem.
+"""Requisito "Teclas de saída presas no quiosque" (spec inicializacao-da-demo, D32).
 
-Os códigos virtuais das teclas do jogo e das de saída vêm do módulo, para o teste falar a mesma língua da regra.
+A regra pura de quais teclas morrem; os códigos virtuais vêm do módulo, para o teste falar a mesma língua.
 """
 
 import pytest
@@ -9,9 +9,9 @@ from desenha_ml.demo.teclas_do_quiosque import (
     VK_CONTROL,
     VK_F1,
     VK_F2,
-    VK_F12,
     VK_F4,
     VK_F5,
+    VK_F12,
     VK_LWIN,
     VK_RWIN,
     VK_SHIFT,
@@ -85,6 +85,8 @@ def test_alt_f4_no_quiosque_engole_e_nao_chega_ao_navegador(tecla: int, modifica
         pytest.param(VK_SHIFT, Modificadores(shift=True), id="Shift solta passa"),
     ],
 )
-def test_teclas_do_jogo_passam_setas_enter_esc_f2_e_ctrl_shift_z(tecla: int, modificadores: Modificadores) -> None:
+def test_teclas_do_jogo_passam_setas_enter_esc_f2_e_ctrl_shift_z(
+    tecla: int, modificadores: Modificadores
+) -> None:
     """Cenário "Teclas do jogo passam" (D32): o que o jogo usa chega ao jogo como antes."""
     assert engolir_tecla(tecla, modificadores) is False
