@@ -309,6 +309,11 @@ Esta lista vale também para os próximos re-ataques.
   - O subcomando `completar` pede candidatas novas só para as células sem aprovada e sem candidata esperando revisão.
   - As sementes novas começam depois da maior já usada no arquivo.
   - O ciclo gerar, revisar e completar repete até cobrir 30 × 3.
+- **Resultado das quatro rodadas (14/12):** 1.091 candidatas, 120 aprovadas e 88 das 90 células cobertas.
+  - Banana no nível fácil e xícara de café no médio não tiveram nenhuma aprovada.
+  - Baixar o critério poria na tela uma charada pior que a da reserva, que é revisada.
+  - Por isso o `publicar` lista as células sem aprovada em `na_reserva`, com a forma `[[categoria, nível], ...]`, e a rodada dessas células usa a reserva.
+  - O teste do build exige que as células vazias sejam exatamente as da lista e que cada uma tenha charada na reserva.
 - O banco publicado (`app/public/modelos/charadas_do_ze.json`) é montado por script e leva só as aprovadas, até 5 por categoria e nível. Ele registra o modelo (`destilado`) e a data.
 
 **No jogo:**

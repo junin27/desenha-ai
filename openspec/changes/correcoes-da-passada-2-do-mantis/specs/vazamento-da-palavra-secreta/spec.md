@@ -203,8 +203,16 @@ O banco SHALL ser gerado antes do evento pelo modelo destilado do Zé, com o mes
 - **THEN** nada é gravado e o erro diz qual candidata faltou
 
 ### Requirement: Banco conferido no build
-Um teste SHALL conferir que toda charada do banco publicado passa pela regra de vazamento com o dicionário e pela lista de bloqueio, e que toda categoria do jogo tem ao menos uma charada em cada nível (D31).
+Um teste SHALL conferir que toda charada do banco publicado passa pela regra de vazamento com o dicionário e pela lista de bloqueio. Toda categoria do jogo SHALL ter ao menos uma charada em cada nível, ou a célula SHALL estar listada em `na_reserva` do banco e ter charada na reserva (D31).
 
 #### Scenario: Charada vazada no banco
 - **WHEN** alguém acrescenta ao banco da vaca a charada "Quem é a vaca?"
 - **THEN** o teste do banco reprova
+
+#### Scenario: Célula vazia fora da lista
+- **WHEN** o banco não tem charada da banana no nível fácil e `na_reserva` não lista essa célula
+- **THEN** o teste do banco reprova
+
+#### Scenario: Célula sem aprovada vai para a reserva
+- **WHEN** a revisão não aprovou nenhuma charada da banana no nível fácil
+- **THEN** o banco publicado lista essa célula em `na_reserva` e a rodada usa a charada da reserva
