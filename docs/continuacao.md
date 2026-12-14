@@ -384,7 +384,11 @@ Os três agentes foram parados. Cada branch está no GitHub (`origin/mantis13-*`
      - **Decisão do usuário (11/12): banco revisado (D31, `3855175`).** A charada da rodada passa a sair de um banco que o próprio Zé gera antes do evento e que é revisado. Leia a D31 no `design.md` e os três requisitos novos no fim de `specs/vazamento-da-palavra-secreta/spec.md`.
      - Feito: 3.66 ("anana" e "plane" na lista de sinônimos, com vermelho antes do verde).
      - **PARADA em 11/12 (troca de conta). Próximos passos, em ordem:**
-       1. **3.63: gerador do banco, com TDD, ainda não começado.** O agente foi parado sem mudar nada, e o `wt13/lanc14` está limpo.
+     - **Retomada em 14/12:** o GitHub não tinha nada novo.
+       - 3.63 juntada na `main` (`343b808`).
+       - A geração da 3.64 está rodando nesta máquina: `notebooks/resultados/banco_de_charadas/candidatas.json`, com 10 por célula. A casca retoma de onde parou, porque pula as células já gravadas.
+       - A 3.65 está com um agente Haiku em `wt13/lanc14`.
+       1. **3.63: feita.** Comandos: `ml/.venv/Scripts/python scripts/gerar_banco_de_charadas.py gerar --endereco http://127.0.0.1:8090 --por-celula 10 --saida notebooks/resultados/banco_de_charadas/candidatas.json` e `... publicar --candidatas <arq> --saida app/public/modelos/charadas_do_ze.json --gerado-em AAAA-MM-DD`. No worktree, use `PYTHONPATH=<worktree>/ml/src`. Detalhes originais da tarefa:
           - `ml/src/desenha_ml/banco_de_charadas.py`, núcleo puro:
             - `corpo_do_pedido(categoria, nivel, semente)`: POST `/completion` com `prompt_de_inferencia(entrada_charada(...))`, `n_predict` 300, `stop` [PARADA], `temperature` 0.6, `seed`, `stream` False;
             - `ler_candidata(...)`: `ler_fala` e `ler_charada` e descarte do que `vaza(categoria, texto, dicionario)` pega;
