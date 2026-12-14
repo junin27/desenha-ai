@@ -165,7 +165,9 @@ def test_cliente_http_envia_o_pedido_para_completion_e_le_o_content(
     texto = script.ClienteDoLlamaHttp().completar("http://127.0.0.1:8090", corpo)
     assert texto == "<resposta>x</resposta>"
     assert enviados[0].full_url == "http://127.0.0.1:8090/completion"
-    assert json.loads(enviados[0].data or b"{}")["seed"] == 5
+    dados = enviados[0].data
+    assert isinstance(dados, bytes)
+    assert json.loads(dados)["seed"] == 5
 
 
 def _candidatas_com_revisoes(revisoes: Sequence[str | None]) -> list[Candidata]:
