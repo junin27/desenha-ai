@@ -135,9 +135,9 @@
 
 - [x] 3.63 Teste e correção: funções puras do banco de charadas (pedido ao llama-server, leitura da candidata, descarte automático, montagem do banco só com aprovadas) e script de geração (rodada 9: 2d632162, D31)
 
-- [ ] 3.64 Gerar as candidatas com o GGUF Q8_0 do Zé, revisar cada uma e publicar `charadas_do_ze.json` (D31)
+- [x] 3.64 Gerar as candidatas com o GGUF Q8_0 do Zé, revisar cada uma e publicar `charadas_do_ze.json` (D31)
 
-- [ ] 3.65 Teste e correção: porta e adaptador do banco, `obterCharada` sorteia do banco com conferência e reserva, sem chamar o narrador; teste de distribuição do banco (D31)
+- [x] 3.65 Teste e correção: porta e adaptador do banco, `obterCharada` sorteia do banco com conferência e reserva, sem chamar o narrador; teste de distribuição do banco (D31)
 
 - [x] 3.66 Teste e correção: "anana" e "plane" na lista de sinônimos (rodada 9, D31)
 
