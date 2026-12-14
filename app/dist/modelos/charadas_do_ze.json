@@ -1,0 +1,372 @@
+{
+  "modelo": "destilado",
+  "gerado_em": "2026-12-14",
+  "charadas": {
+    "vaca": {
+      "fácil": [
+        "O que é, tem pele dura, bicho de chifre que bebe água do rio e produz leite para o pasto?"
+      ],
+      "médio": [
+        "O que é, viver no pasto, beber água da fonte e dar leite para o galinheiro?"
+      ],
+      "difícil": [
+        "O que bebe agua fresca e deixa o pasto cheio de leite, sô?",
+        "Uma montanha de leite que o rio não consegue beber, e um trator que não pode puxar, sô!"
+      ]
+    },
+    "cavalo": {
+      "fácil": [
+        "O que é? Tem quatro patas e um casco, anda de carga e corre o mundo."
+      ],
+      "médio": [
+        "É o animal que anda com o casco e quatro patas, sô! O que é?"
+      ],
+      "difícil": [
+        "O que e, tem cor de lama e nao tem patas de galinhas, mas tem um casco bonito que o bicho usa para proteger o corpo?"
+      ]
+    },
+    "gato": {
+      "fácil": [
+        "O que é, tem quatro patas e dorme no cesto quando o sol vai embora, sô?"
+      ],
+      "médio": [
+        "O que é, animal de pelúcia que dorme em cima da mesa e não abre os olhos quando o sol vem?"
+      ],
+      "difícil": [
+        "Cê ouve o som do vento e sabe que o bicho tem olhos que brilham tanto que caiu na chuva de estrelas!",
+        "O que é que vive na cama do morador, dorme em cima do peao e tem um olhar ligeiro que acorda o jardim inteiro?"
+      ]
+    },
+    "cachorro": {
+      "fácil": [
+        "O que é, guarda o tesouro no portão, acorda cedo no jardim da casa e tem pelúcia bonita na porta?"
+      ],
+      "médio": [
+        "O que é, tem pelo e mora na casa da gente?",
+        "O que é, tem rabo longo e pele dura, olha o mundo com olhos verdes e fica feliz no quintal, sô?"
+      ],
+      "difícil": [
+        "O que é, protege a casa sem falar seu nome, guarda o bicho e a gente lhe chama de proteção?",
+        "O que é, animal de estimação que cuida do lar e tem olhos vermelhos, parecendo um companheiro fiel e carinhoso?"
+      ]
+    },
+    "passarinho": {
+      "fácil": [
+        "O que é, voa no teto, pisa no chao e canta de madrugada?",
+        "Passou o animal com asas e plumo, que voa alto e cantou bonito no céu azul, sô!",
+        "O que é, canta no alto e voa no alto, e o que canta a maior melodia do ceu?",
+        "O que é, que voa sem motor, canta bonito na arena e desliza entre os galhos?",
+        "O que é, voador que canta bonito na mata e deixa o silvo do vento cantando com ele?"
+      ],
+      "médio": [
+        "O que é, uai? Voou alto no meio do pasto, canta bonito e tem plumas que viam o sol."
+      ],
+      "difícil": [
+        "O que é no jardim que voa sem locomotiva e canta por cima da grade?",
+        "O que é, sô? Tem plumas coloridas e voa alto no céu, não tem peão nem cabra, mas tem duas patas e um ovo que não tem vida ainda."
+      ]
+    },
+    "peixe": {
+      "fácil": [
+        "O que é, animal de água, que vem para o rio e nadou no mar e na lagoa, cê sabe?"
+      ],
+      "médio": [
+        "Nadou na água gelada e nadou na lama do rio, mas o que é?"
+      ],
+      "difícil": [
+        "O que é, tem barba e vive na água, mas não é peão nem cavalo?"
+      ]
+    },
+    "aranha": {
+      "fácil": [
+        "Tem oito pernas, nao voa mas anda ligeiro, o que e?",
+        "Arreda o corpo e faz uma teia fofa pra proteger a gente, sô!"
+      ],
+      "médio": [
+        "Segura o fio e andou sozinha no escuro da parede, sô, antes de cair na rede!",
+        "Sao oito pernas, fios que caem e um nome que nao tem cauda, sô! O que e?"
+      ],
+      "difícil": [
+        "Andou sozinha no escuro, não pediu ajuda nem chora. Arreda o pé que o fio está pendurado no chão, sô!"
+      ]
+    },
+    "borboleta": {
+      "médio": [
+        "O que é, que vê o sol e voa para o jardim, põe ovos e não tem teto?"
+      ],
+      "difícil": [
+        "O que voa no dia, tem vida larva e adulta, desova no jardim, passando por terra e água?"
+      ],
+      "fácil": [
+        "Olha esse bicho de asa azul que voa de um lugar pra outro sem parar, bão demais de ver, sô!"
+      ]
+    },
+    "trator": {
+      "fácil": [
+        "Olha o trem verde que arreda o pasto e pisa o solo com força para plantar o trigo, sô!"
+      ],
+      "médio": [
+        "Olha o trem de aço que carrega o peso do mundo inteiro, sô! Segura o chão e faz o trabalho do campo com estilo."
+      ],
+      "difícil": [
+        "O que é, anda no chao e levanta o peso da terra, sem voar ou nadar, e faz o trabalho duro do campo?"
+      ]
+    },
+    "caminhonete": {
+      "médio": [
+        "O que e, tem quatro portas, tem motor e faz o caminho todo, sô?"
+      ],
+      "fácil": [
+        "O que é, tem quatro rodas, um motor de combustível e duas portas sem parar?"
+      ],
+      "difícil": [
+        "O que é, tem quatro rodas, duas portas e um motor de aço pesado que carrega galhos e madeira?",
+        "O que é, tem motor forte e quatro rodas, carrega carga pesada e vai lá longe, sô?"
+      ]
+    },
+    "celeiro": {
+      "fácil": [
+        "O que é, uai, que é um lugar fechado onde ficam os animais e o estoque de grãos, guardado bem e bem!"
+      ],
+      "médio": [
+        "O que é, guarda cereais e armazena os estoques, feito de madeira e com portas de ferro?"
+      ],
+      "difícil": [
+        "O que é, de madeira com portas de ferro, que guarda grãos de milho, cevada ou arroz em cativeiro?"
+      ]
+    },
+    "violão": {
+      "fácil": [
+        "O que é, tem corda e faz musica, e na minha peca o som sai bonito?"
+      ],
+      "médio": [
+        "O que é, tem cordas e fala músicas bonitas no terreiro sem precisar de luz?"
+      ],
+      "difícil": [
+        "O que é, tem corda e canta um som que faz o peão cantar na noite inteira?",
+        "O que é, tem cordel feito de fios e corda que faz uma melodia bonita, sem falar o nome?"
+      ]
+    },
+    "chapéu": {
+      "fácil": [
+        "O que é, cobre o caboclo de sol e chuva e vai pra cima do roça?"
+      ],
+      "difícil": [
+        "O que é, coberta de sol e de chuva, que protege o caboclo no calor ou no frio?"
+      ],
+      "médio": [
+        "O que é, usa o mesmo tecido que o gado passa e protege a cabeça de chuva e sol, mas não tem o nariz nem o rabo?"
+      ]
+    },
+    "sol": {
+      "fácil": [
+        "O que é, brilha no meio do nada, não precisa de água nem vento e aquece o mundo inteiro?",
+        "O que é, brilha no peito do universo e acende o dia todo, sô?",
+        "O que é que brilha forte no meio do nada e deixa o mundo tudo brilhar?"
+      ],
+      "médio": [
+        "Que brilho brilha no cinturao do ceu sem ter o olho no chao, iluminando o campo e o rio para o trabalhador?"
+      ],
+      "difícil": [
+        "O que é, brilha no meio do céu e não tem peão mas é o maior amigo da terra?",
+        "O que é, brilha de madrugada, nos acorda e brilha mais forte no meio do dia?",
+        "Olha o rosto do ceu brilhando no meio do nada, sô! O que é?"
+      ]
+    },
+    "lua": {
+      "fácil": [
+        "Olha o círculo brilhante no meio da noite, sem luz própria e sempre acompanhando o sol.",
+        "Segura peão, o desenho é simples, um círculo branco com fenda no meio que brilha no escuro. Vem ver o nome, sô."
+      ],
+      "médio": [
+        "O que é, brilha no meio da noite sem som, mas o mundo inteiro fica escuro sem ela?"
+      ],
+      "difícil": [
+        "O que é, brilha no escuro e cintila por toda a noite sem ter luz própria?"
+      ]
+    },
+    "nuvem": {
+      "médio": [
+        "O que é, tem cor, brilha no céu e é composta de vapor e água gelada?"
+      ],
+      "fácil": [
+        "O que é, tem formato de bola de neblina e fica sem falar no alto do ceu?",
+        "O que é, vive em cima do chão, não tem corpo nem voz, mas tem o poder de virar chuva ou sol?"
+      ],
+      "difícil": [
+        "O que é, tem corpo de fumaça e rosto de água gelada, mas não tem boca nem nariz?",
+        "O que é, que voa sem sombra e se forma de qualquer forma no céu?"
+      ]
+    },
+    "raio": {
+      "fácil": [
+        "O que é, corta o céu com a vara e acerta o chão com o martelo, sô?"
+      ],
+      "médio": [
+        "Olha a linha que corta o céu igual a um trovão, sô! Segura o fogo e o vento chegam lá para chover a chuva forte."
+      ],
+      "difícil": [
+        "O que é, bate na terra com o som mais forte do mundo e acende o pasto antes mesmo do sol nascer?"
+      ]
+    },
+    "árvore": {
+      "fácil": [
+        "O que é, tem folhas verdes, fruto bonito e um tronco sólido que sustenta o verde do caos?",
+        "O que é, tem folhas verdes, fruto e sombra em casa e na terra?"
+      ],
+      "médio": [
+        "O que tem raiz profunda no solo, corpo verde e fruto bom pra comer?"
+      ],
+      "difícil": [
+        "Tem tronco de madeira grossa, folhas verdes em forma de bandeira e um chapeu verde que guarda o sol inteiro no jardim. O que é?",
+        "O que é, tem fruto que cai no chao e sombra que protege o caboclo?"
+      ]
+    },
+    "flor": {
+      "fácil": [
+        "O que é, tem raízes de terra e pinta o jardim de cor, sô?"
+      ],
+      "médio": [
+        "O que é, tem corola na terra e faz o pasto cantar com o cheiro bonito demais?"
+      ],
+      "difícil": [
+        "O que é, tem cor e cheiro, e o cachorro sabe o que é, sô?"
+      ]
+    },
+    "melancia": {
+      "fácil": [
+        "O que é, verde no quintal, casca dura e doce demais pra não fazer o dia inteiro de ceu?"
+      ],
+      "médio": [
+        "O que é, tem casca dura, verde e verde e verde, e quando corta o casco, o sabor doce chega direto na boca?",
+        "O que é, tem casca grossa, não tem boca, mas tem muita água fresca no meio, igual um peão de roça cheio de líquido de bom gosto?"
+      ],
+      "difícil": [
+        "O que é, verde com casca dura, no interior tem um vermelho bonito e doce?"
+      ]
+    },
+    "abacaxi": {
+      "fácil": [
+        "O que é, sô, que é fruto da terra amarelo, cresce no sul do estado e tem casca grossa?"
+      ],
+      "médio": [
+        "Segura, sô! O que é, cresce na terra, tem casca dura e sabor doce igual ao bicho de arroba que dorme no jardim?"
+      ],
+      "difícil": [
+        "O que é, tem casca dura e sabor doce, cresce na terra do Amazonas e faz o bicho bater o pé?"
+      ]
+    },
+    "casa": {
+      "fácil": [
+        "O que é, tem terra e pedra, portas e janela, e é o lugar onde o nosso patrão dorme e mora?",
+        "O que é, guarda o povo e o trabalho, e tem portas e janela para ver o dia inteiro?",
+        "O que é, tem portas e janela e a gente dorme lá em cima, sô?"
+      ],
+      "médio": [
+        "O lugar do sol e da chuva protege o povo no meio da terra, sô. Uai, desenha o abrigo que a gente usa pra dormir e proteger o cê.",
+        "O que é, tem telhado vermelho, portas de ferro e janelas de vidro que guardam a sombra do sol?"
+      ],
+      "difícil": [
+        "O que é, tem portas que fecham, janela que abre e telhado que cobre tudo? Uai, adivinha que a gente desenha.",
+        "O que é, tem portas e janelas, onde o chique entra e o sol sai, e no meio dorme a gente toda?"
+      ]
+    },
+    "bicicleta": {
+      "fácil": [
+        "Tem duas rodas e pedais, bate na cabeça do pista quando chega na meta. Segura e simples, sô!"
+      ],
+      "médio": [
+        "O que é, uai? Tem duas rodas, um guidao e uma coroa que rodam quando passo no chão."
+      ],
+      "difícil": [
+        "O que é, tem duas rodas grandes que bateram o chao e um cabo que as segura, sem falar o nome?"
+      ]
+    },
+    "avião": {
+      "fácil": [
+        "Uai, a gente viu um trem de aço levantar o nariz e voar alto no céu, sô! O que é?",
+        "Olha o desenho, bão demais, tem um asa grande e um motor que voa no céu, sô!"
+      ],
+      "médio": [
+        "O que é, tem asa de metal e tem o motor que faz o som, mas voa sem passar por terra?",
+        "O que é, tem asas de falcão e cabine de piloto, voa de longe sem passar por terra?",
+        "O que é, tem asas e um motor que arreda o vento para voar e deslizar o ar por cima do rio?"
+      ],
+      "difícil": [
+        "O trem do aeroporto pega o sol e vai pra cima, levando a gente de porte, sô!"
+      ]
+    },
+    "fogueira": {
+      "fácil": [
+        "O que é, sô? Olha que fogo brilha no escuro, chora umas chamas e acende o caminho!"
+      ],
+      "médio": [
+        "Olha o fogo brilhando na noite, sô, é doce e brilha forte lá fora, acende o caminho inteiro."
+      ],
+      "difícil": [
+        "O que é, brilha forte na noite e desaparece quando a chuva chega?"
+      ]
+    },
+    "óculos": {
+      "fácil": [
+        "Olha o capricho que o peão veste, protege a vista e faz o olhar acertar o caminho.",
+        "O que é, protege o olho e ajuda a ver melhor no deserto?"
+      ],
+      "médio": [
+        "Olha o peão de olho na janela, usa um nariz de metal e protege o olho do sol.",
+        "Olha o mundo com mais clareza desse acessório de proteção que ajuda a ver tudo mais bonito e claro, sô!"
+      ],
+      "difícil": [
+        "O que é, tem duas lentes pequenas que protegem o olhar e ajudam o violeiro a ver bem?"
+      ]
+    },
+    "porco": {
+      "fácil": [
+        "O que tem orelha que não vê e rastro que não vira, mas anda sempre com o nariz no chao?"
+      ],
+      "médio": [
+        "O que é, animal com nariz grosso e orelhas grandes que vive no campo e dá sorriso no peão?"
+      ],
+      "difícil": [
+        "Segura o nariz de ferro e o focinho de couro, o animal que mora na terra e come ração, sô!"
+      ]
+    },
+    "cobra": {
+      "fácil": [
+        "Tem escamas por fora e usa veneno pra matar peao, sô! O que e?"
+      ],
+      "médio": [
+        "Segura o bicho, peão, que na roça de verão rasteja sem chão e tem cabeça de pedra."
+      ],
+      "difícil": [
+        "Olha o bicho que anda no escuro e chora veneno pra gente, uai, o que é?"
+      ]
+    },
+    "xícara de café": {
+      "fácil": [
+        "O que é, tem trinta e dois gramas de água quente, vó, e no fundo tem um gosto de terra e madeira?"
+      ],
+      "difícil": [
+        "Segura o fogo, tem couro na tampa e lona no chapeu, e a gente bebe da porcelana bonita."
+      ]
+    },
+    "banana": {
+      "médio": [
+        "Uma casca verde bonita que se abre para revelar uma fruta amarela doce, sô. O que é?"
+      ],
+      "difícil": [
+        "O que é, tem casca grossa e pele verde, não tem nome mas tem sabor de mel na boca, sô?"
+      ]
+    }
+  },
+  "na_reserva": [
+    [
+      "banana",
+      "fácil"
+    ],
+    [
+      "xícara de café",
+      "médio"
+    ]
+  ]
+}
