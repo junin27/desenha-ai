@@ -17,7 +17,9 @@ const BANCO_PUBLICADO = existsSync(CAMINHO_DO_BANCO);
 const testeDoBanco = BANCO_PUBLICADO ? it : it.skip;
 
 const buscarDoDicionario: Buscador = (endereco) =>
-  Promise.resolve(new Response(readFileSync(resolve(PASTA_DOS_MODELOS, "dicionario", basename(endereco)), "utf8")));
+  Promise.resolve(
+    new Response(readFileSync(resolve(PASTA_DOS_MODELOS, "dicionario", basename(endereco)), "utf8")),
+  );
 
 async function dicionarioReal(): Promise<ConsultaDoDicionario> {
   const carregado = await carregarDicionario(buscarDoDicionario, "modelos/dicionario");
@@ -31,7 +33,7 @@ function charadasReprovadas(conteudo: unknown, consulta: ConsultaDoDicionario): 
   if (!lido.ok) throw new Error(lido.erro.detalhe);
   return Object.entries(lido.valor.charadas).flatMap(([categoria, niveis]) =>
     Object.entries(niveis).flatMap(([nivel, textos]) =>
-      (textos ?? [])
+      textos
         .filter((texto) => !charadaPassaConferencia(categoria, texto, consulta))
         .map((texto) => `${categoria}/${nivel}: ${texto}`),
     ),

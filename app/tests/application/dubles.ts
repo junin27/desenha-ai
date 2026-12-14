@@ -212,7 +212,10 @@ export class ReservaFalsa implements ReservaDoZe {
 }
 
 /** Charada do banco de teste, com o modelo que a gerou (o destilado, salvo indicação). */
-export function charadaDoBanco(texto: string, modelo: CharadaDoBanco["modelo"] = "destilado"): CharadaDoBanco {
+export function charadaDoBanco(
+  texto: string,
+  modelo: CharadaDoBanco["modelo"] = "destilado",
+): CharadaDoBanco {
   return { texto, modelo };
 }
 

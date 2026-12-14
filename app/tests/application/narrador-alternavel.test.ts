@@ -104,24 +104,20 @@ describe("mesmas regras e selo do modelo", () => {
     expect(partida.estado.charada).toEqual({ texto: "Dá leite. Quem é?", origem: "ze", modelo: "base" });
   });
 
-  it("base fora do formato: a rodada usa a reserva e o painel conta uma reserva para o base", async () => {
+  // Requisito "Charada da rodada vem do banco revisado" (D31): sem banco para a categoria, a reserva é usada e o
+  // narrador, nem o base, não é chamado para a charada; o painel não conta reserva de charada para nenhum modelo.
+  it("sem charada no banco, a rodada usa a reserva e nenhum modelo é chamado para a charada", async () => {
     const relogio = new RelogioFalso();
     const medicoes = new MedicoesDaSessao();
-    const base = new NarradorMedido(
-      new NarradorFalso().programarFala("Charada: sem marcas"),
-      "base",
-      medicoes,
-      relogio,
-    );
+    const base = new NarradorMedido(new NarradorFalso(), "base", medicoes, relogio);
     const destilado = new NarradorMedido(new NarradorFalso(), "destilado", medicoes, relogio);
     const alternavel = new NarradorAlternavel(destilado, base);
     alternavel.escolher("base");
     const partida = partidaCom(alternavel);
     contarFalasDaPartida(partida, medicoes);
     await partida.comecar(APELIDO_DE_TESTE);
-    expect(partida.estado.charada?.origem).toBe("reserva");
-    expect(partida.estado.charada?.modelo).toBeUndefined();
-    expect(medicoes.retrato.porModelo.base.reservas).toBe(1);
+    expect(partida.estado.charada).toEqual({ texto: "Charada de reserva da vaca", origem: "reserva" });
+    expect(medicoes.retrato.porModelo.base.reservas).toBe(0);
     expect(medicoes.retrato.porModelo.destilado.reservas).toBe(0);
   });
 });

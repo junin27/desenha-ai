@@ -3,7 +3,7 @@ import type { PontosDaMao } from "../domain/mao/pontos";
 import type { Resultado } from "../domain/resultado";
 import type { PartidaNoPlacar } from "../domain/rodada/pontuacao";
 import type { Veredito } from "../domain/rodada/veredito";
-import type { LeituraParcial } from "../domain/ze/conversa";
+import type { LeituraParcial, Nivel } from "../domain/ze/conversa";
 import type { DuracaoDaRodada } from "../domain/rodada/duracao";
 import type { ModoDeDesenho } from "../domain/rodada/modo-de-desenho";
 
@@ -32,6 +32,20 @@ export interface ClassificadorDeDesenho {
 
 /** Qual SLM responde: o Zé destilado (fine-tuning) ou o Qwen3 base, para comparação (bancada-do-ze). */
 export type ModeloDoZe = "destilado" | "base";
+
+/** Charada do banco revisado (D31) e o modelo que a gerou. */
+export interface CharadaDoBanco {
+  readonly texto: string;
+  readonly modelo: ModeloDoZe;
+}
+
+/**
+ * Banco de charadas que o Zé gerou e o time revisou (D31). Devolve as charadas da categoria e do nível em ordem
+ * sorteada, para a rodada tentar a próxima quando uma vazar; lista vazia quando não há nenhuma.
+ */
+export interface BancoDeCharadas {
+  charadas(categoria: string, nivel: Nivel): readonly CharadaDoBanco[];
+}
 
 /** Texto completo gerado pelo Zé e a velocidade medida pelo próprio servidor. */
 export interface FalaFinal {

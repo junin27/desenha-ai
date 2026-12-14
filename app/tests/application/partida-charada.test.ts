@@ -19,16 +19,16 @@ describe("Requisito: Charada da rodada vem do banco revisado", () => {
 
   it("test_charada_da_rodada_sai_do_banco_pela_categoria_e_pelo_nivel_da_rodada", async () => {
     const { partida, banco } = montarPartida();
-    banco.programar("vaca", "fácil", charadaDoBanco("Charada fácil da vaca"));
-    banco.programar("cavalo", "médio", charadaDoBanco("Charada média do cavalo"));
-    banco.programar("porco", "difícil", charadaDoBanco("Charada difícil do porco"));
+    banco.programar("vaca", "fácil", charadaDoBanco("Dá leite e muge, quem é?"));
+    banco.programar("cavalo", "médio", charadaDoBanco("Corre solto no pasto, quem é?"));
+    banco.programar("porco", "difícil", charadaDoBanco("Rosa, chafurda na lama, quem é?"));
     await partida.comecar(APELIDO_DE_TESTE);
     for (let rodada = 0; rodada < 2; rodada++) {
       partida.desenhar();
       await partida.pronto();
       await partida.proximaRodada();
     }
-    expect(partida.estado.charada?.texto).toBe("Charada difícil do porco");
+    expect(partida.estado.charada?.texto).toBe("Rosa, chafurda na lama, quem é?");
     expect(banco.consultas).toEqual(["vaca/fácil", "cavalo/médio", "porco/difícil"]);
   });
 
