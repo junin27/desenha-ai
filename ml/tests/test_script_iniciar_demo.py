@@ -87,7 +87,7 @@ def test_registro_ausente_vira_texto_vazio(tmp_path: Path) -> None:
     assert script.ler_registro(str(tmp_path / "nao_existe.log")) == ""
 
 
-# --- Requisito "Teclas de saída presas no quiosque" (D32): a trava liga depois do navegador e sai em toda saída
+# --- Requisito "Teclas de saída presas no quiosque" (D32): a trava liga depois do navegador e sai sempre
 
 
 def test_demo_encerrada_solta_o_teclado(capsys: pytest.CaptureFixture[str]) -> None:
@@ -130,10 +130,12 @@ def test_ctrl_c_no_quiosque_solta_o_teclado(capsys: pytest.CaptureFixture[str]) 
 
 
 def test_teclado_que_nao_instala_recusa_o_quiosque_e_encerra_tudo(capsys: pytest.CaptureFixture[str]) -> None:
-    """Requisito D32: sem a trava o lançador não deixa o quiosque no ar; sai com erro e encerra o que abriu."""
+    """Requisito D32: sem a trava o quiosque não fica no ar; o lançador sai com erro e encerra o que abriu."""
     script = _carregar_script("iniciar_demo")
     cenario = CenarioDoLancador(tabela=_tabela_com_donos({8080: PID_DO_DESTILADO, 8081: PID_DO_BASE}))
-    cenario.trava = TravaFalsaDoQuiosque(erro=Erro("teclado_sem_trava", "Acesso negado. (erro 5)"))
+    cenario.trava = TravaFalsaDoQuiosque(
+        erro=Erro("teclado_sem_trava", "não consegui instalar a trava do teclado: Acesso negado. (erro 5)")
+    )
     _preparar(script, cenario)
 
     assert script.main() == 1

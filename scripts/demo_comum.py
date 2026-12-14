@@ -1,11 +1,15 @@
 """Casca compartilhada pelos scripts da demo: disco real, memória do Windows e leitura do manifesto."""
 
 import ctypes
+import os
+import subprocess
 import sys
+import time
 import zipfile
 from pathlib import Path
 
 from desenha_ml.demo.manifesto import Manifesto, manifesto_de_json, sha256_de_blocos
+from desenha_ml.demo.navegador import PastasDoWindows
 from desenha_ml.resultado import Erro, Ok, Resultado
 
 RAIZ_DO_PROJETO = Path(__file__).resolve().parents[1]
@@ -105,3 +109,28 @@ def problema_do_sha_ao_lado(gguf: Path) -> Erro | None:
             f"{gguf.name} tem SHA-256 {recebido}; esperado {esperado} ({arquivo_do_sha.name})",
         )
     return None
+
+
+def encerrar(
+    processos: list["subprocess.Popen[bytes]"], prazo_em_segundos: float
+) -> None:
+    """terminate() primeiro para sair limpo; o que não sair no prazo é morto."""
+    for processo in processos:
+        if processo.poll() is None:
+            processo.terminate()
+    limite = time.monotonic() + prazo_em_segundos
+    for processo in processos:
+        try:
+            processo.wait(timeout=max(0.0, limite - time.monotonic()))
+        except subprocess.TimeoutExpired:
+            processo.kill()
+
+
+def pastas_do_windows() -> PastasDoWindows:
+    return PastasDoWindows(
+        program_files=os.environ.get("ProgramFiles", r"C:\Program Files"),
+        program_files_x86=os.environ.get(
+            "ProgramFiles(x86)", r"C:\Program Files (x86)"
+        ),
+        local_app_data=os.environ.get("LOCALAPPDATA", ""),
+    )

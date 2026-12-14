@@ -19,6 +19,7 @@ from demo_comum import (
     PASTA_DA_DEMO,
     DiscoReal,
     configurar_saida_em_utf8,
+    encerrar,
     ler_manifesto,
     memoria_livre_em_bytes,
 )
@@ -54,7 +55,6 @@ from desenha_ml.resultado import Erro
 from iniciar_demo import (
     SEGUNDOS_PARA_ENCERRAR,
     _entradas,
-    encerrar,
     esperado_para,
 )
 from job_do_windows import criar_job_que_encerra_os_filhos, iniciar_no_job
