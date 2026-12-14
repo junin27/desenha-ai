@@ -396,7 +396,15 @@ Os três agentes foram parados. Cada branch está no GitHub (`origin/mantis13-*`
          - `revisar --revisoes <arq>` grava as revisões nas candidatas. O arquivo mapeia `"cat|nível|semente"` para a revisão.
          - `completar` pede candidatas novas só para as células sem aprovada.
          - O ciclo para fechar a 3.64 é: `gerar`, depois `revisar`, depois `completar` e `revisar` até cobrir as 30 × 3 células, e por fim `publicar`.
-         - As revisões da primeira passada (138 candidatas) estão em `scratchpad/revisao/lote1.json`, ainda não aplicadas.
+       - **3.64 e 3.65 concluídas em 14/12 (`3d7b224`).**
+         - O banco `app/public/modelos/charadas_do_ze.json` foi publicado com 120 charadas aprovadas, a partir de 1.091 candidatas em quatro rodadas.
+         - Banana no nível fácil e xícara de café no médio ficaram sem aprovada e foram listadas em `na_reserva`, com a reserva no lugar. A spec e o design foram atualizados.
+         - As revisões estão em `notebooks/resultados/banco_de_charadas/revisoes_rodada1..4.json`.
+         - O teste de distribuição do banco passa.
+         - Conferido no navegador: a rodada 1 mostrou uma charada do banco na hora, com "Zé destilado".
+         - **Falta o usuário conferir as 120 aprovadas** (D31: primeira passada pelo Claude, conferência final pelo usuário).
+         - `scripts/gerar_banco_de_charadas.py` tem 314 linhas (aviso de arquivo acima de 300). Separar a casca em dois scripts fica como melhoria.
+       - **Próximo:** re-ataque da rodada 10 em `alvo14` (mover para a `main`), depois as etapas 12–15 do Mantis, o advise, o 15º ciclo e marcar a 4.1.
          - `partida.ts` tem 303 linhas (aviso de arquivo acima de 300; antes tinha 307).
        1. **3.63: feita.** Comandos: `ml/.venv/Scripts/python scripts/gerar_banco_de_charadas.py gerar --endereco http://127.0.0.1:8090 --por-celula 10 --saida notebooks/resultados/banco_de_charadas/candidatas.json` e `... publicar --candidatas <arq> --saida app/public/modelos/charadas_do_ze.json --gerado-em AAAA-MM-DD`. No worktree, use `PYTHONPATH=<worktree>/ml/src`. Detalhes originais da tarefa:
           - `ml/src/desenha_ml/banco_de_charadas.py`, núcleo puro:
