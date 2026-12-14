@@ -126,7 +126,7 @@ def test_banco_leva_so_aprovadas_no_formato_do_contrato() -> None:
     ]
     resultado = montar_banco(candidatas, "2026-11-20")
     assert isinstance(resultado, Ok)
-    assert resultado.valor == {
+    assert dict(resultado.valor) == {
         "modelo": "destilado",
         "gerado_em": "2026-11-20",
         "charadas": {"vaca": {"fácil": ["Quem dá leite e faz muuu?"]}},

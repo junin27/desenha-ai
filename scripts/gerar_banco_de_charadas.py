@@ -16,6 +16,7 @@ from pathlib import Path
 from typing import Final, Protocol
 
 from desenha_ml.banco_de_charadas import (
+    BancoDeCharadas,
     Candidata,
     PedidoDoLlama,
     candidatas_de_texto,
@@ -28,6 +29,7 @@ from desenha_ml.banco_de_charadas import (
 from desenha_ml.banco_de_charadas_revisao import (
     aplicar_revisoes,
     celulas_a_completar,
+    celulas_sem_aprovada,
     proxima_semente,
 )
 from desenha_ml.contratos import DICIONARIO_PADRAO, carregar_o_dicionario
@@ -94,10 +96,8 @@ def gerar_candidatas(
                 endereco, categoria, nivel, sementes, cliente, dicionario
             )
             descartes_totais.update(descartes)
-            candidatas = sem_repetidas([*candidatas, *novas])
-            _gravar(saida, candidatas)
-            print(
-                f"{categoria} {nivel}: {len(novas)} aceitas; descartes: {_resumo(descartes)}"
+            candidatas = _juntar_e_gravar(
+                saida, candidatas, novas, descartes, f"{categoria} {nivel}"
             )
     print(f"total de descartes por motivo: {_resumo(descartes_totais)}")
 
@@ -119,11 +119,23 @@ def completar_candidatas(
         novas, descartes = _gerar_celula(
             endereco, categoria, nivel, sementes, cliente, dicionario
         )
-        candidatas = sem_repetidas([*candidatas, *novas])
-        _gravar(saida, candidatas)
-        print(
-            f"{categoria} {nivel}: {len(novas)} aceitas; descartes: {_resumo(descartes)}"
+        candidatas = _juntar_e_gravar(
+            saida, candidatas, novas, descartes, f"{categoria} {nivel}"
         )
+
+
+def _juntar_e_gravar(
+    saida: Path,
+    candidatas: Sequence[Candidata],
+    novas: Sequence[Candidata],
+    descartes: Counter[str],
+    celula: str,
+) -> list[Candidata]:
+    """Grava depois de cada célula, para a geração retomar de onde parou."""
+    juntas = sem_repetidas([*candidatas, *novas])
+    _gravar(saida, juntas)
+    print(f"{celula}: {len(novas)} aceitas; descartes: {_resumo(descartes)}")
+    return juntas
 
 
 def _revisar(candidatas_caminho: Path, revisoes_caminho: Path) -> int:
@@ -135,8 +147,7 @@ def _revisar(candidatas_caminho: Path, revisoes_caminho: Path) -> int:
         else aplicar_revisoes(candidatas.valor, revisoes)
     )
     if isinstance(revisadas, Erro):
-        print(f"erro {revisadas.codigo}: {revisadas.detalhe}")
-        return 1
+        return _falhou(revisadas)
     _gravar(candidatas_caminho, revisadas.valor)
     print(f"{candidatas_caminho}: {len(revisoes)} revisões gravadas")
     return 0
@@ -215,22 +226,32 @@ def _resumo(descartes: Counter[str]) -> str:
     )
 
 
-def _publicar(candidatas_caminho: Path, saida: Path, gerado_em: str) -> int:
-    candidatas = candidatas_de_texto(candidatas_caminho.read_text(encoding="utf8"))
+def _publicar(argumentos: argparse.Namespace) -> int:
+    """Células sem aprovada entram em `na_reserva`: a rodada delas usa a reserva (D31)."""
+    candidatas = candidatas_de_texto(argumentos.candidatas.read_text(encoding="utf8"))
     if isinstance(candidatas, Erro):
-        print(f"erro {candidatas.codigo}: {candidatas.detalhe}")
-        return 1
-    banco = montar_banco(candidatas.valor, gerado_em)
+        return _falhou(candidatas)
+    categorias = categorias_do_jogo(argumentos.classes)
+    vazias = celulas_sem_aprovada(candidatas.valor, categorias, NIVEIS)
+    banco = montar_banco(candidatas.valor, argumentos.gerado_em, na_reserva=vazias)
     if isinstance(banco, Erro):
-        print(f"erro {banco.codigo}: {banco.detalhe}")
-        return 1
+        return _falhou(banco)
+    _gravar_banco(argumentos.saida, banco.valor)
+    return 0
+
+
+def _gravar_banco(saida: Path, banco: BancoDeCharadas) -> None:
     saida.parent.mkdir(parents=True, exist_ok=True)
     with saida.open("w", encoding="utf8", newline="\n") as arquivo:
-        arquivo.write(json.dumps(banco.valor, ensure_ascii=False, indent=2) + "\n")
-    celulas = banco.valor["charadas"].values()
+        arquivo.write(json.dumps(banco, ensure_ascii=False, indent=2) + "\n")
+    celulas = banco["charadas"].values()
     total = sum(len(lista) for niveis in celulas for lista in niveis.values())
-    print(f"{saida}: {total} charadas aprovadas publicadas")
-    return 0
+    print(f"{saida}: {total} aprovadas; {len(banco['na_reserva'])} células na reserva")
+
+
+def _falhou(erro: Erro) -> int:
+    print(f"erro {erro.codigo}: {erro.detalhe}")
+    return 1
 
 
 def _data_iso(texto: str) -> str:
@@ -242,20 +263,15 @@ def _construir_argumentos() -> argparse.ArgumentParser:
         description="Gera e publica o banco de charadas do Zé (D31)."
     )
     subcomandos = parser.add_subparsers(dest="comando", required=True)
-    gerar = subcomandos.add_parser(
-        "gerar", help="pede candidatas ao llama-server e grava o arquivo"
-    )
-    gerar.add_argument("--endereco", default=ENDERECO_PADRAO)
-    gerar.add_argument("--por-celula", type=int, default=POR_CELULA_PADRAO)
-    gerar.add_argument("--saida", type=Path, default=CANDIDATAS_PADRAO)
-    gerar.add_argument("--classes", type=Path, default=CLASSES_PADRAO)
-    completar = subcomandos.add_parser(
-        "completar", help="pede candidatas para as células sem aprovada"
-    )
-    completar.add_argument("--endereco", default=ENDERECO_PADRAO)
-    completar.add_argument("--por-celula", type=int, default=POR_CELULA_PADRAO)
-    completar.add_argument("--saida", type=Path, default=CANDIDATAS_PADRAO)
-    completar.add_argument("--classes", type=Path, default=CLASSES_PADRAO)
+    for comando, ajuda in (
+        ("gerar", "pede candidatas ao llama-server e grava o arquivo"),
+        ("completar", "pede candidatas para as células sem aprovada"),
+    ):
+        geracao = subcomandos.add_parser(comando, help=ajuda)
+        geracao.add_argument("--endereco", default=ENDERECO_PADRAO)
+        geracao.add_argument("--por-celula", type=int, default=POR_CELULA_PADRAO)
+        geracao.add_argument("--saida", type=Path, default=CANDIDATAS_PADRAO)
+        geracao.add_argument("--classes", type=Path, default=CLASSES_PADRAO)
     revisar = subcomandos.add_parser("revisar", help="grava as revisões nas candidatas")
     revisar.add_argument("--candidatas", type=Path, default=CANDIDATAS_PADRAO)
     revisar.add_argument("--revisoes", type=Path, required=True)
@@ -264,6 +280,7 @@ def _construir_argumentos() -> argparse.ArgumentParser:
     )
     publicar.add_argument("--candidatas", type=Path, default=CANDIDATAS_PADRAO)
     publicar.add_argument("--saida", type=Path, default=BANCO_PADRAO)
+    publicar.add_argument("--classes", type=Path, default=CLASSES_PADRAO)
     publicar.add_argument(
         "--gerado-em", type=_data_iso, required=True, help="AAAA-MM-DD"
     )
@@ -275,7 +292,7 @@ def main(
 ) -> int:
     argumentos = _construir_argumentos().parse_args(argv)
     if argumentos.comando == "publicar":
-        return _publicar(argumentos.candidatas, argumentos.saida, argumentos.gerado_em)
+        return _publicar(argumentos)
     if argumentos.comando == "revisar":
         return _revisar(argumentos.candidatas, argumentos.revisoes)
     dicionario = Dicionario(*carregar_o_dicionario(DICIONARIO_PADRAO))

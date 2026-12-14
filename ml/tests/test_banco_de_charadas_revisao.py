@@ -4,6 +4,7 @@ from desenha_ml.banco_de_charadas import Candidata
 from desenha_ml.banco_de_charadas_revisao import (
     aplicar_revisoes,
     celulas_a_completar,
+    celulas_sem_aprovada,
     chave_da_candidata,
     proxima_semente,
 )

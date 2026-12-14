@@ -47,6 +47,7 @@ class BancoDeCharadas(TypedDict):
     modelo: str
     gerado_em: str
     charadas: dict[str, dict[str, list[str]]]
+    na_reserva: list[list[str]]
 
 
 @dataclass(frozen=True)
@@ -120,18 +121,28 @@ def montar_banco(
     gerado_em: str,
     maximo_por_nivel: int = MAXIMO_POR_NIVEL,
     modelo: str = MODELO_PADRAO,
+    na_reserva: Sequence[tuple[str, str]] = (),
 ) -> Resultado[BancoDeCharadas]:
+    """`na_reserva` lista as células sem aprovada: a rodada delas usa a reserva (D31)."""
     for candidata in candidatas:
         conferida = conferir_a_revisao(candidata.revisao)
         if isinstance(conferida, Erro):
             return conferida
+    charadas = _charadas_aprovadas(candidatas, maximo_por_nivel)
+    celulas = [[categoria, nivel] for categoria, nivel in na_reserva]
+    return Ok(BancoDeCharadas(modelo=modelo, gerado_em=gerado_em, charadas=charadas, na_reserva=celulas))
+
+
+def _charadas_aprovadas(
+    candidatas: Sequence[Candidata], maximo_por_nivel: int
+) -> dict[str, dict[str, list[str]]]:
     charadas: dict[str, dict[str, list[str]]] = {}
     for candidata in candidatas:
         if candidata.revisao == REVISAO_APROVADA:
             lista = charadas.setdefault(candidata.categoria, {}).setdefault(candidata.nivel, [])
             if len(lista) < maximo_por_nivel:
                 lista.append(candidata.charada)
-    return Ok(BancoDeCharadas(modelo=modelo, gerado_em=gerado_em, charadas=charadas))
+    return charadas
 
 
 def conferir_a_revisao(revisao: str | None) -> Resultado[None]:

@@ -55,6 +55,19 @@ def celulas_a_completar(
     ]
 
 
+def celulas_sem_aprovada(
+    candidatas: Sequence[Candidata], categorias: Sequence[str], niveis: Sequence[str]
+) -> list[tuple[str, str]]:
+    """Células sem nenhuma charada aprovada; no banco publicado elas vão para a reserva (D31)."""
+    aprovadas = {(c.categoria, c.nivel) for c in candidatas if c.revisao == REVISAO_APROVADA}
+    return [
+        (categoria, nivel)
+        for categoria in categorias
+        for nivel in niveis
+        if (categoria, nivel) not in aprovadas
+    ]
+
+
 def proxima_semente(candidatas: Sequence[Candidata]) -> int:
     """Semente nova depois da maior já usada: a mesma semente repetiria a charada."""
     return max((candidata.semente for candidata in candidatas), default=-1) + 1
