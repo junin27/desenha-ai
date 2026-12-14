@@ -130,3 +130,18 @@ Se um servidor não puder ser aberto, o lançador SHALL encerrar os servidores j
 #### Scenario: Servidor base não abre
 - **WHEN** o servidor do Zé abre e o servidor base falha ao abrir
 - **THEN** o lançador encerra o servidor do Zé, não abre o navegador e sai com erro citando a porta 8081
+
+### Requirement: Teclas de saída presas no quiosque
+Enquanto o quiosque estiver aberto, o lançador SHALL prender no Windows as teclas que a página não consegue bloquear: Win, qualquer tecla com Alt, qualquer tecla com Ctrl (menos Ctrl+Shift+Z, que zera o placar) e as teclas F1 a F12 (menos F2, o painel técnico). A trava SHALL sair quando a demo encerra. Ctrl+Alt+Del segue livre para o operador (resíduo de 0cebfcf8, D32).
+
+#### Scenario: Alt+F4 no quiosque
+- **WHEN** o visitante aperta Alt+F4, Alt+Tab, Ctrl+W ou a tecla Win com o jogo aberto
+- **THEN** a tecla não chega ao Windows nem ao navegador, e o jogo continua na tela
+
+#### Scenario: Teclas do jogo passam
+- **WHEN** o visitante aperta as setas, Enter, Esc, F2 ou Ctrl+Shift+Z
+- **THEN** a tecla chega ao jogo como antes
+
+#### Scenario: Demo encerrada solta o teclado
+- **WHEN** a demo encerra, por erro ou pelo operador
+- **THEN** a trava sai e o teclado volta ao normal
