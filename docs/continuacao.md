@@ -404,7 +404,12 @@ Os três agentes foram parados. Cada branch está no GitHub (`origin/mantis13-*`
          - Conferido no navegador: a rodada 1 mostrou uma charada do banco na hora, com "Zé destilado".
          - **Falta o usuário conferir as 120 aprovadas** (D31: primeira passada pelo Claude, conferência final pelo usuário).
          - `scripts/gerar_banco_de_charadas.py` tem 314 linhas (aviso de arquivo acima de 300). Separar a casca em dois scripts fica como melhoria.
-       - **Próximo:** re-ataque da rodada 10 em `alvo14` (mover para a `main`), depois as etapas 12–15 do Mantis, o advise, o 15º ciclo e marcar a 4.1.
+       - **Rodada 10 do re-ataque (`alvo14` em `5e44ebb`):** 2d632162 fechado por construção (`VERIFIED_SECURE`). Relatório em `scratchpad/mantis/workspace/reattack_r10.md`.
+         - O narrador nunca é chamado para a charada.
+         - Banco publicado: 0 vazamentos e 0 bloqueadas, com Python igual ao TS.
+         - `npm test` 1414/1414, desempenho 2/2, pytest verde.
+         - Resíduo corrigido (`116f78c`): três charadas de reserva tinham palavra inexistente (cochoada, descapis, Segita). Um teste do build agora confere toda a reserva com o dicionário.
+       - **Em andamento:** etapas 12 a 15 e o advise do 14º ciclo (agente Haiku). Depois vem o 15º ciclo completo e a marcação da 4.1.
          - `partida.ts` tem 303 linhas (aviso de arquivo acima de 300; antes tinha 307).
        1. **3.63: feita.** Comandos: `ml/.venv/Scripts/python scripts/gerar_banco_de_charadas.py gerar --endereco http://127.0.0.1:8090 --por-celula 10 --saida notebooks/resultados/banco_de_charadas/candidatas.json` e `... publicar --candidatas <arq> --saida app/public/modelos/charadas_do_ze.json --gerado-em AAAA-MM-DD`. No worktree, use `PYTHONPATH=<worktree>/ml/src`. Detalhes originais da tarefa:
           - `ml/src/desenha_ml/banco_de_charadas.py`, núcleo puro:
