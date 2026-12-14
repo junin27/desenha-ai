@@ -133,7 +133,7 @@
 
 - [x] 3.62 Teste e correção: texto corrido, hífen inteiro, máscara com corrida de pontuação e nos sinônimos, composto flexionado, inversão de derivado, sinônimos e sufixos novos, no Python e no TypeScript (rodada 8: 2d632162, D30)
 
-- [ ] 3.63 Teste e correção: funções puras do banco de charadas (pedido ao llama-server, leitura da candidata, descarte automático, montagem do banco só com aprovadas) e script de geração (rodada 9: 2d632162, D31)
+- [x] 3.63 Teste e correção: funções puras do banco de charadas (pedido ao llama-server, leitura da candidata, descarte automático, montagem do banco só com aprovadas) e script de geração (rodada 9: 2d632162, D31)
 
 - [ ] 3.64 Gerar as candidatas com o GGUF Q8_0 do Zé, revisar cada uma e publicar `charadas_do_ze.json` (D31)
 
