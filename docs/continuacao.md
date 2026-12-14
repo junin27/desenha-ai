@@ -412,7 +412,14 @@ Os três agentes foram parados. Cada branch está no GitHub (`origin/mantis13-*`
        - **14º ciclo concluído (14/12).** Relatório em `docs/revisao-de-codigo-2026-12-04/mantis-ciclo-14-relatorio.md`, dossiê em `mantis-ciclo-14-remediacao.md`. O estado do Mantis está na passada 3.
          - A calibragem deu 0cebfcf8 MEDIUM 5.6, a cadeia 5689ea51 MEDIUM 3.9, e os outros LOW.
          - O advise diz que 8daad04f, d48d4e70 e 402528b2 já estão corrigidos no código. O único resíduo real é o do 0cebfcf8: Alt+F4, Win, Alt+Tab e Ctrl+W saem do quiosque.
-         - Resposta: D32 e as tarefas 3.67 e 3.68. O gancho de teclado do Windows prende essas teclas enquanto o quiosque está aberto. Um agente Haiku está implementando em `wt13/lanc14`.
+         - Resposta: D32 e as tarefas 3.67 e 3.68, feitas e juntadas na `main`.
+           - `scripts/teclado_do_quiosque.py` instala um gancho `WH_KEYBOARD_LL` que engole Win, Alt+qualquer tecla, Ctrl+qualquer tecla (menos Ctrl+Shift+Z) e F1 a F12 (menos F2). A regra pura está em `desenha_ml.demo.teclas_do_quiosque`.
+           - O lançador liga a trava depois de abrir o navegador e a solta em toda saída.
+           - A lembrança da Alt e da Win vale 1,5 s, para uma subida perdida no Ctrl+Alt+Del não prender as setas.
+           - O operador sai com Ctrl+Alt+Del.
+           - Conferido com o gancho real: instala, lê os eventos e remove.
+           - Falta ensaiar no quiosque de verdade, com o Chrome e o Edge: Alt+F4, Win, Alt+Tab e Ctrl+W não podem sair do jogo.
+           - `ml/tests/test_script_lancador_fakes.py` tem 354 linhas (aviso de arquivo acima de 300).
        - **Depois:** 15º ciclo completo (estágios 0 a 15 e advise) sobre a `main` com a D32, até zero achado aberto. Então, marcar a 4.1.
          - `partida.ts` tem 303 linhas (aviso de arquivo acima de 300; antes tinha 307).
        1. **3.63: feita.** Comandos: `ml/.venv/Scripts/python scripts/gerar_banco_de_charadas.py gerar --endereco http://127.0.0.1:8090 --por-celula 10 --saida notebooks/resultados/banco_de_charadas/candidatas.json` e `... publicar --candidatas <arq> --saida app/public/modelos/charadas_do_ze.json --gerado-em AAAA-MM-DD`. No worktree, use `PYTHONPATH=<worktree>/ml/src`. Detalhes originais da tarefa:
