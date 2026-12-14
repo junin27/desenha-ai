@@ -17,7 +17,7 @@ from desenha_ml.demo.dono_da_porta import ESTADO_ESCUTANDO
 from desenha_ml.demo.manifesto import ArquivoDaDemo, Manifesto
 from desenha_ml.demo.politicas import aplicar_politicas
 from desenha_ml.demo.servidores import GIB, EntradasDoPlano
-from desenha_ml.resultado import Ok
+from desenha_ml.resultado import Erro, Ok, Resultado
 
 PASTA_DOS_SCRIPTS = Path(__file__).parents[2] / "scripts"
 LIMITE_DE_SONOS = 1000  # o laço real encerra antes; passar disto é laço sem fim
@@ -58,6 +58,23 @@ class ProcessoFalso:
         return 0
 
 
+class TravaFalsaDoQuiosque:
+    """Trava do teclado de mentira: conta ligar e desligar, e pode recusar ao ligar (sem o gancho real)."""
+
+    def __init__(self, erro: Erro | None = None) -> None:
+        self.erro = erro
+        self.ligadas = 0
+        self.desligadas = 0
+
+    def ligar(self) -> Resultado[None]:
+        self.ligadas += 1
+        return self.erro if self.erro is not None else Ok(None)
+
+    def desligar(self) -> Resultado[None]:
+        self.desligadas += 1
+        return Ok(None)
+
+
 class CenarioDoLancador:
     """Mundo simulado: relógio que avança com o sono, servidores que sobem e uma tabela TCP fixa."""
 
@@ -74,6 +91,7 @@ class CenarioDoLancador:
         self.jobs_do_navegador: list[object] = []
         self.navegador_sai_logo = False
         self.navegador_falha = False
+        self.trava = TravaFalsaDoQuiosque()
         self.job: object = None
         self.dormidas = 0
         self.aos_dormir: Callable[[CenarioDoLancador], None] = lambda _cenario: None
@@ -129,6 +147,7 @@ def _preparar(script: Any, cenario: CenarioDoLancador) -> None:
         "llama-server.exe", "ze.gguf", 1, "base.gguf", 1, "jogo", 16 * GIB
     )
     script.iniciar_no_job = spawn
+    script.TravaDeTeclado = lambda: cenario.trava  # o gancho real nunca é instalado num teste
     script.porta_livre = lambda _porta: cenario.portas_livres
     script.sondar_health = lambda _porta: "pronto"
     script.modelo_confere = lambda _porta, _modelo: True
