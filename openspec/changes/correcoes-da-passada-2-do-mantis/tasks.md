@@ -140,8 +140,8 @@
 - [x] 3.65 Teste e correção: porta e adaptador do banco, `obterCharada` sorteia do banco com conferência e reserva, sem chamar o narrador; teste de distribuição do banco (D31)
 
 - [x] 3.66 Teste e correção: "anana" e "plane" na lista de sinônimos (rodada 9, D31)
-- [ ] 3.67 Teste e correção: regra pura das teclas presas no quiosque (`desenha_ml.demo.teclas_do_quiosque`) (0cebfcf8, D32)
-- [ ] 3.68 Teste e correção: gancho de teclado do Windows na casca e trava ligada pelo lançador enquanto o quiosque está aberto, solta ao encerrar (0cebfcf8, D32)
+- [x] 3.67 Teste e correção: regra pura das teclas presas no quiosque (`desenha_ml.demo.teclas_do_quiosque`) (0cebfcf8, D32)
+- [x] 3.68 Teste e correção: gancho de teclado do Windows na casca e trava ligada pelo lançador enquanto o quiosque está aberto, solta ao encerrar (0cebfcf8, D32)
 
 ## 4. Conferência
 
