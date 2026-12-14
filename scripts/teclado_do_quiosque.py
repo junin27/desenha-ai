@@ -36,6 +36,9 @@ TECLAS_PARA_BAIXO = (WM_KEYDOWN, WM_SYSKEYDOWN)
 TECLAS_QUE_O_SISTEMA_NAO_VE = TECLAS_DO_ALT + TECLAS_DA_WIN
 SEGUNDOS_PARA_INSTALAR = 5.0
 SEGUNDOS_PARA_DESLIGAR = 5.0
+# Alt ou Win segurada se repete sozinha bem antes disso; sem repetir, a subida se perdeu (Ctrl+Alt+Del, D32)
+MILISSEGUNDOS_DA_TECLA_PRESA = 1500
+VOLTA_DO_RELOGIO_DO_WINDOWS = 2**32  # o momento do evento é um DWORD em milissegundos
 CODIGO_DE_ERRO_DA_TRAVA: Final = "teclado_sem_trava"
 
 CallbackDeTecla = Callable[[int, int, int], int]
@@ -45,6 +48,7 @@ CallbackDeTecla = Callable[[int, int, int], int]
 class EventoDeTecla:
     vk: int
     alt_no_sistema: bool
+    momento_ms: int = 0
 
 
 class APIDoTeclado(Protocol):
@@ -79,7 +83,7 @@ class TravaDeTeclado:
         self._id_da_thread = 0
         self._codigo_de_falha = 0
         self._instalada = threading.Event()
-        self._teclas_presas: set[int] = set()
+        self._teclas_presas: dict[int, int] = {}
 
     def ligar(self) -> Resultado[None]:
         self._thread = threading.Thread(target=self._executar, daemon=True)
@@ -136,7 +140,7 @@ class TravaDeTeclado:
         if codigo < 0:
             return self._proxima_tecla(codigo, wparam, lparam)
         evento = self._api.ler_evento(lparam)
-        self._lembrar_alt_e_win(evento.vk, wparam)
+        self._lembrar_alt_e_win(evento, wparam)
         if engolir_tecla(evento.vk, self._modificadores(evento)):
             return ENGOLIR_A_TECLA
         return self._proxima_tecla(codigo, wparam, lparam)
@@ -144,26 +148,36 @@ class TravaDeTeclado:
     def _proxima_tecla(self, codigo: int, wparam: int, lparam: int) -> int:
         return self._api.proxima_tecla(self._gancho, codigo, wparam, lparam)
 
-    def _lembrar_alt_e_win(self, vk: int, wparam: int) -> None:
-        if vk not in TECLAS_QUE_O_SISTEMA_NAO_VE:
+    def _lembrar_alt_e_win(self, evento: EventoDeTecla, wparam: int) -> None:
+        if evento.vk not in TECLAS_QUE_O_SISTEMA_NAO_VE:
             return
         if wparam in TECLAS_PARA_BAIXO:
-            self._teclas_presas.add(vk)
+            self._teclas_presas[evento.vk] = evento.momento_ms
         else:
-            self._teclas_presas.discard(vk)
+            self._teclas_presas.pop(evento.vk, None)
 
     def _modificadores(self, evento: EventoDeTecla) -> Modificadores:
         return Modificadores(
-            ctrl=self._segurada(TECLAS_DO_CONTROL),
-            alt=evento.alt_no_sistema or self._segurada(TECLAS_DO_ALT),
-            shift=self._segurada(TECLAS_DO_SHIFT),
-            win=self._segurada(TECLAS_DA_WIN),
+            ctrl=self._segurada(TECLAS_DO_CONTROL, evento.momento_ms),
+            alt=evento.alt_no_sistema
+            or self._segurada(TECLAS_DO_ALT, evento.momento_ms),
+            shift=self._segurada(TECLAS_DO_SHIFT, evento.momento_ms),
+            win=self._segurada(TECLAS_DA_WIN, evento.momento_ms),
         )
 
-    def _segurada(self, grupo: tuple[int, ...]) -> bool:
+    def _segurada(self, grupo: tuple[int, ...], agora_ms: int) -> bool:
         return any(
-            vk in self._teclas_presas or self._api.tecla_pressionada(vk) for vk in grupo
+            self._presa_ha_pouco(vk, agora_ms) or self._api.tecla_pressionada(vk)
+            for vk in grupo
         )
+
+    def _presa_ha_pouco(self, vk: int, agora_ms: int) -> bool:
+        """A descida lembrada só vale enquanto a tecla segurada ainda se repetiria (D32)."""
+        descida = self._teclas_presas.get(vk)
+        if descida is None:
+            return False
+        decorrido = (agora_ms - descida) % VOLTA_DO_RELOGIO_DO_WINDOWS
+        return decorrido <= MILISSEGUNDOS_DA_TECLA_PRESA
 
 
 class _KbdllHookStruct(ctypes.Structure):
@@ -243,6 +257,7 @@ class APIDoWindows:
         return EventoDeTecla(
             vk=int(estrutura.vkCode),
             alt_no_sistema=bool(estrutura.flags & LLKHF_ALTDOWN),
+            momento_ms=int(estrutura.time),
         )
 
     def tecla_pressionada(self, vk: int) -> bool:
