@@ -29,6 +29,8 @@ CodigoDeErro = Literal[
     "download_incompleto",
     "arquivo_ausente",
     "arquivo_adulterado",
+    "charada_vazou",
+    "revisao_invalida",
 ]
 
 
