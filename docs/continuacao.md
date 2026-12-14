@@ -387,7 +387,12 @@ Os três agentes foram parados. Cada branch está no GitHub (`origin/mantis13-*`
      - **Retomada em 14/12:** o GitHub não tinha nada novo.
        - 3.63 juntada na `main` (`343b808`).
        - A geração da 3.64 está rodando nesta máquina: `notebooks/resultados/banco_de_charadas/candidatas.json`, com 10 por célula. A casca retoma de onde parou, porque pula as células já gravadas.
-       - A 3.65 está com um agente Haiku em `wt13/lanc14`.
+       - 3.65 juntada na `main` (`2720a15`).
+         - A charada sai do banco: porta `BancoDeCharadas`, adaptador `infrastructure/banco/banco-de-arquivo.ts`, `obterCharada` sem narrador e com nova conferência.
+         - Até o banco ser publicado, a rodada usa a reserva.
+         - O teste `tests/distribuicao/banco-de-charadas.test.ts` fica pulado enquanto `charadas_do_ze.json` não existe.
+         - A 3.65 só é marcada `[x]` depois de publicar o banco.
+         - `partida.ts` tem 303 linhas (aviso de arquivo acima de 300; antes tinha 307).
        1. **3.63: feita.** Comandos: `ml/.venv/Scripts/python scripts/gerar_banco_de_charadas.py gerar --endereco http://127.0.0.1:8090 --por-celula 10 --saida notebooks/resultados/banco_de_charadas/candidatas.json` e `... publicar --candidatas <arq> --saida app/public/modelos/charadas_do_ze.json --gerado-em AAAA-MM-DD`. No worktree, use `PYTHONPATH=<worktree>/ml/src`. Detalhes originais da tarefa:
           - `ml/src/desenha_ml/banco_de_charadas.py`, núcleo puro:
             - `corpo_do_pedido(categoria, nivel, semente)`: POST `/completion` com `prompt_de_inferencia(entrada_charada(...))`, `n_predict` 300, `stop` [PARADA], `temperature` 0.6, `seed`, `stream` False;
