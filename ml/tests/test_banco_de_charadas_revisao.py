@@ -1,7 +1,12 @@
 """Requisito "Banco gerado pelo Zé e revisado" (D31): revisão registrada por arquivo e células completadas."""
 
 from desenha_ml.banco_de_charadas import Candidata
-from desenha_ml.banco_de_charadas_revisao import aplicar_revisoes, celulas_a_completar, chave_da_candidata, proxima_semente
+from desenha_ml.banco_de_charadas_revisao import (
+    aplicar_revisoes,
+    celulas_a_completar,
+    chave_da_candidata,
+    proxima_semente,
+)
 from desenha_ml.resultado import Erro, Ok
 
 
@@ -15,7 +20,9 @@ def test_chave_da_candidata_junta_categoria_nivel_e_semente() -> None:
 
 def test_aplicar_revisoes_grava_a_revisao_em_cada_candidata_citada() -> None:
     candidatas = [_candidata("vaca", "fácil", 0), _candidata("vaca", "fácil", 1)]
-    revisadas = aplicar_revisoes(candidatas, {"vaca|fácil|0": "aprovada", "vaca|fácil|1": "recusada: confusa"})
+    revisadas = aplicar_revisoes(
+        candidatas, {"vaca|fácil|0": "aprovada", "vaca|fácil|1": "recusada: confusa"}
+    )
     assert isinstance(revisadas, Ok)
     assert [candidata.revisao for candidata in revisadas.valor] == ["aprovada", "recusada: confusa"]
 

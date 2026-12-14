@@ -122,7 +122,7 @@ def montar_banco(
     modelo: str = MODELO_PADRAO,
 ) -> Resultado[BancoDeCharadas]:
     for candidata in candidatas:
-        conferida = _conferir_a_revisao(candidata.revisao)
+        conferida = conferir_a_revisao(candidata.revisao)
         if isinstance(conferida, Erro):
             return conferida
     charadas: dict[str, dict[str, list[str]]] = {}
@@ -134,7 +134,7 @@ def montar_banco(
     return Ok(BancoDeCharadas(modelo=modelo, gerado_em=gerado_em, charadas=charadas))
 
 
-def _conferir_a_revisao(revisao: str | None) -> Resultado[None]:
+def conferir_a_revisao(revisao: str | None) -> Resultado[None]:
     if revisao is None or revisao == REVISAO_APROVADA:
         return Ok(None)
     if revisao.startswith(PREFIXO_DE_RECUSA) and normalizar_espacos(revisao[len(PREFIXO_DE_RECUSA) :]):

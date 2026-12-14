@@ -180,7 +180,9 @@ def _candidatas_com_revisoes(revisoes: Sequence[str | None]) -> list[Candidata]:
 
 def test_revisar_grava_as_revisoes_no_arquivo_de_candidatas(script: ModuleType, tmp_path: Path) -> None:
     candidatas = tmp_path / "candidatas.json"
-    candidatas.write_text(candidatas_para_texto([Candidata("gato", "fácil", "Quem mia?", "p", 5, None)]), encoding="utf8")
+    candidatas.write_text(
+        candidatas_para_texto([Candidata("gato", "fácil", "Quem mia?", "p", 5, None)]), encoding="utf8"
+    )
     revisoes = tmp_path / "revisoes.json"
     revisoes.write_text(json.dumps({"gato|fácil|5": "aprovada"}), encoding="utf8")
     assert script.main(["revisar", "--candidatas", str(candidatas), "--revisoes", str(revisoes)]) == 0
@@ -198,7 +200,9 @@ def test_revisar_com_candidata_inexistente_nao_grava_nada(script: ModuleType, tm
     assert candidatas.read_text(encoding="utf8") == original
 
 
-def test_completar_pede_so_as_celulas_sem_aprovada_com_sementes_novas(script: ModuleType, tmp_path: Path) -> None:
+def test_completar_pede_so_as_celulas_sem_aprovada_com_sementes_novas(
+    script: ModuleType, tmp_path: Path
+) -> None:
     saida = tmp_path / "candidatas.json"
     existentes = [
         Candidata("gato", "fácil", "Quem mia?", "p", 30, "aprovada"),
