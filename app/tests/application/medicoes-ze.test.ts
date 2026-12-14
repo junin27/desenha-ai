@@ -1,6 +1,13 @@
 import { APELIDO_DE_TESTE } from "./apelido-de-teste";
 import { describe, expect, it } from "vitest";
-import { falaDoZe, NarradorFalso, probabilidadesCom, RelogioFalso, TOTAL_DE_CATEGORIAS } from "./dubles";
+import {
+  charadaDoBanco,
+  falaDoZe,
+  NarradorFalso,
+  probabilidadesCom,
+  RelogioFalso,
+  TOTAL_DE_CATEGORIAS,
+} from "./dubles";
 import { montarPartida } from "./montagem";
 import { contarFalasDaPartida } from "../../src/application/contador-de-falas";
 import { MedicoesDaSessao } from "../../src/application/medicoes-da-sessao";
@@ -92,16 +99,16 @@ describe("contagem das falas da partida por modelo", () => {
     ],
   ]);
 
-  it("conta charada do Zé, charada de reserva e discordância no modelo que foi pedido", async () => {
-    const { partida, narrador: narradorFalso, classificador } = montarPartida();
+  // Requisito "Charada da rodada vem do banco revisado" (D31): a charada vem do banco e não é pedido ao modelo.
+  it("a charada do banco não conta como pedido ao Zé; o veredito conta no modelo que foi pedido", async () => {
+    const { partida, narrador: narradorFalso, classificador, banco } = montarPartida();
     const medicoes = new MedicoesDaSessao();
     contarFalasDaPartida(partida, medicoes);
     // A montagem usa o NarradorFalso direto; aqui o pedido é registrado à mão, como o NarradorMedido faria.
     const pedir = (): void => {
       medicoes.registrarPedido("destilado");
     };
-    narradorFalso.programarFala(falaDoZe("Hum", "Charada: Dá leite. Quem é?"));
-    pedir();
+    banco.programar("vaca", "fácil", charadaDoBanco("Dá leite. Quem é?"));
     await partida.comecar(APELIDO_DE_TESTE);
     partida.desenhar();
     const terceiro = Array.from({ length: TOTAL_DE_CATEGORIAS }, (_, i) => [0.2, 0.4, 0.3][i] ?? 0.1 / 27);
@@ -110,11 +117,8 @@ describe("contagem das falas da partida por modelo", () => {
     narradorFalso.programarFala(falaDoZe("Cravou", "VEREDITO: ACERTOU\nNARRAÇÃO: Boa!"));
     pedir();
     await partida.pronto();
-    expect(medicoes.retrato.porModelo.destilado).toMatchObject({
-      falasDoZe: 1,
-      reservas: 1,
-      discordancias: 1,
-    });
+    // Só o veredito foi pedido ao modelo; a charada veio do banco e não entra nessa contagem.
+    expect(medicoes.retrato.porModelo.destilado).toMatchObject({ falasDoZe: 0, reservas: 1 });
   });
 
   it("rodada sem traço não conta reserva (o Zé nem foi chamado)", async () => {

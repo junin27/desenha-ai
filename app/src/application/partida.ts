@@ -22,6 +22,7 @@ import { TravaDaFalaAoVivo } from "./trava-da-fala-ao-vivo";
 const DESENHO_COMPLETO = 1;
 import { ESTADO_INICIAL, type EstadoDaPartida } from "./estado-da-partida";
 import type {
+  BancoDeCharadas,
   Cancelamento,
   ClassificadorDeDesenho,
   NarradorDoJogo,
@@ -38,6 +39,8 @@ export interface DependenciasDaPartida {
   readonly relogio: Relogio;
   readonly sorteador: Sorteador;
   readonly reserva: ReservaDoZe;
+  /** Charadas que o Zé gerou e o time revisou (D31); a rodada não pede charada ao modelo ao vivo. */
+  readonly banco: BancoDeCharadas;
   readonly dicionario: DicionarioPendente;
 }
 
@@ -182,17 +185,10 @@ export class Partida {
 
   private async iniciarRodada(rodada: number): Promise<void> {
     this.mudar({ etapa: "charada", rodada, charada: undefined });
-    const { narrador, reserva, dicionario } = this.dependencias;
+    const { banco, reserva, dicionario } = this.dependencias;
     const categoria = this.nomeDaCategoria(rodada);
     this.travaDaFala.reiniciar();
-    const charada = await obterCharada(
-      narrador,
-      reserva,
-      categoria,
-      nivelDaRodada(rodada),
-      this.mostrarFala,
-      dicionario,
-    );
+    const charada = await obterCharada(banco, reserva, categoria, nivelDaRodada(rodada), dicionario);
     this.mudar({ charada, falaAoVivo: undefined });
   }
 

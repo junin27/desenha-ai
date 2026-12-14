@@ -1,6 +1,7 @@
 import { ok } from "../../src/domain/resultado";
 import { CONSULTA_QUE_ACEITA_TUDO } from "./dubles";
 import {
+  BancoFalso,
   ClassificadorControlado,
   ClassificadorFalso,
   NarradorFalso,
@@ -23,6 +24,7 @@ export interface PartidaDeTeste {
   readonly partida: Partida;
   readonly classificador: ClassificadorFalso;
   readonly classificadorControlado: ClassificadorControlado;
+  readonly banco: BancoFalso;
   readonly narrador: NarradorFalso;
   readonly placar: PlacarEmMemoria;
   readonly relogio: RelogioFalso;
@@ -33,6 +35,7 @@ export interface PartidaDeTeste {
 export function montarPartida(
   ordemDoSorteio: readonly number[] = [0, 1, 2],
   comClassificadorControlado = false,
+  banco = new BancoFalso(),
 ): PartidaDeTeste {
   const classificadorControlado = new ClassificadorControlado();
   const classificador = new ClassificadorFalso();
@@ -48,6 +51,7 @@ export function montarPartida(
       classificador: comClassificadorControlado ? classificadorControlado : classificador,
       sorteador: new SorteadorFixo(ordemDoSorteio),
       reserva: new ReservaFalsa(),
+      banco,
       dicionario: Promise.resolve(ok(CONSULTA_QUE_ACEITA_TUDO)),
     },
     { categorias: CATEGORIAS, pesoDaCnn: PESO_DA_CNN },
@@ -56,5 +60,5 @@ export function montarPartida(
   partida.aoMudar((estado) => {
     if (etapas.at(-1) !== estado.etapa) etapas.push(estado.etapa);
   });
-  return { partida, ...dubles, classificadorControlado, etapas };
+  return { partida, ...dubles, banco, classificadorControlado, etapas };
 }

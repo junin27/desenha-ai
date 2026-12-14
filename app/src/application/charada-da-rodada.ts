@@ -1,12 +1,12 @@
 import { textoBloqueado } from "../domain/ze/bloqueio";
 import { vaza } from "../domain/rodada/vazamento";
-import { entradaCharada, lerCharada, lerFala, NIVEIS, type Nivel } from "../domain/ze/conversa";
+import { NIVEIS, type Nivel } from "../domain/ze/conversa";
 import type { CharadaDaRodada } from "./estado-da-partida";
 import type { ConsultaDoDicionario, ErroDeDicionario } from "../domain/dicionario/consulta";
 import { falha, type Resultado } from "../domain/resultado";
-import type { ModeloDoZe, NarradorDoJogo, OuvinteDaFala, ReservaDoZe } from "./portas";
+import type { BancoDeCharadas, ReservaDoZe } from "./portas";
 
-/** Tempo que a charada do Zé espera o dicionário carregar; passado, a charada ao vivo vai para a reserva (D28). */
+/** Tempo que a rodada espera o dicionário carregar para conferir a charada do banco; passado, vai para a reserva (D28). */
 export const TEMPO_LIMITE_DO_DICIONARIO_MS = 5000;
 
 export type DicionarioPendente = Promise<Resultado<ConsultaDoDicionario, ErroDeDicionario>>;
@@ -41,43 +41,47 @@ export function nivelDaRodada(rodada: number): Nivel {
 }
 
 /**
- * Pede a charada ao Zé e cai na reserva se ele falhar, sair do formato ou vazar a palavra secreta
- * (spec `partida`, "Charada com reserva").
+ * Conferência final de uma charada antes de ir para a tela (D31, com D28 e D11): a palavra secreta não aparece,
+ * nem pelo dicionário nem por disfarce, e nenhum termo da lista de bloqueio entra. O banco já passou pelo build;
+ * esta conferência é a defesa em profundidade no jogo.
+ */
+export function charadaPassaConferencia(
+  categoria: string,
+  texto: string,
+  consulta: ConsultaDoDicionario,
+): boolean {
+  return !vaza(categoria, texto, consulta) && !textoBloqueado(texto);
+}
+
+/**
+ * Sorteia a charada da rodada no banco revisado do Zé (D31). Sem dicionário, a conferência não roda, então vale
+ * a reserva; sem charada do banco que passe, também. O narrador não é chamado: a charada aparece sem esperar o modelo.
  *
  * @example
- * await obterCharada(narrador, reserva, "vaca", "fácil", aoLer); // { texto, origem: "ze" | "reserva" }
+ * await obterCharada(banco, reserva, "vaca", "fácil", dicionario); // { texto, origem: "ze" | "reserva" }
  */
 export async function obterCharada(
-  narrador: NarradorDoJogo,
+  banco: BancoDeCharadas,
   reserva: ReservaDoZe,
   categoria: string,
   nivel: Nivel,
-  aoLer: OuvinteDaFala,
   dicionario: DicionarioPendente,
 ): Promise<CharadaDaRodada> {
-  const doZe = await charadaDoZe(narrador, categoria, nivel, aoLer, dicionario);
-  if (doZe !== undefined) return { texto: doZe.texto, origem: "ze", modelo: doZe.modelo };
+  const doBanco = await charadaDoBanco(banco, categoria, nivel, dicionario);
+  if (doBanco !== undefined) return { texto: doBanco.texto, origem: "ze", modelo: doBanco.modelo };
   return { texto: reserva.charada(categoria), origem: "reserva" };
 }
 
-async function charadaDoZe(
-  narrador: NarradorDoJogo,
+async function charadaDoBanco(
+  banco: BancoDeCharadas,
   categoria: string,
   nivel: Nivel,
-  aoLer: OuvinteDaFala,
   dicionario: DicionarioPendente,
-): Promise<{ texto: string; modelo: ModeloDoZe | undefined } | undefined> {
-  // sem dicionário a charada ao vivo não é conferida, então nem chega a pedir ao Zé (falha fechada, D28)
+): Promise<{ texto: string; modelo: CharadaDaRodada["modelo"] } | undefined> {
+  // sem dicionário nem a charada do banco é conferida, então a rodada vai direto para a reserva (falha fechada, D28)
   const consulta = await esperarDicionario(dicionario);
   if (!consulta.ok) return undefined;
-  const entrada = entradaCharada(categoria, nivel);
-  if (!entrada.ok) return undefined;
-  const resposta = await narrador.falar(entrada.valor, aoLer);
-  if (!resposta.ok) return undefined;
-  const fala = lerFala(resposta.valor.texto);
-  const charada = fala.ok ? lerCharada(fala.valor.resposta) : fala;
-  // palavrão na charada também cai na reserva (8º ciclo do Mantis, D11)
-  if (!charada.ok || vaza(categoria, charada.valor, consulta.valor) || textoBloqueado(charada.valor))
-    return undefined;
-  return { texto: charada.valor, modelo: resposta.valor.modelo };
+  return banco
+    .charadas(categoria, nivel)
+    .find((candidata) => charadaPassaConferencia(categoria, candidata.texto, consulta.valor));
 }

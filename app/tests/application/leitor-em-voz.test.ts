@@ -1,6 +1,6 @@
 import { APELIDO_DE_TESTE } from "./apelido-de-teste";
 import { describe, expect, it } from "vitest";
-import { falaDoZe, PreferenciasEmMemoria, ReservaFalsa, VozFalsa } from "./dubles";
+import { charadaDoBanco, falaDoZe, PreferenciasEmMemoria, ReservaFalsa, VozFalsa } from "./dubles";
 import { montarPartida } from "./montagem";
 import { ConversaComOZe } from "../../src/application/conversa-com-o-ze";
 import { LeitorEmVoz } from "../../src/application/leitor-em-voz";
@@ -22,9 +22,10 @@ describe("o que o Zé fala", () => {
     expect(voz.falas).toEqual(["Charada de reserva da vaca"]);
   });
 
-  it("pensamento não é falado, só o texto final", async () => {
-    const { partida, narrador, voz } = montar();
-    narrador.programarFala(falaDoZe("Malhada e mansa", "Charada: Dá leite. Quem é?"));
+  // Requisito "Charada da rodada vem do banco revisado" (D31): a charada do banco é lida como texto final.
+  it("a charada do banco é falada uma vez, como texto final", async () => {
+    const { partida, banco, voz } = montar();
+    banco.programar("vaca", "fácil", charadaDoBanco("Dá leite. Quem é?"));
     await partida.comecar(APELIDO_DE_TESTE);
     expect(voz.falas).toEqual(["Dá leite. Quem é?"]);
   });

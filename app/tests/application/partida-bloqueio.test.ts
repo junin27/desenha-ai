@@ -1,9 +1,8 @@
 import { APELIDO_DE_TESTE } from "./apelido-de-teste";
 import { describe, expect, it } from "vitest";
-import { falaDoZe, probabilidadesCom } from "./dubles";
+import { charadaDoBanco, falaDoZe, probabilidadesCom } from "./dubles";
 import { montarPartida } from "./montagem";
 import { criarDesenho } from "../../src/domain/desenho/desenho";
-import type { LeituraParcial } from "../../src/domain/ze/conversa";
 
 // Spec julgamento-do-desenho, "Fala do Zé na partida passa pela lista de bloqueio" (correcoes-da-passada-2-do-mantis, D11)
 const DESENHO = criarDesenho([
@@ -28,21 +27,16 @@ describe("Requisito: Fala do Zé na partida passa pela lista de bloqueio", () =>
     expect(partida.estado.resultados[0]?.narracao).not.toContain("porra");
   });
 
-  it("test_charada_com_palavrao_vira_reserva", async () => {
-    const { partida, narrador } = montarPartida();
-    narrador.programarFala(falaDoZe("Hum", "Charada: Dá leite pra caralho. Quem é?"));
+  // Requisito "Charada da rodada vem do banco revisado" (D31): o banco passa pela mesma lista de bloqueio.
+  it("test_charada_do_banco_com_palavrao_e_trocada_pela_proxima", async () => {
+    const { partida, banco } = montarPartida();
+    banco.programar(
+      "vaca",
+      "fácil",
+      charadaDoBanco("Dá leite pra caralho. Quem é?"),
+      charadaDoBanco("Dá leite e muge. Quem é?"),
+    );
     await partida.comecar(APELIDO_DE_TESTE);
-    expect(partida.estado.charada).toEqual({ texto: "Charada de reserva da vaca", origem: "reserva" });
-  });
-
-  it("test_fala_ao_vivo_bloqueada_some", async () => {
-    const { partida, narrador } = montarPartida();
-    narrador.programarFala(falaDoZe("Que merda de bicho", "Charada: Dá leite. Quem é?"));
-    const leituras: LeituraParcial[] = [];
-    partida.aoMudar((estado) => {
-      if (estado.falaAoVivo !== undefined) leituras.push(estado.falaAoVivo);
-    });
-    await partida.comecar(APELIDO_DE_TESTE);
-    expect(leituras.some((leitura) => leitura.pensamento.includes("merda"))).toBe(false);
+    expect(partida.estado.charada?.texto).toBe("Dá leite e muge. Quem é?");
   });
 });

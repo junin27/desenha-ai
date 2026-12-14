@@ -8,7 +8,7 @@ import { conferirParidade } from "./application/autoteste-de-paridade";
 import { ClassificadorMedido } from "./application/classificador-medido";
 import { contarFalasDaConversa, contarFalasDaPartida } from "./application/contador-de-falas";
 import { type DicionarioPendente, esperarDicionario } from "./application/charada-da-rodada";
-import type { Sorteador } from "./application/portas";
+import type { BancoDeCharadas, Sorteador } from "./application/portas";
 import { ConversaComOZe } from "./application/conversa-com-o-ze";
 import { LeitorEmVoz } from "./application/leitor-em-voz";
 import { MedicoesDaSessao } from "./application/medicoes-da-sessao";
@@ -17,6 +17,7 @@ import { NarradorMedido } from "./application/narrador-medido";
 import { Partida } from "./application/partida";
 import type { ClassificadorDeDesenho, ModeloDoZe, Relogio } from "./application/portas";
 import { buscarJson } from "./infrastructure/arquivos/buscar-json";
+import { bancoVazio, carregarBancoDeCharadas } from "./infrastructure/banco/banco-de-arquivo";
 import { carregarDicionario } from "./infrastructure/dicionario/dicionario-de-arquivo";
 import { lerCasosDeParidade } from "./infrastructure/arquivos/casos-de-paridade";
 import { lerClassesDoJogo, type ClassesDoJogo } from "./infrastructure/arquivos/classes-do-jogo";
@@ -85,9 +86,10 @@ async function iniciar(raiz: HTMLElement): Promise<void> {
   // O dicionário carrega em paralelo; a reserva espera o mesmo carregamento (D28).
   const dicionario = carregarDicionario(buscar, `${PASTA_DOS_MODELOS}/dicionario`);
   const reserva = await montarReserva(sorteador, dicionario);
+  const banco = await montarBanco(sorteador);
   const classificador = new ClassificadorMedido(redes.valor, medicoes, relogio);
   const partida = new Partida(
-    { classificador, narrador, placar, relogio, sorteador, reserva, dicionario },
+    { classificador, narrador, placar, relogio, sorteador, reserva, banco, dicionario },
     { categorias: classes.nomesDasCategorias, pesoDaCnn: classes.pesoDaCnn },
   );
   const conversa = new ConversaComOZe(narrador, reserva, () => partida.estado.etapa === "inicio");
@@ -235,6 +237,14 @@ async function lerClasses(): Promise<ClassesDoJogo | string> {
   const arquivo = await buscarJson(buscar, `${PASTA_DOS_MODELOS}/classes.json`);
   const classes = arquivo.ok ? lerClassesDoJogo(arquivo.valor) : arquivo;
   return classes.ok ? classes.valor : classes.erro.detalhe;
+}
+
+/** Sem o banco publicado o jogo segue: a rodada cai na reserva, e o aviso vai para o console (D31). */
+async function montarBanco(sorteador: Sorteador): Promise<BancoDeCharadas> {
+  const banco = await carregarBancoDeCharadas(buscar, `${PASTA_DOS_MODELOS}/charadas_do_ze.json`, sorteador);
+  if (banco.ok) return banco.valor;
+  console.warn("Banco de charadas indisponível:", banco.erro.detalhe);
+  return bancoVazio(sorteador);
 }
 
 /** Sem o arquivo de charadas o jogo segue: a reserva usa a charada genérica (e avisa no console). */

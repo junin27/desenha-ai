@@ -1,6 +1,8 @@
 import type { ConsultaDoDicionario } from "../../src/domain/dicionario/consulta";
 import type {
+  BancoDeCharadas,
   Cancelamento,
+  CharadaDoBanco,
   ClassificadorDeDesenho,
   ErroDoClassificador,
   ErroDoNarrador,
@@ -19,7 +21,7 @@ import type { Desenho } from "../../src/domain/desenho/desenho";
 import { falha, ok, type Resultado } from "../../src/domain/resultado";
 import type { PartidaNoPlacar } from "../../src/domain/rodada/pontuacao";
 import type { Veredito } from "../../src/domain/rodada/veredito";
-import { lerParcial } from "../../src/domain/ze/conversa";
+import { lerParcial, type Nivel } from "../../src/domain/ze/conversa";
 
 export const TOTAL_DE_CATEGORIAS = 30;
 
@@ -207,6 +209,34 @@ export class ReservaFalsa implements ReservaDoZe {
   respostaBloqueada(): string {
     return "Resposta de bloqueio";
   }
+}
+
+/** Charada do banco de teste, com o modelo que a gerou (o destilado, salvo indicação). */
+export function charadaDoBanco(
+  texto: string,
+  modelo: CharadaDoBanco["modelo"] = "destilado",
+): CharadaDoBanco {
+  return { texto, modelo };
+}
+
+/** Banco com as charadas programadas por categoria e nível, na ordem dada; guarda o que foi pedido. */
+export class BancoFalso implements BancoDeCharadas {
+  readonly consultas: string[] = [];
+  private readonly estoque = new Map<string, readonly CharadaDoBanco[]>();
+
+  programar(categoria: string, nivel: Nivel, ...charadas: CharadaDoBanco[]): this {
+    this.estoque.set(chaveDoBanco(categoria, nivel), charadas);
+    return this;
+  }
+
+  charadas(categoria: string, nivel: Nivel): readonly CharadaDoBanco[] {
+    this.consultas.push(chaveDoBanco(categoria, nivel));
+    return this.estoque.get(chaveDoBanco(categoria, nivel)) ?? [];
+  }
+}
+
+function chaveDoBanco(categoria: string, nivel: Nivel): string {
+  return `${categoria}/${nivel}`;
 }
 
 /** Registra o que foi falado e calado, na ordem. */
