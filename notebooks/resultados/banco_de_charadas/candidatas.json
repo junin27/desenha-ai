@@ -8374,5 +8374,357 @@
     "pensamento": "Nivel medio com estilo de rodeio. O que eh, tem trinta e quatro gotas, tem capa de couro e nao tem trinta e quatro pernas. Descartar o fato de ter trinta e quatro pernas e focar na forma de trapezio.",
     "semente": 1325,
     "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "fácil",
+    "charada": "O que é, tem pele vermelha e casca dura, mas no desenho fica bonita e suculenta?",
+    "pensamento": "Adivinha de rodas, sô! Tem pele vermelha e fruta de casca dura, mas no desenho fica bonita e suculenta. Foco em pele vermelha, casca dura e fruta que dá gosto.",
+    "semente": 1326,
+    "revisao": "recusada: pele vermelha"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "fácil",
+    "charada": "O desenhista desenhou um peao de madeira carregando um saco de fruta na cabeça, uai!",
+    "pensamento": "Para o nível facil, preciso de uma descriçao simples como no passeio. O desenhista usara a peao e o gado, uai.",
+    "semente": 1327,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "fácil",
+    "charada": "Segura, sô! Olha que peão, tem duas pernas e casca verde que brilha no jardim, sô!",
+    "pensamento": "Nível fácil com estilo de rodeio. Fato: ela tem casca dura e sabor bom. Características visuais: duas pernas, casca verde.",
+    "semente": 1328,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "fácil",
+    "charada": "O que é, tem casca branca verde e vermelha, desse tamanho de pé e de bão?",
+    "pensamento": "O desafio é encontrar a expressão mais simples que chama a imagem de banana. O leitor tem 30 segundos para descrever o que é. Pensei em fruta com casca branca, verde e vermelha. Uai, o que é?",
+    "semente": 1329,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "fácil",
+    "charada": "Segura, bateu o pé no chao e caiu bonita, mas nao falo o nome, sô!",
+    "pensamento": "Nivel facil com estilo de rodeio. Pistas simples sobre fruta bonita e saboroso, sem falar o nome.",
+    "semente": 1330,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "fácil",
+    "charada": "Olha que casca verde e fruta verde bonita, a gente acha que é uma bola de madeira, sô!",
+    "pensamento": "O desafio é fácil e estilo de rodeio. Preciso usar o fato de que a banana tem casca e fruta verde. Falar de casca verde e fruta verde em roça.",
+    "semente": 1332,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "fácil",
+    "charada": "O que é, tem casca verde e é fruta doce que pega o pão?",
+    "pensamento": "O desafio era fácil, estilo de roça. Vou usar o nome próprio banana direto, sem adivinhação. Características como casca verde e fruta doce.",
+    "semente": 1333,
+    "revisao": "recusada: vaga e frase confusa"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "fácil",
+    "charada": "Segura peao, desenha a fruta vermelha que esta com casca e embaça a arena!",
+    "pensamento": "Nivel facil com animacao simples. O estilo de cordel de cordel. Falar de fruta madura, vermelha e com casca, igual a uma bola na arena.",
+    "semente": 1334,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "fácil",
+    "charada": "Segura peao, desenha uma forma verde e vermelha de couro que tem sabor forte no meio, sô!",
+    "pensamento": "O desenho de hoje é banana. O nivel facil pede um rascunho simples. Preciso lembrar as cores: verde e vermelho. O jeito mais facil e desenhar a forma com um bocado de couro verde e vermelho.",
+    "semente": 1335,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "fácil",
+    "charada": "O que é, tem casca e fica na mesa desse jeitinho?",
+    "pensamento": "O nível é fácil e a palavra é banana. Preciso pensar em algo simples como fruta ou algo que o cachorro come. O jeito mais simples é fruta, mas o desenho tem que ter mais estilo.",
+    "semente": 1336,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "fácil",
+    "charada": "O que é, tem casca vermelha, gosta de sol e não tem pele?",
+    "pensamento": "O desafio é fácil de adivinhar com adivinha de roça. Preciso de rimas simples sem metafora. Uai, a banana é fruta vermelha que gosta de sol e tem casca bonita.",
+    "semente": 1337,
+    "revisao": "recusada: casca vermelha"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "fácil",
+    "charada": "O que é, vem da terra, cresce na terra, dá o sabor doce e está no porto do Rio Verde?",
+    "pensamento": "Adivinha de cordel, uai. As frutas do Rio Verde, o fruto mais cê vê no jardim. Vou usar o tom de cordel e o tom de goiano.",
+    "semente": 1338,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "fácil",
+    "charada": "O que é, tem casca bruta e tem sabor de bom gosto, mas quando corta o casco o interior fica verde bonito e bom demais?",
+    "pensamento": "Nivel facil com estilo de rodeio. Vou usar o fato de que a banana tem casca e fruta verde. O que as crianas pensam quando desenharam?",
+    "semente": 1339,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "fácil",
+    "charada": "O que é, cresce em árvore e cai na terra, sô? Segura o pé, vai virar uma fruta bonita e rica demais!",
+    "pensamento": "O desafio era fácil com o estilo de rodeio. O animal é frutal e cresce em árvore. Vou usar a forma de fruta e o som de cair no chão.",
+    "semente": 1340,
+    "revisao": "recusada: vaga, serve para qualquer fruta"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "fácil",
+    "charada": "Segura peao, essa fruta verde vem de uma cabra que vive no lago e tem sete cascas.",
+    "pensamento": "Nivel facil com estilo de rodeio. Preciso usar o fato de que o rabisco é fruta, sem falar o nome. O estilo de rodeio é de desenhar a fruta na arena.",
+    "semente": 1342,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "fácil",
+    "charada": "O que é, tem corpo de uva e casca de castanho, mas não tem nariz, nem cabeça e não tem bicho que veste o peão?",
+    "pensamento": "O desafio é fácil, nível facil. Vou usar o animal da fruta, o uva, para falar da banana de maneira simples e animada.",
+    "semente": 1343,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "fácil",
+    "charada": "Uai, desenha o que é: fruta verde com casca grossa que cai na arena e chora doce!",
+    "pensamento": "Nivel facil com estilo de rodeio. Bate umas palavras que nao sao bananeira, como fruta ou fruta verde. Vou usar a metafora de uai.",
+    "semente": 1344,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "fácil",
+    "charada": "O que é, fruta redonda, casca verde e um nariz verde no meio, sô?",
+    "pensamento": "Nivel facil com estilo de rodeio. Uai, o que é, fruta redonda com casca verde e um nariz verde no meio?",
+    "semente": 1346,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "fácil",
+    "charada": "Tem o mesmo peso que uma pedra de cima, o sabor mais leve do mundo e a cor mais bonita do rio.",
+    "pensamento": "Nivel facil com estilo de rodeio. Foco na fruta e no fato de que ela tem o mesmo peso que uma pedra. Uai, vai ficar bonito e facil de adivinhar.",
+    "semente": 1347,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "fácil",
+    "charada": "Olha o bicho de peão com coroa vermelha e bicho de caipira cheio de fruta vermelha, sô!",
+    "pensamento": "O desafio é fácil e estilo rodeio. Vou usar a coroa e o bicho de peão para descrever a banana facilmente. O tom deve ser animado e simples, sem engano.",
+    "semente": 1348,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "fácil",
+    "charada": "O que é, tem casca verde e folhas verdes, mas não chora e não tem pele de madeira?",
+    "pensamento": "O desafio é fácil, nível facil. Preciso pensar em algo simples que todos entendem. Banana é fruta verde com casca. Uai, vai usar casca verde e folhas verdes.",
+    "semente": 1349,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "fácil",
+    "charada": "O que é, cresce em árvore e tem um pé murchinho no chão?",
+    "pensamento": "O desafio era fácil e visual. O animal é uma fruta que cresce em árvore. O nome é banana. Vou usar a imagem de uma banana murcha em pé no chão.",
+    "semente": 1351,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "fácil",
+    "charada": "O que é, tem casca e caroço, e o caboclo gosta de comer?",
+    "pensamento": "Para o nível fácil em mini roça, preciso de uma adivinha simples que não use o verbo. Uai, o que é, tem casca, caroço e um fruto doce que o caboclo gosta de comer?",
+    "semente": 1352,
+    "revisao": "recusada: caroço é falso"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "fácil",
+    "charada": "O que é, cresce em uma árvore, tem casca dura e sabor doce, mas não tem peças no chão?",
+    "pensamento": "O que é, cresce em uma árvore, tem casca dura e sabor doce, mas não tem peças no chão?",
+    "semente": 1353,
+    "revisao": "recusada: vaga, serve para qualquer fruta"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "fácil",
+    "charada": "Uma peãozada de casca vermelha, sem bicho, mas que tem o doce mais gostoso do mundo. Segura o peão, sô!",
+    "pensamento": "O desenho é simples, com duas orelhas e uma casca vermelha. O estilo é clássico de rodeio, sem animações. Preciso focar na peãozada e na casca vermelha.",
+    "semente": 1355,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "fácil",
+    "charada": "O que é, bate na terra e dá o bão do bão, mas não tem martelo nem teto?",
+    "pensamento": "O desafio é fácil de adivinhar, usando o verbo bate. O jeito mais simples é dizer que o bate é a peão que bate o martelo. O tom é animado e direto.",
+    "semente": 1357,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "fácil",
+    "charada": "O que é, verde e cresce em terra, tem casca e sabor doce?",
+    "pensamento": "O desafio era fácil em 3linhas. O que é, verde, cresce em terra, tem casca e sabor doce?",
+    "semente": 1358,
+    "revisao": "recusada: vaga, serve para qualquer fruta"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "fácil",
+    "charada": "É a fruta que cai no rio e carrega a mesa pra agua do chuva, sô!",
+    "pensamento": "O desafio é fácil de adivinhar. Pistas diretas: fruta amarela, carregando água, casca dura. O jeito mais simples é dizer que é a fruta que cai pra agua do chuva e carrega a mesa do rio.",
+    "semente": 1360,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "fácil",
+    "charada": "O bicho da carne não tem pele, é fruto maduro que sai da terra vermelha e bom demais pra qualquer carneiro.",
+    "pensamento": "Adivinha de 3 linhas sobre fruta. Vou usar o tom de rodeio e a metáfora de fruto maduro. O bicho da carne não tem pele e é bom demais.",
+    "semente": 1361,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "fácil",
+    "charada": "Segura peão, desenhe o rabisco de pé, bateu o pés na terra e caiu no chao, mas o rabisco tem o mesmo jeito de cair, sô.",
+    "pensamento": "Para o nível fácil com estilo de rodeio, preciso de uma metáfora simples e animada. O rabisco tem 15 cliques, e o desenho é de uma banana. Vou focar na fruta em pé, sô.",
+    "semente": 1362,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "fácil",
+    "charada": "Olha o peao de madrugada no pasto verde, com duas pernas coloridas e um olhar curioso, sô! O que é?",
+    "pensamento": "Nivel facil com estilo de rodeio. Caracteristicas: fruta, verde, peao, desenho. Cenário: fazenda com cabra e um peao.",
+    "semente": 1363,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "fácil",
+    "charada": "Segure o martelo e olha o pingo de lama, sô! Tem um bão na fruta que a lama arreda!",
+    "pensamento": "Charada nivel facil, estilo rodeio. Tem que ter adivinha direta de forma animada. Uai, banana é fruta, mas no rodeio passamos por um pingo de lama. Bateu o martelo!",
+    "semente": 1364,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "fácil",
+    "charada": "O que é, gosta de andar na terra e vive no porto, mas é fruta que chora água doce e sai bonita pela janela?",
+    "pensamento": "O desafio era banana em nível fácil. Pela regra (1) e (2), preciso usar metáfora simples e animação de movimento. Banana é fruta que gosta de andar e se encaixa no porto. Uai, essa vai ficar bonita.",
+    "semente": 1365,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "xícara de café",
+    "nivel": "médio",
+    "charada": "O que e, tem trinta e dois baldes de terra e uma tigela que carrega o bicho que come a terra?",
+    "pensamento": "Para o nivel medio em cordel, preciso de uma questao que desafie o leitor a imaginar o objeto. O que e, comeca com uma tigela, tem trinta e dois baldes e tem um bicho que come a terra?",
+    "semente": 1367,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "xícara de café",
+    "nivel": "médio",
+    "charada": "O que é, tem dois copos e no bicho tem uma tristeza no nariz e uma cebola azulada no capim?",
+    "pensamento": "Adivinha o que é: objeto com dois copos, uma tristeza no bicho e uma cebola azulada no capim. O nível é médio, focando na estrutura e na expressão facial do bicho.",
+    "semente": 1370,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "xícara de café",
+    "nivel": "médio",
+    "charada": "O que é, tem creme fresco e chora fogo quando o peão chora um pouco?",
+    "pensamento": "Para o nível médio em cordel, preciso de uma desambiguação simples sobre a xícara de café. O segredo é o café quente ou frio. Vou falar sobre o creme e o choro de fogo que acorda o peão.",
+    "semente": 1382,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "xícara de café",
+    "nivel": "médio",
+    "charada": "Olha o animal com quatro patas bonito, o couro desbotado, e o chapeu de couro que acolhe a agua fervendo, sô.",
+    "pensamento": "Nivel medio em estilo de rodeio, focando na agua fervendo e o cheiro forte. Vou usar o fato de que o rabisco tem quatro patas e o chapeu de couro.",
+    "semente": 1383,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "xícara de café",
+    "nivel": "médio",
+    "charada": "Pescador, o que é, bebe-se com o dedo e tem água quente, mas o que é?",
+    "pensamento": "Nível médio em mini causo. Fatos: usa água quente, tem café em formato de grão, bebe-se com o dedo. Tem que chamar o pescador e a chocalho.",
+    "semente": 1387,
+    "revisao": "recusada: bebe-se com o dedo"
+  },
+  {
+    "categoria": "xícara de café",
+    "nivel": "médio",
+    "charada": "O que é, tem formato de copo, é madeira e tem água quente que escorre para o chão, mas é comida que nos ajuda a ficar forte?",
+    "pensamento": "Nível médio sobre xícara de café. Características: formato de copo, bebida quente, recinto. Vou focar no formato e no fato de ser uma refeição. Vou usar o estilo de uai.",
+    "semente": 1395,
+    "revisao": "recusada: de madeira e comida que deixa forte"
+  },
+  {
+    "categoria": "xícara de café",
+    "nivel": "médio",
+    "charada": "O que é, tem água e cebola sem chamar por nome, mas o que é, sô?",
+    "pensamento": "Adivinha de dois versos, rimando. Uai, o estilo é poético e o desenho é uma xícara cheia de café com uma cebola no fundo.",
+    "semente": 1398,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "xícara de café",
+    "nivel": "médio",
+    "charada": "O que é, tem dois tampões, um teto e é o chapeu do ceu que abriga o peão no dia?",
+    "pensamento": "Nível médio em miniatura. Características: formato de copo, com duas tampas e um teto. Uso de metafora: o chapeu de couro do ceu que abriga o peão sem falar. As cordelas de fato são o café e o chapeu.",
+    "semente": 1402,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "xícara de café",
+    "nivel": "médio",
+    "charada": "O que é, tem chapeu de couro e bica de couro, mas o fogo nao queima, e o peao o arrecada?",
+    "pensamento": "Nivel medio com estilo de rodeio. O que é, tem chapeu de couro e bica de couro, mas o fogo nao queima. O roca de peao e o bicho do dia. Vou falar sobre o bicho de couro que nao queima, mas o peao o arrecada.",
+    "semente": 1403,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "xícara de café",
+    "nivel": "médio",
+    "charada": "O que é, tem beique e fumo que cai do teto e o bicho come o que deixa na borda?",
+    "pensamento": "Nivel medio com estilo de rodeio. Preciso de metáforas simples sobre o beique, o café e o fumo.",
+    "semente": 1404,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "xícara de café",
+    "nivel": "médio",
+    "charada": "O que e, bicho de ouro que cai no chao e madeira bonita que guarda o calor do sol?",
+    "pensamento": "Nivel medio, estilo de cordel. Preciso de uma metafora simples sem nome direto. Uai, o bicho de ouro e a madeira que cai do voo. O que e?",
+    "semente": 1405,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
   }
 ]
