@@ -7534,5 +7534,845 @@
     "pensamento": "Nivel dificil, estilo de rodeio. O que é que tem trinta e dois pés, cai no chao e não tem cabeca?",
     "semente": 1188,
     "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "cobra",
+    "nivel": "médio",
+    "charada": "Olha a fogo que não fala, tem pele dura e tem o que é no meio da arena, bate o nariz e anda no escuro.",
+    "pensamento": "O nível médio é para quem tem um pouco de experiência, mas não é muito fácil. A cobra tem pele dura e fogo, mas não fala. Duas pistas diretas, mas não suficientes para o desenho.",
+    "semente": 1189,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "cobra",
+    "nivel": "médio",
+    "charada": "Segura o bicho, peão, que na roça de verão rasteja sem chão e tem cabeça de pedra.",
+    "pensamento": "Nível médio, estilo de rodeio. Fato: cobra tem cabeça em forma de pedra. Metáfora: roça de verão, rastejando no chão. Foco no peão.",
+    "semente": 1190,
+    "revisao": "aprovada"
+  },
+  {
+    "categoria": "cobra",
+    "nivel": "médio",
+    "charada": "O que é, tem casca verde e olhos brilhantes que a sombra protege quando o sol cai?",
+    "pensamento": "Para o nível médio em cordel, vou usar o fato da casca e dos olhos brilhantes. O rima vai ser simples para os jurados. O foco é a cobra e a sombra que ela traz.",
+    "semente": 1191,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "cobra",
+    "nivel": "médio",
+    "charada": "O que é, animal de peão que vai no chão, mata a gente no meio da noite e cê chora quando cai?",
+    "pensamento": "Adivinha o que é, peão, que anda de pé e mata a gente no chão, cê sabe?",
+    "semente": 1192,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "cobra",
+    "nivel": "médio",
+    "charada": "O que é, tem trinta e duas pernas e não tem pés, mas enreda a corda pra ficar firme no chão?",
+    "pensamento": "Nível médio em miniatura. Tem que usar metáfora direta sobre o desenho, sem falar o nome. Comparar a cobra com o bicho que enreda a corda ou o bicho que come peão.",
+    "semente": 1193,
+    "revisao": "recusada: trinta e duas pernas"
+  },
+  {
+    "categoria": "cobra",
+    "nivel": "médio",
+    "charada": "Segura peao, que a coruja voa no lugar certo e fuma o fogo!",
+    "pensamento": "Nivel medio com estilo de rodeio. Preciso usar a coruja e o fogo, e descrever o animal que anda no lugar certo.",
+    "semente": 1194,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "cobra",
+    "nivel": "médio",
+    "charada": "O que e, tem pele escura e fogo no nariz, canta bonito e vira rato no escuro?",
+    "pensamento": "Nivel medio com estilo de rodeio. Preciso de uma metafora sobre a cobra que nao descreve direto, mas sim o comportamento e a forma. Pela historia, o estilo de rodeio é cordel, e o corte e cordel.",
+    "semente": 1195,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "cobra",
+    "nivel": "médio",
+    "charada": "Olho branco no meio, escamas brancas que cintilam no escuro e fala agua na noite, sô!",
+    "pensamento": "Nivel medio com adivinha de vo. O animal tem escamas, chora e chora agua, sô. Pistas: olho branco, escamas, falar agua.",
+    "semente": 1196,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "cobra",
+    "nivel": "médio",
+    "charada": "O que é, tem pele escamosa que canta para o sol e desenha um traço no peito que finge ser fogo?",
+    "pensamento": "Nível médio em miniatura. Foco na pele escamosa e no fogo que ela desenha no peito. Vou usar o fato de que ela canta para o sol e desenha um traço no peito.",
+    "semente": 1197,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "cobra",
+    "nivel": "médio",
+    "charada": "Uma fera de la fora que pisa agua gelada e deitada no rio, sô! O que e?",
+    "pensamento": "Nivel medio, estilo de roça. As cordelas do Rio Verde falam de uma peao que desce o rio e pisa agua gelada. O jeito é mostrar que a cobra e uma fera de la fora, que pisa agua gelada, e deitada no rio.",
+    "semente": 1198,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "cobra",
+    "nivel": "médio",
+    "charada": "O que é, tem pele grossa e cabeca de ouro, canta forte no mato e fica deitada no chao de vez em quando?",
+    "pensamento": "Nivel medio com estilo de rodeio. Falar do animal em cima da arena, sem descrever o rabo. O foco e na pele e na cabeca, usando metáforas simples como ferradura e orelha.",
+    "semente": 1199,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "cobra",
+    "nivel": "médio",
+    "charada": "Tem pele que não é de madeira nem de tecido e come ar que não é de risco nem de fumaça, mas é o que a gente chama de arquitetura da Terra.",
+    "pensamento": "O desafio é médio e o jeito mais simples é comparar a cobra com um animal que tem pele e come ar. O animal que tem pele e come ar é a arquitetura da Terra, sô. O fato de a cobra ter pele e come ar não é casual.",
+    "semente": 1200,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "cobra",
+    "nivel": "médio",
+    "charada": "O que é, tem fogo no pe, chora veneno e anda de noite?",
+    "pensamento": "O desafio era de nivel medio com estilo de rodeio. Preciso de uma pergunta sobre o fato de ser venenosa e de falar de fogo no pe. O animaçao eh de um raciocinio simples, focando no fato de ter veneno e de falar de fogo.",
+    "semente": 1201,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "cobra",
+    "nivel": "médio",
+    "charada": "O que é, tem pele escura que fumaça quando cai no chão?",
+    "pensamento": "O desafio é mediano, focando na pele escura e na fumaça quando cai em terra. O bicho tem escamas e vira fogo no chão. Uai, vai falar sobre a pele escura e a fumaça que sai quando ela cai.",
+    "semente": 1202,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "cobra",
+    "nivel": "médio",
+    "charada": "Cê vê um fogo brilhante na noite, sô, mas não fale o nome, bora desenhar o animal que arreda o rabo e acende o fogo na escuridão.",
+    "pensamento": "Para o nível médio, preciso de uma descrição de voz ou comportamento. Cê sabe que a cobra tem olhos brilhantes e arretou o rabo. Vou falar sobre o fogo que ela faz na noite, sem falar o nome.",
+    "semente": 1203,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "cobra",
+    "nivel": "médio",
+    "charada": "O que é, tem corpo vermelho que chora fogo e tem escamas que bichos deslizam no chão?",
+    "pensamento": "Adivinha o que é: animal que tem corpo vermelho, escamas e bico curto. Características: cobra.",
+    "semente": 1204,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "cobra",
+    "nivel": "médio",
+    "charada": "O que é, tem escamas negras e vive no mangue, mas não tem nariz nem bicho de chifre?",
+    "pensamento": "Adivinha de rodas, sô! Vou usar o fato de que a cobra tem escamas e vive em mangue. Cê usa o desenho de uma cobra para o palpite, mas não mostra o rabisco direto.",
+    "semente": 1205,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "cobra",
+    "nivel": "médio",
+    "charada": "Olha o luar de fogo que passa por cima do rio, bate o fogo na terra e fica vermelho, mas não morre, sô.",
+    "pensamento": "Nivel medio, estilo de cordel. Preciso de metáfora sobre o animal com duas partes. Cada verso tem quatro rimas. Vou usar a metáfora de luar de fogo.",
+    "semente": 1206,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "cobra",
+    "nivel": "médio",
+    "charada": "O que é, animal com corpo serpenteado, escamas e ronronando no calor do sol, que vive no pasto e deixa a terra mais verde?",
+    "pensamento": "Adivinha o que é: animal com corpo serpenteado, escamas e ronronando no calor do sol. Pistas: roça, terra, sombra. Uai, pra ficar bonito, o que é?",
+    "semente": 1207,
+    "revisao": "recusada: ronronar é de gato"
+  },
+  {
+    "categoria": "cobra",
+    "nivel": "médio",
+    "charada": "O que é, rasteja no chão, tem cabeça e bico, chora no escuro e engolir o sol inteiro?",
+    "pensamento": "Adivinha de cordel estilo goiano: rasteja no chão, tem cabeça e bico, chora no escuro, engolir o sol inteiro. Uai, cobra é animal de rasteio que vive no deserto.",
+    "semente": 1208,
+    "revisao": "recusada: bico é falso"
+  },
+  {
+    "categoria": "cobra",
+    "nivel": "difícil",
+    "charada": "O bicho que pinta o sol com fogo na pele, canta a noite sem voz e deita o peao em cima do vento, sô!",
+    "pensamento": "Para o nivel dificil em cordel, preciso de um rima de dois versos com rimas finas e metáforas simples sobre a cobra. O estilo cordel nao tem acento, portanto preciso ficar muito cuidadoso com a rimas e a pontuacao.",
+    "semente": 1212,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "cobra",
+    "nivel": "difícil",
+    "charada": "O que é, tem bica na cabeça e risco na pele que cai de noite e sai de madrugada? Uai, o que é, sô?",
+    "pensamento": "Nível difícil, estilo de rodeio. Características: bica, risco na pele, fumos. Vou focar no risco e no fato de ela descer da noite para a madrugada.",
+    "semente": 1213,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "cobra",
+    "nivel": "difícil",
+    "charada": "Olha o bicho que tem pele dura e sangra veneno, cê tem corpo vermelho e é veneno no peito.",
+    "pensamento": "O nível difícil pede rimas de cordel. Preciso rimar a cobra com algo que tem pele e vira veneno. Uai, bora rimar com o bicho que tem pele dura e sangra veneno.",
+    "semente": 1214,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "cobra",
+    "nivel": "difícil",
+    "charada": "Olha o fogo que não tem fogo, o vento que não tem vento, o trem que não tem locomotiva, o cavalo que não tem cavalo. O que é?",
+    "pensamento": "Adivinha de cordel: Olha o fogo que não tem fogo, o vento que não tem vento, o trem que não tem locomotiva, o cavalo que não tem cavalo. O que é?",
+    "semente": 1215,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "cobra",
+    "nivel": "difícil",
+    "charada": "Olha no peito o fogo que arde e cai no chão na brisa. O animal tem o corpo curvado e a cauda de fogo, sô!",
+    "pensamento": "Adivinha de roça: Olha no peito o fogo que arde e cai no chão na brisa. O animal tem o corpo curvado e a cauda de fogo. O jeito é chamar o bicho de fogo que cai no chão.",
+    "semente": 1216,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "cobra",
+    "nivel": "difícil",
+    "charada": "O que é, tem fogo em seu corpo e não fuma, mas quando a sombra vem ela vem fofinha e chora água de bico?",
+    "pensamento": "Nível difícil, estilo de adivinhação. Metáforas sobre o fogo e a sombra. As cordelas são o foco principal.",
+    "semente": 1218,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "cobra",
+    "nivel": "difícil",
+    "charada": "Olha o olho brilhante que a gente vê no deserto e o nariz que brilha no escuro, sô! O que é?",
+    "pensamento": "Nível difícil em miniatura, focando em olhos brilhantes e fogo no nariz. Uso o estilo de cordel da região para desafiar o locutor.",
+    "semente": 1219,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "cobra",
+    "nivel": "difícil",
+    "charada": "O que é, come água e comida, vira fogo e chora lá no meio da mata?",
+    "pensamento": "Nível difícil em mini causo, focando na fome. O fato de precisar de água e comida ajuda, mas o que é? Vou usar o fato de precisar de água e comida no desenho.",
+    "semente": 1220,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "cobra",
+    "nivel": "difícil",
+    "charada": "O que é, não tem peão no cio, mas tem sete vértebras e chora de fogo?",
+    "pensamento": "Adivinha de roça que tem sete vértebras, chora de fogo e não tem peão no cio. Pista: O animal que não tem peão no cio mas tem sete vértebras e chora de fogo é o cê.",
+    "semente": 1221,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "cobra",
+    "nivel": "difícil",
+    "charada": "O que é, tem orelhas e olhos brilhantes, fala baixo e não tem boca?",
+    "pensamento": "Nível difícil em miniatura. Fato: cobra tem orelhas e olhos brilhantes. Pergunta: O que é, tem orelhas e olhos brilhantes?",
+    "semente": 1222,
+    "revisao": "recusada: orelhas é falso"
+  },
+  {
+    "categoria": "cobra",
+    "nivel": "difícil",
+    "charada": "O que é, tem corpo espetado, duas patas e chora veneno quando o sol bate na arena?",
+    "pensamento": "Adivinha de rodas, sô. Pela descrição, o animal tem corpo espetado, duas patas e chora veneno. Preciso destacar o fato de ele virar o corpo no meio do caminho.",
+    "semente": 1223,
+    "revisao": "recusada: duas patas"
+  },
+  {
+    "categoria": "cobra",
+    "nivel": "difícil",
+    "charada": "O que aparece na arena sem passar por baixo da arena e voa no rio?",
+    "pensamento": "Nivel dificil, estilo de rodeio. O fato de a cobra passar por baixo da arena e nadar no rio, mas nao aparecer no desenho. O enigma e sobre o fato de ela nao aparecer mas aparece na arena.",
+    "semente": 1224,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "cobra",
+    "nivel": "difícil",
+    "charada": "O que é, tem fogo no peito e sombra no corpo, cê vê o fogo mas não vê o corpo?",
+    "pensamento": "Nivel dificil, estilo charada. Metáfora sobre o fogo e a sombra. Pela regra (1, 2, 3) e estilo de rodeio, usa foco na sombra e fogo.",
+    "semente": 1225,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "cobra",
+    "nivel": "difícil",
+    "charada": "Duas escamas, barba e fome no nariz, sô! Esse desenho tem o estilo do rato que come o ceu.",
+    "pensamento": "O nivel dificil e desenhar de olhos fechados, sem falar. Preciso focar no fato de que a cobra tem escamas e barbas e tem a expressao de fome. Vou usar o fato de ela ter escamas e barba.",
+    "semente": 1226,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "cobra",
+    "nivel": "difícil",
+    "charada": "Olha o bicho que anda no escuro e chora veneno pra gente, uai, o que é?",
+    "pensamento": "Nivel dificil em mini roca, sem desenhar. Caracteristicas: cor escura, veneno, canto agudo. Falar de sombra e falar que o desenho vai acertar o bicho.",
+    "semente": 1228,
+    "revisao": "aprovada"
+  },
+  {
+    "categoria": "sol",
+    "nivel": "difícil",
+    "charada": "O que eh, nao tem formacao, luz branca que ilumina tudo sem ter luz?",
+    "pensamento": "Nivel dificil em forma de charada. O que é, nao tem formacao, luz branca que ilumina tudo?",
+    "semente": 1229,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "sol",
+    "nivel": "difícil",
+    "charada": "O que é, brilha no meio do céu e não tem peão mas é o maior amigo da terra?",
+    "pensamento": "Adivinha de vó, sô. O sol é o astro mais brilhante do sistema solar, mas o desenho tem que ser de madeira curta e de luar. Vou usar o fato de que o sol é o grande amigo da terra e doce de comer.",
+    "semente": 1232,
+    "revisao": "aprovada"
+  },
+  {
+    "categoria": "sol",
+    "nivel": "difícil",
+    "charada": "O que é, brilha de madrugada, nos acorda e brilha mais forte no meio do dia?",
+    "pensamento": "O desafio era dificil, mas o fato de o sol brilhar e nos acordar era evidente. O nome é simples, mas o tom tem que virar a cachaça. Foco em brilhar e nos acordar.",
+    "semente": 1234,
+    "revisao": "aprovada"
+  },
+  {
+    "categoria": "sol",
+    "nivel": "difícil",
+    "charada": "O que é, brilha forte no meio do nada e nao tem forma fixa, mas sempre aparece no meio do dia, sô?",
+    "pensamento": "Nivel dificil com enigma. O sol tem cor, luz e calor, mas nao tem forma fixa. Preciso usar metáforas, como o maior peao ou o maior bicho. Uai, o sol e o peao que nao tem cor, mas brilha forte no desenho.",
+    "semente": 1236,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "sol",
+    "nivel": "difícil",
+    "charada": "O que é, brilha no escuro, dá calor no meio do dia e acorda os animais no campo?",
+    "pensamento": "Nível difícil, estilo caipira. Pistas sobre luz, calor, e agradecer a Deus. Uai, vai ficar bonito.",
+    "semente": 1237,
+    "revisao": "recusada: brilha no escuro é falso"
+  },
+  {
+    "categoria": "sol",
+    "nivel": "difícil",
+    "charada": "O que é, brilha no meio do nada e não tem corpo, mas faz a terra vermelha de calor?",
+    "pensamento": "Nível difícil, estilo de rodeio. O que é, brilha no meio do nada e não tem corpo?",
+    "semente": 1238,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "sol",
+    "nivel": "difícil",
+    "charada": "O que é, brilha no meio do nada sem falar, ilumina o campo e acende o peao?",
+    "pensamento": "Nivel dificil, estilo charada. O que a gente vê no desenho?",
+    "semente": 1239,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "sol",
+    "nivel": "difícil",
+    "charada": "O que e que faz o dia e o noite, nao chora mas deixa a terra bonita, sô?",
+    "pensamento": "Para o nivel dificil, preciso de uma metafora simples que nao usa o sol direto. Uai, o sol faz o dia, mas nao chora. Vou usar o raio.",
+    "semente": 1240,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "sol",
+    "nivel": "difícil",
+    "charada": "Olha o rosto do ceu brilhando no meio do nada, sô! O que é?",
+    "pensamento": "O nível é difícil e a meta é desenhar o sol com estilo. Preciso usar metáfora como o rosto de uma lâmpada ou a luz do ceu. Vou focar no fato de brilhar no meio do nada.",
+    "semente": 1241,
+    "revisao": "aprovada"
+  },
+  {
+    "categoria": "sol",
+    "nivel": "difícil",
+    "charada": "O que é, brilha no escuro, nao precisa de agua nem terra, mas a gente vê sua luz toda hora?",
+    "pensamento": "Nivel dificil em mini. Tem que descrever o sol como o bicho da fazenda que brilha no deserto sem precisar de agua ou terra. Uai, foca no fato de brilhar no escuro, nao precisar de agua nem terra.",
+    "semente": 1243,
+    "revisao": "recusada: brilha no escuro é falso"
+  },
+  {
+    "categoria": "sol",
+    "nivel": "difícil",
+    "charada": "O que é, nao tem sombra, mas brilha forte no deserto, e a gente pode ver o seu rastro no chao?",
+    "pensamento": "Nivel dificil, estilo de rodeio. Metáfora sobre luz. Evitar a sombra. Uso de o que é, ou o que nao eh. Vou usar o fato de o sol nao ter sombra.",
+    "semente": 1244,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "sol",
+    "nivel": "difícil",
+    "charada": "O que é, vem doce, arde e nao tem boca, brilha no meio do deserto?",
+    "pensamento": "Adivinha de verbo, dificil nivel. O que é, vem doce, arde e nao tem boca.",
+    "semente": 1245,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "sol",
+    "nivel": "difícil",
+    "charada": "O que é, vem do meio do dia e escurece no escuro, mas brilha no escuro?",
+    "pensamento": "Nivel dificil com estilo de rodeio. Preciso usar metáforas simples e descrever a luz que ilumina o mundo. Focar no calor e na luz do meio do dia.",
+    "semente": 1247,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "sol",
+    "nivel": "difícil",
+    "charada": "O que é, brilha no meio da noite e deixa o caboclo mais feliz?",
+    "pensamento": "Nivel dificil com estilo de rodeio. O sol é o calor do dia, a luz do peao. Focar no calor e na luz, sem falar o nome. Uai, vai usar o estilo de peao e o raciocinio de roça.",
+    "semente": 1248,
+    "revisao": "recusada: brilha de noite é falso"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "fácil",
+    "charada": "O que é, fruta da fazenda que tem casulo verde e gosta de chuva, sô?",
+    "pensamento": "O desafio era fácil e chamar a gente de fruta da fazenda. Banana é fruta de madeira, uai, mas no desenho a gente desenha o casulo verde. O tom é animado e simples. O jeito é falar de madeira sem falar de madeira, uai.",
+    "semente": 1249,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "fácil",
+    "charada": "O que é, tem peao e casca, e tem o doce de uva no meio?",
+    "pensamento": "A palavra é banana. Para o nivel facil, preciso de uma expressao simples, como uma pergunta direta sobre o que desenhar. O estilo deve ser de rodeio, animando o desenho.",
+    "semente": 1250,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "fácil",
+    "charada": "Segura peão, a fruta que vem de fruto vermelho e verde, no chão ela cai e no lugar ela cresce.",
+    "pensamento": "O desafio é fácil e estilo de rodeio. O estilo é causo de cordel, com rimas simples. A resposta precisa de rimas de cordel e um tom animado, sem usar frases longas. Basta fazer a regra de cordel com metáfora simples sobre o fruto.",
+    "semente": 1251,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "fácil",
+    "charada": "O que é, tem casca bonita e pedaços de amor em cima da mesa, sô?",
+    "pensamento": "Adivinha o que é, peão. É fruta, tem casca e pedaços no meio. O que é?",
+    "semente": 1252,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "fácil",
+    "charada": "Olha o bicho bonito demais, rodam e têm casca verde, mas o que é?",
+    "pensamento": "O nível é fácil e o estilo é de rodeio. Preciso de uma descrição curta com rima simples e estilo caipira. O animal é frutal, rodam e tem casca. O bicho é bonito demais.",
+    "semente": 1253,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "fácil",
+    "charada": "O que e, tem peao de cabra e rabo de gado, e quando o rabisco passa na arena, o bicho vira um fruto vermelho e doce?",
+    "pensamento": "O desafio é de nivel facil com o estilo de rodeio. Preciso de uma comparacao simples e divertida, sem descrever o fruto. Uai, o rabisco e o rabo de um gado. Bateu palma.",
+    "semente": 1254,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "fácil",
+    "charada": "Olha o fruto verde que cai no chão e gente comeu dele antes de sair da fazenda.",
+    "pensamento": "O nível é fácil, estilo locutor de rodeio. Características: fruta, verde, sabor. Metáfora simples como uma uva verde que cai no chão e gente comeu dela. Uai, a gente usa o jeito de rodeio.",
+    "semente": 1255,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "fácil",
+    "charada": "Olha o bicho que tem casca e folhas na terra, deitado de costas no chão, com o sabor mais gostoso do mundo!",
+    "pensamento": "Nível fácil com estilo de rodeio. Tem de descrever o que é, sem falar o nome. O bicho tem casca, folhas e sabor. Pista: olha o bicho que tem casca e folhas na terra.",
+    "semente": 1256,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "fácil",
+    "charada": "O que é, tem tronco verde que caiu no chão e sai com o nariz em pé?",
+    "pensamento": "O desafio era fácil, nível 1. Uai, banana. Trem de madeira, verde e ligeira. Vou falar sobre o tronco verde que caiu no chão.",
+    "semente": 1257,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "fácil",
+    "charada": "O casulo verde que o sol brilha e o fruto maduro que o bicho bate o pé na terra, sô!",
+    "pensamento": "O desafio é fácil, estilo cordel. Preciso falar sobre o casulo e o fruto maduro. Bora usar o estilo cordel, sô!",
+    "semente": 1258,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "fácil",
+    "charada": "O que é, animal que vive em terra e tem pele de couro vermelho e fruta que tem casca verde?",
+    "pensamento": "O desenho é de uma banana vermelha com couro. O nível é fácil. Preciso focar no couro e na cor vermelha, sem citar o nome. Uai, o animal é a banana, mas o bicho é o couro.",
+    "semente": 1259,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "fácil",
+    "charada": "O que é, tem casca verde que não tem peão e tem o doce mais delicioso do mundo?",
+    "pensamento": "Adivinha de rodízio: O que é, tem casca verde, gosta de frutas e tem o doce mais delicioso do mundo?",
+    "semente": 1260,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "fácil",
+    "charada": "O que é, verde em pé e vermelha na casca, cresce em pé na terra, risco!",
+    "pensamento": "O desafio é uma charada de cordel, estilo goiano. Preciso falar da fruta verde que cresce em pé e tem casca, né. Vou focar no aspecto visual e no tom de cordel, usando o verbo 'crescer' e o fato de ter casca.",
+    "semente": 1261,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "fácil",
+    "charada": "Bateu o bicho de cordel e descrevi que é uma fruta verde bonita com casca grossa e carne branca, sô! O que é?",
+    "pensamento": "Adivinha de cordel, uai. Banana é fruta com casca verde e carne branca. Tremo o bicho de cordel e descrevo o rabisco.",
+    "semente": 1263,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "fácil",
+    "charada": "Olha o fruto vermelho e ligeiro que o cavalo come, bão demais pra não ter em casa!",
+    "pensamento": "O desafio é encontrar a imagem da banana no desenho. O nível é fácil, portanto, a resposta deve ser direta com o nome e o tom de voz casual.",
+    "semente": 1265,
+    "revisao": "recusada: fruto vermelho"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "médio",
+    "charada": "Tem o formato de pedra de labirinto mas é fruta que cai no chão sem ter vindo da roça.",
+    "pensamento": "O nível médio exige descrição direta com foco nas frutas. Uso metáfora como pedra de labirinto ou fruta de cristal para deixar a imaginação acesa sem falar o nome. Não vou usar o verbo desenhar porque o estilo é roca.",
+    "semente": 1269,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "médio",
+    "charada": "Cordel de cordel, sem falar de peão, o que é?",
+    "pensamento": "O palpite médio é banana. O estilo de cordel de cordel é cordel de cordel. O tom é animado e divertido com cordel de cordel. Uai, não tem falar de peão nem de roça, mas falo de cordel de cordel.",
+    "semente": 1270,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "médio",
+    "charada": "O que é, vem vermelho com bão sabor, tem casca dura e o interior cheio de sabores?",
+    "pensamento": "Nivel medio com estilo charada. Preciso de metáfora simples, como o coco de cebola ou a fruta que canta. Foco na cor e no sabor.",
+    "semente": 1271,
+    "revisao": "recusada: vermelho e casca dura"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "médio",
+    "charada": "O que é, usa a rã de couro e tem casca de madeira na terra?",
+    "pensamento": "Adivinha de rodíulo, nivel medio. Precisa de uma metáfora simples, sem falar direto. O rabisco vai em roça, cê usa a rã de couro e tem casca de madeira. Foco em sô.",
+    "semente": 1272,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "médio",
+    "charada": "O que é, verde e dura, tem um nariz mas não tem boca, e o suco é bom demais para não beber.",
+    "pensamento": "Adivinha de roça, sem falar o nome. Vou focar na pele verde que dá suco e no nariz que não tem boca. Uai, desenhar com estilo.",
+    "semente": 1273,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "médio",
+    "charada": "O que é, tem casca verde que cresce no chão e no meio da terra é o corpo da galera, sô!",
+    "pensamento": "Adivinha de cordel, uai. O desenho mostra um corpo com casca verde, fruta murcha que cresce no solo. Pistas visuais e o tom cordel.",
+    "semente": 1274,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "médio",
+    "charada": "O que é, frutada em pé, tem casca grossa e rabo que não tem cabeça?",
+    "pensamento": "Nível médio, estilo de roça. Pergunta direta sobre o fruto com metáfora de frutada. Uai, o desenho tem que mostrar o rabo e a casca.",
+    "semente": 1275,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "médio",
+    "charada": "O que é, tem casca, bate em terra e tem o doce mais gostoso?",
+    "pensamento": "Adivinha o que é, sô? Tem casca, bate em um pedaço de terra e tem o doce mais gostoso. O bicho é o rabisco. O estilo é desenho simples.",
+    "semente": 1276,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "médio",
+    "charada": "Segura o pescador, rasteja no rio e chora lá na terra, sô! O que é, minha peão?",
+    "pensamento": "Características: casca verde, fruta carnuda, sabor doce. Pistas: Segura o pescador, rasteja no rio, chora lá na terra. Nível médio, focando em peão de fazenda.",
+    "semente": 1277,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "médio",
+    "charada": "Uma casca verde bonita que se abre para revelar uma fruta amarela doce, sô. O que é?",
+    "pensamento": "Para o nível médio em cordel, preciso de uma descrição simples de animais que têm casca e fruta. O bicho é banana, que tem casca verde e fruta amarela. Uai, o trem vai passar por uma arena de cordel onde o desenho é o bicho bonito.",
+    "semente": 1278,
+    "revisao": "aprovada"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "médio",
+    "charada": "Uma fruta verde, murcha e vermelha no meio, com duas cascas grossas, sô. O que é?",
+    "pensamento": "O nível médio exige um desenho mais detalhado sem ficar muito fácil. O animal é frutal, verde e murcha, com duas cascas e o interior vermelho. Vou focar no formato e no aspecto visível, sem esquecer do nome que é banana.",
+    "semente": 1279,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "médio",
+    "charada": "Segura peao, bateu o capim verde na madeira do chao, sô! Vem ver o que é, antes de a gente abriu a porta.",
+    "pensamento": "O desafio é uma charada de médio nivel sobre banana. O jeito mais simples é comparar a banana com uma casa de madeira. O tom deve ser animado e adivinhando, sem descrever os detalhes. Vou focar no madeirado e no chão verde.",
+    "semente": 1280,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "médio",
+    "charada": "O que é, que engole o sol na hora do banho e tem casca grossa, caroço que faz o bicho cantar?",
+    "pensamento": "O desafio era banana, nível médio. Pergunta direta sobre o que é, sem falar o nome. Pistas: fruta que engole o sol, tem casca e caroço. Uai, focar na fruta que engole o sol.",
+    "semente": 1281,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "médio",
+    "charada": "Olha o peão de couro cheio de suor, verde e bonito, sem casca e com a pele grossa que o sol não deixa cair.",
+    "pensamento": "O palpite médio é banana. Pistas: fruta de couro, sem casca, verde em forma de disco. O arredor é verde e úmido, com suor fresco. Vamos usar essas pistas.",
+    "semente": 1283,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "médio",
+    "charada": "O que é, tem casca, pele e sabor, cai no chao e engole o dia inteiro?",
+    "pensamento": "Adivinha de 1º grau: O que é, tem casca, tem pele, tem sabor e tem gosto de fruta amarela que cai no chao e engole o dia inteiro?",
+    "semente": 1284,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "médio",
+    "charada": "O que é, tem o formato de uma orelha e o cheiro de terra molhada, mas não tem nariz pra comer?",
+    "pensamento": "Nivel medio, estilo de cordel. Preciso de uma metafora que envolva o formato da banana e a fruta em si, sem falar o nome direto. Vou usar um bicho ou um lugar que tenha parecido com ela.",
+    "semente": 1285,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "médio",
+    "charada": "Tem trapezio e fruto vermelho, mas nao tem raiz na terra, apenas nas pernas do peao que a gente vai desenhar aqui.",
+    "pensamento": "Nivel medio em mini rodo. Metáfora simples sobre a fruta que nao tem raiz na terra, mas tem raiz no peao. Uai, o desenho tem que ter trapezio e fruto vermelho.",
+    "semente": 1286,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "médio",
+    "charada": "O que é, tem casca braba e bate olho no rolo, mas tem o chapeu de couro e o rabo de couro, e o rabisco desenha o rolo inteiro?",
+    "pensamento": "O desafio é o nivel medio em rodacao, estilo rodeio. Preciso de uma metafora simples sobre o desenho de uma banana. O animal que o rabisco representa e o cavalo, sô.",
+    "semente": 1287,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "médio",
+    "charada": "Segura o bicho de carga na arena, sô! A fruta tem casca verde e o doce de uva no sabor.",
+    "pensamento": "Nível médio, estilo de rodeio. Características: fruta com casca verde, sabor doce, cor verde e amarela, fruta que cresce em árvore. Trem de rodeio, bicho de carga. Preciso usar a brincadeira de rodeio e o fato de ter casca verde.",
+    "semente": 1288,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "difícil",
+    "charada": "O que é, tem o formato de uva mas nao tem casca, nao tem sabor forte mas tem o doce mais forte do mundo?",
+    "pensamento": "Para o nivel dificil em cordel, preciso de um enigma que desafie o leitor a deduzir. Foco em cor, forma e sabor, usando metáforas simples sem citar o nome direto.",
+    "semente": 1289,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "difícil",
+    "charada": "Segure a terra, caboclo, e olha o fruto que o sol deixou crescer no meio da roça, sô!",
+    "pensamento": "Nivel dificil com estilo de rodeio. O que o caboclo vê em meio a terra? Pista: o fruto que cresce em terra, sem precisar de madeira.",
+    "semente": 1290,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "difícil",
+    "charada": "Poesia preta que cai na mão e tem peão em pé. O que é?",
+    "pensamento": "Adivinha de poeira preta que cai na mão e tem peão em pé. O desenho tem trinta e duas linhas. As regras são de dificuldade alta com desenho simples.",
+    "semente": 1291,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "difícil",
+    "charada": "O que é, tem pele verde que vira vermelha quando mordida, e tem o gosto de casca de ovo?",
+    "pensamento": "Características: fruta redonda, verde por fora, vermelha por dentro, pepino. Nível difícil. Foco em desenhar o que é e raciocinar sobre as características.",
+    "semente": 1293,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "difícil",
+    "charada": "Não tem pele de animal, mas tem casca verde e fruta verde. O que é?",
+    "pensamento": "Adivinha de rodízio: Não tem pele de animal, mas tem casca verde e fruta verde. Uai, bão demais de contar.",
+    "semente": 1294,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "difícil",
+    "charada": "O que é, tem casca de madeira que abre pra fruta fresca e bateu o casco pra cair na terra bonita?",
+    "pensamento": "Para o nivel dificil em cordel, preciso usar metáfora e rimas simples. O fruto tem casca e sabor bom. Metáfora: caixa de madeira cheia de bom gosto, ou casca de madeira que abre pra fruta fresca. Rimas: bateu o casco e a fruta cai pra terra. Pistas: usa madeira, rima facil.",
+    "semente": 1295,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "difícil",
+    "charada": "Segura peao, a fruta que tem casca e sabor mas nao tem pele, e tem o mesmo olhar de um bicho no rio!",
+    "pensamento": "Nivel dificil com estilo de rodeio. Preciso de metáfora sobre fruto que nao tem pele, mas tem casca e sabor. Uai, o rabisco vai falar de fruta que tem casca e sabor mas nao tem pele.",
+    "semente": 1296,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "difícil",
+    "charada": "Olha o rosto de um peão de terra com o bicho de orelha aberta e o casulo verde tremendo, sô!",
+    "pensamento": "O desenho tem que ter o formato de uma banana em miniatura, com foco na fruta vermelha e amarela. O nível é difícil, então o jeito é usar o rosto de um peão de terra com o bicho de orelha aberta e o casulo verde. O tom é humor caipira, parecendo um rosto de peão de terra com um bicho de orelha aberta.",
+    "semente": 1297,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "difícil",
+    "charada": "O que é, tem casca grossa e pele verde, não tem nome mas tem sabor de mel na boca, sô?",
+    "pensamento": "O desafio é difícil e o jeito de falar é animado. Vou focar no fato de ter casca, pele grossa e sabor suave, sem falar o nome direto. O tom deve soar animado.",
+    "semente": 1298,
+    "revisao": "aprovada"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "difícil",
+    "charada": "O que é, tem casca dura como o casco de peao e sabor que faz o bicho roncar na barriga?",
+    "pensamento": "Nivel dificil com estilo cordel. Preciso de metáfora que nao usa o nome direto. Banana é fruta com casca, sabor amargo e doce. Falar do casco de peao ou da casca dura da terra. Uai, o estilo cordel vai ficar bonito.",
+    "semente": 1300,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "difícil",
+    "charada": "Tem pele verde e casca grossa, mas não tem peão nem casca nem casca. É uma fruta que cai no chão e se torna verde.",
+    "pensamento": "Nível difícil em miniatura. Fatos: fruta amarela, sem pele, sem casca. Características: sabor doce, rica em vitamina C. Uso de metáfora simples: como um fruto verde que cai no chão e se torna verde.",
+    "semente": 1302,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "difícil",
+    "charada": "Segura folha verde que em cima tem casca vermelha, sô! Segura fruta verde que cai na boca como um balançado de lama, pras engenheiras.",
+    "pensamento": "Nível difícil, estilo de cordel. Pistas: folha verde com casca vermelha, risco no meio. Foco em folha verde e casca vermelha.",
+    "semente": 1303,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "difícil",
+    "charada": "O que é, tem casca e fica em orelha, não tem pele nem raiz, mas é a fruta mais gostosa do mundo?",
+    "pensamento": "Nível difícil, estilo desenho a lá. Falar de fruta que tem casca e fica em orelha, sem descrever o formato. Uai, o rabisco tem que ter jeito.",
+    "semente": 1304,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "difícil",
+    "charada": "O que e, tem folhas e semente, e quando a chuva cai na terra ela fica verde e redonda, uai?",
+    "pensamento": "Para o nivel dificil, preciso de uma metafora que nao usa o nome direto, mas indica o fruto com metáfora simples. O rabisco desenha uma fruta com folhas e uma semente, mas nao usa o nome. Uso metáfora de chuva ou sombra.",
+    "semente": 1305,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "difícil",
+    "charada": "O que é, verde e com casca, que tem sabor suave e o rabo do bicho?",
+    "pensamento": "Nivel dificil, estilo de rodeio. O que eh, verde, com casca e sabor suave? Uai, o Zé do Rabisco usa o estilo de rodeio para desenhar.",
+    "semente": 1306,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "difícil",
+    "charada": "O que é, tem casca verde e roça dura, cai com a peão e o saco rachado?",
+    "pensamento": "No nível difícil, preciso de uma pergunta que envolva o desenho de uma banana, sem falar o nome direto. Pensei em uma expressão que envolva o desenho de uma banana em forma de arvore.",
+    "semente": 1307,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "banana",
+    "nivel": "difícil",
+    "charada": "O que e, tem casca vermelha, cor verde claro e tem gema dura no meio?",
+    "pensamento": "Nivel dificil com cordel. O que e, tem casca vermelha, cor verde claro e tem gema dura no meio.",
+    "semente": 1308,
+    "revisao": "recusada: casca vermelha e gema"
+  },
+  {
+    "categoria": "xícara de café",
+    "nivel": "médio",
+    "charada": "Tem fórmula de ponto que cai em cima da mesa e vai embora quando a gente toca o botao de ligar. O que é, sô?",
+    "pensamento": "Nivel medio, estilo charada. Preciso descrever o formato com metáfora simples, como a cesta de madeira que a gente deixa em cima da mesa. O bicho tem fórmula de ponto que cai em cima da mesa e vai embora quando a gente toca o botao de ligar.",
+    "semente": 1311,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "xícara de café",
+    "nivel": "médio",
+    "charada": "O que é, tem dois lados, tem fogo e bate na terra, de madeira com cinto de fogo?",
+    "pensamento": "Para o nível médio em cordel, preciso de um desenho simples com estilo de cordel. O que é, tem dois lados, tem fogo e bate na terra. O cordel é de madeira, com duas pontas e um cinto de fogo. Vou usar o estilo cordel com a descrição de duas pontas e um cinto de fogo.",
+    "semente": 1318,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "xícara de café",
+    "nivel": "médio",
+    "charada": "O que e, de metal, com tampa e fura duas?",
+    "pensamento": "Nivel medio. Pergunta o que e. O que e, de metal, com tampa e fura duas. Cê olha o desenho, sabe. Vou usar o fato de ter tampa e fura duas.",
+    "semente": 1320,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "xícara de café",
+    "nivel": "médio",
+    "charada": "Olha o fumo que sai do tridente, o que é?",
+    "pensamento": "O desenho deve mostrar uma xícara de café com o café fumegando. O tom é de adivinha pra começo de jogo, sem revelar o nome direto. Foco em fumaça e café fumegando pra deixar bonito.",
+    "semente": 1323,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
+  },
+  {
+    "categoria": "xícara de café",
+    "nivel": "médio",
+    "charada": "O que eh, tem trinta e quatro gotas, capa de couro e nao tem trinta e quatro pernas?",
+    "pensamento": "Nivel medio com estilo de rodeio. O que eh, tem trinta e quatro gotas, tem capa de couro e nao tem trinta e quatro pernas. Descartar o fato de ter trinta e quatro pernas e focar na forma de trapezio.",
+    "semente": 1325,
+    "revisao": "recusada: frase confusa ou descreve outro objeto"
   }
 ]
