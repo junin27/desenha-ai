@@ -1,4 +1,4 @@
-"""Requisito "Teclas de saída presas no quiosque" (spec inicializacao-da-demo, D32): a casca da trava do teclado.
+"""Requisito "Teclas de saída presas no quiosque" (spec inicializacao-da-demo, D32): a casca da trava.
 
 Tudo com API falsa injetada: nenhum gancho real é instalado, nenhuma tecla é apertada de verdade.
 """
@@ -31,7 +31,7 @@ class APIFalsaDoTeclado:
         self.codigo_de_falha = codigo_de_falha
         self.ganchos: list[int] = []
         self.removidos: list[int] = []
-        self.procedimento: Callable[[int, int, int], int] | None = None
+        self.procedimento: Any = None
         self.eventos: dict[int, Any] = {}
         self.proximas: list[tuple[int, int, int]] = []
         self.pressionadas: set[int] = set()
@@ -107,7 +107,7 @@ def test_ligar_instala_o_gancho_de_baixo_nivel_do_quiosque(script: Any, api: API
 def test_alt_f4_no_quiosque_e_engolido_mesmo_sem_o_flag_do_windows(
     trava_ligada: Any, api: APIFalsaDoTeclado, script: Any
 ) -> None:
-    """Cenário "Alt+F4 no quiosque": a Alt que morreu não marca o flag, e a trava lembra que ela está presa."""
+    """Cenário "Alt+F4 no quiosque": a Alt que morreu não marca o flag; a trava lembra que ela está presa."""
     api.eventos[1] = script.EventoDeTecla(vk=VK_MENU, alt_no_sistema=False)
     api.eventos[2] = script.EventoDeTecla(vk=VK_F4, alt_no_sistema=False)
 
@@ -116,8 +116,10 @@ def test_alt_f4_no_quiosque_e_engolido_mesmo_sem_o_flag_do_windows(
     assert api.proximas == []
 
 
-def test_flag_alt_do_windows_tambem_engole_o_f4(trava_ligada: Any, api: APIFalsaDoTeclado, script: Any) -> None:
-    """Cenário "Alt+F4 no quiosque": quando o Windows marca o LLKHF_ALTDOWN, a tecla também morre."""
+def test_flag_alt_do_windows_tambem_engole_o_f4(
+    trava_ligada: Any, api: APIFalsaDoTeclado, script: Any
+) -> None:
+    """Cenário "Alt+F4 no quiosque": com o LLKHF_ALTDOWN marcado pelo Windows, a tecla também morre."""
     api.eventos[1] = script.EventoDeTecla(vk=VK_F4, alt_no_sistema=True)
 
     assert api.procedimento(ENTRADA_SEM_CODIGO_DE_ACAO, script.WM_SYSKEYDOWN, 1) == 1

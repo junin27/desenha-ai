@@ -26,6 +26,7 @@ CodigoDeErro = Literal[
     "formato_invalido",
     "servidor_sem_resposta",
     "navegador_ausente",
+    "teclado_sem_trava",
     "download_incompleto",
     "arquivo_ausente",
     "arquivo_adulterado",
