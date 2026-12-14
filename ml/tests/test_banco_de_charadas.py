@@ -130,7 +130,15 @@ def test_banco_leva_so_aprovadas_no_formato_do_contrato() -> None:
         "modelo": "destilado",
         "gerado_em": "2026-11-20",
         "charadas": {"vaca": {"fácil": ["Quem dá leite e faz muuu?"]}},
+        "na_reserva": [],
     }
+
+
+def test_banco_lista_as_celulas_que_vao_para_a_reserva() -> None:
+    candidatas = [candidata("Quem dá leite e faz muuu?", revisao="aprovada")]
+    resultado = montar_banco(candidatas, "2026-11-20", na_reserva=[("banana", "fácil")])
+    assert isinstance(resultado, Ok)
+    assert resultado.valor["na_reserva"] == [["banana", "fácil"]]
 
 
 def test_banco_leva_no_maximo_cinco_charadas_por_categoria_e_nivel() -> None:

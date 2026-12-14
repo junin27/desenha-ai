@@ -60,3 +60,13 @@ def test_cenario_celula_sem_aprovada_e_completada() -> None:
 def test_proxima_semente_vem_depois_da_maior_ja_usada() -> None:
     assert proxima_semente([_candidata("vaca", "fácil", 7), _candidata("gato", "fácil", 42)]) == 43
     assert proxima_semente([]) == 0
+
+
+def test_cenario_celula_sem_aprovada_vai_para_a_reserva() -> None:
+    candidatas = [
+        _candidata("banana", "médio", 0, "aprovada"),
+        _candidata("banana", "fácil", 1, "recusada: casca vermelha"),
+        _candidata("banana", "difícil", 2),
+    ]
+    vazias = celulas_sem_aprovada(candidatas, ["banana"], ("fácil", "médio", "difícil"))
+    assert vazias == [("banana", "fácil"), ("banana", "difícil")]

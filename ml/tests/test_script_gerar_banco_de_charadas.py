@@ -108,14 +108,24 @@ def test_publicar_leva_so_as_aprovadas_e_grava_o_banco_publicado(script: ModuleT
         candidatas_para_texto(_candidatas_com_revisoes(["aprovada", None, "recusada: entrega a resposta"])),
         encoding="utf8",
     )
-    codigo = script.main(
-        ["publicar", "--candidatas", str(entrada), "--saida", str(saida), "--gerado-em", "2026-11-20"]
-    )
+    classes = tmp_path / "classes.json"
+    classes.write_text(json.dumps({"categorias": [{"pt": "gato"}]}), encoding="utf8")
+    argumentos = [
+        "publicar",
+        "--candidatas",
+        str(entrada),
+        "--saida",
+        str(saida),
+        "--gerado-em",
+        "2026-11-20",
+    ]
+    codigo = script.main([*argumentos, "--classes", str(classes)])
     assert codigo == 0
     assert json.loads(saida.read_text(encoding="utf8")) == {
         "modelo": "destilado",
         "gerado_em": "2026-11-20",
         "charadas": {"gato": {"fácil": ["Quem mia e caça rato?"]}},
+        "na_reserva": [["gato", "médio"], ["gato", "difícil"]],
     }
 
 

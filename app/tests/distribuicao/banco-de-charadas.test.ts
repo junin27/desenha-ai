@@ -40,6 +40,24 @@ function charadasReprovadas(conteudo: unknown, consulta: ConsultaDoDicionario): 
   );
 }
 
+/** Células sem charada que o banco não lista em `na_reserva`, como "categoria/nível" (D31). */
+function celulasVaziasForaDaLista(conteudo: unknown, categorias: readonly string[]): string[] {
+  const lido = lerBancoDeCharadas(conteudo);
+  if (!lido.ok) throw new Error(lido.erro.detalhe);
+  const listadas = new Set(celulasNaReserva(conteudo));
+  return categorias.flatMap((categoria) =>
+    NIVEIS.filter((nivel) => (lido.valor.charadas[categoria]?.[nivel] ?? []).length === 0)
+      .map((nivel) => `${categoria}/${nivel}`)
+      .filter((celula) => !listadas.has(celula)),
+  );
+}
+
+function celulasNaReserva(conteudo: unknown): string[] {
+  const lista = (conteudo as { na_reserva?: unknown }).na_reserva;
+  if (!Array.isArray(lista)) return [];
+  return lista.map((celula) => (celula as readonly string[]).join("/"));
+}
+
 function lerJsonDoDisco(caminho: string): unknown {
   const conteudo: unknown = JSON.parse(readFileSync(caminho, "utf8"));
   return conteudo;
@@ -54,15 +72,33 @@ describe("Requisito: Banco conferido no build (D31)", () => {
   testeDoBanco("test_as_30_categorias_tem_ao_menos_uma_charada_em_cada_nivel", () => {
     const classes = lerClassesDoJogo(lerJsonDoDisco(resolve(PASTA_DOS_MODELOS, "classes.json")));
     if (!classes.ok) throw new Error(classes.erro.detalhe);
-    const lido = lerBancoDeCharadas(lerJsonDoDisco(CAMINHO_DO_BANCO));
-    if (!lido.ok) throw new Error(lido.erro.detalhe);
-    const semCharada = classes.valor.nomesDasCategorias.flatMap((categoria) =>
-      NIVEIS.filter((nivel) => (lido.valor.charadas[categoria]?.[nivel] ?? []).length === 0).map(
-        (nivel) => `${categoria}/${nivel}`,
-      ),
-    );
+    const banco = lerJsonDoDisco(CAMINHO_DO_BANCO);
     expect(classes.valor.nomesDasCategorias).toHaveLength(30);
-    expect(semCharada).toEqual([]);
+    expect(celulasVaziasForaDaLista(banco, classes.valor.nomesDasCategorias)).toEqual([]);
+  });
+
+  testeDoBanco("test_toda_celula_na_reserva_tem_charada_na_reserva", () => {
+    const reserva = lerJsonDoDisco(resolve(PASTA_DOS_MODELOS, "charadas_reserva.json")) as Record<
+      string,
+      string[]
+    >;
+    const semReserva = celulasNaReserva(lerJsonDoDisco(CAMINHO_DO_BANCO)).filter(
+      (celula) => (reserva[celula.split("/")[0] ?? ""] ?? []).length === 0,
+    );
+    expect(semReserva).toEqual([]);
+  });
+
+  it("test_cenario_celula_vazia_fora_da_lista_reprova", () => {
+    const fixture = {
+      modelo: "destilado",
+      gerado_em: "2026-12-14",
+      charadas: { banana: { médio: ["Casca verde que revela fruta amarela?"], difícil: ["Sabor de mel?"] } },
+      na_reserva: [["banana", "difícil"]],
+    };
+    expect(celulasVaziasForaDaLista(fixture, ["banana"])).toEqual(["banana/fácil"]);
+    expect(celulasVaziasForaDaLista({ ...fixture, na_reserva: [["banana", "fácil"]] }, ["banana"])).toEqual(
+      [],
+    );
   });
 
   it("test_charada_com_a_palavra_da_vaca_reprova_na_conferencia_do_banco", async () => {
